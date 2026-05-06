@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 const BACKEND_BASE_URL =
   process.env.BACKEND_BASE_URL ||
   (process.env.NODE_ENV === 'development'
-    ? 'http://127.0.0.1:7050'
+    ? 'http://localhost:7050'
     : 'https://web-production-d7d37.up.railway.app');
 
 export const runtime = 'nodejs';
@@ -35,90 +35,92 @@ function filterHeaders(headers: Headers): Headers {
 
 async function proxy(request: NextRequest, pathParts: string[]) {
   const targetUrl = buildTargetUrl(pathParts, request.url);
+  
+  console.log(`[Proxy] ${request.method} ${targetUrl}`);
 
   const method = request.method.toUpperCase();
   const headers = filterHeaders(request.headers);
 
-  // For GET requests, we can retry on failure
-  const maxRetries = method === 'GET' ? 2 : 0;
-  let lastError: any = null;
-
-  for (let attempt = 0; attempt <= maxRetries; attempt++) {
-    // Create AbortController with 30 second timeout (reduced from 60)
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 30000);
-
-    try {
-      // Clone body for retries (only for non-GET requests)
-      const body = method !== 'GET' && method !== 'HEAD' ? request.body : undefined;
-      
-      const upstream = await fetch(targetUrl, {
-        method,
-        headers,
-        body,
-        ...(body ? { duplex: 'half' as const } : {}),
-        redirect: 'manual',
-        signal: controller.signal,
-        // Disable keep-alive to avoid stale connections
-        keepalive: false,
-      });
-
-      clearTimeout(timeoutId);
-
-      const responseHeaders = new Headers();
-      upstream.headers.forEach((value, key) => {
-        const lower = key.toLowerCase();
-        if (lower === 'transfer-encoding' || lower === 'content-encoding') {
-          return;
-        }
-        responseHeaders.set(key, value);
-      });
-
-      return new NextResponse(upstream.body, {
-        status: upstream.status,
-        headers: responseHeaders,
-      });
-    } catch (error: any) {
-      clearTimeout(timeoutId);
-      lastError = error;
-      
-      // Only retry on connection errors, not timeouts
-      const isRetryable = error.cause?.code === 'ECONNRESET' || 
-                          error.cause?.code === 'ECONNREFUSED' ||
-                          error.message?.includes('fetch failed');
-      
-      if (attempt < maxRetries && isRetryable) {
-        console.warn(`[Proxy] Retry ${attempt + 1}/${maxRetries} for ${method} ${targetUrl}`);
-        // Small delay before retry
-        await new Promise(resolve => setTimeout(resolve, 100));
-        continue;
-      }
-      break;
+  try {
+    // Get body as text for POST/PUT requests
+    let body: string | undefined = undefined;
+    if (method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS') {
+      body = await request.text();
+      console.log(`[Proxy] Body length: ${body?.length || 0}`);
     }
-  }
 
-  // All retries failed
-  const error = lastError;
-  const errorMessage = error.name === 'AbortError' 
-    ? 'Backend request timed out after 30 seconds'
-    : error.cause?.code === 'ECONNREFUSED'
-    ? 'Backend server is not running. Please start the Python server.'
-    : error.cause?.code === 'UND_ERR_HEADERS_TIMEOUT'
-    ? 'Backend is taking too long to respond. Check if the server is overloaded.'
-    : error.cause?.code === 'ECONNRESET'
-    ? 'Connection to backend was reset. Please try again.'
-    : `Backend error: ${error.message}`;
-  
-  console.error(`[Proxy Error] ${method} ${targetUrl}: ${errorMessage}`);
-  
-  return NextResponse.json(
-    { 
-      success: false, 
-      error: errorMessage,
-      details: process.env.NODE_ENV === 'development' ? error.message : undefined
-    },
-    { status: 503 }
-  );
+    // Use Node.js https module for more reliable requests
+    const https = require('https');
+    const http = require('http');
+    const url = new URL(targetUrl);
+    const isHttps = url.protocol === 'https:';
+    
+    const options = {
+      hostname: url.hostname,
+      port: url.port || (isHttps ? 443 : 80),
+      path: url.pathname + url.search,
+      method: method,
+      headers: Object.fromEntries(headers),
+    };
+
+    return new Promise((resolve) => {
+      const lib = isHttps ? https : http;
+      
+      const req = lib.request(options, (res: any) => {
+        const responseHeaders = new Headers();
+        
+        // Copy headers
+        Object.entries(res.headers).forEach(([key, value]) => {
+          const lower = key.toLowerCase();
+          if (lower !== 'transfer-encoding' && lower !== 'content-encoding') {
+            responseHeaders.set(key, value as string);
+          }
+        });
+
+        const chunks: Buffer[] = [];
+        res.on('data', (chunk: Buffer) => chunks.push(chunk));
+        res.on('end', () => {
+          const responseBody = Buffer.concat(chunks);
+          resolve(
+            new NextResponse(responseBody, {
+              status: res.statusCode,
+              headers: responseHeaders,
+            })
+          );
+        });
+      });
+
+      req.on('error', (error: any) => {
+        console.error(`[Proxy] Request failed:`, error);
+        resolve(
+          NextResponse.json(
+            {
+              success: false,
+              error: `Backend connection failed: ${error.message}`,
+            },
+            { status: 503 }
+          )
+        );
+      });
+
+      // Write body if exists
+      if (body) {
+        req.write(body);
+      }
+      
+      req.end();
+    });
+  } catch (error: any) {
+    console.error(`[Proxy Error] ${method} ${targetUrl}:`, error);
+    
+    return NextResponse.json(
+      {
+        success: false,
+        error: error.message || 'Proxy error',
+      },
+      { status: 503 }
+    );
+  }
 }
 
 export async function GET(request: NextRequest, { params }: { params: { path: string[] } }) {
