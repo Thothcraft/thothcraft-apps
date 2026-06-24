@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { listMinuteSummaries } from '@/lib/minutes';
+import { listMinuteSummaries, MINUTES_DATA_DIR } from '@/lib/minutes';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -11,7 +11,7 @@ export async function GET() {
       success: true,
       minutes,
       count: minutes.length,
-      dataDir: '/home/pi/Desktop/data',
+      dataDir: MINUTES_DATA_DIR,
     });
   } catch (error) {
     console.error('Error listing minute folders:', error);
