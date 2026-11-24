@@ -15772,4 +15772,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get quietPayerCheck => 'Pārbaudīt';
+
+  @override
+  String get room => 'Istaba';
 }

@@ -15,6 +15,7 @@ abstract final class OmiKeys {
   static const chatSend = ValueKey<String>('omi.chat.send');
   static const homeTabConversations = ValueKey<String>('omi.home.tab_conversations');
   static const homeTabTasks = ValueKey<String>('omi.home.tab_tasks');
+  static const homeTabRoom = ValueKey<String>('omi.home.tab_room');
   static const conversationDetailBack = ValueKey<String>('omi.conversation_detail.back');
   static const conversationDetailAsk = ValueKey<String>('omi.conversation_detail.ask');
   static const memoriesCreate = ValueKey<String>('omi.memories.create');

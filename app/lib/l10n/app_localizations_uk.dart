@@ -15770,4 +15770,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get quietPayerCheck => 'Перевірити';
+
+  @override
+  String get room => 'Кімната';
 }

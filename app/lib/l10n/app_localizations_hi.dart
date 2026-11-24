@@ -15719,4 +15719,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get quietPayerCheck => 'जांचें';
+
+  @override
+  String get room => 'कमरा';
 }

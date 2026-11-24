@@ -15772,4 +15772,7 @@ class AppLocalizationsBe extends AppLocalizations {
 
   @override
   String get quietPayerCheck => 'Праверыць';
+
+  @override
+  String get room => 'Пакой';
 }

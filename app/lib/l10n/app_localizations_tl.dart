@@ -15861,4 +15861,7 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get quietPayerCheck => 'Tingnan';
+
+  @override
+  String get room => 'Kuwarto';
 }

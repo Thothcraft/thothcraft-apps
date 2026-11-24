@@ -15507,4 +15507,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get quietPayerCheck => '確認';
+
+  @override
+  String get room => '部屋';
 }

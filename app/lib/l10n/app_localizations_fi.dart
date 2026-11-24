@@ -15742,4 +15742,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get quietPayerCheck => 'Tarkista';
+
+  @override
+  String get room => 'Huone';
 }

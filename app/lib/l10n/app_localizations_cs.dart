@@ -15736,4 +15736,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get quietPayerCheck => 'Zkontrolovat';
+
+  @override
+  String get room => 'Místnost';
 }

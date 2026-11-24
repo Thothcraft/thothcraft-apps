@@ -15815,4 +15815,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get quietPayerCheck => 'Comprova';
+
+  @override
+  String get room => 'Habitació';
 }

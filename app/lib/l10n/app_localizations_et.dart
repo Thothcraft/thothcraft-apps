@@ -15729,4 +15729,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get quietPayerCheck => 'Kontrolli';
+
+  @override
+  String get room => 'Tuba';
 }

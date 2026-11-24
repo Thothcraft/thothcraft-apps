@@ -14,10 +14,11 @@ import 'package:omi/utils/logger.dart';
 import 'package:omi/utils/analytics/lag_recorder.dart';
 
 class HomeProvider extends ChangeNotifier {
-  /// The two pages of the Home shell, switched at the top of the screen.
+  /// The pages of the Home shell, switched at the top of the screen.
   static const int homeTab = 0;
   static const int tasksTab = 1;
-  static const int tabCount = 2;
+  static const int roomTab = 2;
+  static const int tabCount = 3;
 
   int _sessionGeneration = 0;
   bool _languageDialogOffered = false;

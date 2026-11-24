@@ -27632,6 +27632,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check'**
   String get quietPayerCheck;
+
+  /// Home tab label for the Room1 device status page
+  ///
+  /// In en, this message translates to:
+  /// **'Room'**
+  String get room;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

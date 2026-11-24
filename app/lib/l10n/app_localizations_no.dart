@@ -15741,4 +15741,7 @@ class AppLocalizationsNo extends AppLocalizations {
 
   @override
   String get quietPayerCheck => 'Sjekk';
+
+  @override
+  String get room => 'Rom';
 }

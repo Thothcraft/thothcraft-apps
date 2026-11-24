@@ -15788,4 +15788,7 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get quietPayerCheck => 'Провери';
+
+  @override
+  String get room => 'Стая';
 }

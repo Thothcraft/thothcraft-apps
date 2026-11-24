@@ -15732,4 +15732,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get quietPayerCheck => 'Skontrolovať';
+
+  @override
+  String get room => 'Miestnosť';
 }

@@ -15747,4 +15747,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get quietPayerCheck => 'Kontrol Et';
+
+  @override
+  String get room => 'Oda';
 }

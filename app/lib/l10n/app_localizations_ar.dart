@@ -15649,4 +15649,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quietPayerCheck => 'تحقّق';
+
+  @override
+  String get room => 'غرفة';
 }

@@ -15748,4 +15748,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get quietPayerCheck => 'چیک کریں';
+
+  @override
+  String get room => 'کمرہ';
 }

@@ -15729,4 +15729,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get quietPayerCheck => 'بررسی';
+
+  @override
+  String get room => 'اتاق';
 }

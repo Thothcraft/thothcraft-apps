@@ -155,6 +155,10 @@ abstract class Env {
 
   static void validateProfilePairing() {
     final productionFlavor = F.env == Environment.prod;
+    // The thoth profile is allowed on either flavor: dev+thoth yields unsigned
+    // debuggable APKs against api.thothcraft.com while prod+thoth is the
+    // release pairing once signing keys exist.
+    if (profile == AppEnvironmentProfile.thoth) return;
     if (!productionFlavor && profile != AppEnvironmentProfile.localDev) {
       throw StateError('Profile ${profile.name} must be built with the prod flavor.');
     }

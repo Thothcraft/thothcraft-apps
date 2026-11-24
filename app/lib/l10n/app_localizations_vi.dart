@@ -15738,4 +15738,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get quietPayerCheck => 'Kiểm tra';
+
+  @override
+  String get room => 'Phòng';
 }

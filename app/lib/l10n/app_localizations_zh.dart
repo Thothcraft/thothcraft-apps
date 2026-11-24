@@ -15483,4 +15483,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get quietPayerCheck => '检查';
+
+  @override
+  String get room => '房间';
 }

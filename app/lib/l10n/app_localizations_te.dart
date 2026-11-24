@@ -15799,4 +15799,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get quietPayerCheck => 'తనిఖీ';
+
+  @override
+  String get room => 'గది';
 }

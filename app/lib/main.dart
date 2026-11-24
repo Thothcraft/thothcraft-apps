@@ -52,6 +52,7 @@ import 'package:omi/env/environment_profile.dart';
 import 'package:omi/env/prod_env.dart';
 import 'package:omi/firebase_options_local.dart' as local;
 import 'package:omi/firebase_options_prod.dart' as prod;
+import 'package:omi/firebase_options_thoth.dart' as thoth;
 import 'package:omi/flavors.dart';
 import 'package:omi/startup_auth.dart';
 import 'package:omi/startup_failure_app.dart';
@@ -86,6 +87,7 @@ import 'package:omi/providers/device_provider.dart';
 import 'package:omi/providers/folder_provider.dart';
 import 'package:omi/providers/goals_provider.dart';
 import 'package:omi/providers/home_provider.dart';
+import 'package:omi/thoth/room_provider.dart';
 import 'package:omi/providers/integration_provider.dart';
 import 'package:omi/providers/messaging_channels_provider.dart';
 import 'package:omi/providers/local_recordings_provider.dart';
@@ -130,9 +132,14 @@ import 'package:omi/utils/platform/platform_manager.dart';
 import 'package:omi/utils/notification_channel_strings.dart';
 
 /// Firebase parameters for the current flavor, resolved identically in every engine.
-FirebaseOptions _firebaseOptionsForFlavor() => Env.profile == AppEnvironmentProfile.localDev
-    ? local.DefaultFirebaseOptions.currentPlatform
-    : prod.DefaultFirebaseOptions.currentPlatform;
+FirebaseOptions _firebaseOptionsForFlavor() {
+  if (Env.profile == AppEnvironmentProfile.thoth) {
+    return thoth.DefaultFirebaseOptions.currentPlatform;
+  }
+  return Env.profile == AppEnvironmentProfile.localDev
+      ? local.DefaultFirebaseOptions.currentPlatform
+      : prod.DefaultFirebaseOptions.currentPlatform;
+}
 
 /// The single Firebase entry point for every Flutter engine in the app.
 ///
@@ -749,6 +756,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
               (previous?..setDeviceProvider(value)) ?? OnboardingProvider(),
         ),
         ListenableProvider(create: (context) => HomeProvider()),
+        ChangeNotifierProvider(lazy: true, create: (context) => RoomProvider()),
         ChangeNotifierProxyProvider2<AppProvider, ConversationProvider, ConversationDetailProvider>(
           create: (context) => ConversationDetailProvider(),
           update: (BuildContext context, app, conversation, ConversationDetailProvider? previous) =>

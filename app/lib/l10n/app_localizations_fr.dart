@@ -15867,4 +15867,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get quietPayerCheck => 'Vérifier';
+
+  @override
+  String get room => 'Pièce';
 }

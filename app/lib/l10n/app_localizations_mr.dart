@@ -15745,4 +15745,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get quietPayerCheck => 'तपासा';
+
+  @override
+  String get room => 'खोली';
 }

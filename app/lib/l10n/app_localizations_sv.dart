@@ -15745,4 +15745,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get quietPayerCheck => 'Kolla';
+
+  @override
+  String get room => 'Rum';
 }

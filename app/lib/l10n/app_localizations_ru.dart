@@ -15788,4 +15788,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get quietPayerCheck => 'Проверить';
+
+  @override
+  String get room => 'Комната';
 }

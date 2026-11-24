@@ -19238,5 +19238,9 @@
     "quietPayerCheck": "Check",
     "@quietPayerCheck": {
         "description": "Button on the quiet Home row; opens the Omi device page"
+    },
+    "room": "Room",
+    "@room": {
+        "description": "Home tab label for the Room1 device status page"
     }
 }

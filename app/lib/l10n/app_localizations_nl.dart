@@ -15777,4 +15777,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get quietPayerCheck => 'Controleren';
+
+  @override
+  String get room => 'Kamer';
 }

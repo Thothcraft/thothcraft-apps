@@ -15782,4 +15782,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get quietPayerCheck => 'Sprawdź';
+
+  @override
+  String get room => 'Pokój';
 }

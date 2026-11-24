@@ -15795,4 +15795,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get quietPayerCheck => 'Megnézem';
+
+  @override
+  String get room => 'Szoba';
 }

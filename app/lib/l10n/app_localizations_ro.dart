@@ -15802,4 +15802,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get quietPayerCheck => 'Verifică';
+
+  @override
+  String get room => 'Cameră';
 }

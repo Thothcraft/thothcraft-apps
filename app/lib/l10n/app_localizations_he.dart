@@ -15624,4 +15624,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get quietPayerCheck => 'בדיקה';
+
+  @override
+  String get room => 'חדר';
 }

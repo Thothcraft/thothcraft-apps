@@ -35,6 +35,14 @@ enum AppEnvironmentProfile {
     authCallbackScheme: 'omi',
     usesFirebaseAuthEmulator: false,
     allowsProductionData: true,
+  ),
+  thoth(
+    name: 'thoth',
+    defaultApiBaseUrl: 'https://api.thothcraft.com/',
+    firebaseProjectId: 'thothcraft',
+    authCallbackScheme: 'thoth',
+    usesFirebaseAuthEmulator: false,
+    allowsProductionData: true,
   );
 
   const AppEnvironmentProfile({
@@ -63,7 +71,7 @@ enum AppEnvironmentProfile {
       (profile) => profile.name == requested,
       orElse: () => throw StateError(
         'Unknown OMI_APP_PROFILE "$requested". '
-        'Use local_dev, mobile_beta, or production.',
+        'Use local_dev, mobile_beta, production, or thoth.',
       ),
     );
   }

@@ -33,6 +33,8 @@ class HomeTabSwitcher extends StatelessWidget {
           ),
           const SizedBox(width: OmiSpacing.sm),
           _tab(context, selected, HomeProvider.tasksTab, l10n.tasks, 'Tasks', OmiKeys.homeTabTasks),
+          const SizedBox(width: OmiSpacing.sm),
+          _tab(context, selected, HomeProvider.roomTab, l10n.room, 'Room', OmiKeys.homeTabRoom),
           const Spacer(),
           if (trailing != null) trailing!,
         ],
