@@ -112,10 +112,30 @@ systemd, verified live against real hardware:
   Llama-3.2-1B Q4_K_M chat (auto-start ≈ 5 s cold, idle unload).
 - Task folders `/home/gad/ThothTasks/<id>/{inputs,outputs,code,runs}`
   — created, run via local LLM → `outputs/report.md`; `codex` CLI
-  0.171.0 installed (OpenAI login still to be configured).
+  0.171.0 installed and authenticated (`codex exec` verified).
 
-Not yet done: Firebase project + Stripe price IDs + webhook secrets
-(env config), Codex auth, drive mounts/bisync, notes/calendar, the
-phone/desktop/Hub forks, watch/necklace/buds firmware changes, and
-per-room calibration on real captures (accuracy numbers remain
-unevaluated until then).
+**thothcraft-omi fork (branch `thoth`)** — client images:
+
+- **Android APK** — `flutter build apk --flavor dev
+  --dart-define=OMI_APP_PROFILE=thoth` (JDK 21). Room tab wired in
+  home switcher; Room1 local-API client + calibration wizard in
+  `app/lib/thoth/`; `thoth` env profile → Brain.
+- **Windows desktop** — `Omi-for-Windows-Setup-1.0.35.exe` (274 MB,
+  signed, packaged-runtime verification PASS). OCR/audio/automation
+  helper .exes skipped (no .NET SDK — degrades gracefully).
+- **Web Hub** — `bun run build` → 31 routes in `.moonshine/` + `dist/`
+  (static, ready to host).
+- **CV1 firmware** — source delta committed (LSM6DSL accel @ 20 Hz);
+  compiling via `build-cv1.sh` in the Zephyr CI container.
+- **ESP32-C6 / PineTime / earbuds** — prebuilt images already exist in
+  the sibling `thothESP`, `thothWatch`, `thothBuds` repos.
+
+Env config landed: `FIREBASE_PROJECT_ID=thothcraft`, Stripe test-mode
+prices + webhook secret on Railway; Codex OpenAI key on the Pi.
+
+Not yet done: Firebase Auth providers + app registrations (real
+`google-services.json`/SHA-1 then), Google OAuth client, Stripe
+live-vs-test mode check on `STRIPE_SECRET_KEY`, drive mounts/bisync,
+notes/calendar, release-signed APK, iOS/macOS builds (need a Mac),
+CV1 OTA flash to a pendant, and per-room calibration on real captures
+(accuracy numbers remain unevaluated until then).
