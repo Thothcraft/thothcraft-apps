@@ -205,6 +205,7 @@ app/lib/env/prod_env.g.dart
 /omi/firmware/v2.7.0/
 /omi/firmware/v2.9.0/
 /omi/firmware/build/
+/omi/firmware/build-log.txt
 
 # PlatformIO refetches omiGlass firmware lib deps from platformio.ini lib_deps
 /omiGlass/firmware/.pio/
