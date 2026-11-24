@@ -17,16 +17,17 @@ finished.
 3. **Build → Authentication → Get started → Sign-in method**: enable
    **Email/Password** and **Google**.
 4. **Project settings → General → Your apps**:
-   - Web app `thothcraft-web` → copy the `firebaseConfig` object.
-   - Android app, package `com.thothcraft.app` → download
-     `google-services.json`. When asked for a SHA-1, use the debug keystore
-     fingerprint (see [Clients](/doc/thothcraft/clients)) — add the release
-     SHA-1 later.
+   - Web app `thothcraft-web` — **done**, config received and wired into
+     `web/app/.env` + `app/lib/firebase_options_thoth.dart`.
+   - Android app → download `google-services.json`. Package name for the
+     current dev build is `com.friend.ios.dev`; SHA-1 for the local debug
+     keystore is
+     `4F:4B:AB:FA:AE:D7:9B:09:07:34:3F:30:70:F2:DF:63:34:4A:2B:FA`
+     (add the release SHA-1 later).
    - iOS app (later, when built on a Mac) → `GoogleService-Info.plist`.
 
-**Return to me:** the `firebaseConfig` block, `google-services.json`,
-`GoogleService-Info.plist` (when it exists), the Android package name +
-SHA-1 you registered.
+**Return to me:** `google-services.json` and `GoogleService-Info.plist`
+(when it exists). Web config already received.
 
 ## 2. Google Cloud (console.cloud.google.com)
 
@@ -35,16 +36,19 @@ the project owner.
 
 1. **APIs &amp; Services → Library**: enable **Google Drive API** and
    **Google Calendar API**.
-2. **OAuth consent screen**: External → app name `Thothcraft`, your support +
-   developer emails. Add scopes `drive.file`, `drive.readonly`,
-   `calendar.events`, `userinfo.email`, `userinfo.profile`. Add yourself as a
-   **test user**.
-3. **Credentials → Create Credentials → OAuth client ID**:
-   - **Web application** `thothcraft-web` — download the client JSON
-     (client ID + secret; used by Brain for Drive/Calendar token exchange).
+2. **Data Access**: scopes `drive.file`, `calendar.events`, `userinfo.email`,
+   `userinfo.profile`. Skip `drive.readonly` for now (restricted scope →
+   extra verification burden).
+3. **Clients → Create client → Web application** `thothcraft-web`:
+   redirect URI
+   `https://api.thothcraft.com/v1/integrations/google/callback`.
+   **Done** — client JSON stored locally at `secrets/google-oauth-client.json`
+   (not committed; goes to Railway as `GOOGLE_CLIENT_ID` +
+   `GOOGLE_CLIENT_SECRET` when the integration lands). Regenerate the secret
+   after install since it passed through chat.
    - Android/iOS clients later, matching the app builds.
 
-**Return to me:** the Web OAuth client JSON (or client ID + secret).
+**Return to me:** nothing further here.
 
 ## 3. Stripe (dashboard.stripe.com)
 
@@ -52,10 +56,14 @@ Already created in **test mode**: product `Thothcraft Pro`, monthly + annual
 prices, webhook `https://api.thothcraft.com/v1/stripe/webhook` with the nine
 events, signing secret on Railway.
 
-1. Railway → Brain service → Variables → check `STRIPE_SECRET_KEY`:
-   - `sk_test_…` → consistent with the test-mode price IDs. Done.
-   - `sk_live_…` → either recreate product/prices/webhook in **live mode**
-     and update the Railway vars, or swap in the test secret for now.
+1. **MISMATCH FOUND**: Railway `STRIPE_SECRET_KEY` is `sk_live_…` but the
+   product/prices/webhook were created in test mode → checkout fails with
+   "No such price". Pick one:
+   - *Recommended while testing*: swap `STRIPE_SECRET_KEY` to `sk_test_…`
+     (and `STRIPE_PUBLISHABLE_KEY` to `pk_test_…` if set). Toggle the
+     dashboard's test-mode switch to copy the test keys.
+   - *Or* recreate product `Thothcraft Pro` + monthly/annual prices +
+     webhook in **live mode** and update the Railway vars to match.
 2. In the webhook's page → **Send test webhook** →
    `customer.subscription.created` → expect 2xx.
 3. When going live for real: repeat product/prices/webhook in live mode and
@@ -82,9 +90,8 @@ to install it, send it in a private channel, not the repo.
 
 | Item | Where it goes |
 |---|---|
-| `firebaseConfig` (Web) | `web/app` env + Hub deploy |
-| `google-services.json` (Android) | `app/android/app/src/{dev,prod}/` |
+| ~~`firebaseConfig` (Web)~~ received | `web/app/.env` + `app/lib/firebase_options_thoth.dart` (done) |
+| `google-services.json` (Android, pkg `com.friend.ios.dev`, SHA-1 above) | `app/android/app/src/{dev,prod}/` |
 | `GoogleService-Info.plist` (iOS) | `app/ios/` when a Mac build exists |
-| Android SHA-1 + package name | Firebase console; notes for release signing |
-| Google OAuth client JSON | Railway `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` |
-| Stripe key **mode** confirmation | sanity check only |
+| ~~Google OAuth client JSON~~ received | `secrets/` locally → Railway `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` |
+| ~~Stripe key mode~~ confirmed `sk_live` | fix per section 3 |
