@@ -44,10 +44,10 @@ Revision 2 (23 Nov 2026) supersedes D-01/D-02 of revision 1 and adds D-09…D-13
 
 ## Terminology
 
-- **Room1** (a.k.a. Thoth One / thoth1): Pi 5 + BGT60TR13C radar (centre) + 2 × ESP32-C6 (left, right). Replaces the cloud backend.
+- **Room1** (canonical name; the Pi host runs `hostname=room1`, mDNS `room1.local` + `thoth-room1.local`; formerly Thoth One / thoth1 / thoth-chen): Pi 5 + BGT60TR13C radar (centre) + 2 × ESP32-C6 (`room1-esp-l` left, `room1-esp-r` right). Replaces the cloud backend.
 - **Necklace1**: Omi CV1 pendant (audio, IMU, button). **Watch1**: PineTime (InfiniTime fork `thothWatch`). **Earbuds1**: PineBuds Pro (`thothBuds`).
-- **Person1 package**: Necklace1 + Watch1 + Earbuds1 associated to one person.
+- **Person1 package**: Room1 + Necklace1 + Watch1 + Earbuds1 — the complete kit for one person and their room.
 - **Zone**: one of six room regions `{L,M,R} × {near,far}` defined relative to Room1's pose (06 §2).
-- **Relay**: Firestore/Storage mailbox carrying only ciphertext between an authenticated client and its Room1.
+- **Relay**: sealed frames on Brain's node WebSocket carrying only ciphertext between an authenticated client and its Room1.
 - **Session**: a synchronized multi-device recording with one manifest (08 §2).
 - **Task**: an agentic job executed on Room1 in its own folder on the mounted drive (08 §5).

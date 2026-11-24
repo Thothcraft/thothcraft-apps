@@ -282,7 +282,9 @@
        "doc/thothcraft/room-node",
        "doc/thothcraft/clients",
        "doc/thothcraft/privacy-and-billing",
-       "doc/thothcraft/firmware-devices"
+       "doc/thothcraft/firmware-devices",
+       "doc/thothcraft/setup-services",
+       "doc/thothcraft/flash-and-test"
       ]
      }
     ]

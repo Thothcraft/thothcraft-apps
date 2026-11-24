@@ -95,7 +95,7 @@ upload and cloud processing, export/delete, sealed relay frames on
 the node WS, push fan-out. 12 new tests pass; 4 pre-existing
 `test_context_builder` failures unrelated.
 
-**thoth-chen (Room1, 10.0.0.24)** — `thothNode@main` deployed via
+**room1 (10.0.0.24, `room1.local`)** — `thothNode@main` deployed via
 systemd, verified live against real hardware:
 
 - Task-model hub: `presence-snr@1` scoring real radar frames

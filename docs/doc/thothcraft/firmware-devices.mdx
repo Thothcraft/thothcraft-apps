@@ -22,11 +22,28 @@ Outputs land in `omi/firmware/v2.9.0/build/` — `dfu_application.zip` is the
 OTA image. The CI image tag lives in
 `.github/workflows/firmware_release.yml`.
 
-## ESP32-C6 CSI node (`thothESP`)
+## ESP32-C6 CSI boards (`thothESP`)
 
-Unified send/recv/zb firmware that streams Wi-Fi CSI frames to Room1.
-Prebuilt image: `firmware/thoth_csi/build/thoth_csi.bin`. Flash with
-`esptool.py` per that repo's docs.
+Room1 ships with two boards — `room1-esp-l` (left link) and `room1-esp-r`
+(right link) — running the unified send/recv/zb image
+(`firmware/thoth_csi/build*/thoth_csi.bin`). Flash, name and provision:
+
+```bash
+esptool --chip esp32c6 -p <PORT> -b 115200 --no-stub write-flash \
+  --flash-mode dio --flash-size 2MB --flash-freq 80m \
+  0x0 bootloader.bin 0xa000 partition-table.bin 0x20000 thoth_csi.bin
+```
+
+Then over the serial console (921600 baud): `name=room1-esp-l`,
+`role=recv`, `wifi=<ssid>,<pass>` — each persists to NVS and reboots. The
+Room1 daemon also pushes its own Wi-Fi credentials to any attached board
+automatically.
+
+<Warning>
+CH343-based boards may corrupt sustained transfers when flashed **from the
+Pi** (stub upload dies ~2 kB in). If that happens, flash from a PC — the
+board then works fine on the Pi for CSI streaming.
+</Warning>
 
 ## Watch (`thothWatch`)
 

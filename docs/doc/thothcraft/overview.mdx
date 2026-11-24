@@ -14,12 +14,16 @@ is enforced on your own infrastructure.
 | Piece | Repo | Runs on |
 |---|---|---|
 | **Brain** — auth, billing, privacy, relay | `Thothcraft/Brain` | Railway (`api.thothcraft.com`) |
-| **Room1 node** — radar/CSI sensing, local STT/TTS/LLM, task folders | `Thothcraft/thothNode` | Raspberry Pi 5 |
+| **Room1 node** — radar/CSI sensing, local STT/TTS/LLM, task folders. Pi 5 + radar + 2× ESP32-C6 (`room1-esp-l`, `room1-esp-r`), host `room1.local` | `Thothcraft/thothNode` | Raspberry Pi 5 |
 | **Phone app** — Omi app + Room tab | this repo, `app/` (profile `thoth`) | Android / iOS |
 | **Desktop** — Omi desktop repointed to Brain | this repo, `desktop/` | Windows / macOS / Linux |
 | **Web Hub** — Omi web repointed to Brain | this repo, `web/app` | static host |
 | **CV1 necklace** — Omi pendant + IMU activity feed | this repo, `omi/firmware` | nRF5340 |
-| **Watch / buds / ESP32 CSI** | `thothWatch`, `thothBuds`, `thothESP` | PineTime, earbuds, ESP32-C6 |
+| **Watch / buds** | `thothWatch`, `thothBuds` | PineTime, earbuds |
+| **ESP32 CSI boards** (inside Room1) | `thothESP` | ESP32-C6 |
+
+**person1** is the name of the complete kit — room1 + necklace + watch +
+earbuds for one person and their room.
 
 ## Data flow
 

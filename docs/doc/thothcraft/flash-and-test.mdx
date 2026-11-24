@@ -1,0 +1,79 @@
+---
+title: "Flash & first boot"
+description: "Out-of-box bring-up for the person1 kit — room1, ESP32 boards, necklace, watch, earbuds, and the clients"
+---
+
+The person1 kit = **room1** (Pi 5 + radar + 2× ESP32-C6) + **Necklace1** +
+**Watch1** + **Earbuds1**. Flash order matters: ESP32s first, then wearables,
+then clients.
+
+## 1. Room1 (Raspberry Pi 5)
+
+Already provisioned if you have the kit — `ssh gad@room1.local` (or its IP),
+daemon runs as `systemctl status thoth`, API on `:5000`.
+
+Fresh install instead: clone `Thothcraft/thothNode`, create the venv,
+`pip install -e .`, write `~/.thoth/config.json` (`device_name: "room1"`,
+`local_token`, `brain_url`), install `thoth.service`, and pull the models in
+`thoth/ai_services.py`'s expected paths. `~/ThothTasks/` is created on first
+use.
+
+## 2. ESP32-C6 boards — `room1-esp-l`, `room1-esp-r`
+
+Do this on a **PC** (CH343 links can corrupt mid-flash from the Pi).
+
+```bash
+pip install esptool
+esptool --chip esp32c6 -p COMx -b 115200 --no-stub write-flash \
+  --flash-mode dio --flash-size 2MB --flash-freq 80m \
+  0x0 bootloader.bin 0xa000 partition-table.bin 0x20000 thoth_csi.bin
+```
+
+Images: `thothESP/firmware/thoth_csi/build_win/` (latest) or
+`build/`. Then open a serial terminal at 921600 baud and run, one per line:
+
+```
+name=room1-esp-l      (or room1-esp-r on the second board)
+role=recv
+wifi=<your-ssid>,<your-pass>
+```
+
+Each persists and reboots. Plug both boards into Room1's USB — it reads CSI
+over serial and (re)pushes Wi-Fi creds on provision. `room1-esp-l` goes on
+the room's left side, `room1-esp-r` on the right.
+
+## 3. Necklace1 (Omi CV1)
+
+OTA: in the app → device settings → firmware update, with
+`dfu_application.zip` (built via `omi/firmware/scripts/ci/build-cv1.sh`).
+Wired: SWD per `omi/firmware/BUILD_AND_OTA_FLASH.md`.
+
+## 4. Watch1 (PineTime)
+
+Images in `thothWatch/build/output/`. Fastest path is BLE DFU from the
+InfiniTime/companion app using `pinetime-mcuboot-app-image-*.bin` (or the
+packaged DFU zip if present). SWD via the dev-kit back works too.
+
+## 5. Earbuds1 (PineBuds Pro)
+
+`thothBuds/out/open_source/open_source.bin` — flash with the vendor tools
+(BES `bestool`/UART per the OpenPineBuds guide) over the charging-case USB.
+
+## 6. Clients
+
+| Client | Install |
+|---|---|
+| Phone | `app-dev-debug.apk` — `adb install` or copy + open on Android |
+| Desktop | run `Omi-for-Windows-Setup-*.exe` |
+| Hub | serve `web/app/dist/` behind your domain |
+
+## 7. First-boot smoke test
+
+1. Room1 powered, on LAN: `http://room1.local:5000` shows the dashboard;
+   `/api/v1/ai/status` lists stt/tts/llm.
+2. Phone app → Room tab → enter `room1.local` (or IP) + port 5000 → sign in
+   with your Brain account → presence/zone tiles start scoring radar frames.
+3. Room calibration: wizard → EMPTY (leave the room) → walk the 6 zones.
+4. Wearables: pair Necklace1 + Watch1 in the app; IMU activity tile fills in
+   after the activity calibration.
+5. Tasks: create one in the Room tab → run → check `~/ThothTasks/<id>/outputs`.

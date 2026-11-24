@@ -12,6 +12,16 @@ Room1 node's local API (Raspberry Pi 5 + radar/CSI, code in sibling `thoth` repo
 
 Design docs for the whole system live in `design/` (committed, `8eb06f18`).
 
+## Naming
+
+| Name | What it is |
+|---|---|
+| **room1** | Room node: Raspberry Pi 5 (`hostname=room1`, `room1.local` + `thoth-room1.local` on mDNS) + BGT60TR13C radar + 2× ESP32-C6. Formerly "Thoth One" / `thoth-chen`. |
+| **room1-esp-l / room1-esp-r** | The two ESP32-C6 CSI boards (left/right links), named via the firmware `name=` serial command. |
+| **Necklace1 / Watch1 / Earbuds1** | Omi CV1 pendant, PineTime (`thothWatch`), PineBuds Pro (`thothBuds`). |
+| **person1** | The full kit: room1 + Necklace1 + Watch1 + Earbuds1 for one person. |
+| **Brain** | Self-hosted backend on Railway (`api.thothcraft.com`), repo `Thothcraft/Brain`. |
+
 ## Deltas vs upstream
 
 | Area | Change |
@@ -30,10 +40,21 @@ Design docs for the whole system live in `design/` (committed, `8eb06f18`).
 - Google OAuth client (Drive/Calendar scopes) for integrations.
 - Stripe live-mode keys if moving off test mode.
 
+## Device deployment status
+
+- **room1 (10.0.0.24)**: renamed from `thoth-chen` — `device_name=room1`,
+  hostname `room1`, mDNS `room1.local`; daemon live and uplinked to Brain.
+- **room1-esp-l (ttyACM0 on the Pi)**: ESP32-C6 detected but the CH343 USB
+  link corrupts mid-flash on the Pi (stub upload + flash writes die ~2 kB in,
+  board left needing a reflash). Flash on a PC instead — see
+  `docs/doc/thothcraft/firmware-devices.md`. Second ESP32 not yet attached.
+- **CV1 compile**: `docker run` of `scripts/ci/build-cv1.sh` →
+  `omi/firmware/v2.9.0/build/dfu_application.zip` (log: `omi/firmware/build-log.txt`).
+
 ## Deferred builds
 
 - **Android release APK / iOS**: debug APK builds; release needs signing keys +
   SHA-1 for Firebase; iOS needs a Mac.
 - **macOS desktop / Linux desktop**: need respective hosts.
-- **CV1 firmware compile**: Zephyr SDK build machine.
+- **CV1 firmware compile**: running in container `cv1build` (see above).
 - **Hub deploy**: `web/app` static output ready; host behind `hub.thothcraft.com`.

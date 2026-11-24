@@ -1,0 +1,90 @@
+---
+title: "Service setup"
+description: "Firebase, Google Cloud, Stripe and OpenAI — step by step, and what to hand back"
+---
+
+Everything below is done in your own accounts. At the end of each section is
+the list of values/files to paste back so the builds and Brain env can be
+finished.
+
+## 1. Firebase (console.firebase.google.com)
+
+1. Open project **thothcraft** → gear icon → **Usage and billing** → **Modify
+   plan** → choose **Blaze (pay as you go)**. Required before auth providers
+   can be enabled. Set a budget alert when offered.
+2. **Project settings → General**: set Public-facing name `Thothcraft`,
+   Support email = yours.
+3. **Build → Authentication → Get started → Sign-in method**: enable
+   **Email/Password** and **Google**.
+4. **Project settings → General → Your apps**:
+   - Web app `thothcraft-web` → copy the `firebaseConfig` object.
+   - Android app, package `com.thothcraft.app` → download
+     `google-services.json`. When asked for a SHA-1, use the debug keystore
+     fingerprint (see [Clients](/doc/thothcraft/clients)) — add the release
+     SHA-1 later.
+   - iOS app (later, when built on a Mac) → `GoogleService-Info.plist`.
+
+**Return to me:** the `firebaseConfig` block, `google-services.json`,
+`GoogleService-Info.plist` (when it exists), the Android package name +
+SHA-1 you registered.
+
+## 2. Google Cloud (console.cloud.google.com)
+
+Select the project linked to Firebase (number `300675750371`). Sign in as
+the project owner.
+
+1. **APIs &amp; Services → Library**: enable **Google Drive API** and
+   **Google Calendar API**.
+2. **OAuth consent screen**: External → app name `Thothcraft`, your support +
+   developer emails. Add scopes `drive.file`, `drive.readonly`,
+   `calendar.events`, `userinfo.email`, `userinfo.profile`. Add yourself as a
+   **test user**.
+3. **Credentials → Create Credentials → OAuth client ID**:
+   - **Web application** `thothcraft-web` — download the client JSON
+     (client ID + secret; used by Brain for Drive/Calendar token exchange).
+   - Android/iOS clients later, matching the app builds.
+
+**Return to me:** the Web OAuth client JSON (or client ID + secret).
+
+## 3. Stripe (dashboard.stripe.com)
+
+Already created in **test mode**: product `Thothcraft Pro`, monthly + annual
+prices, webhook `https://api.thothcraft.com/v1/stripe/webhook` with the nine
+events, signing secret on Railway.
+
+1. Railway → Brain service → Variables → check `STRIPE_SECRET_KEY`:
+   - `sk_test_…` → consistent with the test-mode price IDs. Done.
+   - `sk_live_…` → either recreate product/prices/webhook in **live mode**
+     and update the Railway vars, or swap in the test secret for now.
+2. In the webhook's page → **Send test webhook** →
+   `customer.subscription.created` → expect 2xx.
+3. When going live for real: repeat product/prices/webhook in live mode and
+   update the three Railway vars.
+
+**Return to me:** which mode `STRIPE_SECRET_KEY` is (`sk_test`/`sk_live`
+prefix only — never the full key), and the masked price IDs if recreated.
+
+## 4. OpenAI (platform.openai.com)
+
+The `room1-codex` API key is already installed on Room1
+(`~/.codex/auth.json`, `codex exec` verified). Rotate it since it was shared
+in chat:
+
+1. API keys → delete `room1-codex` → create a new key with the same name.
+2. On the Pi: `codex login --with-api-key` and paste it, or run
+   `codex login --api-key <key>`; verify with
+   `codex exec "say ok" < /dev/null`.
+
+**Return to me:** nothing — the key goes straight on the Pi. If you want me
+to install it, send it in a private channel, not the repo.
+
+## Checklist of files/values to hand back
+
+| Item | Where it goes |
+|---|---|
+| `firebaseConfig` (Web) | `web/app` env + Hub deploy |
+| `google-services.json` (Android) | `app/android/app/src/{dev,prod}/` |
+| `GoogleService-Info.plist` (iOS) | `app/ios/` when a Mac build exists |
+| Android SHA-1 + package name | Firebase console; notes for release signing |
+| Google OAuth client JSON | Railway `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` |
+| Stripe key **mode** confirmation | sanity check only |
