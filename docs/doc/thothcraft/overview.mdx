@@ -1,0 +1,47 @@
+---
+title: "Thothcraft overview"
+description: "Privacy-first wearable + room-sensing system built on the Omi client family"
+---
+
+Thothcraft is a fork of Omi that swaps the managed cloud for a self-hosted
+backend and adds room-scale presence/activity sensing. It is
+**privacy-first**: raw audio and sensor streams stay on your devices or your
+own server, cloud processing is opt-in per data class, and every plan limit
+is enforced on your own infrastructure.
+
+## Components
+
+| Piece | Repo | Runs on |
+|---|---|---|
+| **Brain** — auth, billing, privacy, relay | `Thothcraft/Brain` | Railway (`api.thothcraft.com`) |
+| **Room1 node** — radar/CSI sensing, local STT/TTS/LLM, task folders | `Thothcraft/thothNode` | Raspberry Pi 5 |
+| **Phone app** — Omi app + Room tab | this repo, `app/` (profile `thoth`) | Android / iOS |
+| **Desktop** — Omi desktop repointed to Brain | this repo, `desktop/` | Windows / macOS / Linux |
+| **Web Hub** — Omi web repointed to Brain | this repo, `web/app` | static host |
+| **CV1 necklace** — Omi pendant + IMU activity feed | this repo, `omi/firmware` | nRF5340 |
+| **Watch / buds / ESP32 CSI** | `thothWatch`, `thothBuds`, `thothESP` | PineTime, earbuds, ESP32-C6 |
+
+## Data flow
+
+```
+CV1 necklace / watch / buds ──BLE──▶ phone app ──▶ Brain (account data only)
+Room1 (radar + CSI + IMU) ──LAN──▶ phone app ──▶ Brain (predictions, not raw)
+Room1 task folders ◀── Google Drive bisync / local LLM / Codex
+```
+
+Raw sensor frames never leave Room1 unless you opt in via a privacy consent
+gate. The Room tab in the phone app talks to Room1's local API over your LAN;
+Brain only sees derived predictions (`zone.presence.v1`, `zone.zone.v1`,
+`activity.har.v1`).
+
+## Where to go next
+
+- [Self-hosted Brain](/doc/thothcraft/self-hosted-brain) — deploy + env config
+- [Room1 node](/doc/thothcraft/room-node) — sensing models + calibration
+- [Clients](/doc/thothcraft/clients) — build/install the app, desktop, hub
+- [Privacy & billing](/doc/thothcraft/privacy-and-billing) — consent gates + plans
+- [Devices & firmware](/doc/thothcraft/firmware-devices) — CV1/watch/buds/ESP32
+
+The full engineering design set (requirements, architecture, sensing models,
+interfaces, roadmap) lives in [`design/`](https://github.com/Thothcraft/thothcraft-omi/tree/thoth/design)
+at the repo root.

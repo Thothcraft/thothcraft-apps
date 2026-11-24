@@ -1,0 +1,43 @@
+---
+title: "Devices & firmware"
+description: "CV1 necklace, watch, earbuds, and ESP32 CSI node images"
+---
+
+## CV1 necklace (this repo)
+
+The pendant fork adds an IMU activity/posture feed to Omi's audio role:
+LSM6DSL accelerometer over I2C, sampled fast enough for HAR features on
+Room1. Details and the diff: `omi/firmware/THOTH_FORK.md`.
+
+Build with the same flow as upstream
+(`omi/firmware/BUILD_AND_OTA_FLASH.md`), or via the CI script:
+
+```bash
+docker run --rm -i -v "$PWD/omi/firmware:/omi/firmware" \
+  ghcr.io/zephyrproject-rtos/ci:<tag> \
+  bash -c "tr -d '\r' < /omi/firmware/scripts/ci/build-cv1.sh | bash"
+```
+
+Outputs land in `omi/firmware/v2.9.0/build/` — `dfu_application.zip` is the
+OTA image. The CI image tag lives in
+`.github/workflows/firmware_release.yml`.
+
+## ESP32-C6 CSI node (`thothESP`)
+
+Unified send/recv/zb firmware that streams Wi-Fi CSI frames to Room1.
+Prebuilt image: `firmware/thoth_csi/build/thoth_csi.bin`. Flash with
+`esptool.py` per that repo's docs.
+
+## Watch (`thothWatch`)
+
+InfiniTime fork exposing a stamped-IMU BLE characteristic — the labeled
+activity data source for HAR calibration. Images in `build/output/`
+(app, mcuboot, recovery).
+
+## Earbuds (`thothBuds`)
+
+OpenPineBuds fork; image at `out/open_source/open_source.bin`.
+
+## Room1 host
+
+Not firmware but part of the device fleet — see [Room1 node](/doc/thothcraft/room-node).

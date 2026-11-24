@@ -1,0 +1,62 @@
+---
+title: "Room1 node"
+description: "Raspberry Pi 5 sensing node — task models, calibration, local AI, task folders"
+---
+
+Room1 is a Raspberry Pi 5 running the `thoth` daemon
+(`Thothcraft/thothNode`). It fuses UWB radar frames, Wi-Fi CSI from an
+ESP32-C6, and IMU data from the watch/necklace into presence, zone, and
+activity predictions — all on-device.
+
+## Task models — two per task, runtime-switchable
+
+Every sensing task has a **lightweight** model and a **heavy** model; switch
+with `PUT /api/v1/task-models/active` (no restart):
+
+| Task | Lightweight (default) | Heavy |
+|---|---|---|
+| Presence | `presence-snr@1` — per-direction SNR over calibrated empty-room background | `presence-occ-hier@2` — radar/CSI fusion (trainable) |
+| Zone | `zone-snr@1` — 6-zone map (L/M/R × NEAR/FAR) with hysteresis | `zone-clf@1` — classifier trained on labeled captures |
+| Activity | `har-gbm@1` — GBM on stamped-IMU windows from watch/necklace | posture vs. upright reference |
+
+Predictions publish as `zone.presence.v1` / `zone.zone.v1` /
+`activity.har.v1` observations — surfaces and the Brain uplink consume them
+like any other observation. Heavy models report `untrained` until
+calibration data exists. The model registry lives in
+`thoth/task_models.py`.
+
+## Calibration wizard
+
+`POST /api/v1/task-models/calibration/start` → `step` → `finish`, mirrored
+by the Room tab in the phone app.
+
+- **Room calibration** — EMPTY (background capture) then a labeled pass
+  through the six zones. Produces the per-sector background SNR, presence
+  thresholds, the near/far radius, and the zone classifier.
+- **Activity calibration** — labeled IMU steps for known activities
+  (`lying`, `sitting`, `standing`, `walking`, `running`, `stairs`).
+  Produces the HAR model and the upright posture reference. This is how you
+  feed known-activity labeled samples into the system.
+
+## Local AI services
+
+STT, TTS, chat, and task execution run on the node (`thoth/ai_services.py`)
+with swappable engines set in the daemon config. Endpoints:
+
+`/ai/status`, `/ai/stt`, `/ai/tts`, `/ai/chat`, `/ai/llm/stop`.
+
+## Task folders
+
+Drive-synced agent workspaces at `~/ThothTasks/<id>/{inputs,outputs,code,runs}`:
+
+```
+POST /tasks            → create
+POST /tasks/{id}/run   → run via the configured agent
+GET  /tasks/{id}/files → list inputs/outputs
+```
+
+## Auth
+
+`POST /api/auth/login` verifies Brain credentials and returns a **local**
+token — the phone app authenticates once to Brain, then talks to Room1 over
+LAN without Brain in the loop.

@@ -1,0 +1,45 @@
+---
+title: "Privacy & billing"
+description: "Consent-gated data classes, the plan catalog, and Stripe billing"
+---
+
+## Privacy-first model
+
+Thothcraft separates data into classes and processes each at the strictest
+level you allow. Defaults keep raw content on-device or on your Brain —
+never on third-party AI APIs.
+
+- **Raw sensor frames** (radar/CSI/IMU/audio) stay on Room1. Brain only
+  receives derived predictions.
+- **Raw content uploads** and **cloud AI processing** are each gated by a
+  consent record (`POST /v1/privacy/consent`). Without consent the routes
+  refuse — server-enforced, not a client toggle.
+- **Export** (`GET /v1/privacy/export`) and **delete**
+  (`DELETE /v1/privacy/delete`) cover every stored data class.
+- **Relay** between devices and Room1 travels over Brain's node WebSocket as
+  sealed frames — Brain routes ciphertext it cannot read.
+
+## Plans
+
+The catalog mirrors Omi's model (see
+`.github/agent-docs/plan-catalog.md` and `Brain/server/plans.py`):
+
+| | Free | Pro |
+|---|---|---|
+| Transcription | monthly seconds cap | unlimited |
+| Chat questions | monthly cap | larger monthly cap |
+| Agentic tasks | — | yes |
+| Remote relay | — | yes |
+
+Exact quotas are defined in `Brain/server/plans.py` — change them there,
+not here.
+
+## Stripe
+
+Billing runs on your own Stripe account: Checkout for upgrades, the
+customer portal for management, and a webhook that reconciles subscription
+state and refunds into `user_account`. Required env vars and the webhook
+event list are in [Self-hosted Brain](/doc/thothcraft/self-hosted-brain).
+
+Keep the secret key, price IDs, and webhook signing secret in one mode —
+all test or all live.

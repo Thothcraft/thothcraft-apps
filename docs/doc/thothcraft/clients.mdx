@@ -1,0 +1,57 @@
+---
+title: "Clients"
+description: "Build and install the Thothcraft phone app, desktop app, and web Hub"
+---
+
+All clients live in this fork and point at your Brain via the `thoth`
+environment profile (`app/lib/env/environment_profile.dart`).
+
+## Phone app (Android)
+
+```bash
+cd app
+flutter build apk --flavor dev --dart-define=OMI_APP_PROFILE=thoth
+# → build/app/outputs/flutter-apk/app-dev-debug.apk
+```
+
+Requires JDK 21 and the Android SDK (see `app/AGENTS.md`). The dev flavor
+ships a placeholder `google-services.json`; replace it with your own once
+you register the app in Firebase (Project settings → Your apps → Android,
+then paste the SHA-1 from your signing keystore).
+
+The third home tab is **Room**: room presence/zone status, predictions,
+and the calibration wizard — all over LAN to Room1. Sign-in to Brain is
+required for account features once Firebase Auth providers are enabled.
+
+Release builds need a signing keystore — keep it out of the repo.
+
+## Desktop (Windows)
+
+```bash
+cd desktop/windows
+pnpm install
+npm run build
+npm run build:win   # → dist/Omi-for-Windows-Setup-*.exe
+```
+
+`.env` sets `API_BASE_URL` / `OPENAI_BASE_URL` to your Brain. Optional
+helper executables (OCR, audio, automation) need a .NET SDK; the app
+degrades gracefully without them. macOS and Linux builds follow the same
+flow on their hosts (`desktop/macos` needs a Mac).
+
+## Web Hub
+
+```bash
+cd web/app
+bun install
+bun run build       # → .moonshine/ + dist/ (static)
+```
+
+Serve `dist/` behind your hub domain. Firebase-messaging service worker is
+included; push works once the web app is registered in Firebase.
+
+<Note>
+Windows `bun run build` currently needs a one-line patch to the
+moonshine compiler in `node_modules` (leading `/` before drive letters) —
+documented in `THOTH.md` until fixed upstream.
+</Note>

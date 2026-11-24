@@ -1,0 +1,70 @@
+---
+title: "Self-hosted Brain"
+description: "Deploy and configure the Thothcraft backend (auth, billing, privacy, relay)"
+---
+
+Brain is a FastAPI + Postgres service that replaces omi-cloud. It handles
+Firebase-authenticated accounts, the plan catalog, Stripe billing, privacy
+consent gates, per-device usage metering, the sealed end-to-end relay between
+devices and Room1 nodes, and push fan-out.
+
+## Deploy
+
+Brain deploys on Railway (see `Brain/railway.toml`). Postgres is a Railway
+plugin; `init_db` migrates the schema at boot.
+
+## Required environment variables
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | Postgres DSN (Railway plugin injects it) |
+| `JWT_SECRET` | session-token signing |
+| `FIREBASE_PROJECT_ID` | Firebase project (`thothcraft`) for ID-token verification |
+| `STRIPE_SECRET_KEY` | Stripe secret — **must match the mode of your price IDs** |
+| `STRIPE_PRICE_ID_PRO_MONTHLY` / `STRIPE_PRICE_ID_PRO_ANNUAL` | Pro recurring prices |
+| `STRIPE_WEBHOOK_SECRET` | signing secret for `/v1/stripe/webhook` |
+
+<Warning>
+If `STRIPE_SECRET_KEY` is a live key (`sk_live_…`) but your price IDs were
+created in test mode (or vice versa), checkout and webhooks fail with
+`No such price`. Keep everything in one mode.
+</Warning>
+
+## Firebase setup
+
+1. Firebase console → project `thothcraft` → upgrade **Spark → Blaze**.
+2. Authentication → Sign-in method → enable **Email/Password** and **Google**.
+3. Register a Web app to get `firebaseConfig` for the Hub; Android/iOS apps
+   need the client's package name + SHA-1 and produce `google-services.json`.
+
+Until providers are enabled, clients can't complete account sign-in, but
+Room1's local API (LAN token) works without Brain auth.
+
+## Stripe webhook
+
+Endpoint URL: `https://api.thothcraft.com/v1/stripe/webhook`
+
+Events: `customer.subscription.created`, `customer.subscription.updated`,
+`customer.subscription.deleted`, `invoice.payment_succeeded`,
+`invoice.payment_failed`, `checkout.session.completed`,
+`checkout.session.async_payment_succeeded`, `charge.refunded`,
+`refund.created`.
+
+## Key endpoints
+
+| Route | What it does |
+|---|---|
+| `POST /v1/auth/firebase` | exchange a Firebase ID token for a Brain session |
+| `GET /v1/payments/available-plans` | plan catalog (Free/Pro limits) |
+| `POST /v1/payments/checkout` | Stripe Checkout for Pro |
+| `GET /v1/users/me/usage` | transcription seconds + chat quota |
+| `POST /v1/privacy/consent` | per-data-class opt-in for cloud processing |
+| `GET /v1/privacy/export` / `DELETE /v1/privacy/delete` | GDPR-style export/erasure |
+| `WS /v1/nodes/{id}/ws` | node channel incl. sealed `relay` frames + `notify` |
+
+## Verify
+
+```bash
+curl -s https://api.thothcraft.com/health            # → 200
+curl -s https://api.thothcraft.com/v1/payments/available-plans  # → 401 (auth required)
+```
