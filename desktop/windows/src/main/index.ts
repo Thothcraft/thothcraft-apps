@@ -41,6 +41,7 @@ import { registerLocalGraphHandlers } from './ipc/localGraph'
 import { registerUsageHandlers } from './ipc/usage'
 import { registerMemoryCleanupHandlers } from './ipc/memoryCleanup'
 import { startForegroundMonitor } from './usage/foregroundMonitor'
+import { startActivityReporter } from './usage/activityReporter'
 import {
   registerBarIpc,
   destroyBar,
@@ -1174,6 +1175,8 @@ app.whenReady().then(async () => {
         },
         // Foreground app-usage tracking. No-ops when disabled in Settings or off-Windows.
         { name: 'foregroundMonitor', run: () => startForegroundMonitor() },
+        // Timeline uplink: fg-app switches + clipboard changes → Brain /v1/activity.
+        { name: 'activityReporter', run: () => startActivityReporter() },
         // Track the last non-Omi foreground window so the automation planner snapshots
         // the app the user was actually using (Omi is foreground once they click chat).
         {

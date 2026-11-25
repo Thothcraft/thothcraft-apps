@@ -10,13 +10,16 @@ import 'package:provider/provider.dart';
 
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/pages/capture/connect.dart';
-import 'package:omi/pages/home/device.dart';
 import 'package:omi/providers/device_provider.dart';
 import 'package:omi/thoth/fleet.dart';
 import 'package:omi/thoth/pages/activity_timeline_page.dart';
-import 'package:omi/thoth/pages/calibration_page.dart';
+import 'package:omi/thoth/pages/earbuds_page.dart';
+import 'package:omi/thoth/pages/necklace_page.dart';
+import 'package:omi/thoth/pages/room1_device_page.dart';
 import 'package:omi/thoth/pages/room_layout_page.dart';
 import 'package:omi/thoth/pages/room_page.dart';
+import 'package:omi/thoth/pages/tasks_page.dart';
+import 'package:omi/thoth/pages/watch_page.dart';
 import 'package:omi/thoth/pages/wearables_page.dart';
 import 'package:omi/thoth/room_provider.dart';
 import 'package:omi/ui/ui.dart';
@@ -161,13 +164,14 @@ class _FleetSheet extends StatelessWidget {
         if (SharedPreferencesUtil().btDevice.id.isEmpty) {
           routeToPage(context, const ConnectDevicePage());
         } else {
-          routeToPage(context, const ConnectedDevice());
+          routeToPage(context, const NecklacePage());
         }
       case FleetRole.room1:
-        routeToPage(context, const _RoomScreen());
+        routeToPage(context, const Room1DevicePage());
       case FleetRole.watch:
+        routeToPage(context, m.isConnected ? const WatchPage() : const _RoomScreen());
       case FleetRole.earbuds:
-        routeToPage(context, m.isConnected ? const CalibrationPage() : const _RoomScreen());
+        routeToPage(context, m.isConnected ? const EarbudsPage() : const _RoomScreen());
     }
   }
 
@@ -229,6 +233,7 @@ class _FleetSheet extends StatelessWidget {
           ('fleet_room_layout', Icons.grid_view, 'Room layout & indoor detection', const RoomLayoutPage()),
           ('fleet_timeline', Icons.timeline, 'Activity timeline', const ActivityTimelinePage()),
           ('fleet_wearables', Icons.sensors, 'Wearable sensors', const WearablesPage()),
+          ('fleet_tasks', Icons.task_alt, 'Tasks (codex on Room1)', const TasksPage()),
         ])
           ListTile(
             key: Key(key),

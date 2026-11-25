@@ -57,6 +57,8 @@ class RoomClient {
           resp = await _http.post(uri, headers: _headers, body: jsonEncode(body ?? {})).timeout(_timeout);
         case 'PUT':
           resp = await _http.put(uri, headers: _headers, body: jsonEncode(body ?? {})).timeout(_timeout);
+        case 'DELETE':
+          resp = await _http.delete(uri, headers: _headers).timeout(_timeout);
         default:
           throw ArgumentError('unsupported method $method');
       }
@@ -115,6 +117,18 @@ class RoomClient {
   /// {task: {active, models:[{id,...}]}, ..., latest: {...}}
   Future<Map<String, dynamic>> taskModels() => _request('GET', '/api/v1/task-models');
 
+  /// Live per-direction signal + 6-zone occupancy snapshot.
+  Future<Map<String, dynamic>> sensing() => _request('GET', '/api/v1/task-models/sensing');
+
+  /// Per-sector/per-zone occupied thresholds + near/far boundary.
+  Future<Map<String, dynamic>> setThresholds(
+          {Map<String, double>? sectors, Map<String, double?>? zones, double? rThM}) =>
+      _request('PUT', '/api/v1/task-models/thresholds', body: {
+        if (sectors != null) 'sectors': sectors,
+        if (zones != null) 'zones': zones,
+        if (rThM != null) 'r_th_m': rThM,
+      });
+
   Future<Map<String, dynamic>> setActiveModel(String task, String model) =>
       _request('PUT', '/api/v1/task-models/active', body: {'task': task, 'model': model});
 
@@ -139,6 +153,35 @@ class RoomClient {
   Future<Map<String, dynamic>> stt(String wavB64, {String? language}) =>
       _request('POST', '/api/v1/ai/stt', body: {'audio_b64': wavB64, if (language != null) 'language': language});
 
+  // --- assistant (local LLM + JSON memory + timeline context) --------------
+
+  /// Chat with the node's memory-backed assistant.
+  Future<Map<String, dynamic>> assistantChat(String text, {int? maxTokens, bool? reflect}) =>
+      _request('POST', '/api/v1/ai/assistant/chat',
+          body: {'text': text, if (maxTokens != null) 'max_tokens': maxTokens, if (reflect != null) 'reflect': reflect});
+
+  /// JSON memory doc (facts/people/preferences/summary/history/settings).
+  Future<Map<String, dynamic>> assistantMemory() => _request('GET', '/api/v1/ai/assistant');
+
+  /// Merge facts/people/preferences, replace summary, merge settings.
+  Future<Map<String, dynamic>> putAssistantMemory(Map<String, dynamic> patch) =>
+      _request('PUT', '/api/v1/ai/assistant', body: patch);
+
+  Future<Map<String, dynamic>> clearAssistantMemory() => _request('DELETE', '/api/v1/ai/assistant/memory');
+
+  // --- voice session (earbuds double-tap → local LLM) -----------------------
+
+  Future<Map<String, dynamic>> voiceStatus() => _request('GET', '/api/v1/voice');
+  Future<Map<String, dynamic>> voiceOpen({String deviceId = ''}) =>
+      _request('POST', '/api/v1/voice/open', body: {'device_id': deviceId});
+  Future<Map<String, dynamic>> voiceClose() => _request('POST', '/api/v1/voice/close');
+
+  /// One voice turn: wav → transcript → reply → TTS audio.
+  Future<Map<String, dynamic>> voiceTurn(String wavB64,
+          {String? language, bool speak = true, String deviceId = ''}) =>
+      _request('POST', '/api/v1/voice/turn',
+          body: {'audio_b64': wavB64, 'speak': speak, 'device_id': deviceId, if (language != null) 'language': language});
+
   // --- tasks (drive-synced folders, Codex/local execution) ----------------
 
   Future<List<dynamic>> listTasks() async {
@@ -160,5 +203,73 @@ class RoomClient {
     return (resp['files'] as List?) ?? const [];
   }
 
+  /// Shell-like turn inside the task folder (codex or local LLM).
+  Future<Map<String, dynamic>> taskChat(String id, String text, {String route = 'auto'}) =>
+      _request('POST', '/api/v1/tasks/$id/chat', body: {'text': text, 'route': route});
+
+  Future<List<dynamic>> taskChatLog(String id) async {
+    final resp = await _request('GET', '/api/v1/tasks/$id/chat');
+    return (resp['entries'] as List?) ?? const [];
+  }
+
+  /// Upload a file into the task's inputs/ (name + raw bytes).
+  Future<Map<String, dynamic>> taskUploadInput(String id, String name, List<int> bytes) =>
+      _request('POST', '/api/v1/tasks/$id/inputs', body: {'name': name, 'data_b64': base64Encode(bytes)});
+
+  /// Fetch a task file's contents (base64 in `data_b64`).
+  Future<Map<String, dynamic>> taskFile(String id, String path) =>
+      _request('GET', '/api/v1/tasks/$id/file', query: {'path': path});
+
+  // --- live node events (SSE /api/v1/stream) -------------------------------
+
+  /// Subscribe to the node's event stream. `kinds` is an optional comma
+  /// filter (e.g. `voice_session,voice_turn`); yields each event as
+  /// `{kind, data}` — the `data:` payload decoded when it is JSON.
+  ///
+  /// The caller owns cancellation (`subscription.cancel()`); the stream
+  /// reconnects are the caller's choice — this is a single attempt.
+  Stream<RoomEvent> events({String kinds = ''}) async* {
+    final req = http.Request('GET', _uri('/api/v1/stream', {
+      if (kinds.isNotEmpty) 'kind': kinds,
+      if (token != null && token!.isNotEmpty) 'token': token!,
+    }));
+    req.headers.addAll({if (token != null && token!.isNotEmpty) 'Authorization': 'Bearer $token'});
+    final resp = await _http.send(req);
+    if (resp.statusCode != 200) {
+      throw RoomApiException(resp.statusCode, 'event stream refused');
+    }
+    String? eventName;
+    final dataBuf = StringBuffer();
+    await for (final chunk in resp.stream.transform(utf8.decoder)) {
+      for (final line in chunk.split('\n')) {
+        final l = line.trimRight();
+        if (l.startsWith('event:')) {
+          eventName = l.substring(6).trim();
+        } else if (l.startsWith('data:')) {
+          dataBuf.write(l.substring(5).trim());
+        } else if (l.isEmpty && eventName != null) {
+          Map<String, dynamic> data = const {};
+          try {
+            final d = jsonDecode(dataBuf.toString());
+            if (d is Map) data = Map<String, dynamic>.from(d);
+          } catch (_) {}
+          yield RoomEvent(eventName, data);
+          eventName = null;
+          dataBuf.clear();
+        }
+      }
+    }
+  }
+
   void dispose() => _http.close();
+}
+
+class RoomEvent {
+  const RoomEvent(this.kind, this.data);
+
+  final String kind;
+  final Map<String, dynamic> data;
+
+  @override
+  String toString() => 'RoomEvent($kind, $data)';
 }
