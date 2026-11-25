@@ -189,6 +189,15 @@ class RoomClient {
     return (resp['tasks'] as List?) ?? const [];
   }
 
+  /// Full task list payload including the filesystem `root` the folders
+  /// live under (mounted drive / sync target on the node).
+  Future<Map<String, dynamic>> tasksInfo() => _request('GET', '/api/v1/tasks');
+
+  /// Relocate the task root (e.g. onto a mounted drive). The node creates
+  /// + write-probes the directory before persisting it.
+  Future<Map<String, dynamic>> setTasksRoot(String path) =>
+      _request('PUT', '/api/v1/tasks/root', body: {'root': path});
+
   Future<Map<String, dynamic>> getTask(String id) => _request('GET', '/api/v1/tasks/$id');
 
   Future<Map<String, dynamic>> createTask(String title, String goal, {String route = 'auto'}) =>

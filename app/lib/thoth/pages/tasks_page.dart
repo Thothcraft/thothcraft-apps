@@ -24,6 +24,7 @@ class TasksPage extends StatefulWidget {
 
 class _TasksPageState extends State<TasksPage> {
   List<dynamic> _tasks = const [];
+  String _root = '';
   bool _loading = true;
   String? _error;
 
@@ -40,10 +41,11 @@ class _TasksPageState extends State<TasksPage> {
       return;
     }
     try {
-      final tasks = await room.client.listTasks();
+      final info = await room.client.tasksInfo();
       if (mounted) {
         setState(() {
-          _tasks = tasks;
+          _tasks = (info['tasks'] as List?) ?? const [];
+          _root = '${info['root'] ?? ''}';
           _loading = false;
         });
       }
@@ -54,6 +56,38 @@ class _TasksPageState extends State<TasksPage> {
           _loading = false;
         });
       }
+    }
+  }
+
+  Future<void> _setRoot() async {
+    final ctl = TextEditingController(text: _root);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Task folder location'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text('Tasks live under this folder on Room1. Point it at a mounted '
+              'drive (e.g. /media/gad/mydrive/ThothTasks) to keep projects on '
+              'removable storage — codex runs inside it.',
+              style: OmiType.caption.copyWith(color: OmiColors.textSecondary)),
+          const SizedBox(height: 12),
+          TextField(controller: ctl, decoration: const InputDecoration(labelText: 'absolute path')),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Set')),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    try {
+      final out = await context.read<RoomProvider>().client.setTasksRoot(ctl.text.trim());
+      if (mounted) {
+        setState(() => _root = '${out['root'] ?? _root}');
+      }
+      await _refresh();
+    } catch (e) {
+      if (mounted) setState(() => _error = '$e');
     }
   }
 
@@ -119,39 +153,56 @@ class _TasksPageState extends State<TasksPage> {
           ? const Center(child: Text('Set up Room1 first'))
           : _loading
               ? const Center(child: CircularProgressIndicator())
-              : _tasks.isEmpty
-                  ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(OmiSpacing.lg),
-                        child: Text(
-                          'No tasks yet. A task is a folder on Room1 — codex '
-                          'builds and runs projects in it, with files you add '
-                          'from here or it fetches itself.',
-                          textAlign: TextAlign.center,
-                          style: OmiType.body.copyWith(color: OmiColors.textSecondary),
-                        ),
-                      ),
-                    )
-                  : RefreshIndicator(
-                      onRefresh: _refresh,
-                      child: ListView.builder(
-                        padding: const EdgeInsets.all(OmiSpacing.md),
-                        itemCount: _tasks.length,
-                        itemBuilder: (ctx, i) {
-                          final t = _tasks[i] is Map ? Map<String, dynamic>.from(_tasks[i]) : <String, dynamic>{};
-                          return Card(
-                            child: ListTile(
-                              leading: Icon(_statusIcon('${t['status']}')),
-                              title: Text('${t['title'] ?? t['id'] ?? 'task'}'),
-                              subtitle: Text('${t['status'] ?? ''}  ·  ${t['route'] ?? 'auto'}',
-                                  style: OmiType.caption),
-                              trailing: const Icon(Icons.chevron_right),
-                              onTap: () => routeToPage(context, TaskDetailPage(taskId: '${t['id']}')),
-                            ),
-                          );
-                        },
-                      ),
+              : Column(children: [
+                  if (_root.isNotEmpty)
+                    ListTile(
+                      dense: true,
+                      leading: const Icon(Icons.folder_open, size: 20),
+                      title: Text(_root, style: OmiType.caption, overflow: TextOverflow.ellipsis),
+                      subtitle: Text('task folder on Room1',
+                          style: OmiType.caption.copyWith(color: OmiColors.textSecondary)),
+                      trailing: TextButton(onPressed: _setRoot, child: const Text('Change')),
+                      onTap: _setRoot,
                     ),
+                  Expanded(
+                    child: _tasks.isEmpty
+                        ? Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(OmiSpacing.lg),
+                              child: Text(
+                                'No tasks yet. A task is a folder on Room1 — codex '
+                                'builds and runs projects in it, with files you add '
+                                'from here or it fetches itself.',
+                                textAlign: TextAlign.center,
+                                style: OmiType.body.copyWith(color: OmiColors.textSecondary),
+                              ),
+                            ),
+                          )
+                        : RefreshIndicator(
+                            onRefresh: _refresh,
+                            child: ListView.builder(
+                              padding: const EdgeInsets.all(OmiSpacing.md),
+                              itemCount: _tasks.length,
+                              itemBuilder: (ctx, i) {
+                                final t = _tasks[i] is Map
+                                    ? Map<String, dynamic>.from(_tasks[i])
+                                    : <String, dynamic>{};
+                                return Card(
+                                  child: ListTile(
+                                    leading: Icon(_statusIcon('${t['status']}')),
+                                    title: Text('${t['title'] ?? t['id'] ?? 'task'}'),
+                                    subtitle: Text('${t['status'] ?? ''}  ·  ${t['route'] ?? 'auto'}',
+                                        style: OmiType.caption),
+                                    trailing: const Icon(Icons.chevron_right),
+                                    onTap: () =>
+                                        routeToPage(context, TaskDetailPage(taskId: '${t['id']}')),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                  ),
+                ]),
       bottomSheet: _error == null
           ? null
           : Padding(
