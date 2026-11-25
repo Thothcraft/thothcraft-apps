@@ -19,11 +19,11 @@ finished.
 4. **Project settings → General → Your apps**:
    - Web app `thothcraft-web` — **done**, config received and wired into
      `web/app/.env` + `app/lib/firebase_options_thoth.dart`.
-   - Android app → download `google-services.json`. Package name for the
-     current dev build is `com.friend.ios.dev`; SHA-1 for the local debug
-     keystore is
-     `4F:4B:AB:FA:AE:D7:9B:09:07:34:3F:30:70:F2:DF:63:34:4A:2B:FA`
-     (add the release SHA-1 later).
+   - Android app — **done**: registered as `com.thothcraft.android.dev`
+     (app `1:300675750371:android:a9ff9fd578230318fa68d6`), debug SHA-1
+     `4F:4B:AB:FA:AE:D7:9B:09:07:34:3F:30:70:F2:DF:63:34:4A:2B:FA` added via
+     `firebase apps:android:sha:create`, `google-services.json` refreshed
+     into `app/android/app/src/dev/`. Add the release SHA-1 later.
    - iOS app (later, when built on a Mac) → `GoogleService-Info.plist`.
 
 **Return to me:** `google-services.json` and `GoogleService-Info.plist`
@@ -56,16 +56,19 @@ Already created in **test mode**: product `Thothcraft Pro`, monthly + annual
 prices, webhook `https://api.thothcraft.com/v1/stripe/webhook` with the nine
 events, signing secret on Railway.
 
-1. **MISMATCH FOUND**: Railway `STRIPE_SECRET_KEY` is `sk_live_…` but the
-   product/prices/webhook were created in test mode → checkout fails with
-   "No such price". Pick one:
-   - *Recommended while testing*: swap `STRIPE_SECRET_KEY` to `sk_test_…`
-     (and `STRIPE_PUBLISHABLE_KEY` to `pk_test_…` if set). Toggle the
-     dashboard's test-mode switch to copy the test keys.
-   - *Or* recreate product `Thothcraft Pro` + monthly/annual prices +
-     webhook in **live mode** and update the Railway vars to match.
-2. In the webhook's page → **Send test webhook** →
-   `customer.subscription.created` → expect 2xx.
+1. **FIXED (test mode)**: the test account (`51UIIqv…`) holds product
+   `prod_VgDfkpuylsFkSz` + monthly `price_1UerE48razauBg8c0FgwvlGz` ($19)
+   + annual `price_1UerED8razauBg8cHebCBBzG` ($120) + webhook
+   `we_1UerFz8razauBg8cKzJpnn2Y` with all nine handled events. Railway now
+   has `STRIPE_SECRET_KEY=sk_test_…` (signature-verified probe returns 200).
+   `STRIPE_PUBLISHABLE_KEY` is still `pk_live_…` (other account) — swap to
+   `pk_test_51UIIqv…` if any client-side Stripe.js flow is used; hosted
+   checkout works without it.
+2. Signed probe `customer.subscription.created` → 200 on
+   `api.thothcraft.com/v1/stripe/webhook`. Live vars
+   (`STRIPE_PRICE_ID_HOME_*`/`RESEARCH_*`/`HARDWARE_*`/`SHIPPING_*`) still
+   point at the live account (`51TTt3…`) — deprecated plans, fix when going
+   live.
 3. When going live for real: repeat product/prices/webhook in live mode and
    update the three Railway vars.
 
@@ -91,7 +94,7 @@ to install it, send it in a private channel, not the repo.
 | Item | Where it goes |
 |---|---|
 | ~~`firebaseConfig` (Web)~~ received | `web/app/.env` + `app/lib/firebase_options_thoth.dart` (done) |
-| `google-services.json` (Android, pkg `com.friend.ios.dev`, SHA-1 above) | `app/android/app/src/{dev,prod}/` |
+| ~~`google-services.json` (Android, `com.thothcraft.android.dev`)~~ received + refreshed | `app/android/app/src/dev/` (done) |
 | `GoogleService-Info.plist` (iOS) | `app/ios/` when a Mac build exists |
 | ~~Google OAuth client JSON~~ received | `secrets/` locally → Railway `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` |
-| ~~Stripe key mode~~ confirmed `sk_live` | fix per section 3 |
+| ~~Stripe key mode~~ fixed — `sk_test` live on Railway | `pk_test_51UIIqv…` still needed for client-side Stripe.js |
