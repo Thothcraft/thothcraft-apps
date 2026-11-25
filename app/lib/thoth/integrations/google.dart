@@ -9,7 +9,6 @@ library;
 
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 
@@ -154,7 +153,7 @@ class GoogleIntegration {
           Uri.parse('${Env.apiBaseUrl}v1/activity'),
           headers: {
             'Content-Type': 'application/json',
-            ...await getAuthHeader(),
+            'Authorization': await getAuthHeader(),
           },
           body: jsonEncode({'events': events})).timeout(const Duration(seconds: 15));
       if (resp.statusCode == 200) {
