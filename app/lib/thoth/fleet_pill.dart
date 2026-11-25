@@ -20,6 +20,7 @@ import 'package:omi/thoth/pages/room_layout_page.dart';
 import 'package:omi/thoth/pages/room_page.dart';
 import 'package:omi/thoth/pages/tasks_page.dart';
 import 'package:omi/thoth/pages/watch_page.dart';
+import 'package:omi/thoth/pages/wearable_setup_page.dart';
 import 'package:omi/thoth/pages/wearables_page.dart';
 import 'package:omi/thoth/room_provider.dart';
 import 'package:omi/ui/ui.dart';
@@ -181,9 +182,11 @@ class _FleetSheet extends StatelessWidget {
         // configured → the device screen.
         routeToPage(context, room.isConfigured ? const Room1DevicePage() : const _RoomScreen());
       case FleetRole.watch:
-        routeToPage(context, m.isConnected ? const WatchPage() : const _RoomScreen());
+        routeToPage(context,
+            m.isConnected ? const WatchPage() : const WearableSetupPage(kind: 'watch', label: 'Watch'));
       case FleetRole.earbuds:
-        routeToPage(context, m.isConnected ? const EarbudsPage() : const _RoomScreen());
+        routeToPage(context,
+            m.isConnected ? const EarbudsPage() : const WearableSetupPage(kind: 'earbuds', label: 'Earbuds'));
     }
   }
 

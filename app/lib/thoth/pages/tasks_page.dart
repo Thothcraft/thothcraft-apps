@@ -11,6 +11,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:omi/thoth/pages/fs_browser.dart';
 import 'package:omi/thoth/room_provider.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/other/temp.dart';
@@ -60,18 +61,34 @@ class _TasksPageState extends State<TasksPage> {
   }
 
   Future<void> _setRoot() async {
+    final room = context.read<RoomProvider>();
+    // Browse the node's filesystem (incl. mounted Drive) — or type a path.
     final ctl = TextEditingController(text: _root);
+    String? picked;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Task folder location'),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('Tasks live under this folder on Room1. Point it at a mounted '
-              'drive (e.g. /media/gad/mydrive/ThothTasks) to keep projects on '
-              'removable storage — codex runs inside it.',
+          Text('Tasks live under this folder on Room1 — codex runs inside '
+              'each task folder. Point it at a mounted drive or the Google '
+              'Drive mount to keep projects on synced storage.',
               style: OmiType.caption.copyWith(color: OmiColors.textSecondary)),
           const SizedBox(height: 12),
           TextField(controller: ctl, decoration: const InputDecoration(labelText: 'absolute path')),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              icon: const Icon(Icons.folder_open, size: 18),
+              label: const Text('Browse room storage…'),
+              onPressed: () async {
+                picked = await FsBrowserDialog.show(ctx, room.client,
+                    startPath: ctl.text.trim().isEmpty ? null : ctl.text.trim());
+                if (picked != null) ctl.text = picked!;
+              },
+            ),
+          ),
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
@@ -81,7 +98,7 @@ class _TasksPageState extends State<TasksPage> {
     );
     if (ok != true || !mounted) return;
     try {
-      final out = await context.read<RoomProvider>().client.setTasksRoot(ctl.text.trim());
+      final out = await room.client.setTasksRoot(ctl.text.trim());
       if (mounted) {
         setState(() => _root = '${out['root'] ?? _root}');
       }

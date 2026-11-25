@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:omi/thoth/pages/calibration_page.dart';
+import 'package:omi/thoth/pages/integrations_card.dart';
 import 'package:omi/thoth/pages/room_layout_page.dart';
 import 'package:omi/thoth/pages/tasks_page.dart';
 import 'package:omi/thoth/room_provider.dart';
@@ -83,6 +84,8 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
           _thresholdCard(zones),
           const SizedBox(height: OmiSpacing.md),
           _modelsCard(room),
+          const SizedBox(height: OmiSpacing.md),
+          const IntegrationsCard(),
           const SizedBox(height: OmiSpacing.md),
           _linksCard(),
           if (_error != null) ...[

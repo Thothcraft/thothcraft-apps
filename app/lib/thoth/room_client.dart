@@ -253,6 +253,30 @@ class RoomClient {
   Future<Map<String, dynamic>> taskFile(String id, String path) =>
       _request('GET', '/api/v1/tasks/$id/file', query: {'path': path});
 
+  // --- integrations (Google Drive mount + filesystem browse) ----------------
+
+  Future<Map<String, dynamic>> driveStatus() => _request('GET', '/api/v1/integrations/drive');
+
+  /// Paste-token flow: `rclone authorize "drive"` output JSON → the node
+  /// writes the remote + mounts it.
+  Future<Map<String, dynamic>> driveAuthorize(String tokenJson) =>
+      _request('POST', '/api/v1/integrations/drive/token', body: {'token': tokenJson});
+
+  Future<Map<String, dynamic>> driveMount() => _request('POST', '/api/v1/integrations/drive/mount');
+
+  Future<Map<String, dynamic>> driveUnmount() => _request('POST', '/api/v1/integrations/drive/unmount');
+
+  /// Scoped filesystem browse (home + /media + /mnt + mounts).
+  Future<Map<String, dynamic>> fsList(String path) => _request('GET', '/api/v1/fs', query: {'path': path});
+
+  // --- wearable enrollment (watch/earbuds via room1's BLE central) ---------
+
+  /// Enroll a wearable the node's radio sees — address from `seen_now` in
+  /// [bleDevices]; `kind` is `watch` or `earbuds`.
+  Future<Map<String, dynamic>> bleEnroll(String address, {String? kind, String? name, String? person}) =>
+      _request('POST', '/api/v1/ble/enroll',
+          body: {'address': address, if (kind != null) 'kind': kind, if (name != null) 'name': name, if (person != null) 'person': person});
+
   // --- live node events (SSE /api/v1/stream) -------------------------------
 
   /// Subscribe to the node's event stream. `kinds` is an optional comma

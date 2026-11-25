@@ -1,0 +1,5 @@
+{
+  "changes": [
+    "New Devices page: link to your Room1 node with your account (no password), see wearables it detects nearby, and connect or disconnect them through Room1 — the phone stays the default connection path."
+  ]
+}
