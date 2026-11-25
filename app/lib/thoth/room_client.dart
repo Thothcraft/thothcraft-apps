@@ -80,6 +80,30 @@ class RoomClient {
   }
 
   /// Portal sign-in: Brain username/password → node local token (ownership-gated).
+  /// Link with the Brain session token — no node password needed. The node
+  /// verifies the account owns this device via Brain `/v1/devices` and
+  /// returns its local token. Used by the BLE auto-onboarding flow.
+  Future<String> link(String brainToken) async {
+    final resp = await _request('POST', '/api/v1/link', body: {'token': brainToken});
+    final tok = resp['token'];
+    if (tok is! String || tok.isEmpty) {
+      throw RoomApiException(500, 'link response missing token');
+    }
+    return tok;
+  }
+
+  /// Anonymous liveness probe for the onboarding flow — no token required.
+  Future<bool> probe() async {
+    try {
+      final resp = await _http
+          .get(_uri('/api/v1/health'), headers: _headers)
+          .timeout(const Duration(seconds: 4));
+      return resp.statusCode == 200 || resp.statusCode == 401;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<String> login(String username, String password) async {
     final resp = await _request('POST', '/api/auth/login', body: {'username': username, 'password': password});
     final tok = resp['token'];

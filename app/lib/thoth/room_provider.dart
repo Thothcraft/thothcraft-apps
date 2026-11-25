@@ -10,6 +10,9 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import 'package:omi/backend/preferences.dart';
+import 'package:omi/gen/pigeon_communicator.g.dart';
+import 'package:omi/services/auth_service.dart';
+import 'package:omi/thoth/room_ble.dart';
 import 'package:omi/thoth/room_client.dart';
 import 'package:omi/thoth/voice_turn_service.dart';
 
@@ -155,6 +158,151 @@ class RoomProvider extends ChangeNotifier {
       bleDevices = const {};
     }
     notifyListeners();
+  }
+
+  // --- BLE auto-onboarding -------------------------------------------------
+
+  /// Nearby room nodes discovered over BLE (name "room*" or the
+  /// commissioning service UUID). Populated by [scanForRoom].
+  List<BlePeripheral> discoveredRooms = const [];
+
+  /// Where the onboarding flow currently is — drives the setup UI.
+  /// idle → scanning → found → connecting → provisioning | linking → done.
+  String onboardStage = 'idle';
+  String? onboardError;
+
+  /// Last node-info read over BLE: {device_id, ip, port, ...}.
+  Map<String, dynamic> bleNodeInfo = const {};
+
+  /// Wi-Fi networks the node's radio sees (populated when the node isn't
+  /// on Wi-Fi yet so the UI can offer a picker).
+  List<dynamic> bleWifiNetworks = const [];
+
+  /// Live provisioning status from the STATUS characteristic.
+  Map<String, dynamic> bleProvisionStatus = const {};
+  StreamSubscription<Map<String, dynamic>>? _bleStatusSub;
+
+  void _setStage(String stage, [String? error]) {
+    onboardStage = stage;
+    onboardError = error;
+    notifyListeners();
+  }
+
+  /// Scan for nearby room nodes. Returns the discovered peripherals.
+  Future<List<BlePeripheral>> scanForRoom({int timeoutSeconds = 8}) async {
+    _setStage('scanning');
+    try {
+      discoveredRooms = await RoomBle.instance.scan(timeoutSeconds: timeoutSeconds);
+      _setStage(discoveredRooms.isEmpty ? 'idle' : 'found',
+          discoveredRooms.isEmpty ? 'No room nodes found nearby' : null);
+      return discoveredRooms;
+    } catch (e) {
+      _setStage('idle', '$e');
+      return const [];
+    }
+  }
+
+  /// Full auto-onboard for one discovered node:
+  ///   connect → read status → already on Wi-Fi? link : wait for provision.
+  /// On success `host`/`port`/`_token` are persisted and [connected] is true.
+  Future<bool> onboardBle(BlePeripheral peripheral) async {
+    _setStage('connecting');
+    _bleStatusSub?.cancel();
+    _bleStatusSub = RoomBle.instance.statusStream.listen((s) {
+      bleProvisionStatus = s;
+      notifyListeners();
+    });
+    try {
+      await RoomBle.instance.connect(peripheral.uuid);
+      bleProvisionStatus = await RoomBle.instance.status();
+      final wifi = bleProvisionStatus['wifi'];
+      final onWifi = wifi is Map && wifi['connected'] == true;
+      if (onWifi) {
+        return await _finishBleOnboard();
+      }
+      // Not on Wi-Fi — surface the network picker for provisioning.
+      bleWifiNetworks = await RoomBle.instance.wifiNetworks();
+      _setStage('provision');
+      return false;
+    } catch (e) {
+      _setStage('idle', 'Could not connect: $e');
+      await RoomBle.instance.disconnect();
+      return false;
+    }
+  }
+
+  /// Push Wi-Fi credentials to a node that isn't on Wi-Fi yet, wait for it
+  /// to come online, then finish onboarding. Returns true on success.
+  Future<bool> provisionRoomWifi(String ssid, String psk, {bool hidden = false}) async {
+    _setStage('provisioning');
+    try {
+      await RoomBle.instance.provision(ssid, psk, hidden: hidden);
+      // STATUS notifications carry {state, wifi}; wait for "online".
+      final deadline = DateTime.now().add(const Duration(seconds: 45));
+      while (DateTime.now().isBefore(deadline)) {
+        final wifi = bleProvisionStatus['wifi'];
+        if (bleProvisionStatus['state'] == 'online' && wifi is Map && wifi['connected'] == true) {
+          return await _finishBleOnboard();
+        }
+        if (bleProvisionStatus['state'] == 'failed') {
+          _setStage('provision', 'Join failed: ${bleProvisionStatus['last_error'] ?? 'wrong password?'}');
+          return false;
+        }
+        await Future.delayed(const Duration(milliseconds: 500));
+      }
+      _setStage('provision', 'Timed out waiting for the node to join Wi-Fi');
+      return false;
+    } catch (e) {
+      _setStage('provision', 'Provision write failed: $e');
+      return false;
+    }
+  }
+
+  /// Node is on Wi-Fi: read node-info for its LAN address, point the client
+  /// at it, then link the Brain session for the local token.
+  Future<bool> _finishBleOnboard() async {
+    _setStage('linking');
+    try {
+      bleNodeInfo = await RoomBle.instance.nodeInfo();
+      final ip = (bleNodeInfo['wifi'] is Map
+              ? bleNodeInfo['wifi']['ip']
+              : bleNodeInfo['ip']) as String?;
+      final nodePort = (bleNodeInfo['port'] as num?)?.toInt() ?? 5000;
+      if (ip == null || ip.isEmpty) {
+        _setStage('idle', 'Node is online but did not report an IP');
+        return false;
+      }
+      await configure(ip, nodePort);
+      await linkBrain();
+      await RoomBle.instance.disconnect();
+      _bleStatusSub?.cancel();
+      _bleStatusSub = null;
+      _setStage('done');
+      return true;
+    } catch (e) {
+      _setStage('idle', 'Link failed: $e');
+      await RoomBle.instance.disconnect();
+      return false;
+    }
+  }
+
+  /// Exchange the app's Brain session token for the node's local token
+  /// (`POST /api/v1/link`) — the passwordless onboarding path.
+  Future<void> linkBrain() async {
+    final brainToken = await AuthService.instance.getIdToken();
+    if (brainToken == null || brainToken.isEmpty) {
+      throw StateError('Not signed in to Thothcraft');
+    }
+    lastError = null;
+    try {
+      _token = await client.link(brainToken);
+      await SharedPreferencesUtil().saveString(_tokenKey, _token);
+      _resetClient();
+      await refresh();
+    } on RoomApiException catch (e) {
+      lastError = e.message;
+      rethrow;
+    }
   }
 
   void startPolling({Duration interval = const Duration(seconds: 10)}) {

@@ -35,6 +35,7 @@ List<FleetMember> _watchFleet(BuildContext context) {
     roomConfigured: room.isConfigured,
     roomConnected: room.connected,
     roomBle: room.bleDevices,
+    roomBleNearby: room.discoveredRooms.isNotEmpty,
   );
 }
 
@@ -55,7 +56,15 @@ class _FleetPillState extends State<FleetPill> {
       if (!mounted) return;
       final room = context.read<RoomProvider>();
       unawaited(room.refreshFleet());
-      _poll = Timer.periodic(const Duration(seconds: 30), (_) => unawaited(room.refreshFleet()));
+      // Room1 not set up yet — a short BLE scan lets the pill show it as
+      // nearby so onboarding feels automatic, like the other devices.
+      if (!room.isConfigured) unawaited(room.scanForRoom(timeoutSeconds: 6));
+      _poll = Timer.periodic(const Duration(seconds: 30), (_) {
+        unawaited(room.refreshFleet());
+        if (!room.isConfigured && room.onboardStage == 'idle') {
+          unawaited(room.scanForRoom(timeoutSeconds: 6));
+        }
+      });
     });
   }
 
@@ -167,7 +176,10 @@ class _FleetSheet extends StatelessWidget {
           routeToPage(context, const NecklacePage());
         }
       case FleetRole.room1:
-        routeToPage(context, const Room1DevicePage());
+        final room = context.read<RoomProvider>();
+        // Unconfigured → the BLE-first setup flow (scan → connect → link);
+        // configured → the device screen.
+        routeToPage(context, room.isConfigured ? const Room1DevicePage() : const _RoomScreen());
       case FleetRole.watch:
         routeToPage(context, m.isConnected ? const WatchPage() : const _RoomScreen());
       case FleetRole.earbuds:

@@ -64,6 +64,7 @@ List<FleetMember> computeFleet({
   required bool roomConfigured,
   required bool roomConnected,
   required Map<String, dynamic> roomBle,
+  bool roomBleNearby = false,
 }) {
   // Necklace — the phone's own BLE link.
   final necklaceLink = connectedDevice != null && connectedDevice.type != DeviceType.room1
@@ -71,8 +72,8 @@ List<FleetMember> computeFleet({
       : (pairedDevice != null && pairedDevice.id.isNotEmpty ? FleetLink.offline : FleetLink.notSetUp);
 
   final room = !roomConfigured
-      ? FleetLink.notSetUp
-      : (roomConnected ? FleetLink.connected : FleetLink.offline);
+      ? (roomBleNearby ? FleetLink.nearby : FleetLink.notSetUp)
+      : (roomConnected ? FleetLink.connected : (roomBleNearby ? FleetLink.nearby : FleetLink.offline));
 
   FleetLink wearable(String kind, List<String> nameHints) {
     if (!roomConnected) return roomConfigured ? FleetLink.offline : FleetLink.notSetUp;

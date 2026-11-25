@@ -5,6 +5,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:omi/gen/pigeon_communicator.g.dart';
 import 'package:omi/thoth/pages/calibration_page.dart';
 import 'package:omi/thoth/room_provider.dart';
 import 'package:omi/ui/ui.dart';
@@ -65,14 +66,25 @@ class _RoomSetup extends StatefulWidget {
   State<_RoomSetup> createState() => _RoomSetupState();
 }
 
+/// BLE-first setup — the same "power on → it shows up → tap to connect"
+/// flow the other devices use. The node advertises `room*`; tapping it
+/// connects over GATT, reads where its API is (or provisions Wi-Fi first),
+/// and links the Brain session — no address or password entry.
 class _RoomSetupState extends State<_RoomSetup> {
-  final _host = TextEditingController(text: 'thoth-chen.local');
+  final _host = TextEditingController(text: 'room1.local');
   final _port = TextEditingController(text: '5000');
   final _token = TextEditingController();
-  final _user = TextEditingController();
-  final _pass = TextEditingController();
   String? _error;
   bool _busy = false;
+  bool _showManual = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<RoomProvider>().scanForRoom();
+    });
+  }
 
   Future<void> _run(Future<void> Function() fn) async {
     setState(() {
@@ -90,64 +102,292 @@ class _RoomSetupState extends State<_RoomSetup> {
 
   @override
   Widget build(BuildContext context) {
-    final room = context.read<RoomProvider>();
+    final room = context.watch<RoomProvider>();
     return ListView(
       padding: const EdgeInsets.all(OmiSpacing.lg),
       children: [
-        Text('Connect to Room1', style: OmiType.title1),
+        Text('Set up Room1', style: OmiType.title1),
         const SizedBox(height: OmiSpacing.sm),
         const Text(
-          'Room1 runs sensing, STT/TTS/LLM and tasks on your local network. '
-          'Enter its address, then sign in with your Thothcraft account or paste the node token.',
+          'Room1 runs sensing, local AI and tasks on your network. '
+          'Keep it powered on and nearby — it appears here like the other devices.',
         ),
         const SizedBox(height: OmiSpacing.lg),
-        TextField(
-          controller: _host,
-          decoration: const InputDecoration(labelText: 'Room1 address', hintText: 'hostname or IP'),
-        ),
-        const SizedBox(height: OmiSpacing.sm),
-        TextField(
-          controller: _port,
-          keyboardType: TextInputType.number,
-          decoration: const InputDecoration(labelText: 'Port'),
-        ),
-        const SizedBox(height: OmiSpacing.md),
-        FilledButton(
-          onPressed: _busy ? null : () => _run(() => room.configure(_host.text, int.tryParse(_port.text) ?? 5000)),
-          child: const Text('Connect'),
-        ),
-        const Divider(height: OmiSpacing.xl),
-        TextField(
-          controller: _user,
-          decoration: const InputDecoration(labelText: 'Account email'),
-        ),
-        const SizedBox(height: OmiSpacing.sm),
-        TextField(
-          controller: _pass,
-          obscureText: true,
-          decoration: const InputDecoration(labelText: 'Account password'),
-        ),
-        const SizedBox(height: OmiSpacing.md),
-        OutlinedButton(
-          onPressed: _busy ? null : () => _run(() => room.login(_user.text, _pass.text)),
-          child: const Text('Sign in (gets node token)'),
-        ),
-        const SizedBox(height: OmiSpacing.md),
-        TextField(
-          controller: _token,
-          obscureText: true,
-          decoration: const InputDecoration(labelText: '…or paste node token directly'),
-        ),
-        const SizedBox(height: OmiSpacing.sm),
-        TextButton(
-          onPressed: _busy ? null : () => _run(() => room.setToken(_token.text)),
-          child: const Text('Use token'),
+        _BleOnboard(room: room),
+        const SizedBox(height: OmiSpacing.lg),
+        ExpansionTile(
+          initiallyExpanded: _showManual,
+          onExpansionChanged: (v) => setState(() => _showManual = v),
+          tilePadding: EdgeInsets.zero,
+          title: Text('Advanced — manual address / token', style: OmiType.caption),
+          children: [
+            TextField(
+              controller: _host,
+              decoration: const InputDecoration(labelText: 'Room1 address', hintText: 'IP (e.g. 10.0.0.24)'),
+            ),
+            const SizedBox(height: OmiSpacing.sm),
+            TextField(
+              controller: _port,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Port'),
+            ),
+            const SizedBox(height: OmiSpacing.md),
+            Row(children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: _busy
+                      ? null
+                      : () => _run(() async {
+                            await room.configure(_host.text, int.tryParse(_port.text) ?? 5000);
+                            await room.linkBrain();
+                          }),
+                  child: const Text('Connect + link account'),
+                ),
+              ),
+            ]),
+            const SizedBox(height: OmiSpacing.md),
+            TextField(
+              controller: _token,
+              obscureText: true,
+              decoration: const InputDecoration(labelText: '…or paste node token'),
+            ),
+            const SizedBox(height: OmiSpacing.sm),
+            TextButton(
+              onPressed: _busy ? null : () => _run(() => room.setToken(_token.text)),
+              child: const Text('Use token'),
+            ),
+          ],
         ),
         if (_error != null) ...[
           const SizedBox(height: OmiSpacing.md),
           Text(_error!, style: TextStyle(color: OmiColors.danger)),
         ],
       ],
+    );
+  }
+}
+
+/// The BLE onboarding surface: scan state, discovered nodes, and — when a
+/// node isn't on Wi-Fi yet — the credential picker that provisions it.
+class _BleOnboard extends StatefulWidget {
+  const _BleOnboard({required this.room});
+  final RoomProvider room;
+
+  @override
+  State<_BleOnboard> createState() => _BleOnboardState();
+}
+
+class _BleOnboardState extends State<_BleOnboard> {
+  final _ssid = TextEditingController();
+  final _psk = TextEditingController();
+  bool _pskObscured = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final room = context.watch<RoomProvider>();
+    switch (room.onboardStage) {
+      case 'scanning':
+        return const _StageCard(
+          icon: Icons.bluetooth_searching,
+          title: 'Looking for room1…',
+          trailing: SizedBox(
+            width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+        );
+      case 'connecting':
+        return const _StageCard(
+          icon: Icons.bluetooth_connected,
+          title: 'Connecting…',
+          trailing: SizedBox(
+            width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+        );
+      case 'provisioning':
+        return _StageCard(
+          icon: Icons.wifi,
+          title: 'Joining Wi-Fi…',
+          trailing: const SizedBox(
+            width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+          child: _ProvisionStatus(status: room.bleProvisionStatus),
+        );
+      case 'linking':
+        return const _StageCard(
+          icon: Icons.link,
+          title: 'Linking your account…',
+          trailing: SizedBox(
+            width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+        );
+      case 'provision':
+        return _ProvisionForm(
+          networks: room.bleWifiNetworks,
+          status: room.bleProvisionStatus,
+          error: room.onboardError,
+          ssid: _ssid,
+          psk: _psk,
+          obscured: _pskObscured,
+          onToggleObscure: () => setState(() => _pskObscured = !_pskObscured),
+          onJoin: () => room.provisionRoomWifi(_ssid.text.trim(), _psk.text),
+        );
+      default:
+        // idle | found | done — show the scan results.
+        return _ScanResults(room: room, onSelect: (p) => room.onboardBle(p));
+    }
+  }
+}
+
+class _StageCard extends StatelessWidget {
+  const _StageCard({required this.icon, required this.title, this.trailing, this.child});
+  final IconData icon;
+  final String title;
+  final Widget? trailing;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(OmiSpacing.md),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Icon(icon, size: 18),
+            const SizedBox(width: OmiSpacing.sm),
+            Expanded(child: Text(title, style: OmiType.body)),
+            if (trailing != null) trailing!,
+          ]),
+          if (child != null) ...[const SizedBox(height: OmiSpacing.sm), child!],
+        ]),
+      ),
+    );
+  }
+}
+
+class _ProvisionStatus extends StatelessWidget {
+  const _ProvisionStatus({required this.status});
+  final Map<String, dynamic> status;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = '${status['state'] ?? 'provisioning'}';
+    final wifi = status['wifi'];
+    final ssid = wifi is Map ? wifi['ssid'] : null;
+    return Text(
+      '$state${ssid != null ? '  ·  $ssid' : ''}',
+      style: OmiType.caption,
+    );
+  }
+}
+
+class _ScanResults extends StatelessWidget {
+  const _ScanResults({required this.room, required this.onSelect});
+  final RoomProvider room;
+  final void Function(BlePeripheral) onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(OmiSpacing.md),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Expanded(child: Text('Nearby', style: OmiType.title3)),
+            IconButton(
+              icon: const Icon(Icons.refresh, size: 18),
+              onPressed: () => room.scanForRoom(),
+            ),
+          ]),
+          if (room.discoveredRooms.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: OmiSpacing.sm),
+              child: Text(
+                room.onboardError ?? 'Nothing found — make sure room1 is powered on, then tap refresh.',
+                style: OmiType.caption,
+              ),
+            ),
+          for (final p in room.discoveredRooms)
+            ListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.router),
+              title: Text(p.name.isNotEmpty ? p.name : p.uuid),
+              subtitle: Text('${p.rssi} dBm', style: OmiType.caption),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => onSelect(p),
+            ),
+        ]),
+      ),
+    );
+  }
+}
+
+class _ProvisionForm extends StatelessWidget {
+  const _ProvisionForm({
+    required this.networks,
+    required this.status,
+    required this.error,
+    required this.ssid,
+    required this.psk,
+    required this.obscured,
+    required this.onToggleObscure,
+    required this.onJoin,
+  });
+  final List<dynamic> networks;
+  final Map<String, dynamic> status;
+  final String? error;
+  final TextEditingController ssid;
+  final TextEditingController psk;
+  final bool obscured;
+  final VoidCallback onToggleObscure;
+  final VoidCallback onJoin;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(OmiSpacing.md),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Room1 needs Wi-Fi', style: OmiType.title3),
+          const SizedBox(height: OmiSpacing.xs),
+          Text('Pick a network the room node can see:', style: OmiType.caption),
+          const SizedBox(height: OmiSpacing.sm),
+          for (final n in networks.take(8))
+            if (n is Map)
+              ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.wifi, size: 18),
+                title: Text('${n['ssid'] ?? ''}'),
+                subtitle: Text('${n['signal'] ?? ''}  ·  ${n['security'] ?? ''}', style: OmiType.caption),
+                onTap: () => ssid.text = '${n['ssid'] ?? ''}',
+              ),
+          TextField(
+            controller: ssid,
+            decoration: const InputDecoration(labelText: 'Network name (SSID)'),
+          ),
+          const SizedBox(height: OmiSpacing.sm),
+          TextField(
+            controller: psk,
+            obscureText: obscured,
+            decoration: InputDecoration(
+              labelText: 'Password',
+              suffixIcon: IconButton(
+                icon: Icon(obscured ? Icons.visibility : Icons.visibility_off, size: 18),
+                onPressed: onToggleObscure,
+              ),
+            ),
+          ),
+          const SizedBox(height: OmiSpacing.md),
+          ListenableBuilder(
+            listenable: ssid,
+            builder: (_, __) => FilledButton.icon(
+              onPressed: ssid.text.trim().isEmpty ? null : onJoin,
+              icon: const Icon(Icons.wifi_lock, size: 18),
+              label: const Text('Join Wi-Fi'),
+            ),
+          ),
+          if (error != null) ...[
+            const SizedBox(height: OmiSpacing.sm),
+            Text(error!, style: TextStyle(color: OmiColors.danger)),
+          ],
+        ]),
+      ),
     );
   }
 }

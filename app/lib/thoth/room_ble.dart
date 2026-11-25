@@ -1,0 +1,151 @@
+/// Room1 BLE commissioning client (thoth.prov/v1).
+///
+/// Room1 advertises a vendor GATT service so the app can onboard it like
+/// any other device — no hostname/mDNS needed (Android can't resolve
+/// ``.local``):
+///
+///   scan (name "room*" or service UUID) → manageDevice → read NODE_INFO
+///   ({ip, port}) → probe the HTTP API → link with the Brain session.
+///   When the node isn't on Wi-Fi yet, STATUS/SCAN/CONFIGURE provision it.
+library;
+
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+
+import 'package:omi/gen/pigeon_communicator.g.dart';
+import 'package:omi/services/bridges/ble_bridge.dart';
+import 'package:omi/utils/logger.dart';
+
+class RoomBle {
+  RoomBle._();
+  static final RoomBle instance = RoomBle._();
+
+  static const String svc = 'a0630100-01c4-4d1e-9b2f-0011778899aa';
+  static const String chConfigure = 'a0630101-01c4-4d1e-9b2f-0011778899aa';
+  static const String chStatus = 'a0630102-01c4-4d1e-9b2f-0011778899aa';
+  static const String chScan = 'a0630103-01c4-4d1e-9b2f-0011778899aa';
+  static const String chDeviceId = 'a0630104-01c4-4d1e-9b2f-0011778899aa';
+  static const String chNodeInfo = 'a0630105-01c4-4d1e-9b2f-0011778899aa';
+
+  final BleHostApi _api = BleHostApi();
+
+  String? _uuid;
+  VoidCallback? _disposer;
+
+  /// Status notifications (from the STATUS characteristic) while a
+  /// provisioning write is in flight — {state, wifi: {connected, ssid, ip}}.
+  final _statusCtl = StreamController<Map<String, dynamic>>.broadcast();
+  Stream<Map<String, dynamic>> get statusStream => _statusCtl.stream;
+
+  /// Room nodes nearby — peripherals named "room*" or carrying the
+  /// commissioning service UUID.
+  Future<List<BlePeripheral>> scan({int timeoutSeconds = 8}) async {
+    final found = <String, BlePeripheral>{};
+    final previous = BleBridge.instance.peripheralDiscoveredCallback;
+    BleBridge.instance.peripheralDiscoveredCallback = (p) {
+      final isRoom = p.name.toLowerCase().startsWith('room') ||
+          p.serviceUuids.any((u) => u.toLowerCase() == svc);
+      if (isRoom) found[p.uuid] = p;
+    };
+    try {
+      _api.startScan(timeoutSeconds, [svc]);
+      await Future.delayed(Duration(seconds: timeoutSeconds));
+      _api.stopScan();
+    } finally {
+      BleBridge.instance.peripheralDiscoveredCallback = previous;
+    }
+    final out = found.values.toList()..sort((a, b) => b.rssi.compareTo(a.rssi));
+    return out;
+  }
+
+  /// Connect + discover services. Returns once the GATT tree is ready.
+  Future<void> connect(String uuid, {Duration timeout = const Duration(seconds: 12)}) async {
+    await disconnect();
+    final ready = Completer<List<BleService>>();
+    final failed = Completer<void>();
+    _uuid = uuid;
+    _disposer = BleBridge.instance.registerPeripheral(
+      peripheralUuid: uuid,
+      onDeviceReady: (services) {
+        if (!ready.isCompleted) ready.complete(services);
+      },
+      onCharacteristicValue: (svcUuid, charUuid, value) {
+        if (charUuid.toLowerCase() == chStatus) {
+          try {
+            _statusCtl.add(Map<String, dynamic>.from(
+                jsonDecode(utf8.decode(value)) as Map));
+          } catch (_) {}
+        }
+      },
+      onConnectionState: (connected, error) {
+        if (!connected && !failed.isCompleted && !ready.isCompleted) {
+          failed.complete();
+        }
+      },
+    );
+    try {
+      await _api.manageDevice(uuid, false);
+      final services = await ready.future
+          .timeout(timeout, onTimeout: () => throw TimeoutException('room1 connect timed out'));
+      final hasSvc = services.any((s) => s.uuid.toLowerCase() == svc);
+      if (!hasSvc) {
+        throw StateError('room1 commissioning service not found');
+      }
+      // Subscribe to status updates for the provisioning flow.
+      try {
+        await _api.subscribeCharacteristic(uuid, svc, chStatus);
+      } catch (e) {
+        Logger.debug('RoomBle: status subscribe failed: $e');
+      }
+    } catch (e) {
+      await disconnect();
+      rethrow;
+    }
+  }
+
+  Future<Map<String, dynamic>> _readJson(String charUuid) async {
+    final uuid = _uuid;
+    if (uuid == null) throw StateError('not connected');
+    final data = await _api.readCharacteristic(uuid, svc, charUuid);
+    return Map<String, dynamic>.from(
+        jsonDecode(utf8.decode(data)) as Map? ?? const {});
+  }
+
+  /// {device_id, name, hostname, ip, port, version} — where the HTTP API is.
+  Future<Map<String, dynamic>> nodeInfo() => _readJson(chNodeInfo);
+
+  /// {state: idle|provisioning|online|failed, wifi: {...}, last_error}
+  Future<Map<String, dynamic>> status() => _readJson(chStatus);
+
+  /// [{ssid, signal, security}] — networks the node's radio sees.
+  Future<List<dynamic>> wifiNetworks() async {
+    final uuid = _uuid;
+    if (uuid == null) throw StateError('not connected');
+    final data = await _api.readCharacteristic(uuid, svc, chScan);
+    return jsonDecode(utf8.decode(data)) as List? ?? const [];
+  }
+
+  /// Queue Wi-Fi credentials on the node. Progress arrives on
+  /// [statusStream] until `state == "online"` with a fresh `wifi.ip`.
+  Future<void> provision(String ssid, String psk, {bool hidden = false}) async {
+    final uuid = _uuid;
+    if (uuid == null) throw StateError('not connected');
+    final payload = utf8.encode(jsonEncode(
+        {'ssid': ssid, 'psk': psk, if (hidden) 'hidden': true}));
+    await _api.writeCharacteristic(uuid, svc, chConfigure, payload);
+  }
+
+  Future<void> disconnect() async {
+    _disposer?.call();
+    _disposer = null;
+    final uuid = _uuid;
+    _uuid = null;
+    if (uuid != null) {
+      try {
+        await _api.unmanageDevice(uuid);
+      } catch (_) {}
+    }
+  }
+}
