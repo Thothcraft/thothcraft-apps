@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Generate the Thothcraft brand kit (logos, favicon, device art, tutorials).
 
-Output: thothcraft-omi/brand/ (committed) + copies of in-app assets into
+Output: brand/ (committed) + copies of in-app assets into
 app/assets/images/. Palette and the Thoth Cell geometry match the website
 (website/public/brand/thoth-cell*.svg).
 """
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = Path(__file__).resolve().parents[1] / "thothcraft-omi"
+ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "brand"
 APP_IMG = ROOT / "app" / "assets" / "images"
 FONT = "C:/Windows/Fonts/segoeui.ttf"
