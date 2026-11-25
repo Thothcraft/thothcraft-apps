@@ -73,6 +73,15 @@ class _CalibrationPageState extends State<CalibrationPage> {
               onPressed: _busy ? null : () => _run(() => room.client.calibrationStart('room')),
             ),
             const SizedBox(height: OmiSpacing.sm),
+            FilledButton.tonalIcon(
+              key: const Key('calibrate_watch_posture'),
+              icon: const Icon(Icons.watch),
+              label: const Text('Watch: stand · sit · sleep'),
+              onPressed: _busy
+                  ? null
+                  : () => _run(() => room.client.calibrationStart('activity', steps: const ['standing', 'sitting', 'lying'])),
+            ),
+            const SizedBox(height: OmiSpacing.sm),
             OutlinedButton.icon(
               icon: const Icon(Icons.directions_walk),
               label: const Text('Activity (posture + movement)'),
@@ -117,6 +126,24 @@ class _CalibrationPageState extends State<CalibrationPage> {
   }
 }
 
+/// Human titles for the node's step ids (watch posture steps read as
+/// Stand / Sit / Sleep; zones as "Left · near" etc.).
+String _stepTitle(String id) {
+  const named = {
+    'standing': 'Stand — wear the watch, stand still',
+    'sitting': 'Sit — sit as you usually do',
+    'lying': 'Sleep — lie down as if sleeping',
+    'walking': 'Walk around normally',
+    'EMPTY': 'Empty room — step outside',
+  };
+  final hit = named[id];
+  if (hit != null) return hit;
+  final m = RegExp(r'^([LMR])_(NEAR|FAR)$').firstMatch(id);
+  if (m == null) return id;
+  final side = {'L': 'Left', 'M': 'Middle', 'R': 'Right'}[m.group(1)]!;
+  return 'Stand in $side · ${m.group(2) == 'NEAR' ? 'near' : 'far'}';
+}
+
 class _StepTile extends StatelessWidget {
   const _StepTile({
     required this.label,
@@ -140,7 +167,7 @@ class _StepTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: ListTile(
-        title: Text(label),
+        title: Text(_stepTitle(label)),
         subtitle: Text(
           '${duration != null ? '~${duration}s · ' : ''}$samples samples'
           '${optional ? ' · optional' : ''}',

@@ -95,6 +95,16 @@ class RoomClient {
   Future<Map<String, dynamic>> room() => _request('GET', '/api/v1/room');
   Future<Map<String, dynamic>> esp32() => _request('GET', '/api/v1/esp32');
 
+  /// Replace the `room/v1` layout document (dims, named zones, ...).
+  Future<Map<String, dynamic>> putRoom(Map<String, dynamic> doc) => _request('PUT', '/api/v1/room', body: doc);
+
+  /// Earbuds voice-cue state: idle|listening|processing|speaking.
+  Future<Map<String, dynamic>> wearableSession(String deviceId, String state) =>
+      _request('POST', '/api/v1/wearables/session', body: {'device_id': deviceId, 'state': state});
+
+  /// `{known, seen_now, links}` — wearables Room1 sees/links over BLE.
+  Future<Map<String, dynamic>> bleDevices() => _request('GET', '/api/v1/ble/devices');
+
   Future<List<dynamic>> predictions({int limit = 50}) async {
     final resp = await _request('GET', '/api/v1/predictions', query: {'limit': '$limit'});
     return (resp['predictions'] as List?) ?? const [];

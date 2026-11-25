@@ -87,6 +87,7 @@ import 'home_deep_links.dart';
 import 'home_navigation.dart';
 import 'home_prompt_gate.dart';
 import 'widgets/battery_info_widget.dart';
+import 'package:omi/thoth/fleet_pill.dart';
 import 'widgets/home_recording_bar.dart';
 
 class HomePageWrapper extends StatefulWidget {
@@ -1090,7 +1091,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
           const Flexible(
             child: Padding(
               padding: EdgeInsets.only(left: (kMinTapTarget - kHeaderCircleDiameter) / 2),
-              child: BatteryInfoWidget(),
+              child: FleetPill(),
             ),
           ),
           Row(

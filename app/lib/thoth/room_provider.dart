@@ -113,6 +113,26 @@ class RoomProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Wearables seen/linked by Room1 (`/api/v1/ble/devices`).
+  Map<String, dynamic> bleDevices = const {};
+
+  /// Light-weight fleet refresh for the home header: reachability + BLE
+  /// wearable links only (the Room tab's [refresh] pulls the heavy state).
+  Future<void> refreshFleet() async {
+    if (!isConfigured) return;
+    try {
+      bleDevices = await client.bleDevices();
+      connected = true;
+    } on RoomApiException {
+      connected = false;
+      bleDevices = const {};
+    } catch (_) {
+      connected = false;
+      bleDevices = const {};
+    }
+    notifyListeners();
+  }
+
   void startPolling({Duration interval = const Duration(seconds: 10)}) {
     _poller?.cancel();
     if (!isConfigured) return;
