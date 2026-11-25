@@ -1422,7 +1422,7 @@ final class ConnectDevicePageOpened extends RegisteredEvent {
 final class GetOmiDeviceClicked extends RegisteredEvent {
   const GetOmiDeviceClicked();
   @override
-  String get wireName => "Get Omi Device Clicked";
+  String get wireName => "Get Thothcraft Device Clicked";
   @override
   Map<String, Object> get properties => {};
 }
@@ -2410,7 +2410,7 @@ final class SiriAskOmiPerformed extends RegisteredEvent {
   final int latencyMs;
   final SiriAskOmiPerformedInvokedVia invokedVia;
   @override
-  String get wireName => "Siri Ask Omi Performed";
+  String get wireName => "Siri Ask Thothcraft Performed";
   @override
   Map<String, Object> get properties => {"platform": platform.wireName, "outcome": outcome.wireName, "latency_ms": latencyMs, "invoked_via": invokedVia.wireName};
 }

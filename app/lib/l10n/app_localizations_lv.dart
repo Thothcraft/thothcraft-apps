@@ -12,7 +12,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get sessionExpiredSignInAgain => 'Sesija ir beigusies — pierakstieties vēlreiz.';
 
   @override
-  String get appTitle => 'Omi';
+  String get appTitle => 'Thothcraft';
 
   @override
   String get conversationTab => 'Saruna';
@@ -131,7 +131,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get editPerson => 'Rediģēt personu';
 
   @override
-  String get createPersonHint => 'Izveidojiet jaunu personu un apmāciet Omi atpazīt arī viņu runu!';
+  String get createPersonHint => 'Izveidojiet jaunu personu un apmāciet Thothcraft atpazīt arī viņu runu!';
 
   @override
   String get speechProfile => 'Balss profils';
@@ -170,7 +170,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get couldNotAccessFile => 'Nevarēja piekļūt atlasītajam failam';
 
   @override
-  String get askOmi => 'Jautāt Omi';
+  String get askOmi => 'Jautāt Thothcraft';
 
   @override
   String get done => 'Pabeigts';
@@ -271,7 +271,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get noMessagesYet => 'Vēl nav ziņojumu!\nKāpēc nesākt sarunu?';
 
   @override
-  String get deletingMessages => 'Dzēš jūsu ziņojumus no Omi atmiņas…';
+  String get deletingMessages => 'Dzēš jūsu ziņojumus no Thothcraft atmiņas…';
 
   @override
   String get messageCopied => '✨ Ziņojums nokopēts starpliktuvē';
@@ -301,7 +301,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get maxFilesLimit => 'Vienlaikus var augšupielādēt tikai 4 failus';
 
   @override
-  String get chatWithOmi => 'Tērzēt ar Omi';
+  String get chatWithOmi => 'Tērzēt ar Thothcraft';
 
   @override
   String get apps => 'Lietotnes';
@@ -329,7 +329,7 @@ class AppLocalizationsLv extends AppLocalizations {
       'Nevar ielādēt lietotnes :(\n\nLūdzu, pārbaudiet interneta savienojumu un mēģiniet vēlreiz.';
 
   @override
-  String get aboutOmi => 'Par Omi';
+  String get aboutOmi => 'Par Thothcraft';
 
   @override
   String get privacyPolicy => 'Privātuma politika';
@@ -432,7 +432,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get autoSyncDescription => 'Automātiski sinhronizēt bezsaistes ierakstus, kad ierīce tiek savienota';
 
   @override
-  String get omiButtonActions => 'Omi pogas darbības';
+  String get omiButtonActions => 'Thothcraft pogas darbības';
 
   @override
   String get deviceSettings => 'Ierīces iestatījumi';
@@ -450,7 +450,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get developerSettings => 'Izstrādātāja iestatījumi';
 
   @override
-  String get getOmiForMac => 'Iegūt Omi priekš Mac';
+  String get getOmiForMac => 'Iegūt Thothcraft priekš Mac';
 
   @override
   String get referralProgram => 'Ieteikšanas programma';
@@ -532,7 +532,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get unpairAndForget => 'Atpārošana un aizmirst ierīci';
 
   @override
-  String get deviceDisconnectedMessage => 'Jūsu Omi ir atvienots 😔';
+  String get deviceDisconnectedMessage => 'Jūsu Thothcraft ir atvienots 😔';
 
   @override
   String get deviceUnpairedMessage =>
@@ -549,7 +549,8 @@ class AppLocalizationsLv extends AppLocalizations {
   String get deviceNotConnected => 'Ierīce nav savienota';
 
   @override
-  String get connectDeviceMessage => 'Savienojiet savu Omi ierīci, lai piekļūtu\nierīces iestatījumiem un pielāgošanai';
+  String get connectDeviceMessage =>
+      'Savienojiet savu Thothcraft ierīci, lai piekļūtu\nierīces iestatījumiem un pielāgošanai';
 
   @override
   String get deviceInfoSection => 'Ierīces informācija';
@@ -565,7 +566,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get v2UndetectedMessage =>
-      'Bezsaistes sinhronizācijai ir nepieciešama pievienota Omi ierīce ar SD kartes krātuvi. Jūsu pašreizējā ierīce to neatbalsta.';
+      'Bezsaistes sinhronizācijai ir nepieciešama pievienota Thothcraft ierīce ar SD kartes krātuvi. Jūsu pašreizējā ierīce to neatbalsta.';
 
   @override
   String get endConversation => 'Beigt sarunu';
@@ -649,7 +650,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get conversationTimeout => 'Sarunas taimauts';
 
   @override
-  String get conversationTimeoutConfig => 'Cik ilgi Omi gaida klusumu pirms sarunas beigšanas';
+  String get conversationTimeoutConfig => 'Cik ilgi Thothcraft gaida klusumu pirms sarunas beigšanas';
 
   @override
   String get importData => 'Importēt datus';
@@ -673,7 +674,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get docs => 'Dokumentācija';
 
   @override
-  String get yourOmiInsights => 'Jūsu Omi ieskati';
+  String get yourOmiInsights => 'Jūsu Thothcraft ieskati';
 
   @override
   String get today => 'Šodien';
@@ -691,13 +692,13 @@ class AppLocalizationsLv extends AppLocalizations {
   String get noActivityYet => 'Vēl nav aktivitātes';
 
   @override
-  String get startConversationToSeeInsights => 'Sāciet sarunu ar Omi,\nlai šeit redzētu lietošanas statistiku.';
+  String get startConversationToSeeInsights => 'Sāciet sarunu ar Thothcraft,\nlai šeit redzētu lietošanas statistiku.';
 
   @override
   String get listening => 'Klausās';
 
   @override
-  String get listeningSubtitle => 'Kopējais laiks, ko Omi aktīvi klausījies.';
+  String get listeningSubtitle => 'Kopējais laiks, ko Thothcraft aktīvi klausījies.';
 
   @override
   String get understanding => 'Saprot';
@@ -712,7 +713,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get remembering => 'Atceras';
 
   @override
-  String get unlimitedPlan => 'Omi Pro';
+  String get unlimitedPlan => 'Thothcraft Pro';
 
   @override
   String get managePlan => 'Pārvaldīt plānu';
@@ -734,7 +735,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get upgrade => 'Jaunināt';
 
   @override
-  String get upgradeToUnlimited => 'Jaunināt uz Omi Pro';
+  String get upgradeToUnlimited => 'Jaunināt uz Thothcraft Pro';
 
   @override
   String basicPlanDesc(int limit) {
@@ -742,19 +743,20 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get shareStatsMessage => 'Dalījums ar manu Omi statistiku! (omi.me - jūsu vienmēr ieslēgtais AI asistents)';
+  String get shareStatsMessage =>
+      'Dalījums ar manu Thothcraft statistiku! (thothcraft.com - jūsu vienmēr ieslēgtais AI asistents)';
 
   @override
-  String get sharePeriodToday => 'Šodien Omi ir:';
+  String get sharePeriodToday => 'Šodien Thothcraft ir:';
 
   @override
-  String get sharePeriodMonth => 'Šomēnes Omi ir:';
+  String get sharePeriodMonth => 'Šomēnes Thothcraft ir:';
 
   @override
-  String get sharePeriodYear => 'Šogad Omi ir:';
+  String get sharePeriodYear => 'Šogad Thothcraft ir:';
 
   @override
-  String get sharePeriodAllTime => 'Līdz šim Omi ir:';
+  String get sharePeriodAllTime => 'Līdz šim Thothcraft ir:';
 
   @override
   String shareStatsListened(String minutes) {
@@ -786,7 +788,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get noLogFilesFound => 'Nav atrasts neviens žurnāla fails.';
 
   @override
-  String get omiDebugLog => 'Omi atkļūdošanas žurnāls';
+  String get omiDebugLog => 'Thothcraft atkļūdošanas žurnāls';
 
   @override
   String get logShared => 'Žurnāls kopīgots';
@@ -810,7 +812,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get exportDataDesc => 'Eksportēt sarunas uz JSON failu';
 
   @override
-  String get exportedConversations => 'Eksportētās sarunas no Omi';
+  String get exportedConversations => 'Eksportētās sarunas no Thothcraft';
 
   @override
   String get exportShared => 'Eksports kopīgots';
@@ -977,7 +979,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get addWordsDesc => 'Vārdi, termini vai netipiski vārdi';
 
   @override
-  String get vocabularyHint => 'Omi, Callie, OpenAI';
+  String get vocabularyHint => 'Thothcraft, Callie, OpenAI';
 
   @override
   String get connect => 'Savienot';
@@ -1022,7 +1024,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String authAccessMessage(String appName) {
-    return 'Jums būs jāautorizē Omi piekļuvei jūsu $appName datiem. Tas atvērs jūsu pārlūkprogrammu autentifikācijai.';
+    return 'Jums būs jāautorizē Thothcraft piekļuvei jūsu $appName datiem. Tas atvērs jūsu pārlūkprogrammu autentifikācijai.';
   }
 
   @override
@@ -1114,7 +1116,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get editName => 'Rediģēt vārdu';
 
   @override
-  String get howShouldOmiCallYou => 'Kā Omi jums vajadzētu uzrunāt?';
+  String get howShouldOmiCallYou => 'Kā Thothcraft jums vajadzētu uzrunāt?';
 
   @override
   String get enterYourName => 'Ievadiet savu vārdu';
@@ -1244,7 +1246,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get tellUsPrimaryLanguage => 'Pastāstiet mums savu primāro valodu';
 
   @override
-  String get languageForTranscription => 'Omi izmanto šo valodu transkribēšanai, kopsavilkumiem un atmiņām.';
+  String get languageForTranscription => 'Thothcraft izmanto šo valodu transkribēšanai, kopsavilkumiem un atmiņām.';
 
   @override
   String get singleLanguageModeInfo =>
@@ -1391,7 +1393,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String authorizeOmiForTasks(String appName) {
-    return 'Jums būs jāautorizē Omi, lai izveidotu uzdevumus jūsu $appName kontā. Tas atvērs jūsu pārlūkprogrammu autentifikācijai.';
+    return 'Jums būs jāautorizē Thothcraft, lai izveidotu uzdevumus jūsu $appName kontā. Tas atvērs jūsu pārlūkprogrammu autentifikācijai.';
   }
 
   @override
@@ -1426,13 +1428,13 @@ class AppLocalizationsLv extends AppLocalizations {
   String get bringYourOwn => 'Atnesiet savu';
 
   @override
-  String get payYourSttProvider => 'Omi ir bezmaksas. Transkribēšanas pakalpojumu sniedzējam maksājat tieši.';
+  String get payYourSttProvider => 'Thothcraft ir bezmaksas. Transkribēšanas pakalpojumu sniedzējam maksājat tieši.';
 
   @override
   String get freeMinutesMonth => '300 bezmaksas minūtes/mēnesī iekļautas. Neierobežots ar ';
 
   @override
-  String get omiUnlimited => 'Omi Neierobežots';
+  String get omiUnlimited => 'Thothcraft Neierobežots';
 
   @override
   String get hostRequired => 'Resursdators ir nepieciešams';
@@ -1552,11 +1554,11 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String deviceUsesCodec(String device, String reason) {
-    return '$device ieraksta formātā, ko šis pakalpojumu sniedzējs nevar nolasīt ($reason), tāpēc tiks izmantota Omi transkribēšana.';
+    return '$device ieraksta formātā, ko šis pakalpojumu sniedzējs nevar nolasīt ($reason), tāpēc tiks izmantota Thothcraft transkribēšana.';
   }
 
   @override
-  String get omiTranscription => 'Omi transkripcija';
+  String get omiTranscription => 'Thothcraft transkripcija';
 
   @override
   String get instantSpeakerLabels => 'Tūlītējas runātāja etiķetes';
@@ -1696,7 +1698,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get bluetoothNeeded =>
-      'Omi nepieciešams Bluetooth, lai savienotos ar jūsu valkājamo ierīci. Lūdzu, iespējojiet Bluetooth un mēģiniet vēlreiz.';
+      'Thothcraft nepieciešams Bluetooth, lai savienotos ar jūsu valkājamo ierīci. Lūdzu, iespējojiet Bluetooth un mēģiniet vēlreiz.';
 
   @override
   String get contactSupport => 'Sazināties ar atbalstu?';
@@ -1711,20 +1713,21 @@ class AppLocalizationsLv extends AppLocalizations {
   String get backgroundActivity => 'Fona aktivitāte';
 
   @override
-  String get backgroundActivityDesc => 'Lai Omi turpinātu ierakstīt, kad ekrāns ir izslēgts vai pārslēdzat lietotni.';
+  String get backgroundActivityDesc =>
+      'Lai Thothcraft turpinātu ierakstīt, kad ekrāns ir izslēgts vai pārslēdzat lietotni.';
 
   @override
   String get locationAccess => 'Atrašanās vietas piekļuve';
 
   @override
-  String get locationAccessDesc => 'Lai Omi varētu atzīmēt, kur notika jūsu sarunas.';
+  String get locationAccessDesc => 'Lai Thothcraft varētu atzīmēt, kur notika jūsu sarunas.';
 
   @override
   String get notifications => 'Paziņojumi';
 
   @override
   String get notificationsDesc =>
-      'Lai Omi varētu sūtīt sarunu kopsavilkumus, uzdevumu atgādinājumus un atbildes no jūsu lietotnēm.';
+      'Lai Thothcraft varētu sūtīt sarunu kopsavilkumus, uzdevumu atgādinājumus un atbildes no jūsu lietotnēm.';
 
   @override
   String get locationServiceDisabled => 'Atrašanās vietas pakalpojums atspējots';
@@ -1741,13 +1744,13 @@ class AppLocalizationsLv extends AppLocalizations {
       'Lūdzu, dodieties uz ierīces iestatījumiem un iestatiet atrašanās vietas atļauju uz \"Vienmēr atļaut\"';
 
   @override
-  String get lovingOmi => 'Patīk Omi?';
+  String get lovingOmi => 'Patīk Thothcraft?';
 
   @override
   String get maybeLater => 'Varbūt vēlāk';
 
   @override
-  String get speechProfileIntro => 'Omi ir jāapgūst jūsu mērķi un balss. Vēlāk varēsiet to mainīt.';
+  String get speechProfileIntro => 'Thothcraft ir jāapgūst jūsu mērķi un balss. Vēlāk varēsiet to mainīt.';
 
   @override
   String get getStarted => 'Sākt';
@@ -1802,7 +1805,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get tryAgain => 'Mēģināt vēlreiz';
 
   @override
-  String get connectOmiOmiGlass => 'Savienot Omi / OmiGlass';
+  String get connectOmiOmiGlass => 'Savienot Thothcraft / ThothcraftGlass';
 
   @override
   String get continueWithoutDevice => 'Turpināt bez ierīces';
@@ -1836,10 +1839,10 @@ class AppLocalizationsLv extends AppLocalizations {
   String get termsOfUse => 'Lietošanas noteikumi';
 
   @override
-  String get omiYourAiCompanion => 'Omi – jūsu AI pavadonis';
+  String get omiYourAiCompanion => 'Thothcraft – jūsu AI pavadonis';
 
   @override
-  String get captureEveryMoment => 'Omi ieraksta jūsu sarunas un jums sagatavo\nkopsavilkumu un uzdevumus.';
+  String get captureEveryMoment => 'Thothcraft ieraksta jūsu sarunas un jums sagatavo\nkopsavilkumu un uzdevumus.';
 
   @override
   String get appleWatchSetup => 'Apple Watch iestatīšana';
@@ -1852,7 +1855,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get permissionGrantedNow =>
-      'Atļauja piešķirta! Tagad:\n\nAtveriet Omi lietotni savā pulkstenī un piespiediet \"Turpināt\" zemāk';
+      'Atļauja piešķirta! Tagad:\n\nAtveriet Thothcraft lietotni savā pulkstenī un piespiediet \"Turpināt\" zemāk';
 
   @override
   String get needMicrophonePermission =>
@@ -1866,7 +1869,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get troubleshootingSteps =>
-      'Problēmu novēršana:\n\n1. Pārliecinieties, ka Omi ir instalēts jūsu pulkstenī\n2. Atveriet Omi lietotni savā pulkstenī\n3. Meklējiet atļaujas uznirstošo logu\n4. Piespiediet \"Atļaut\", kad tiek piedāvāts\n5. Lietotne jūsu pulkstenī aizvērsies - atkārtoti atveriet to\n6. Atgriezieties un piespiediet \"Turpināt\" savā iPhone';
+      'Problēmu novēršana:\n\n1. Pārliecinieties, ka Thothcraft ir instalēts jūsu pulkstenī\n2. Atveriet Thothcraft lietotni savā pulkstenī\n3. Meklējiet atļaujas uznirstošo logu\n4. Piespiediet \"Atļaut\", kad tiek piedāvāts\n5. Lietotne jūsu pulkstenī aizvērsies - atkārtoti atveriet to\n6. Atgriezieties un piespiediet \"Turpināt\" savā iPhone';
 
   @override
   String get recordingStartedSuccessfully => 'Ierakstīšana veiksmīgi sākta!';
@@ -1889,7 +1892,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get selectPrimaryLanguage => 'Izvēlieties savu primāro valodu';
 
   @override
-  String get languageBenefits => 'Omi izmanto šo valodu transkribēšanai, kopsavilkumiem un atmiņām.';
+  String get languageBenefits => 'Thothcraft izmanto šo valodu transkribēšanai, kopsavilkumiem un atmiņām.';
 
   @override
   String get whatsYourPrimaryLanguage => 'Kāda ir jūsu primārā valoda?';
@@ -2031,7 +2034,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get addFirstMemory => 'Pievienot savu pirmo atmiņu';
 
   @override
-  String get clearMemoryTitle => 'Notīrīt Omi atmiņu';
+  String get clearMemoryTitle => 'Notīrīt Thothcraft atmiņu';
 
   @override
   String get clearMemoryMessage => 'Visas jūsu atmiņas tiks dzēstas. To nevar atsaukt.';
@@ -2040,7 +2043,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get clearMemoryButton => 'Notīrīt atmiņu';
 
   @override
-  String get memoryClearedSuccess => 'Omi atmiņa par jums ir notīrīta';
+  String get memoryClearedSuccess => 'Thothcraft atmiņa par jums ir notīrīta';
 
   @override
   String get noMemoriesToDelete => 'Nav atmiņu dzēšanai';
@@ -2197,7 +2200,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get translationNoticeMessage =>
-      'Omi tulko sarunas jūsu galvenajā valodā. Atjauniniet to jebkurā laikā sadaļā Iestatījumi → Profili.';
+      'Thothcraft tulko sarunas jūsu galvenajā valodā. Atjauniniet to jebkurā laikā sadaļā Iestatījumi → Profili.';
 
   @override
   String get pleaseCheckInternetConnection => 'Lūdzu, pārbaudiet interneta savienojumu un mēģiniet vēlreiz';
@@ -2380,7 +2383,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get privacyPolicyTitle => 'Privātuma politika';
 
   @override
-  String get omiSttProvider => 'Omi';
+  String get omiSttProvider => 'Thothcraft';
 
   @override
   String labelCopied(String label) {
@@ -2394,7 +2397,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get createKeyToGetStarted => 'Izveidojiet atslēgu, lai sāktu';
 
   @override
-  String get setWhenConversationsAutoEnd => 'Cik ilgi Omi gaida klusumu pirms sarunas beigšanas';
+  String get setWhenConversationsAutoEnd => 'Cik ilgi Thothcraft gaida klusumu pirms sarunas beigšanas';
 
   @override
   String get importDataFromOtherSources => 'Importēt datus no citiem avotiem';
@@ -2507,7 +2510,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get checksForAudioFiles => 'Pārbauda audio failus SD kartē';
 
   @override
-  String get omiSyncsAudioFiles => 'Omi pēc tam sinhronizē audio failus ar serveri';
+  String get omiSyncsAudioFiles => 'Thothcraft pēc tam sinhronizē audio failus ar serveri';
 
   @override
   String get serverProcessesAudio => 'Serveris apstrādā audio failus un izveido atmiņas';
@@ -2516,7 +2519,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get youreAllSet => 'Viss ir gatavs!';
 
   @override
-  String get startUsingOmi => 'Sākt izmantot Omi';
+  String get startUsingOmi => 'Sākt izmantot Thothcraft';
 
   @override
   String get back => 'Atpakaļ';
@@ -2599,7 +2602,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get noTasksForToday =>
-      'Šodien nav uzdevumu.\nJautājiet Omi par vairāk uzdevumiem vai izveidojiet tos manuāli.';
+      'Šodien nav uzdevumu.\nJautājiet Thothcraft par vairāk uzdevumiem vai izveidojiet tos manuāli.';
 
   @override
   String get dailyScore => 'DIENAS REZULTĀTS';
@@ -2744,7 +2747,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get createNewApp => 'Izveidot jaunu lietotni';
 
   @override
-  String get buildSubmitCustomOmiApp => 'Izveidojiet un iesniedziet savu pielāgoto Omi lietotni';
+  String get buildSubmitCustomOmiApp => 'Izveidojiet un iesniedziet savu pielāgoto Thothcraft lietotni';
 
   @override
   String get submittingYourApp => 'Jūsu lietotne tiek iesniegta…';
@@ -2792,7 +2795,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get submitAppTermsAgreement =>
-      'Iesniedzot šo lietotni, es piekrītu Omi AI pakalpojumu sniegšanas noteikumiem un privātuma politikai';
+      'Iesniedzot šo lietotni, es piekrītu Thothcraft AI pakalpojumu sniegšanas noteikumiem un privātuma politikai';
 
   @override
   String get submitApp => 'Iesniegt lietotni';
@@ -2837,7 +2840,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get dataAccessWarning =>
-      'Šī lietotne piekļūs jūsu datiem. Omi AI nav atbildīgs par to, kā šī lietotne izmanto, modificē vai dzēš jūsu datus';
+      'Šī lietotne piekļūs jūsu datiem. Thothcraft AI nav atbildīgs par to, kā šī lietotne izmanto, modificē vai dzēš jūsu datus';
 
   @override
   String get installApp => 'Instalēt lietotni';
@@ -3176,10 +3179,10 @@ class AppLocalizationsLv extends AppLocalizations {
   String get pro => 'Pro';
 
   @override
-  String get upgradeToPro => 'Jaunināt uz Omi Pro';
+  String get upgradeToPro => 'Jaunināt uz Thothcraft Pro';
 
   @override
-  String get getOmiDevice => 'Iegūt Omi ierīci';
+  String get getOmiDevice => 'Iegūt Thothcraft ierīci';
 
   @override
   String get loadingMemories => 'Ielādē atmiņas…';
@@ -3233,7 +3236,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get makeAllMemoriesPublic => 'Padarīt visas atmiņas publiskas';
 
   @override
-  String get permanentlyRemoveAllMemories => 'Neatgriezeniski noņemt visas atmiņas no Omi';
+  String get permanentlyRemoveAllMemories => 'Neatgriezeniski noņemt visas atmiņas no Thothcraft';
 
   @override
   String get allMemoriesAreNowPrivate => 'Visas atmiņas tagad ir privātas';
@@ -3242,7 +3245,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get allMemoriesAreNowPublic => 'Visas atmiņas tagad ir publiskas';
 
   @override
-  String get clearOmisMemory => 'Notīrīt Omi atmiņu';
+  String get clearOmisMemory => 'Notīrīt Thothcraft atmiņu';
 
   @override
   String clearMemoryConfirmation(int count) {
@@ -3250,10 +3253,10 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get omisMemoryCleared => 'Omi atmiņa par jums ir notīrīta';
+  String get omisMemoryCleared => 'Thothcraft atmiņa par jums ir notīrīta';
 
   @override
-  String get welcomeToOmi => 'Laipni lūdzam Omi';
+  String get welcomeToOmi => 'Laipni lūdzam Thothcraft';
 
   @override
   String get continueWithApple => 'Turpināt ar Apple';
@@ -3315,7 +3318,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get tellUsHowYouWouldLikeToBeAddressed =>
-      'Pastāstiet mums, kā jūs vēlētos, lai jūs uzrunātu. Tas palīdz personalizēt jūsu Omi pieredzi.';
+      'Pastāstiet mums, kā jūs vēlētos, lai jūs uzrunātu. Tas palīdz personalizēt jūsu Thothcraft pieredzi.';
 
   @override
   String charactersCount(int count) {
@@ -3330,7 +3333,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get microphoneAccessDescription =>
-      'Omi nepieciešama mikrofona piekļuve, lai ierakstītu jūsu sarunas un nodrošinātu transkripcijas.';
+      'Thothcraft nepieciešama mikrofona piekļuve, lai ierakstītu jūsu sarunas un nodrošinātu transkripcijas.';
 
   @override
   String get screenRecording => 'Ekrāna ierakstīšana';
@@ -3340,7 +3343,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get screenRecordingDescription =>
-      'Omi nepieciešama ekrāna ierakstīšanas atļauja, lai uzņemtu sistēmas audio no jūsu pārlūkprogrammā balstītajām sapulcēm.';
+      'Thothcraft nepieciešama ekrāna ierakstīšanas atļauja, lai uzņemtu sistēmas audio no jūsu pārlūkprogrammā balstītajām sapulcēm.';
 
   @override
   String get accessibility => 'Pieejamība';
@@ -3350,7 +3353,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get accessibilityDescription =>
-      'Omi nepieciešama pieejamības atļauja, lai noteiktu, kad pievienojaties Zoom, Meet vai Teams sapulcēm savā pārlūkprogrammā.';
+      'Thothcraft nepieciešama pieejamības atļauja, lai noteiktu, kad pievienojaties Zoom, Meet vai Teams sapulcēm savā pārlūkprogrammā.';
 
   @override
   String get pleaseWait => 'Lūdzu, uzgaidiet…';
@@ -3383,10 +3386,10 @@ class AppLocalizationsLv extends AppLocalizations {
   String get voiceAndPeople => 'Balss un Cilvēki';
 
   @override
-  String get teachOmiYourVoice => 'Iemāciet Omi savu balsi';
+  String get teachOmiYourVoice => 'Iemāciet Thothcraft savu balsi';
 
   @override
-  String get tellOmiWhoSaidIt => 'Pastāstiet Omi, kas to teica 🗣️';
+  String get tellOmiWhoSaidIt => 'Pastāstiet Thothcraft, kas to teica 🗣️';
 
   @override
   String get payment => 'Maksājums';
@@ -3398,7 +3401,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get preferences => 'Iestatījumi';
 
   @override
-  String get helpImproveOmiBySharing => 'Palīdziet uzlabot Omi, daloties ar anonimizētiem analīzes datiem';
+  String get helpImproveOmiBySharing => 'Palīdziet uzlabot Thothcraft, daloties ar anonimizētiem analīzes datiem';
 
   @override
   String get deleteAccount => 'Dzēst Kontu';
@@ -3424,7 +3427,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get mcpDescription =>
-      'Lai savienotu Omi ar citām lietojumprogrammām, lai lasītu, meklētu un pārvaldītu savas atmiņas un sarunas. Izveidojiet atslēgu, lai sāktu.';
+      'Lai savienotu Thothcraft ar citām lietojumprogrammām, lai lasītu, meklētu un pārvaldītu savas atmiņas un sarunas. Izveidojiet atslēgu, lai sāktu.';
 
   @override
   String get apiKeys => 'API atslēgas';
@@ -3459,7 +3462,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get triggersWhenDaySummaryGenerated => 'Tiek aktivizēts, kad tiek ģenerēts dienas kopsavilkums.';
 
   @override
-  String get tryLatestExperimentalFeatures => 'Izmēģiniet jaunākās Omi komandas eksperimentālās funkcijas.';
+  String get tryLatestExperimentalFeatures => 'Izmēģiniet jaunākās Thothcraft komandas eksperimentālās funkcijas.';
 
   @override
   String get transcriptionServiceDiagnosticStatus => 'Transkribēšanas pakalpojuma diagnostikas statuss';
@@ -3531,7 +3534,7 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get letOmiChooseAutomatically => 'Ļaujiet Omi automātiski izvēlēties labāko lietotni';
+  String get letOmiChooseAutomatically => 'Ļaujiet Thothcraft automātiski izvēlēties labāko lietotni';
 
   @override
   String get deleteConversationConfirmation => 'Dzēst šo sarunu? To nevar atsaukt.';
@@ -3658,7 +3661,7 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get translatedByOmi => 'tulkojis Omi';
+  String get translatedByOmi => 'tulkojis Thothcraft';
 
   @override
   String get backToConversations => 'Atpakaļ uz sarunām';
@@ -3720,7 +3723,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get customVocabularyHeader => 'PIELĀGOTS VĀRDNĪCA';
 
   @override
-  String get addWordsDescription => 'Pievienojiet vārdus, kurus Omi vajadzētu atpazīt transkripcijas laikā.';
+  String get addWordsDescription => 'Pievienojiet vārdus, kurus Thothcraft vajadzētu atpazīt transkripcijas laikā.';
 
   @override
   String get enterWordsHint => 'Ievadiet vārdus (atdalīti ar komatu)';
@@ -3789,7 +3792,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get deleteKnowledgeGraphQuestion => 'Dzēst zināšanu grafu?';
 
   @override
-  String get connectOmiWithAI => 'Savienojiet Omi ar AI asistentiem';
+  String get connectOmiWithAI => 'Savienojiet Thothcraft ar AI asistentiem';
 
   @override
   String get noAPIKeys => 'Nav API atslēgu. Izveidojiet vienu, lai sāktu.';
@@ -3822,7 +3825,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get holdOnPreparingForm => 'Uzgaidiet, mēs sagatavojam veidlapu jums';
 
   @override
-  String get bySubmittingYouAgreeToOmi => 'Iesniedzot, jūs piekrītat Omi ';
+  String get bySubmittingYouAgreeToOmi => 'Iesniedzot, jūs piekrītat Thothcraft ';
 
   @override
   String get termsAndPrivacyPolicy => 'Noteikumi un Privātuma Politika';
@@ -3980,7 +3983,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get dataAccessNoticeDescription =>
-      'Šī lietotne piekļūs jūsu datiem. Omi AI nav atbildīgs par to, kā jūsu datus izmanto, modificē vai dzēš šī lietotne';
+      'Šī lietotne piekļūs jūsu datiem. Thothcraft AI nav atbildīgs par to, kā jūsu datus izmanto, modificē vai dzēš šī lietotne';
 
   @override
   String get copyUrl => 'Kopēt URL';
@@ -4065,14 +4068,14 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get omiApiKeys => 'Omi API atslēgas';
+  String get omiApiKeys => 'Thothcraft API atslēgas';
 
   @override
   String get apiKeysDescription =>
-      'API atslēgas izmanto autentifikācijai, kad jūsu lietotne sazinās ar Omi serveri. Tās ļauj jūsu lietojumprogrammai droši izveidot atmiņas un piekļūt citiem Omi pakalpojumiem.';
+      'API atslēgas izmanto autentifikācijai, kad jūsu lietotne sazinās ar Thothcraft serveri. Tās ļauj jūsu lietojumprogrammai droši izveidot atmiņas un piekļūt citiem Thothcraft pakalpojumiem.';
 
   @override
-  String get aboutOmiApiKeys => 'Par Omi API atslēgām';
+  String get aboutOmiApiKeys => 'Par Thothcraft API atslēgām';
 
   @override
   String get yourNewKey => 'Jūsu jaunā atslēga:';
@@ -4294,19 +4297,19 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get omiTraining => 'Omi Apmācība';
+  String get omiTraining => 'Thothcraft Apmācība';
 
   @override
   String get trainingDataProgram => 'Apmācības datu programma';
 
   @override
-  String get getOmiUnlimitedFree => 'Iegūstiet Omi Pro bez maksas, sniedzot savus datus AI modeļu apmācībai.';
+  String get getOmiUnlimitedFree => 'Iegūstiet Thothcraft Pro bez maksas, sniedzot savus datus AI modeļu apmācībai.';
 
   @override
   String get trainingDataBullets => '• Jūsu dati palīdz uzlabot AI modeļus\n• Tiek kopīgoti tikai nejutīgi dati';
 
   @override
-  String get learnMoreAtOmiTraining => 'Uzziniet vairāk vietnē omi.me/training';
+  String get learnMoreAtOmiTraining => 'Uzziniet vairāk vietnē thothcraft.com/training';
 
   @override
   String get agreeToContributeData => 'Es saprotu un piekrītu sniegt savus datus AI apmācībai';
@@ -4421,7 +4424,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get unlimitedConversations => 'Neierobežotas sarunas';
 
   @override
-  String get askOmiAnything => 'Jautājiet Omi jebko par savu dzīvi';
+  String get askOmiAnything => 'Jautājiet Thothcraft jebko par savu dzīvi';
 
   @override
   String get unlockOmiInfiniteMemory => 'Neierobežotas atmiņas';
@@ -4573,7 +4576,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get minutes => 'minūtes';
 
   @override
-  String get omiHas => 'Omi ir:';
+  String get omiHas => 'Thothcraft ir:';
 
   @override
   String get premiumMinutesUsed => 'Premium minūtes izmantotas.';
@@ -4939,7 +4942,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get enableApps => 'Iespējot lietotnes';
 
   @override
-  String get omiAppName => 'Omi';
+  String get omiAppName => 'Thothcraft';
 
   @override
   String get showMore => 'rādīt vairāk ↓';
@@ -4963,18 +4966,18 @@ class AppLocalizationsLv extends AppLocalizations {
   String get checkingAppleWatch => 'Pārbauda Apple Watch…';
 
   @override
-  String get installOmiOnAppleWatch => 'Instalējiet Omi savā\nApple Watch';
+  String get installOmiOnAppleWatch => 'Instalējiet Thothcraft savā\nApple Watch';
 
   @override
   String get installOmiOnAppleWatchDescription =>
-      'Lai izmantotu Apple Watch ar Omi, vispirms jāinstalē Omi lietotne pulkstenī.';
+      'Lai izmantotu Apple Watch ar Thothcraft, vispirms jāinstalē Thothcraft lietotne pulkstenī.';
 
   @override
-  String get openOmiOnAppleWatch => 'Atveriet Omi savā\nApple Watch';
+  String get openOmiOnAppleWatch => 'Atveriet Thothcraft savā\nApple Watch';
 
   @override
   String get openOmiOnAppleWatchDescription =>
-      'Omi lietotne ir instalēta jūsu Apple Watch. Atveriet to un pieskarieties Sākt.';
+      'Thothcraft lietotne ir instalēta jūsu Apple Watch. Atveriet to un pieskarieties Sākt.';
 
   @override
   String get openWatchApp => 'Atvērt Watch lietotni';
@@ -4984,14 +4987,14 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get unableToOpenWatchApp =>
-      'Nevar atvērt Apple Watch lietotni. Lūdzu, manuāli atveriet Watch lietotni savā Apple Watch un instalējiet Omi no sadaļas \"Pieejamās lietotnes\".';
+      'Nevar atvērt Apple Watch lietotni. Lūdzu, manuāli atveriet Watch lietotni savā Apple Watch un instalējiet Thothcraft no sadaļas \"Pieejamās lietotnes\".';
 
   @override
   String get appleWatchConnectedSuccessfully => 'Apple Watch veiksmīgi savienots!';
 
   @override
   String get appleWatchNotReachable =>
-      'Apple Watch joprojām nav sasniedzams. Lūdzu, pārliecinieties, ka Omi lietotne ir atvērta jūsu pulkstenī.';
+      'Apple Watch joprojām nav sasniedzams. Lūdzu, pārliecinieties, ka Thothcraft lietotne ir atvērta jūsu pulkstenī.';
 
   @override
   String errorCheckingConnection(String error) {
@@ -5066,7 +5069,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get noSummary => 'Nav kopsavilkuma';
 
   @override
-  String get updateOmiFirmware => 'Atjaunināt Omi programmaparatūru';
+  String get updateOmiFirmware => 'Atjaunināt Thothcraft programmaparatūru';
 
   @override
   String get anErrorOccurredTryAgain => 'Radās kļūda. Lūdzu, mēģiniet vēlreiz.';
@@ -5075,7 +5078,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get welcomeBackSimple => 'Laipni lūdzam atpakaļ';
 
   @override
-  String get addVocabularyDescription => 'Pievienojiet vārdus, ko Omi vajadzētu atpazīt transkripcijas laikā.';
+  String get addVocabularyDescription => 'Pievienojiet vārdus, ko Thothcraft vajadzētu atpazīt transkripcijas laikā.';
 
   @override
   String get enterWordsCommaSeparated => 'Ievadiet vārdus (atdalītus ar komatiem)';
@@ -5236,13 +5239,13 @@ class AppLocalizationsLv extends AppLocalizations {
   String get wrappedNoDataAvailable => 'Nav pieejamu datu';
 
   @override
-  String get wrappedOmiLifeRecap => 'Omi dzīves kopsavilkums';
+  String get wrappedOmiLifeRecap => 'Thothcraft dzīves kopsavilkums';
 
   @override
   String get wrappedSwipeUpToBegin => 'Velciet uz augšu, lai sāktu';
 
   @override
-  String get wrappedShareText => 'Mans 2025, atcerējies Omi ✨ omi.me/wrapped';
+  String get wrappedShareText => 'Mans 2025, atcerējies Thothcraft ✨ thothcraft.com/wrapped';
 
   @override
   String get wrappedFailedToShare => 'Kopīgošana neizdevās. Lūdzu, mēģiniet vēlreiz.';
@@ -5263,7 +5266,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get wrappedMy2025 => 'Mans 2025';
 
   @override
-  String get wrappedRememberedByOmi => 'atcerējies Omi';
+  String get wrappedRememberedByOmi => 'atcerējies Thothcraft';
 
   @override
   String get wrappedMostFunDay => 'Jautrākā';
@@ -5480,7 +5483,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get notificationFrequency => 'Paziņojumu biežums';
 
   @override
-  String get controlNotificationFrequency => 'Kontrolējiet, cik bieži Omi sūta jums proaktīvus paziņojumus.';
+  String get controlNotificationFrequency => 'Kontrolējiet, cik bieži Thothcraft sūta jums proaktīvus paziņojumus.';
 
   @override
   String get yourScore => 'Jūsu rezultāts';
@@ -5506,7 +5509,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get notificationFrequencyDescription =>
-      'Kontrolējiet, cik bieži Omi sūta jums proaktīvus paziņojumus un atgādinājumus.';
+      'Kontrolējiet, cik bieži Thothcraft sūta jums proaktīvus paziņojumus un atgādinājumus.';
 
   @override
   String get sliderOff => 'Izslēgts';
@@ -5700,7 +5703,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get noRecordings => 'Nav ierakstu';
 
   @override
-  String get audioFromOmiWillAppearHere => 'Audio no jūsu Omi ierīces parādīsies šeit';
+  String get audioFromOmiWillAppearHere => 'Audio no jūsu Thothcraft ierīces parādīsies šeit';
 
   @override
   String get deleteProcessed => 'Dzēst apstrādātos';
@@ -5822,7 +5825,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get batteryUsageHigher => 'Akumulatora patēriņš būs lielāks nekā mākoņa transkripcijā.';
 
   @override
-  String get considerOmiCloud => 'Apsveriet Omi Cloud izmantošanu labākai veiktspējai.';
+  String get considerOmiCloud => 'Apsveriet Thothcraft Cloud izmantošanu labākai veiktspējai.';
 
   @override
   String get highResourceUsage => 'Augsts resursu patēriņš';
@@ -5981,7 +5984,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get omiTranscriptionOptimized =>
-      'Omi tiešraides transkripcija ir veidota reāllaika sarunām un norāda, kurš ko teica.';
+      'Thothcraft tiešraides transkripcija ir veidota reāllaika sarunām un norāda, kurš ko teica.';
 
   @override
   String get reset => 'Atiestatīt';
@@ -6069,13 +6072,13 @@ class AppLocalizationsLv extends AppLocalizations {
   String get writeReviewOptional => 'Rakstīt atsauksmi (neobligāti)';
 
   @override
-  String get setupQuestionsIntro => 'Palīdziet mums uzlabot Omi, atbildot uz dažiem jautājumiem. 🫶 💜';
+  String get setupQuestionsIntro => 'Palīdziet mums uzlabot Thothcraft, atbildot uz dažiem jautājumiem. 🫶 💜';
 
   @override
   String get setupQuestionProfession => '1. Ko jūs darāt?';
 
   @override
-  String get setupQuestionUsage => '2. Kur plānojat izmantot savu Omi?';
+  String get setupQuestionUsage => '2. Kur plānojat izmantot savu Thothcraft?';
 
   @override
   String get setupQuestionAge => '3. Kāds ir jūsu vecuma diapazons?';
@@ -6590,23 +6593,23 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get batteryFullyChargedTitle => 'Omi ir pilnībā uzlādēts';
+  String get batteryFullyChargedTitle => 'Thothcraft ir pilnībā uzlādēts';
 
   @override
-  String get batteryFullyChargedBody => 'Jūsu Omi ierīce ir pilnībā uzlādēta. Varat to atvienot!';
+  String get batteryFullyChargedBody => 'Jūsu Thothcraft ierīce ir pilnībā uzlādēta. Varat to atvienot!';
 
   @override
-  String get deviceDisconnectedNotificationTitle => 'Jūsu Omi ierīce ir atvienota';
+  String get deviceDisconnectedNotificationTitle => 'Jūsu Thothcraft ierīce ir atvienota';
 
   @override
-  String get deviceDisconnectedNotificationBody => 'Lūdzu, pieslēdzieties atkārtoti, lai turpinātu lietot Omi.';
+  String get deviceDisconnectedNotificationBody => 'Lūdzu, pieslēdzieties atkārtoti, lai turpinātu lietot Thothcraft.';
 
   @override
   String get firmwareUpdateAvailable => 'Pieejams programmaparatūras atjauninājums';
 
   @override
   String firmwareUpdateAvailableDescription(String version) {
-    return 'Jūsu Omi ierīcei ir pieejams jauns programmaparatūras atjauninājums ($version). Vai vēlaties atjaunināt tagad?';
+    return 'Jūsu Thothcraft ierīcei ir pieejams jauns programmaparatūras atjauninājums ($version). Vai vēlaties atjaunināt tagad?';
   }
 
   @override
@@ -6644,7 +6647,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get almostDone => 'Gandrīz pabeigts…';
 
   @override
-  String get omiSays => 'Omi saka';
+  String get omiSays => 'Thothcraft saka';
 
   @override
   String get analyzingYourData => 'Analizējam jūsu datus…';
@@ -6884,7 +6887,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get nextButton => 'Tālāk';
 
   @override
-  String get connectOmiDevice => 'Savienot Omi ierīci';
+  String get connectOmiDevice => 'Savienot Thothcraft ierīci';
 
   @override
   String planSwitchingDescriptionWithTitle(String title) {
@@ -6916,7 +6919,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get transcriptionJsonPlaceholder => 'Ielīmējiet savu JSON konfigurāciju šeit…';
 
   @override
-  String get transcriptionSourceOmi => 'Omi';
+  String get transcriptionSourceOmi => 'Thothcraft';
 
   @override
   String get pricePlaceholder => '0.00';
@@ -6940,7 +6943,7 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get actionItemReminderTitle => 'Omi atgādinājums';
+  String get actionItemReminderTitle => 'Thothcraft atgādinājums';
 
   @override
   String deviceDisconnectedTitle(String deviceName) {
@@ -6968,7 +6971,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get onboardingComplete => 'Pabeigts';
 
   @override
-  String get onboardingWelcomeToOmi => 'Laipni lūdzam Omi';
+  String get onboardingWelcomeToOmi => 'Laipni lūdzam Thothcraft';
 
   @override
   String get onboardingTellUsAboutYourself => 'Pastāstiet par sevi';
@@ -7706,20 +7709,20 @@ class AppLocalizationsLv extends AppLocalizations {
   String get reportAnIssue => 'Ziņot par problēmu';
 
   @override
-  String get pairingTitleOmi => 'Ieslēdziet Omi';
+  String get pairingTitleOmi => 'Ieslēdziet Thothcraft';
 
   @override
   String get pairingDescOmi => 'Nospiediet un turiet ierīci, līdz tā vibrē, lai to ieslēgtu.';
 
   @override
-  String get pairingTitleOmiDevkit => 'Ieslēdziet Omi DevKit savienošanas režīmā';
+  String get pairingTitleOmiDevkit => 'Ieslēdziet Thothcraft DevKit savienošanas režīmā';
 
   @override
   String get pairingDescOmiDevkit =>
       'Nospiediet pogu vienu reizi, lai ieslēgtu. LED mirgos violeti savienošanas režīmā.';
 
   @override
-  String get pairingTitleOmiGlass => 'Ieslēdziet Omi Glass';
+  String get pairingTitleOmiGlass => 'Ieslēdziet Thothcraft Glass';
 
   @override
   String get pairingDescOmiGlass => 'Nospiediet un turiet sānu pogu 3 sekundes, lai ieslēgtu.';
@@ -7762,7 +7765,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get pairingDescAppleWatch =>
-      'Instalējiet un atveriet Omi lietotni savā Apple Watch, tad pieskarieties Savienot lietotnē.';
+      'Instalējiet un atveriet Thothcraft lietotni savā Apple Watch, tad pieskarieties Savienot lietotnē.';
 
   @override
   String get pairingTitleNeoOne => 'Ieslēdziet Neo One savienošanas režīmā';
@@ -7857,7 +7860,8 @@ class AppLocalizationsLv extends AppLocalizations {
   String get onboardingWhatIKnowAboutYouTitle => 'Lūk, ko es zinu par tevi';
 
   @override
-  String get onboardingWhatIKnowAboutYouDescription => 'Šī karte tiek atjaunināta, kad Omi mācās no jūsu sarunām.';
+  String get onboardingWhatIKnowAboutYouDescription =>
+      'Šī karte tiek atjaunināta, kad Thothcraft mācās no jūsu sarunām.';
 
   @override
   String get apiEnvironment => 'API vide';
@@ -7908,7 +7912,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get tasksOverdue => 'Nokavētas';
 
   @override
-  String get phoneCallsWithOmi => 'Zvani ar Omi';
+  String get phoneCallsWithOmi => 'Zvani ar Thothcraft';
 
   @override
   String get phoneCallsSubtitle => 'Zvaniet ar realaika transkripciju';
@@ -8110,11 +8114,11 @@ class AppLocalizationsLv extends AppLocalizations {
   String get showTasksOnHomepage => 'Rādīt uzdevumus sākumlapā';
 
   @override
-  String get phoneCallsUnlimitedOnly => 'Tālruņa zvani caur Omi';
+  String get phoneCallsUnlimitedOnly => 'Tālruņa zvani caur Thothcraft';
 
   @override
   String get phoneCallsUpsellSubtitle =>
-      'Veiciet zvanus caur Omi un saņemiet reāllaika transkripciju, automātiskus kopsavilkumus un daudz ko citu.';
+      'Veiciet zvanus caur Thothcraft un saņemiet reāllaika transkripciju, automātiskus kopsavilkumus un daudz ko citu.';
 
   @override
   String get phoneCallsUpsellFeature1 => 'Katra zvana reāllaika transkripcija';
@@ -8230,7 +8234,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get fairUseAboutBody =>
-      'Omi ir paredzēts personīgām sarunām, sanāksmēm un tiešsaistes mijiedarbībai. Lietojums tiek mērīts pēc runāšanā pavadītā laika, nevis savienojuma laika. Ja jūsu lietojums ir ievērojami augstāks par parastu personīgu lietojumu, vispirms saņemsiet brīdinājumu. Turpinot intensīvu lietošanu, transkribēšana var palēnināties vai tikt ierobežota.';
+      'Thothcraft ir paredzēts personīgām sarunām, sanāksmēm un tiešsaistes mijiedarbībai. Lietojums tiek mērīts pēc runāšanā pavadītā laika, nevis savienojuma laika. Ja jūsu lietojums ir ievērojami augstāks par parastu personīgu lietojumu, vispirms saņemsiet brīdinājumu. Turpinot intensīvu lietošanu, transkribēšana var palēnināties vai tikt ierobežota.';
 
   @override
   String fairUseCaseRefCopied(String caseRef) {
@@ -8269,7 +8273,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get improveConnectionContent =>
-      'Mēs esam uzlabojuši veidu, kā Omi paliek savienots ar jūsu ierīci. Lai to aktivizētu, dodieties uz ierīces informācijas lapu, pieskarieties \"Atvienot ierīci\" un savienojiet ierīci pārī no jauna.';
+      'Mēs esam uzlabojuši veidu, kā Thothcraft paliek savienots ar jūsu ierīci. Lai to aktivizētu, dodieties uz ierīces informācijas lapu, pieskarieties \"Atvienot ierīci\" un savienojiet ierīci pārī no jauna.';
 
   @override
   String get improveConnectionAction => 'Sapratu';
@@ -8280,7 +8284,7 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get omisStorage => 'Omi krātuve';
+  String get omisStorage => 'Thothcraft krātuve';
 
   @override
   String get phoneStorage => 'Tālruņa krātuve';
@@ -8325,7 +8329,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get phoneStorageDesc =>
-      'Kad Omi atkārtoti pieslēdzas, ieraksti automātiski tiek pārsūtīti uz jūsu tālruni pirms augšupielādes.';
+      'Kad Thothcraft atkārtoti pieslēdzas, ieraksti automātiski tiek pārsūtīti uz jūsu tālruni pirms augšupielādes.';
 
   @override
   String get cloudStorageDesc =>
@@ -8354,11 +8358,11 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get permissionsPageDescription =>
-      'Omi izmanto šīs atļaujas, lai savienotos ar jūsu ierīci, ierakstītu audio, turpinātu darbu fonā, sūtītu atgādinājumus un atzīmētu, kur notika sarunas.';
+      'Thothcraft izmanto šīs atļaujas, lai savienotos ar jūsu ierīci, ierakstītu audio, turpinātu darbu fonā, sūtītu atgādinājumus un atzīmētu, kur notika sarunas.';
 
   @override
   String get permissionsRequiredDescription =>
-      'Omi ir nepieciešamas dažas atļaujas, lai pareizi darbotos. Lūdzu, piešķiriet tās, lai turpinātu.';
+      'Thothcraft ir nepieciešamas dažas atļaujas, lai pareizi darbotos. Lūdzu, piešķiriet tās, lai turpinātu.';
 
   @override
   String get permissionsSetupTitle => 'Iegūstiet vislabāko pieredzi';
@@ -8456,7 +8460,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get feedbackTitleFoundAlternative => 'Uz ko jūs pāriejat?';
 
   @override
-  String get feedbackTitleNotUsing => 'Kas liktu jums vairāk izmantot Omi?';
+  String get feedbackTitleNotUsing => 'Kas liktu jums vairāk izmantot Thothcraft?';
 
   @override
   String get feedbackSubtitleTooExpensive => 'Jūsu atsauksmes palīdz mums atrast pareizo līdzsvaru.';
@@ -8474,7 +8478,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get feedbackSubtitleFoundAlternative => 'Mēs labprāt uzzinātu, kas piesaistīja jūsu uzmanību.';
 
   @override
-  String get feedbackSubtitleNotUsing => 'Mēs vēlamies padarīt Omi noderīgāku jums.';
+  String get feedbackSubtitleNotUsing => 'Mēs vēlamies padarīt Thothcraft noderīgāku jums.';
 
   @override
   String get deviceDiagnostics => 'Ierīces diagnostika';
@@ -8695,7 +8699,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get appleHealthManageNote =>
-      'Omi piekļūst Apple Health, izmantojot Apple HealthKit ietvaru. Piekļuvi varat atsaukt jebkurā laikā iOS iestatījumos.';
+      'Thothcraft piekļūst Apple Health, izmantojot Apple HealthKit ietvaru. Piekļuvi varat atsaukt jebkurā laikā iOS iestatījumos.';
 
   @override
   String get appleHealthConnectCta => 'Pievienot Apple Health';
@@ -8710,32 +8714,32 @@ class AppLocalizationsLv extends AppLocalizations {
   String get appleHealthFeatureChatTitle => 'Runājiet par savu veselību';
 
   @override
-  String get appleHealthFeatureChatDesc => 'Jautājiet Omi par saviem soļiem, miegu, sirdsdarbību un treniņiem.';
+  String get appleHealthFeatureChatDesc => 'Jautājiet Thothcraft par saviem soļiem, miegu, sirdsdarbību un treniņiem.';
 
   @override
   String get appleHealthFeatureReadOnlyTitle => 'Tikai lasīšanas piekļuve';
 
   @override
-  String get appleHealthFeatureReadOnlyDesc => 'Omi nekad neraksta Apple Health un nemaina jūsu datus.';
+  String get appleHealthFeatureReadOnlyDesc => 'Thothcraft nekad neraksta Apple Health un nemaina jūsu datus.';
 
   @override
   String get appleHealthFeatureSecureTitle => 'Droša sinhronizācija';
 
   @override
-  String get appleHealthFeatureSecureDesc => 'Jūsu Apple Health dati privāti sinhronizējas ar Omi kontu.';
+  String get appleHealthFeatureSecureDesc => 'Jūsu Apple Health dati privāti sinhronizējas ar Thothcraft kontu.';
 
   @override
   String get appleHealthDeniedTitle => 'Piekļuve Apple Health liegta';
 
   @override
   String get appleHealthDeniedBody =>
-      'Omi nav atļaujas lasīt jūsu Apple Health datus. Iespējojiet: iOS Iestatījumi → Privātums un drošība → Health → Omi.';
+      'Thothcraft nav atļaujas lasīt jūsu Apple Health datus. Iespējojiet: iOS Iestatījumi → Privātums un drošība → Health → Thothcraft.';
 
   @override
   String get deleteFlowReasonTitle => 'Kāpēc tu aizej?';
 
   @override
-  String get deleteFlowReasonSubtitle => 'Tava atsauksme palīdz mums uzlabot Omi visiem.';
+  String get deleteFlowReasonSubtitle => 'Tava atsauksme palīdz mums uzlabot Thothcraft visiem.';
 
   @override
   String get deleteReasonPrivacy => 'Privātuma bažas';
@@ -8759,7 +8763,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get deleteReasonOther => 'Cits';
 
   @override
-  String get deletePauseInsteadTitle => 'Pauzēt Omi?';
+  String get deletePauseInsteadTitle => 'Pauzēt Thothcraft?';
 
   @override
   String get deletePauseInsteadSubtitle => 'Pārtrauciet ierakstīšanu un saglabājiet visu. Atgriezieties jebkurā laikā.';
@@ -8776,7 +8780,7 @@ class AppLocalizationsLv extends AppLocalizations {
       'Jūs paliksiet pierakstījies. Atsāciet ierakstīšanu jebkurā laikā. Jūsu abonements nemainīsies.';
 
   @override
-  String get pauseOmiButton => 'Pauzēt Omi';
+  String get pauseOmiButton => 'Pauzēt Thothcraft';
 
   @override
   String get continueDeletingButton => 'Turpināt dzēšanu';
@@ -8785,7 +8789,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get deleteFlowFeedbackTitle => 'Pastāsti vairāk';
 
   @override
-  String get deleteFlowFeedbackSubtitle => 'Kas būtu licis Omi strādāt tev?';
+  String get deleteFlowFeedbackSubtitle => 'Kas būtu licis Thothcraft strādāt tev?';
 
   @override
   String get deleteFlowFeedbackHint => 'Neobligāti — tavas domas palīdz mums veidot labāku produktu.';
@@ -8947,14 +8951,14 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get chatQuotaSubtitle => 'AI chat messages used with Omi this month.';
+  String get chatQuotaSubtitle => 'AI chat messages used with Thothcraft this month.';
 
   @override
   String get chatQuotaExceededReply =>
-      'Jūs esat sasniedzis savu mēneša limitu. Jauniniet, lai turpinātu tērzēt ar Omi bez ierobežojumiem.';
+      'Jūs esat sasniedzis savu mēneša limitu. Jauniniet, lai turpinātu tērzēt ar Thothcraft bez ierobežojumiem.';
 
   @override
-  String get voiceResponseAudio => 'Lasīt Omi atbildi skaļi';
+  String get voiceResponseAudio => 'Lasīt Thothcraft atbildi skaļi';
 
   @override
   String get voiceResponseMode => 'Balss atbilde';
@@ -8987,7 +8991,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get voiceMode => 'Balss režīms';
 
   @override
-  String get quickActionAskOmi => 'Jautājiet Omi jebko';
+  String get quickActionAskOmi => 'Jautājiet Thothcraft jebko';
 
   @override
   String get record => 'Ierakstīt';
@@ -9099,14 +9103,14 @@ class AppLocalizationsLv extends AppLocalizations {
   String get syncInProgress => 'Notiek sinhronizācija';
 
   @override
-  String get syncStatusUploaded => 'Augšupielādēts · tiek apstrādāts Omi';
+  String get syncStatusUploaded => 'Augšupielādēts · tiek apstrādāts Thothcraft';
 
   @override
   String get deleteWhileProcessingTitle => 'Vēl tiek apstrādāts';
 
   @override
   String get deleteWhileProcessingMessage =>
-      'Šis ieraksts jau ir augšupielādēts, un Omi to apstrādā. Dzēšot šeit, tiek noņemta tālrunī esošā kopija. Ja apstrāde neizdosies, Omi nevarēs mēģināt vēlreiz no šī tālruņa.';
+      'Šis ieraksts jau ir augšupielādēts, un Thothcraft to apstrādā. Dzēšot šeit, tiek noņemta tālrunī esošā kopija. Ja apstrāde neizdosies, Thothcraft nevarēs mēģināt vēlreiz no šī tālruņa.';
 
   @override
   String get syncCardAllBackedUp => 'Visi ieraksti sinhronizēti';
@@ -9124,7 +9128,7 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get syncCardProcessing => 'Apstrādā Omi…';
+  String get syncCardProcessing => 'Apstrādā Thothcraft…';
 
   @override
   String get syncCardWaitingInternet => 'Gaida internetu';
@@ -9143,19 +9147,19 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get syncFlowIntro =>
-      'Ieraksti tiek pārsūtīti no jūsu ierīces uz šo tālruni un saglabāti lokāli, pēc tam augšupielādēti Omi serverī, kur tie tiek transkribēti un pārveidoti par sarunām.';
+      'Ieraksti tiek pārsūtīti no jūsu ierīces uz šo tālruni un saglabāti lokāli, pēc tam augšupielādēti Thothcraft serverī, kur tie tiek transkribēti un pārveidoti par sarunām.';
 
   @override
   String get syncStepUpload => 'Sinhronizēt';
 
   @override
-  String get syncStepUploadDesc => 'Jūsu ieraksts tiek nosūtīts uz Omi serveri';
+  String get syncStepUploadDesc => 'Jūsu ieraksts tiek nosūtīts uz Thothcraft serveri';
 
   @override
   String get syncStepProcess => 'Transkripcija';
 
   @override
-  String get syncStepProcessDesc => 'Omi pārvērš audio sarunā';
+  String get syncStepProcessDesc => 'Thothcraft pārvērš audio sarunā';
 
   @override
   String get syncStepBackedUp => 'Saruna gatava';
@@ -9171,7 +9175,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get syncStatusConversationCreated => 'Saruna izveidota';
 
   @override
-  String get syncCardUploadingTitle => 'Augšupielādē Omi';
+  String get syncCardUploadingTitle => 'Augšupielādē Thothcraft';
 
   @override
   String get syncCardDownloadingTitle => 'Lejupielāde no jūsu ierīces';
@@ -9210,7 +9214,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get syncCardBackendBusy =>
-      'Omi serveri ir noslogoti — jūsu ieraksti tiks sinhronizēti, tiklīdz atbrīvosies jauda';
+      'Thothcraft serveri ir noslogoti — jūsu ieraksti tiks sinhronizēti, tiklīdz atbrīvosies jauda';
 
   @override
   String get unableToDetermineFirmwareVersion => 'Nevar noteikt pašreizējo programmaparatūras versiju';
@@ -9246,11 +9250,12 @@ class AppLocalizationsLv extends AppLocalizations {
   String get backgroundModeTitle => 'Fona režīms';
 
   @override
-  String get backgroundModeDescription => 'Saglabājiet Omi ierakstīšanu pat tad, kad lietotne ir pilnībā aizvērta.';
+  String get backgroundModeDescription =>
+      'Saglabājiet Thothcraft ierakstīšanu pat tad, kad lietotne ir pilnībā aizvērta.';
 
   @override
   String get backgroundModeUnavailable =>
-      'Fona režīms nav pieejams, jo nav pievienota saderīga ierīce. Pievienojiet Omi, OpenGlass vai Friend Pendant ierīci, lai izmantotu šo funkciju.';
+      'Fona režīms nav pieejams, jo nav pievienota saderīga ierīce. Pievienojiet Thothcraft, OpenGlass vai Friend Pendant ierīci, lai izmantotu šo funkciju.';
 
   @override
   String get regenerateRecap => 'Atjaunot kopsavilkumu';
@@ -9268,11 +9273,11 @@ class AppLocalizationsLv extends AppLocalizations {
   String get recapRegenerateNoConversations => 'Šajā dienā nav sarunu, ko apkopot.';
 
   @override
-  String get syncCustomSttWarningTitle => 'Sinhronizācija izmanto Omi transkripciju';
+  String get syncCustomSttWarningTitle => 'Sinhronizācija izmanto Thothcraft transkripciju';
 
   @override
   String get syncCustomSttWarningMessage =>
-      'Jūs izmantojat savu transkripcijas pakalpojumu. Šo ierakstu sinhronizēšana tos transkribē Omi serveros, un tie tiek ieskaitīti jūsu plāna transkripcijas limitā.';
+      'Jūs izmantojat savu transkripcijas pakalpojumu. Šo ierakstu sinhronizēšana tos transkribē Thothcraft serveros, un tie tiek ieskaitīti jūsu plāna transkripcijas limitā.';
 
   @override
   String get transcribeLaterTitle => 'Transkribēt vēlāk';
@@ -9283,7 +9288,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get transcribeLaterNote =>
-      'Darbojas ar tālruņa mikrofonu un Omi un Limitless ierīcēm. Audio paliek jūsu tālrunī, līdz izvēlaties to augšupielādēt.';
+      'Darbojas ar tālruņa mikrofonu un Thothcraft un Limitless ierīcēm. Audio paliek jūsu tālrunī, līdz izvēlaties to augšupielādēt.';
 
   @override
   String get transcribeLaterStorageFull =>
@@ -9329,10 +9334,10 @@ class AppLocalizationsLv extends AppLocalizations {
   String get memoryProvenanceAndroid => 'Android';
 
   @override
-  String get deviceTutorial => 'Kā lietot Omi';
+  String get deviceTutorial => 'Kā lietot Thothcraft';
 
   @override
-  String get deviceOnboardingTranscriptionTitle => 'Runā savā Omi';
+  String get deviceOnboardingTranscriptionTitle => 'Runā savā Thothcraft';
 
   @override
   String get deviceOnboardingTranscriptionSubtitle => 'Pasaki dažus vārdus un vēro, kā tie parādās reāllaikā';
@@ -9344,7 +9349,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get deviceOnboardingStartSpeaking => 'Sāc runāt…';
 
   @override
-  String get deviceOnboardingAskQuestionTitle => 'Uzdod Omi jautājumu';
+  String get deviceOnboardingAskQuestionTitle => 'Uzdod Thothcraft jautājumu';
 
   @override
   String get deviceOnboardingAskQuestionSubtitle =>
@@ -9408,7 +9413,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get deviceOnboardingSingleTapHint => 'Tas bija viens pieskāriens — pamēģini ātri pieskarties divreiz!';
 
   @override
-  String get deviceOnboardingTryDoubleTap => 'Pamēģini tagad! Dubultpieskaries savai Omi';
+  String get deviceOnboardingTryDoubleTap => 'Pamēģini tagad! Dubultpieskaries savai Thothcraft';
 
   @override
   String get deviceOnboardingContinue => 'Turpināt';
@@ -9417,7 +9422,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get deviceOnboardingFinish => 'Pabeigt';
 
   @override
-  String get deviceOnboardingIntroTitle => 'Iepazīsti savu Omi';
+  String get deviceOnboardingIntroTitle => 'Iepazīsti savu Thothcraft';
 
   @override
   String get deviceOnboardingIntroSubtitle =>
@@ -9466,7 +9471,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get raybanMetaSetupDescription =>
-      'Izmantojiet savas Ray-Ban Meta brilles kā Omi tveršanas ierīci sarunām un vizuālajam kontekstam. Omi atvērs Meta AI lietotni, lai savienotu jūsu brilles.';
+      'Izmantojiet savas Ray-Ban Meta brilles kā Thothcraft tveršanas ierīci sarunām un vizuālajam kontekstam. Thothcraft atvērs Meta AI lietotni, lai savienotu jūsu brilles.';
 
   @override
   String get raybanMetaOpenMetaAI => 'Savienot, izmantojot Meta AI';
@@ -9482,7 +9487,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get raybanMetaCameraExplanation =>
-      'Omi izmanto jūsu briļļu kameru, lai pievienotu fotoattēlus jūsu sarunām. Jūs varat to izlaist un izmantot tikai audio.';
+      'Thothcraft izmanto jūsu briļļu kameru, lai pievienotu fotoattēlus jūsu sarunām. Jūs varat to izlaist un izmantot tikai audio.';
 
   @override
   String get raybanMetaSkipForNow => 'Izlaist pagaidām';
@@ -9492,7 +9497,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get raybanMetaAudioOnlyExplanation =>
-      'Šī Omi versija var izmantot jūsu briļļu mikrofonu, izmantojot Bluetooth. Fotoattēlu tveršanai nepieciešama Omi Meta izstrādātāja versija.';
+      'Šī Thothcraft versija var izmantot jūsu briļļu mikrofonu, izmantojot Bluetooth. Fotoattēlu tveršanai nepieciešama Thothcraft Meta izstrādātāja versija.';
 
   @override
   String get raybanMetaMusicPauseNote => 'Mūzika jūsu tālrunī tiek pauzēta, kamēr tiek izmantots briļļu mikrofons.';
@@ -9707,7 +9712,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get rayBanMetaMicPickerDescription =>
-      'Izvēlieties briļļu Bluetooth mikrofonu. Mūzika tiek apturēta, kamēr Omi to izmanto.';
+      'Izvēlieties briļļu Bluetooth mikrofonu. Mūzika tiek apturēta, kamēr Thothcraft to izmanto.';
 
   @override
   String get rayBanMetaMicPickerEmpty =>
@@ -9722,7 +9727,7 @@ class AppLocalizationsLv extends AppLocalizations {
       'Neizdevās izveidot savienojumu ar šo mikrofonu. Pārliecinieties, ka tas ir pievienots iPhone iestatījumos.';
 
   @override
-  String get syncStatusTooOld => 'Pārāk vecs, lai sinhronizētu — Omi to nevar pieņemt';
+  String get syncStatusTooOld => 'Pārāk vecs, lai sinhronizētu — Thothcraft to nevar pieņemt';
 
   @override
   String get planSheetChooseYourPlan => 'Izvēlieties sev piemērotu plānu.';
@@ -9758,7 +9763,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get freemiumLimitsIntro =>
-      'Omi ir bez maksas, taču bezmaksas versijai ir ierobežojumi, kas ietekmē jūsu pieredzi:';
+      'Thothcraft ir bez maksas, taču bezmaksas versijai ir ierobežojumi, kas ietekmē jūsu pieredzi:';
 
   @override
   String get downgradeLimitDelayNotRealTime => '5–7 sekunžu aizkave (nav reāllaikā)';
@@ -9767,7 +9772,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get downgradeToFreemiumAction => 'Pāriet uz bezmaksas versiju';
 
   @override
-  String get getFreeUnlimitedAccess => 'Iegūstiet Omi Pro bez maksas';
+  String get getFreeUnlimitedAccess => 'Iegūstiet Thothcraft Pro bez maksas';
 
   @override
   String get shareDataForTraining => 'Kopīgot datus apmācībai';
@@ -9780,7 +9785,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get accountCutoverUpdateRequiredMessage =>
-      'Zainstaluj najnowszą aplikację Omi, aby kontynuować po migracji konta.';
+      'Zainstaluj najnowszą aplikację Thothcraft, aby kontynuować po migracji konta.';
 
   @override
   String get accountCutoverMigrationInProgressTitle => 'Trwa migracja';
@@ -9805,11 +9810,11 @@ class AppLocalizationsLv extends AppLocalizations {
   String get askAboutThisConversation => 'Jautāt par šo';
 
   @override
-  String get sendRawAudioToOmi => 'Sūtīt neapstrādātu audio uz Omi';
+  String get sendRawAudioToOmi => 'Sūtīt neapstrādātu audio uz Thothcraft';
 
   @override
   String get sendRawAudioToOmiDescription =>
-      'Izslēdziet, lai neapstrādāts audio netiktu sūtīts uz Omi. Transkripcijas un mākoņfunkcijām nepieciešamie dati joprojām var tikt sūtīti uz Omi.';
+      'Izslēdziet, lai neapstrādāts audio netiktu sūtīts uz Thothcraft. Transkripcijas un mākoņfunkcijām nepieciešamie dati joprojām var tikt sūtīti uz Thothcraft.';
 
   @override
   String get findDevice => 'Atrast';
@@ -9825,7 +9830,7 @@ class AppLocalizationsLv extends AppLocalizations {
       'Tās galapunkts neizdevās 72 stundas pēc kārtas, tāpēc piegādes tika apturētas.';
 
   @override
-  String get appDisabledGeneric => 'To atspējoja Omi.';
+  String get appDisabledGeneric => 'To atspējoja Thothcraft.';
 
   @override
   String get appDisabledOwnerHint =>
@@ -9941,7 +9946,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get speechProfileEnrollmentPrompt =>
-      'Lai Omi zinātu, kura balss ir jūsu — runājiet par jebko aptuveni 5 sekundes.';
+      'Lai Thothcraft zinātu, kura balss ir jūsu — runājiet par jebko aptuveni 5 sekundes.';
 
   @override
   String get home => 'Sākums';
@@ -9993,9 +9998,9 @@ class AppLocalizationsLv extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       part,
       {
-        'title': 'Let Omi get to know you',
+        'title': 'Let Thothcraft get to know you',
         'intro':
-            'Finish four short sentences out loud. This helps Omi recognize your voice and remember what matters to you. Share only what you want.',
+            'Finish four short sentences out loud. This helps Thothcraft recognize your voice and remember what matters to you. Share only what you want.',
         'hint': 'Say the whole sentence and finish it in your own words.',
         'name': 'My name is ___, and I spend most of my time ___.',
         'work': 'Right now, I am working on ___.',
@@ -10023,7 +10028,7 @@ class AppLocalizationsLv extends AppLocalizations {
         'uploadError': 'Your voice profile could not be saved. Retry with the same recording, or set it up later.',
         'memoryError': 'Some answers could not be saved. Saved items are safe; retry to save the rest.',
         'transcriptionError': 'We could not transcribe that answer. Try again, keep speaking, or skip this question.',
-        'noMemories': 'You can tell Omi more about yourself whenever you like.',
+        'noMemories': 'You can tell Thothcraft more about yourself whenever you like.',
         'voiceOnlyHint': 'You can skip any personal prompt and talk about something else.',
         'goalPrompt': 'Right now my number one goal is to ___.',
         'savedGoal': 'Your goal is saved',
@@ -10411,7 +10416,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get phoneNoVerifiedNumbersTitle => 'Nav verificētu numuru';
 
   @override
-  String get phoneNoVerifiedNumbersMessage => 'Verificējiet savu numuru, lai zvanītu, izmantojot Omi.';
+  String get phoneNoVerifiedNumbersMessage => 'Verificējiet savu numuru, lai zvanītu, izmantojot Thothcraft.';
 
   @override
   String get phoneDeleteNumberFailed => 'Neizdevās dzēst šo numuru';
@@ -10420,7 +10425,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get forgetDeviceConfirmTitle => 'Aizmirst ierīci?';
 
   @override
-  String get forgetDeviceConfirmMessage => 'Omi pārstās savienoties ar šo ierīci.';
+  String get forgetDeviceConfirmMessage => 'Thothcraft pārstās savienoties ar šo ierīci.';
 
   @override
   String get deviceForgottenMessage => 'Ierīce aizmirsta';
@@ -10437,7 +10442,7 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get diagnosticsExportTitle => 'Omi ierīces diagnostika';
+  String get diagnosticsExportTitle => 'Thothcraft ierīces diagnostika';
 
   @override
   String get diagnosticsFailBadge => 'Neizdevās';
@@ -10551,7 +10556,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get customFirmwareWarning =>
-      'Pielāgota programmaparatūra var sabojāt ierīci. Pārliecinieties, ka tā ir derīga Omi programmaparatūras versija, un neatvienojiet ierīci atjaunināšanas laikā.';
+      'Pielāgota programmaparatūra var sabojāt ierīci. Pārliecinieties, ka tā ir derīga Thothcraft programmaparatūras versija, un neatvienojiet ierīci atjaunināšanas laikā.';
 
   @override
   String get firmwareFlashed => 'Programmaparatūra instalēta';
@@ -10603,7 +10608,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get onboardingCompleteMessage =>
-      'Ļaujiet Omi darboties dažas dienas. Jūsu sarunas, atmiņas un uzdevumi sāks aizpildīties.';
+      'Ļaujiet Thothcraft darboties dažas dienas. Jūsu sarunas, atmiņas un uzdevumi sāks aizpildīties.';
 
   @override
   String get cantFindDeviceHint =>
@@ -10629,7 +10634,7 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get updateOmiGlassFirmware => 'Atjaunināt OmiGlass programmaparatūru';
+  String get updateOmiGlassFirmware => 'Atjaunināt ThothcraftGlass programmaparatūru';
 
   @override
   String get deviceConnecting => 'Savienojas…';
@@ -10723,15 +10728,15 @@ class AppLocalizationsLv extends AppLocalizations {
   String get appNotFoundOrRemoved => 'Šī lietotne vairs nav pieejama';
 
   @override
-  String get startupFailedTitle => 'Omi neizdevās startēt';
+  String get startupFailedTitle => 'Thothcraft neizdevās startēt';
 
   @override
   String get startupFailedMessage =>
-      'Kaut kas nogāja greizi, kamēr Omi startēja. Pārbaudi savienojumu un mēģini vēlreiz.';
+      'Kaut kas nogāja greizi, kamēr Thothcraft startēja. Pārbaudi savienojumu un mēģini vēlreiz.';
 
   @override
   String get startupFailedConfigMessage =>
-      'Šai Omi versijai ir konfigurācijas problēma. Tā nav tavas ierīces problēma. Sazinies ar atbalstu un pievieno tālāk norādīto informāciju.';
+      'Šai Thothcraft versijai ir konfigurācijas problēma. Tā nav tavas ierīces problēma. Sazinies ar atbalstu un pievieno tālāk norādīto informāciju.';
 
   @override
   String get discardRecordingTitle => 'Atmest ierakstu?';
@@ -10752,7 +10757,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String appDataAccessMessage(String appName) {
-    return '$appName saņems jūsu sarunas, atmiņas un ierakstus sava izstrādātāja serverī. Omi neatbild par to, kā šie dati tur tiek izmantoti.';
+    return '$appName saņems jūsu sarunas, atmiņas un ierakstus sava izstrādātāja serverī. Thothcraft neatbild par to, kā šie dati tur tiek izmantoti.';
   }
 
   @override
@@ -10808,7 +10813,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get chatOfflineHint => 'Jūs esat bezsaistē. Lai sūtītu ziņas, izveidojiet savienojumu.';
 
   @override
-  String get chatReplyFailed => 'Omi nevarēja atbildēt. Pārbaudiet savienojumu un mēģiniet vēlreiz.';
+  String get chatReplyFailed => 'Thothcraft nevarēja atbildēt. Pārbaudiet savienojumu un mēģiniet vēlreiz.';
 
   @override
   String disableAppNamed(String appName) {
@@ -11044,7 +11049,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get helpAndAbout => 'Palīdzība un par lietotni';
 
   @override
-  String get speakerTagPromptTitle => 'Palīdziet Omi atpazīt balsis';
+  String get speakerTagPromptTitle => 'Palīdziet Thothcraft atpazīt balsis';
 
   @override
   String get speakerTagPromptIsThisYou => 'Vai tas bijāt jūs?';
@@ -11085,10 +11090,10 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get speakerTagPromptSaveVoicesBody =>
-      'Omi saglabā īsu balss paraugu, lai nākamreiz viņus atpazītu. To var mainīt jebkurā laikā iestatījumos.';
+      'Thothcraft saglabā īsu balss paraugu, lai nākamreiz viņus atpazītu. To var mainīt jebkurā laikā iestatījumos.';
 
   @override
-  String get speakerTagPromptThanks => 'Paldies! Omi labāk atpazīs balsis.';
+  String get speakerTagPromptThanks => 'Paldies! Thothcraft labāk atpazīs balsis.';
 
   @override
   String get speakerTagPromptNameHint => 'Vārds';
@@ -11103,11 +11108,11 @@ class AppLocalizationsLv extends AppLocalizations {
   String get voiceSettingsAskToTag => 'Lūgt man atzīmēt balsis';
 
   @override
-  String get voiceSettingsAskToTagSubtitle => 'Laiku pa laikam Omi jautās, kurš runāja jūsu nesenajās sarunās';
+  String get voiceSettingsAskToTagSubtitle => 'Laiku pa laikam Thothcraft jautās, kurš runāja jūsu nesenajās sarunās';
 
   @override
   String get voiceSettingsSaveOthersSubtitle =>
-      'Kad kādu nosaucat, Omi saglabā īsu balss paraugu, lai nākamreiz viņu atpazītu';
+      'Kad kādu nosaucat, Thothcraft saglabā īsu balss paraugu, lai nākamreiz viņu atpazītu';
 
   @override
   String get leaveBlank => 'Atstājiet tukšu';
@@ -11159,7 +11164,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get pendantIsListeningTitle => 'Jūsu kulons klausās';
 
   @override
-  String get oneSourceAtATime => 'Omi vienlaikus ieraksta tikai no viena avota.';
+  String get oneSourceAtATime => 'Thothcraft vienlaikus ieraksta tikai no viena avota.';
 
   @override
   String get recordWithPhoneInstead => 'Tā vietā ierakstīt ar tālruni';
@@ -11183,7 +11188,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get openCall => 'Atvērt zvanu';
 
   @override
-  String get captureRecoveryBannerTitle => 'Omi nesūta audio';
+  String get captureRecoveryBannerTitle => 'Thothcraft nesūta audio';
 
   @override
   String get phoneRecordingBlockedByPendantBatch => 'Pirms ierakstīšanas ar tālruni apturiet Transcribe Later piekari.';
@@ -11202,7 +11207,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get captureWedgeBleExplanation =>
-      'Bluetooth savienojums ar jūsu Omi ir apstājies, tāpēc audio nesasniedz lietotni. Omi turpina ierakstīt ierīcē un sinhronizēsies, kad savienojums atjaunosies. Atkārtots mēģinājums atkal izveido savienojumu; ja tas joprojām neizdodas, pārbaudiet ierīci sadaļā Iestatījumi > Ierīce.';
+      'Bluetooth savienojums ar jūsu Thothcraft ir apstājies, tāpēc audio nesasniedz lietotni. Thothcraft turpina ierakstīt ierīcē un sinhronizēsies, kad savienojums atjaunosies. Atkārtots mēģinājums atkal izveido savienojumu; ja tas joprojām neizdodas, pārbaudiet ierīci sadaļā Iestatījumi > Ierīce.';
 
   @override
   String get captureConnecting => 'Savienojas…';
@@ -11211,11 +11216,11 @@ class AppLocalizationsLv extends AppLocalizations {
   String get captureNoAudioDetail => 'Kulons ir savienots, taču nekāds skaņas signāls nesasniedz jūsu tālruni';
 
   @override
-  String get captureIngressNeedsReconnect => 'Audio nesasniedz lietotni — atkārtoti pievienojiet Omi';
+  String get captureIngressNeedsReconnect => 'Audio nesasniedz lietotni — atkārtoti pievienojiet Thothcraft';
 
   @override
   String get captureIngressNeedsReconnectExplanation =>
-      'Lietotne vairs nespēj saņemt audio no Omi ierīces un nevarēja automātiski atjaunot savienojumu. Atvienojiet un atkārtoti pievienojiet ierīci — ierīces iestatījumos vai to izslēdzot un ieslēdzot. Ierīcē saglabātais audio tiks sinhronizēts vēlāk.';
+      'Lietotne vairs nespēj saņemt audio no Thothcraft ierīces un nevarēja automātiski atjaunot savienojumu. Atvienojiet un atkārtoti pievienojiet ierīci — ierīces iestatījumos vai to izslēdzot un ieslēdzot. Ierīcē saglabātais audio tiks sinhronizēts vēlāk.';
 
   @override
   String get captureStillRecording => 'Ierakstīšana turpinās';
@@ -11225,11 +11230,11 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get captureMicInterruptedDetail =>
-      'Zvans vai cita lietotne aizņēma mikrofonu, tāpēc Omi pašlaik nedzird. Omi turpinās pats, kad mikrofons būs brīvs. Viss, kas ierakstīts līdz šim, ir drošībā.';
+      'Zvans vai cita lietotne aizņēma mikrofonu, tāpēc Thothcraft pašlaik nedzird. Thothcraft turpinās pats, kad mikrofons būs brīvs. Viss, kas ierakstīts līdz šim, ir drošībā.';
 
   @override
   String get captureCustomSttUnreachableDetail =>
-      'Jūsu pielāgotais runas pārveides tekstā pakalpojums nav sasniedzams. Omi glabā audio šajā tālrunī un nosūtīs to, kad pakalpojums atjaunosies. Nekas netiek zaudēts.';
+      'Jūsu pielāgotais runas pārveides tekstā pakalpojums nav sasniedzams. Thothcraft glabā audio šajā tālrunī un nosūtīs to, kad pakalpojums atjaunosies. Nekas netiek zaudēts.';
 
   @override
   String get captureStarting => 'Sāk…';
@@ -11246,7 +11251,7 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get deviceOnboardingVoiceReplyTitle => 'Klausieties Omi atbildes';
+  String get deviceOnboardingVoiceReplyTitle => 'Klausieties Thothcraft atbildes';
 
   @override
   String get deviceOnboardingVoiceReplySample => 'Sapratu. Jūsu nākamā sapulce sāksies pēc divdesmit minūtēm.';
@@ -11264,7 +11269,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get deviceOnboardingAllSetDoublePressBadge => '2×';
 
   @override
-  String get deviceOnboardingVoiceReplySubtitle => 'Kad jautā ar pogu, Omi var nolasīt savu atbildi skaļi.';
+  String get deviceOnboardingVoiceReplySubtitle => 'Kad jautā ar pogu, Thothcraft var nolasīt savu atbildi skaļi.';
 
   @override
   String get deviceOnboardingVoiceReplyPreviewIdle => 'Klausieties savu pēdējo atbildi';
@@ -11294,16 +11299,16 @@ class AppLocalizationsLv extends AppLocalizations {
   String get deviceOnboardingVoiceReplyAlwaysDescription => 'Lieto tālruņa skaļruni, ja nav pievienotas austiņas.';
 
   @override
-  String get deviceOnboardingVoiceReplyStatusOff => 'Omi klusēs. Atbildes joprojām tiek rādītas lietotnē.';
+  String get deviceOnboardingVoiceReplyStatusOff => 'Thothcraft klusēs. Atbildes joprojām tiek rādītas lietotnē.';
 
   @override
   String deviceOnboardingVoiceReplyStatusHeadphonesConnected(String device) {
-    return '$device savienots. Šeit runās Omi.';
+    return '$device savienots. Šeit runās Thothcraft.';
   }
 
   @override
   String get deviceOnboardingVoiceReplyStatusHeadphonesDisconnected =>
-      'Nav pievienotas austiņas. Omi klusē, līdz pievienojat dažus.';
+      'Nav pievienotas austiņas. Thothcraft klusē, līdz pievienojat dažus.';
 
   @override
   String deviceOnboardingVoiceReplyStatusAlwaysHeadphones(String device) {
@@ -11390,7 +11395,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get voiceQuestionNoSpeech => 'Nesadzirdēju — mēģiniet vēlreiz';
 
   @override
-  String get siriIndexSetting => 'Use Omi with Siri & Apple Intelligence';
+  String get siriIndexSetting => 'Use Thothcraft with Siri & Apple Intelligence';
 
   @override
   String get siriIndexSettingDescription =>
@@ -11561,7 +11566,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get askSuggestOwe => 'Ko es vēl esmu parādā citiem?';
 
   @override
-  String get askSuggestNotice => 'Ko pamanīja Omi?';
+  String get askSuggestNotice => 'Ko pamanīja Thothcraft?';
 
   @override
   String get pastChats => 'Iepriekšējās tērzēšanas';
@@ -11573,7 +11578,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get startFresh => 'Sākt no jauna';
 
   @override
-  String get noPastChats => 'Jūsu tērzēšanas ar Omi parādās šeit.';
+  String get noPastChats => 'Jūsu tērzēšanas ar Thothcraft parādās šeit.';
 
   @override
   String get deleteChatQuestion => 'Dzēst šo tērzēšanu?';
@@ -11585,7 +11590,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get deleteChat => 'Dzēst tērzēšanu';
 
   @override
-  String get appsAskWith => 'Jautājiet Omi ar';
+  String get appsAskWith => 'Jautājiet Thothcraft ar';
 
   @override
   String conversationsTodayCount(int count) {
@@ -11715,17 +11720,17 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String confidenceSummaryConfirmed(String name) {
-    return 'Omi atpazīst $name balsi, un jūs to esat apstiprinājis.';
+    return 'Thothcraft atpazīst $name balsi, un jūs to esat apstiprinājis.';
   }
 
   @override
   String confidenceSummaryLikely(String name) {
-    return 'Omi parasti atpazīst $name balsi, bet jūs to esat apstiprinājis tikai dažas reizes.';
+    return 'Thothcraft parasti atpazīst $name balsi, bet jūs to esat apstiprinājis tikai dažas reizes.';
   }
 
   @override
   String confidenceSummaryUnverified(String name) {
-    return '$name vēl nav iezīmēts vai apstiprināts, tāpēc Omi nav pārliecināts, ka atpazīst viņa balsi.';
+    return '$name vēl nav iezīmēts vai apstiprināts, tāpēc Thothcraft nav pārliecināts, ka atpazīst viņa balsi.';
   }
 
   @override
@@ -11832,7 +11837,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String confidenceNextVoice(String name) {
-    return 'Omi vajadzīgs arī $name balss paraugs. Atzīmējiet, kamēr ir ieslēgta opcija “Atcerēties balsis”.';
+    return 'Thothcraft vajadzīgs arī $name balss paraugs. Atzīmējiet, kamēr ir ieslēgta opcija “Atcerēties balsis”.';
   }
 
   @override
@@ -11880,7 +11885,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String deletePinnedPersonMessage(String name) {
-    return 'Piesprausts: $name. Balss paraugi tiks noņemti, Omi pārstās atpazīt šo personu, un iepriekšējos transkriptos tā tiks rādīta kā bezvārda runātājs. Šo darbību nevar atsaukt.';
+    return 'Piesprausts: $name. Balss paraugi tiks noņemti, Thothcraft pārstās atpazīt šo personu, un iepriekšējos transkriptos tā tiks rādīta kā bezvārda runātājs. Šo darbību nevar atsaukt.';
   }
 
   @override
@@ -11899,8 +11904,8 @@ class AppLocalizationsLv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Omi nav pārliecības par $count personām',
-      one: 'Omi nav pārliecības par 1 personu',
+      other: 'Thothcraft nav pārliecības par $count personām',
+      one: 'Thothcraft nav pārliecības par 1 personu',
     );
     return '$_temp0';
   }
@@ -11921,8 +11926,8 @@ class AppLocalizationsLv extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Omi nav pārliecības par šīm $count personām. Lielākā daļa ir nepareizi sadzirdēti vārdi no transkriptiem. Noņemiet atzīmi tiem, ko vēlaties paturēt.',
-      one: 'Omi nav pārliecības par šo personu. Noņemiet atzīmi, lai to paturētu.',
+          'Thothcraft nav pārliecības par šīm $count personām. Lielākā daļa ir nepareizi sadzirdēti vārdi no transkriptiem. Noņemiet atzīmi tiem, ko vēlaties paturēt.',
+      one: 'Thothcraft nav pārliecības par šo personu. Noņemiet atzīmi, lai to paturētu.',
     );
     return '$_temp0';
   }
@@ -11956,7 +11961,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get cleanUpNothingTitle => 'Nav ko sakopt';
 
   @override
-  String get cleanUpNothingMessage => 'Pašlaik Omi nav šaubu ne par vienu.';
+  String get cleanUpNothingMessage => 'Pašlaik Thothcraft nav šaubu ne par vienu.';
 
   @override
   String get selectAllSkipsPinned =>
@@ -11978,7 +11983,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get restoreAction => 'Atjaunot';
 
   @override
-  String get voiceRestoredToast => 'Omi var atkal pajautāt par šo balsi';
+  String get voiceRestoredToast => 'Thothcraft var atkal pajautāt par šo balsi';
 
   @override
   String get speakerTagPromptSomeoneElse => 'Kāds cits…';
@@ -12013,7 +12018,7 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get speakerTagPromptHintIdentify => 'Jūsu atbilde palīdzēs Omi nākamreiz atpazīt šo balsi.';
+  String get speakerTagPromptHintIdentify => 'Jūsu atbilde palīdzēs Thothcraft nākamreiz atpazīt šo balsi.';
 
   @override
   String get speakerTagPromptHintOwner => 'Jūsu atbilde atzīmē tikai atskaņoto fragmentu.';
@@ -12027,7 +12032,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get speakerTagPromptSavedAsYou => 'Saglabāts kā jūs';
 
   @override
-  String get speakerTagPromptIgnoredNote => 'Omi vairs nejautās par šo balsi';
+  String get speakerTagPromptIgnoredNote => 'Thothcraft vairs nejautās par šo balsi';
 
   @override
   String speakerTagPromptLabeledToast(String name) {
@@ -12084,7 +12089,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String siriShortcutsSetupHint(String askPhrase, String questionPhrase) {
-    return 'Ieslēdziet Omi sadaļā Saīsnes → Siri. Sakiet „$askPhrase“ vai „$questionPhrase“ un pēc tam uzdodiet savu jautājumu.';
+    return 'Ieslēdziet Thothcraft sadaļā Saīsnes → Siri. Sakiet „$askPhrase“ vai „$questionPhrase“ un pēc tam uzdodiet savu jautājumu.';
   }
 
   @override
@@ -12096,18 +12101,18 @@ class AppLocalizationsLv extends AppLocalizations {
   String get updateAvailableTitle => 'Pieejams atjauninājums';
 
   @override
-  String get updateAvailableMessage => 'Jaunā Omi versija ir gatava – ar labojumiem un uzlabojumiem.';
+  String get updateAvailableMessage => 'Jaunā Thothcraft versija ir gatava – ar labojumiem un uzlabojumiem.';
 
   @override
   String get updateRequiredTitle => 'Nepieciešams atjauninājums';
 
   @override
   String get updateRequiredMessage =>
-      'Šī Omi versija vairs netiek atbalstīta. Atjauniniet, lai turpinātu ierakstīt un sinhronizēt.';
+      'Šī Thothcraft versija vairs netiek atbalstīta. Atjauniniet, lai turpinātu ierakstīt un sinhronizēt.';
 
   @override
   String get exportingAllData =>
-      'Notiek jūsu datu eksports… Turiet Omi atvērtu; lieliem kontiem tas var ilgt vairākas minūtes.';
+      'Notiek jūsu datu eksports… Turiet Thothcraft atvērtu; lieliem kontiem tas var ilgt vairākas minūtes.';
 
   @override
   String transcriptSpeakerCount(int count) {
@@ -12163,10 +12168,10 @@ class AppLocalizationsLv extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       state,
       {
-        'learned': 'Omi nākamreiz atpazīs $name.',
+        'learned': 'Thothcraft nākamreiz atpazīs $name.',
         'pending': 'Tas aizņem dažas sekundes.',
-        'disabled': 'Ieslēdziet balsu saglabāšanu iestatījumos, lai Omi varētu atpazīt $name.',
-        'other': 'Omi vajag vairāk skaidras $name runas, un tas turpinās mēģināt.',
+        'disabled': 'Ieslēdziet balsu saglabāšanu iestatījumos, lai Thothcraft varētu atpazīt $name.',
+        'other': 'Thothcraft vajag vairāk skaidras $name runas, un tas turpinās mēģināt.',
       },
     );
     return '$_temp0';
@@ -12192,7 +12197,7 @@ class AppLocalizationsLv extends AppLocalizations {
         'soundsLike': 'Izklausās pēc $name',
         'notPerson': 'Nav $name',
         'alsoTitle': 'Vai šī ir arī $name?',
-        'alsoBody': 'Omi atrada to pašu balsi iepriekšējās sarunās.',
+        'alsoBody': 'Thothcraft atrada to pašu balsi iepriekšējās sarunās.',
         'confirmed': 'Jūs apstiprinājāt šo birku',
         'other': 'Pārskatīt',
       },
@@ -12206,7 +12211,7 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get findDeviceNoneTitle => 'Omi netika atrasts';
+  String get findDeviceNoneTitle => 'Thothcraft netika atrasts';
 
   @override
   String get findDeviceNoneMessage => 'Ieslēdziet to un turiet tālruņa tuvumā.';
@@ -12300,7 +12305,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get readChatRepliesAloudDescription => 'Runā tikai tad, kad to atļauj \"Balss atbilde\".';
 
   @override
-  String get voicePreviewSample => 'Sveiki, esmu Omi. Šī ir mana balss.';
+  String get voicePreviewSample => 'Sveiki, esmu Thothcraft. Šī ir mana balss.';
 
   @override
   String get peopleStatsIncomplete => 'Skaitļi var būt nepilnīgi.';
@@ -12348,7 +12353,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get unresolvedSpeakersMessage =>
-      'Omi nevarēja atšķirt pārējās balsis starp ierakstiem. Pieskarieties runātāja etiķetei, lai nosauktu, kas runā.';
+      'Thothcraft nevarēja atšķirt pārējās balsis starp ierakstiem. Pieskarieties runātāja etiķetei, lai nosauktu, kas runā.';
 
   @override
   String get nameSpeakerTitle => 'Nosaukt runātāju';
@@ -12379,10 +12384,10 @@ class AppLocalizationsLv extends AppLocalizations {
       'Šis konts tiek dzēsts. Pierakstieties ar citu kontu vai uzgaidiet dažas minūtes un mēģiniet vēlreiz.';
 
   @override
-  String get onboardingSetupTitle => 'Tiek iestatīts jūsu Omi';
+  String get onboardingSetupTitle => 'Tiek iestatīts jūsu Thothcraft';
 
   @override
-  String get onboardingSetupSubtitle => 'Dodiet Omi brīdi, lai personalizētos';
+  String get onboardingSetupSubtitle => 'Dodiet Thothcraft brīdi, lai personalizētos';
 
   @override
   String get onboardingSetupStepWorkspace => 'Tiek sagatavota jūsu darbvieta';
@@ -12400,7 +12405,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get onboardingSetupStepPersonalize => 'Tiek personalizēta jūsu pieredze';
 
   @override
-  String get onboardingRatingPromptTitle => 'Vai jums patīk Omi?';
+  String get onboardingRatingPromptTitle => 'Vai jums patīk Thothcraft?';
 
   @override
   String get onboardingRatingPromptYes => 'Jā';
@@ -12539,7 +12544,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get reviewCaughtUpTitle => 'Nav, uz ko atbildēt';
 
   @override
-  String get reviewCaughtUpBody => 'Omi šeit jautās tikai tad, kad būs vajadzīgs jūsu padoms.';
+  String get reviewCaughtUpBody => 'Thothcraft šeit jautās tikai tad, kad būs vajadzīgs jūsu padoms.';
 
   @override
   String get reviewRecentChanges => 'Nesenās izmaiņas';
@@ -12555,10 +12560,10 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get reviewChangesIntro =>
-      'Ko Omi pats ir mainījis pēdējo 30 dienu laikā. Atceliet visu, kas izskatās nepareizi.';
+      'Ko Thothcraft pats ir mainījis pēdējo 30 dienu laikā. Atceliet visu, kas izskatās nepareizi.';
 
   @override
-  String get reviewChangeUndone => 'Atcelts. Omi to pats neatkārtos.';
+  String get reviewChangeUndone => 'Atcelts. Thothcraft to pats neatkārtos.';
 
   @override
   String get reviewChangeFailed => 'Neizdevās atjaunināt šo izmaiņu. Mēģiniet vēlreiz.';
@@ -12570,7 +12575,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get reviewNoChangesTitle => 'Izmaiņu vēl nav';
 
   @override
-  String get reviewNoChangesBody => 'Kad Omi sakārtos jūsu piezīmes, izmaiņas parādīsies šeit.';
+  String get reviewNoChangesBody => 'Kad Thothcraft sakārtos jūsu piezīmes, izmaiņas parādīsies šeit.';
 
   @override
   String get reviewChangesSectionTerms => 'Vārdi un termini';
@@ -12596,7 +12601,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get reviewShowMore => 'Rādīt vairāk';
 
   @override
-  String get entityKeptCurrent => 'Aktuālu uztur Omi';
+  String get entityKeptCurrent => 'Aktuālu uztur Thothcraft';
 
   @override
   String get entityNotRight => 'Nav pareizi?';
@@ -12605,10 +12610,10 @@ class AppLocalizationsLv extends AppLocalizations {
   String get entityCorrectionTitle => 'Kas nav pareizi?';
 
   @override
-  String get entityCorrectionHint => 'Pastāstiet Omi, kas jālabo';
+  String get entityCorrectionHint => 'Pastāstiet Thothcraft, kas jālabo';
 
   @override
-  String get entityCorrectionSaved => 'Paldies. Omi to izlabos.';
+  String get entityCorrectionSaved => 'Paldies. Thothcraft to izlabos.';
 
   @override
   String get entityCorrectionFailed => 'Neizdevās nosūtīt labojumu. Mēģiniet vēlreiz.';
@@ -12642,7 +12647,7 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get entityWhatOmiKnows => 'Ko Omi zina';
+  String get entityWhatOmiKnows => 'Ko Thothcraft zina';
 
   @override
   String get entityRecentConversations => 'Nesenās sarunas';
@@ -12769,7 +12774,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String chatAppsReadOnlyBanner(String app) {
-    return 'Tikai lasīšanai. Atbildiet Omi lietotnē $app.';
+    return 'Tikai lasīšanai. Atbildiet Thothcraft lietotnē $app.';
   }
 
   @override
@@ -12801,7 +12806,7 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get chatAppsConnectTelegramMessage => 'Omi atvērs Telegram ar privātu saiti, kas paredzēta tikai jums.';
+  String get chatAppsConnectTelegramMessage => 'Thothcraft atvērs Telegram ar privātu saiti, kas paredzēta tikai jums.';
 
   @override
   String get chatAppsOpenMessages => 'Atvērt lietotni Ziņas';
@@ -12817,15 +12822,15 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get chatAppsConnectIMessageMessage =>
-      'Nosūtiet Omi vienu ziņu no numura, ko vēlaties izmantot. Tajā esošais kods saista šo numuru ar jūsu kontu.';
+      'Nosūtiet Thothcraft vienu ziņu no numura, ko vēlaties izmantot. Tajā esošais kods saista šo numuru ar jūsu kontu.';
 
   @override
   String get chatAppsWhatsAppMessage =>
-      'Mēs strādājam, lai Omi nonāktu WhatsApp. Kad tas būs gatavs, tas parādīsies šeit.';
+      'Mēs strādājam, lai Thothcraft nonāktu WhatsApp. Kad tas būs gatavs, tas parādīsies šeit.';
 
   @override
   String chatAppsNoChatsMessage(String app) {
-    return 'Sarunas ar Omi lietotnē $app parādīsies šeit.';
+    return 'Sarunas ar Thothcraft lietotnē $app parādīsies šeit.';
   }
 
   @override
@@ -12833,7 +12838,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String chatAppsDisconnectMessage(String app) {
-    return 'Omi pārstās atbildēt lietotnē $app un izdzēsīs tai glabāto sarunu vēsturi. Ziņas, kas jau ir lietotnē $app, tur paliks.';
+    return 'Thothcraft pārstās atbildēt lietotnē $app un izdzēsīs tai glabāto sarunu vēsturi. Ziņas, kas jau ir lietotnē $app, tur paliks.';
   }
 
   @override
@@ -12842,10 +12847,10 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get chatAppsAddToContacts => 'Pievienot Omi kontaktiem';
+  String get chatAppsAddToContacts => 'Pievienot Thothcraft kontaktiem';
 
   @override
-  String get chatAppsProPerkContext => 'Omi atceras kontekstu visās lietotnēs';
+  String get chatAppsProPerkContext => 'Thothcraft atceras kontekstu visās lietotnēs';
 
   @override
   String get chatAppsWhatsAppMeantime => 'Telegram un iMessage darbojas jau tagad, ar tām pašām atmiņām un uzdevumiem.';
@@ -12871,7 +12876,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get chatAppsLoadFailedTitle => 'Neizdevās ielādēt tērzēšanas lietotnes';
 
   @override
-  String get chatAppsInsights => 'Omi ieskati';
+  String get chatAppsInsights => 'Thothcraft ieskati';
 
   @override
   String chatAppsShowInAppOff(String app) {
@@ -12879,13 +12884,13 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get chatAppsProPerkText => 'Rakstiet Omi no Telegram un iMessage';
+  String get chatAppsProPerkText => 'Rakstiet Thothcraft no Telegram un iMessage';
 
   @override
-  String get chatAppsVoiceNotesSubtitle => 'Nosūtiet balss ziņu, un Omi uz to atbildēs.';
+  String get chatAppsVoiceNotesSubtitle => 'Nosūtiet balss ziņu, un Thothcraft uz to atbildēs.';
 
   @override
-  String get chatAppsPartOfPro => 'Tērzēšanas lietotnes ir daļa no Omi Pro';
+  String get chatAppsPartOfPro => 'Tērzēšanas lietotnes ir daļa no Thothcraft Pro';
 
   @override
   String get chatAppsMessagesApp => 'Ziņas';
@@ -12895,7 +12900,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get chatAppsHeroMessage =>
-      'Jautājiet par savu dienu, saglabājiet atmiņas un pārvaldiet uzdevumus no Telegram vai iMessage. Sarunas paliek jūsu izmantotajā lietotnē, un Omi atceras, par ko runājāt, visur.';
+      'Jautājiet par savu dienu, saglabājiet atmiņas un pārvaldiet uzdevumus no Telegram vai iMessage. Sarunas paliek jūsu izmantotajā lietotnē, un Thothcraft atceras, par ko runājāt, visur.';
 
   @override
   String get chatAppsTryRemind => 'Atgādini man svētdien piezvanīt mammai';
@@ -12925,13 +12930,13 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get chatAppsTelegramPrivacyNote =>
-      'Jūsu sarunas ar Omi glabā arī Telegram. Omi atbild tikai jums, nekad citiem cilvēkiem, un jūs jebkurā laikā varat atvienot.';
+      'Jūsu sarunas ar Thothcraft glabā arī Telegram. Thothcraft atbild tikai jums, nekad citiem cilvēkiem, un jūs jebkurā laikā varat atvienot.';
 
   @override
   String get chatAppsProblemOffline => 'Jūs esat bezsaistē. Pārbaudiet savienojumu un mēģiniet vēlreiz.';
 
   @override
-  String get chatAppsIMessageSubtitle => 'Rakstiet Omi no sava tālruņa numura';
+  String get chatAppsIMessageSubtitle => 'Rakstiet Thothcraft no sava tālruņa numura';
 
   @override
   String get chatAppsPrivateMemories => 'Privātās atmiņas paturēt lietotnē';
@@ -12940,13 +12945,13 @@ class AppLocalizationsLv extends AppLocalizations {
   String get chatAppsConnectTelegramTitle => 'Pievienot Telegram';
 
   @override
-  String get chatAppsInsightsSubtitle => 'Ļaujiet Omi šeit nosūtīt kopsavilkumu vai ieskatu.';
+  String get chatAppsInsightsSubtitle => 'Ļaujiet Thothcraft šeit nosūtīt kopsavilkumu vai ieskatu.';
 
   @override
   String get chatAppsTelegramWaiting => 'Gaidām, kamēr pieskarsieties Sākt Telegram…';
 
   @override
-  String get chatAppsEntrySubtitle => 'Runājiet ar Omi lietotnēs, ko jau izmantojat katru dienu.';
+  String get chatAppsEntrySubtitle => 'Runājiet ar Thothcraft lietotnēs, ko jau izmantojat katru dienu.';
 
   @override
   String chatAppsConnectedAs(String handle) {
@@ -12957,13 +12962,14 @@ class AppLocalizationsLv extends AppLocalizations {
   String get chatAppsProPerkSave => 'Saglabājiet atmiņas un pārvaldiet uzdevumus tieši tērzēšanā';
 
   @override
-  String get chatAppsConnectIMessageTitle => 'Uzrakstiet Omi, lai pievienotu';
+  String get chatAppsConnectIMessageTitle => 'Uzrakstiet Thothcraft, lai pievienotu';
 
   @override
-  String get chatAppsWaitingMessage => 'Nosūtiet ziņu lietotnē Ziņas. Šis ekrāns atjaunosies, tiklīdz Omi to saņems.';
+  String get chatAppsWaitingMessage =>
+      'Nosūtiet ziņu lietotnē Ziņas. Šis ekrāns atjaunosies, tiklīdz Thothcraft to saņems.';
 
   @override
-  String get chatAppsShowInApp => 'Rādīt šīs sarunas Omi lietotnē';
+  String get chatAppsShowInApp => 'Rādīt šīs sarunas Thothcraft lietotnē';
 
   @override
   String get chatAppsCodeExpiredMessage => 'Iegūstiet jaunu kodu un nosūtiet to no lietotnes Ziņas.';
@@ -12972,7 +12978,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get chatAppsNoMessages => 'Nav ziņu';
 
   @override
-  String get chatAppsHeroTitle => 'Tērzējiet ar Omi tur, kur jau tērzējat';
+  String get chatAppsHeroTitle => 'Tērzējiet ar Thothcraft tur, kur jau tērzējat';
 
   @override
   String get chatAppsEntryRowSubtitle => 'Telegram, iMessage un citas';
@@ -12986,16 +12992,16 @@ class AppLocalizationsLv extends AppLocalizations {
   String get chatAppsNotConnectedMessage => 'Šī tērzēšanas lietotne tika atvienota.';
 
   @override
-  String get chatAppsRepliesOnlyNote => 'Omi atbild tikai jums. Pirmā nekad nerakstīs.';
+  String get chatAppsRepliesOnlyNote => 'Thothcraft atbild tikai jums. Pirmā nekad nerakstīs.';
 
   @override
   String chatAppsDisconnectFooter(String app) {
-    return 'Atvienojot tiek dzēsta vēsture, ko Omi glabā par $app.';
+    return 'Atvienojot tiek dzēsta vēsture, ko Thothcraft glabā par $app.';
   }
 
   @override
   String chatAppsReplyThereAnytime(String app) {
-    return 'Rakstiet Omi lietotnē $app jebkurā laikā.';
+    return 'Rakstiet Thothcraft lietotnē $app jebkurā laikā.';
   }
 
   @override
@@ -13012,7 +13018,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String chatAppsChannelFooter(String app) {
-    return 'Jūsu $app sarunas paliek lietotnē $app. Omi tāpat zina, par ko runājāt šajā un citās tērzēšanas lietotnēs.';
+    return 'Jūsu $app sarunas paliek lietotnē $app. Thothcraft tāpat zina, par ko runājāt šajā un citās tērzēšanas lietotnēs.';
   }
 
   @override
@@ -13025,7 +13031,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get chatAppsProblemUnavailable => 'Tērzēšanas lietotnes jūsu kontam vēl nav pieejamas.';
 
   @override
-  String get chatAppsWhatOmiDoes => 'Ko Omi dara tērzēšanas lietotnēs';
+  String get chatAppsWhatOmiDoes => 'Ko Thothcraft dara tērzēšanas lietotnēs';
 
   @override
   String get chatAppsVoiceNotes => 'Balss ziņas';
@@ -13045,13 +13051,13 @@ class AppLocalizationsLv extends AppLocalizations {
   String get chatAppsWaitingTitle => 'Gaidām jūsu ziņu';
 
   @override
-  String get chatAppsEntryTitle => 'Tērzējiet ar Omi';
+  String get chatAppsEntryTitle => 'Tērzējiet ar Thothcraft';
 
   @override
   String get chatAppsTelegramStepOpen => 'Zemāk pieskarieties Atvērt Telegram';
 
   @override
-  String get chatAppsShowInAppOn => 'Ieslēgts: tās parādās Omi lietotnē kā tikai lasāmas sarunas.';
+  String get chatAppsShowInAppOn => 'Ieslēgts: tās parādās Thothcraft lietotnē kā tikai lasāmas sarunas.';
 
   @override
   String chatAppsDisconnectChannel(String app) {
@@ -13059,14 +13065,14 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get chatAppsTelegramStepStart => 'Sarunā ar Omi pieskarieties Sākt';
+  String get chatAppsTelegramStepStart => 'Sarunā ar Thothcraft pieskarieties Sākt';
 
   @override
-  String get chatAppsLocked => 'Nepieciešams Omi Pro';
+  String get chatAppsLocked => 'Nepieciešams Thothcraft Pro';
 
   @override
   String chatAppsIMessageBody(String code) {
-    return 'Sveiks, Omi, saistīšanas kods $code';
+    return 'Sveiks, Thothcraft, saistīšanas kods $code';
   }
 
   @override
@@ -13106,7 +13112,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String chatAppsIMessageTo(String address) {
-    return 'Kam: Omi · $address';
+    return 'Kam: Thothcraft · $address';
   }
 
   @override
@@ -13202,7 +13208,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get firstCaptureDescription => 'Choose how you want to capture your first conversation.';
 
   @override
-  String get firstCaptureOmi => 'I Have an Omi';
+  String get firstCaptureOmi => 'I Have an Thothcraft';
 
   @override
   String get firstCapturePhone => 'This Phone';
@@ -13211,24 +13217,24 @@ class AppLocalizationsLv extends AppLocalizations {
   String get firstCaptureWatch => 'Apple Watch';
 
   @override
-  String get firstCaptureConnectTitle => 'Savienot savu Omi';
+  String get firstCaptureConnectTitle => 'Savienot savu Thothcraft';
 
   @override
   String get firstCaptureConnectDescription =>
-      'Savienojiet savu Omi, un tas visu dienu brīvroku režīmā tvers jūsu sarunas.';
+      'Savienojiet savu Thothcraft, un tas visu dienu brīvroku režīmā tvers jūsu sarunas.';
 
   @override
-  String get firstCaptureConnect => 'Savienot manu Omi';
+  String get firstCaptureConnect => 'Savienot manu Thothcraft';
 
   @override
-  String get firstCaptureNoDevice => 'Man vēl nav Omi';
+  String get firstCaptureNoDevice => 'Man vēl nav Thothcraft';
 
   @override
   String get firstCaptureSkip => 'Skip for Now';
 
   @override
   String get firstCapturePrompt =>
-      'Tell Omi what you\'re working on today, or what\'s on your mind. Talk for about 30 seconds.';
+      'Tell Thothcraft what you\'re working on today, or what\'s on your mind. Talk for about 30 seconds.';
 
   @override
   String get firstCaptureKeepGoing => 'Keep going… 30 seconds is ideal.';
@@ -13258,48 +13264,48 @@ class AppLocalizationsLv extends AppLocalizations {
   String get watchCaptureTitle => 'Record from your Apple Watch';
 
   @override
-  String get watchCaptureOpen => 'Open Omi on your Apple Watch.';
+  String get watchCaptureOpen => 'Open Thothcraft on your Apple Watch.';
 
   @override
   String get watchCaptureRecord => 'Tap Record. Allow microphone access if asked.';
 
   @override
-  String get watchCaptureSync => 'Your recording syncs to Omi on this phone.';
+  String get watchCaptureSync => 'Your recording syncs to Thothcraft on this phone.';
 
   @override
   String get pairingBluetoothOff => 'Turn on Bluetooth on your phone, then try again.';
 
   @override
-  String get pairingBluetoothPermission => 'Allow Bluetooth access for Omi in Settings, then try again.';
+  String get pairingBluetoothPermission => 'Allow Bluetooth access for Thothcraft in Settings, then try again.';
 
   @override
-  String get pairingNearbyPermission => 'Allow Nearby devices access for Omi in Settings, then try again.';
+  String get pairingNearbyPermission => 'Allow Nearby devices access for Thothcraft in Settings, then try again.';
 
   @override
   String get pairingLocationPermission =>
-      'Allow location access for Omi in Settings so this phone can find your device, then try again.';
+      'Allow location access for Thothcraft in Settings so this phone can find your device, then try again.';
 
   @override
   String get pairingNotFoundOrDropped =>
-      'Couldn\'t reach your Omi. Make sure it\'s charged, close to your phone, and its light is blinking, then try again.';
+      'Couldn\'t reach your Thothcraft. Make sure it\'s charged, close to your phone, and its light is blinking, then try again.';
 
   @override
-  String get pairingBondRecovery => 'Forget Omi in your phone’s Bluetooth settings, then try pairing again.';
+  String get pairingBondRecovery => 'Forget Thothcraft in your phone’s Bluetooth settings, then try pairing again.';
 
   @override
   String get pairingHowTo => 'How to pair';
 
   @override
   String get firstCaptureWatchInstructions =>
-      'Open Omi on your Apple Watch and tap Record. Allow microphone access if asked. Your capture will sync to Omi on this phone.';
+      'Open Thothcraft on your Apple Watch and tap Record. Allow microphone access if asked. Your capture will sync to Thothcraft on this phone.';
 
   @override
   String get firstCaptureWatchInstall =>
-      'In the Watch app on your iPhone, install Omi on your Apple Watch. Then open Omi on your watch and tap Record.';
+      'In the Watch app on your iPhone, install Thothcraft on your Apple Watch. Then open Thothcraft on your watch and tap Record.';
 
   @override
   String get firstCaptureWatchPair =>
-      'Pair your Apple Watch with this iPhone using the Watch app, then install and open Omi on your watch.';
+      'Pair your Apple Watch with this iPhone using the Watch app, then install and open Thothcraft on your watch.';
 
   @override
   String get firstCaptureUnavailable =>
@@ -13316,17 +13322,18 @@ class AppLocalizationsLv extends AppLocalizations {
   String get firstCaptureShortTitle => 'Finish This Recording?';
 
   @override
-  String get firstCaptureShortWarning => 'A few more sentences help Omi understand you. About 30 seconds is ideal.';
+  String get firstCaptureShortWarning =>
+      'A few more sentences help Thothcraft understand you. About 30 seconds is ideal.';
 
   @override
   String get firstCaptureCancelTitle => 'Leave This Recording?';
 
   @override
   String get firstCaptureCancelWarning =>
-      'Going back stops this recording. Keep talking to give Omi a few more sentences.';
+      'Going back stops this recording. Keep talking to give Thothcraft a few more sentences.';
 
   @override
-  String get firstCaptureSiriTip => 'Tip: Enable Omi in Shortcuts → Siri.';
+  String get firstCaptureSiriTip => 'Tip: Enable Thothcraft in Shortcuts → Siri.';
 
   @override
   String get paywallOutlineHeadline => 'Nekad vairs nepalaidiet garām nevienu vārdu.';
@@ -13356,7 +13363,7 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get paywallTrialBrand => 'Omi Pro';
+  String get paywallTrialBrand => 'Thothcraft Pro';
 
   @override
   String get paywallTrialHeadline => 'Lūk, kā darbojas jūsu bezmaksas izmēģinājums.';
@@ -13417,7 +13424,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String paywallTrialFreeDaysBody(int days) {
-    return '$days dienas Omi Pro, no mums.';
+    return '$days dienas Thothcraft Pro, no mums.';
   }
 
   @override
@@ -13433,7 +13440,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get paywallTrialFeatureModels => 'Jaunākie AI modeļi';
 
   @override
-  String get paywallTrialFeatureAsk => 'Unlimited Ask Omi';
+  String get paywallTrialFeatureAsk => 'Unlimited Ask Thothcraft';
 
   @override
   String get paywallTrialBilledMonthly => 'Rēķins katru mēnesi';
@@ -13452,7 +13459,7 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get paywallTrialCodeHint => 'Vai jums ir Omi Pro kods? Ievadiet to nākamajā ekrānā.';
+  String get paywallTrialCodeHint => 'Vai jums ir Thothcraft Pro kods? Ievadiet to nākamajā ekrānā.';
 
   @override
   String get paywallTrialCancelNote => 'Atcelt jebkurā laikā. Bez maksas, bez soda sankcijām.';
@@ -13470,7 +13477,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String paywallTrialStarted(int days) {
-    return 'Jūsu $days dienu bezmaksas Omi Pro izmēģinājuma periods ir sācies.';
+    return 'Jūsu $days dienu bezmaksas Thothcraft Pro izmēģinājuma periods ir sācies.';
   }
 
   @override
@@ -13492,7 +13499,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String syncStepDownloadingAmount(String done, String total) {
-    return 'Lejupielāde no Omi · $done no $total';
+    return 'Lejupielāde no Thothcraft · $done no $total';
   }
 
   @override
@@ -13512,13 +13519,13 @@ class AppLocalizationsLv extends AppLocalizations {
   String get syncDetailsRightNow => 'Pašlaik';
 
   @override
-  String get syncDetailsYourOmi => 'Jūsu Omi';
+  String get syncDetailsYourOmi => 'Jūsu Thothcraft';
 
   @override
   String get syncDetailsTransferSpeed => 'Pārsūtīšanas ātrums';
 
   @override
-  String get syncDetailsWaitingOnOmi => 'Gaida Omi';
+  String get syncDetailsWaitingOnOmi => 'Gaida Thothcraft';
 
   @override
   String get syncDetailsWaitingOnPhone => 'Gaida šajā tālrunī';
@@ -13536,7 +13543,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get syncDetailsCopy => 'Kopēt informāciju atbalstam';
 
   @override
-  String get chatAppsChannelPlanRequired => 'Pieejams ar Omi Pro';
+  String get chatAppsChannelPlanRequired => 'Pieejams ar Thothcraft Pro';
 
   @override
   String chatAppsAtCapacity(String app) {
@@ -13571,10 +13578,10 @@ class AppLocalizationsLv extends AppLocalizations {
   String get onboardingActDemoTitle => 'Pusdienas ar Semu';
 
   @override
-  String get onboardingActDictateBody => 'Sakiet savā veidā. Pārējo paveiks Omi.';
+  String get onboardingActDictateBody => 'Sakiet savā veidā. Pārējo paveiks Thothcraft.';
 
   @override
-  String get onboardingActDictateBodyOmi => 'Vienkārši runājiet. Jūsu Omi klausās.';
+  String get onboardingActDictateBodyOmi => 'Vienkārši runājiet. Jūsu Thothcraft klausās.';
 
   @override
   String get onboardingActDictateExample =>
@@ -13584,10 +13591,10 @@ class AppLocalizationsLv extends AppLocalizations {
   String get onboardingActDictateHint => 'Kad esat pabeidzis, pieskarieties ķeksītim';
 
   @override
-  String get onboardingActDictateTitle => 'Pastāstiet Omi par savu dienu';
+  String get onboardingActDictateTitle => 'Pastāstiet Thothcraft par savu dienu';
 
   @override
-  String get onboardingActIntro => 'Izmēģināsim Omi.';
+  String get onboardingActIntro => 'Izmēģināsim Thothcraft.';
 
   @override
   String get onboardingActJustNow => 'Tikko';
@@ -13596,16 +13603,16 @@ class AppLocalizationsLv extends AppLocalizations {
   String get onboardingActMicAllow => 'Atļaut mikrofonu';
 
   @override
-  String get onboardingActMicBody => 'Lai Omi jūs dzirdētu, kad ar to runājat.';
+  String get onboardingActMicBody => 'Lai Thothcraft jūs dzirdētu, kad ar to runājat.';
 
   @override
-  String get onboardingActMicFallbackBody => 'Omi vēl nesūta skaņu. Pagaidām izmantojiet tālruni.';
+  String get onboardingActMicFallbackBody => 'Thothcraft vēl nesūta skaņu. Pagaidām izmantojiet tālruni.';
 
   @override
-  String get onboardingActMicTitle => 'Omi vajag jūsu mikrofonu';
+  String get onboardingActMicTitle => 'Thothcraft vajag jūsu mikrofonu';
 
   @override
-  String get onboardingActNoAudioOmi => 'Omi nav dzirdams. Pārliecinieties, ka tas ir ieslēgts un tuvumā.';
+  String get onboardingActNoAudioOmi => 'Thothcraft nav dzirdams. Pārliecinieties, ka tas ir ieslēgts un tuvumā.';
 
   @override
   String get onboardingActNoAudioPhone => 'Vēl jūs nedzirdam. Mēģiniet runāt mazliet skaļāk.';
@@ -13617,16 +13624,16 @@ class AppLocalizationsLv extends AppLocalizations {
   String get onboardingActPhoneMic => 'Tālruņa mikrofons';
 
   @override
-  String get onboardingActRateTitle => 'Vai Omi jums patīk?';
+  String get onboardingActRateTitle => 'Vai Thothcraft jums patīk?';
 
   @override
-  String get onboardingActRemembers => 'Omi atceras, lai jums nebūtu jāatceras';
+  String get onboardingActRemembers => 'Thothcraft atceras, lai jums nebūtu jāatceras';
 
   @override
   String get onboardingActSavedToTasks => 'Saglabāts jūsu uzdevumos';
 
   @override
-  String get onboardingActTasksLabel => 'Omi pamanīja jūsu darāmo';
+  String get onboardingActTasksLabel => 'Thothcraft pamanīja jūsu darāmo';
 
   @override
   String get onboardingActWriting => 'Apkopojam…';
@@ -13635,13 +13642,13 @@ class AppLocalizationsLv extends AppLocalizations {
   String get onboardingActYourWords => 'Lūk, ko jūs teicāt';
 
   @override
-  String get onboardingConnectOmi => 'Savienot Omi';
+  String get onboardingConnectOmi => 'Savienot Thothcraft';
 
   @override
-  String get onboardingConnectTapToConnect => 'Pieskarieties savam Omi, lai savienotu.';
+  String get onboardingConnectTapToConnect => 'Pieskarieties savam Thothcraft, lai savienotu.';
 
   @override
-  String get onboardingNoOmiYet => 'Vēl nav Omi?';
+  String get onboardingNoOmiYet => 'Vēl nav Thothcraft?';
 
   @override
   String get onboardingOmiNotOrdered => 'Vēl neesmu pasūtījis';
@@ -13723,7 +13730,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get activityAttentionSemantics => 'Aktivitāte, pieprasa uzmanību';
 
   @override
-  String get connectAgentHeadline => 'Izmantojiet savu Omi atmiņu ChatGPT un savos MI aģentos';
+  String get connectAgentHeadline => 'Izmantojiet savu Thothcraft atmiņu ChatGPT un savos MI aģentos';
 
   @override
   String get connectAgentIntro =>
@@ -13737,7 +13744,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get connectAgentComputerAgentsSubtitle =>
-      'Nokopējiet vienu uzvedni. Omi izveido atslēgu tikai šim aģentam un droši to nosūta.';
+      'Nokopējiet vienu uzvedni. Thothcraft izveido atslēgu tikai šim aģentam un droši to nosūta.';
 
   @override
   String get connectAgentOtherAgent => 'Cits aģents';
@@ -13767,19 +13774,19 @@ class AppLocalizationsLv extends AppLocalizations {
       'Aizņem apmēram 30 sekundes. Jūs to apstiprināt ChatGPT, un tas darbojas gan tālrunī, gan datorā.';
 
   @override
-  String get connectChatGptStepOpen => 'Mēs atveram Omi ChatGPT';
+  String get connectChatGptStepOpen => 'Mēs atveram Thothcraft ChatGPT';
 
   @override
-  String get connectChatGptStepOpenBody => 'ChatGPT atveras uzreiz Omi lietotnes lapā.';
+  String get connectChatGptStepOpenBody => 'ChatGPT atveras uzreiz Thothcraft lietotnes lapā.';
 
   @override
-  String get connectChatGptStepApprove => 'Pieskarieties “Savienot” un pēc tam pierakstieties Omi';
+  String get connectChatGptStepApprove => 'Pieskarieties “Savienot” un pēc tam pierakstieties Thothcraft';
 
   @override
   String get connectChatGptStepApproveBody => 'Izmantojiet to pašu kontu, ko izmantojat šeit.';
 
   @override
-  String get connectChatGptStepReturn => 'Atgriezieties Omi';
+  String get connectChatGptStepReturn => 'Atgriezieties Thothcraft';
 
   @override
   String get connectChatGptStepReturnBody => 'Mēs savienojumu pārbaudām automātiski.';
@@ -13800,10 +13807,10 @@ class AppLocalizationsLv extends AppLocalizations {
   String get chatGptExampleMeetings => 'Par ko es vienojos vakardienas sanāksmēs?';
 
   @override
-  String get chatGptExampleTasks => 'Pārvērt manus atvērtos Omi uzdevumus šīs nedēļas plānā.';
+  String get chatGptExampleTasks => 'Pārvērt manus atvērtos Thothcraft uzdevumus šīs nedēļas plānā.';
 
   @override
-  String get chatGptExampleGoals => 'Ko Omi zina par maniem mērķiem?';
+  String get chatGptExampleGoals => 'Ko Thothcraft zina par maniem mērķiem?';
 
   @override
   String get disconnectChatGpt => 'Atvienot ChatGPT';
@@ -13812,7 +13819,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get disconnectChatGptQuestion => 'Atvienot ChatGPT?';
 
   @override
-  String get disconnectChatGptMessage => 'ChatGPT vairs nevarēs lasīt jūsu Omi atmiņas, sarunas vai uzdevumus.';
+  String get disconnectChatGptMessage => 'ChatGPT vairs nevarēs lasīt jūsu Thothcraft atmiņas, sarunas vai uzdevumus.';
 
   @override
   String connectAgentNamed(String name) {
@@ -13821,11 +13828,12 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String connectAgentPromptSubtitle(String name) {
-    return 'Ielīmējiet vienu uzvedni. $name pats iestata Omi savā datorā.';
+    return 'Ielīmējiet vienu uzvedni. $name pats iestata Thothcraft savā datorā.';
   }
 
   @override
-  String get connectAgentGenericPromptSubtitle => 'Ielīmējiet vienu uzvedni. Jūsu aģents pats iestata Omi savā datorā.';
+  String get connectAgentGenericPromptSubtitle =>
+      'Ielīmējiet vienu uzvedni. Jūsu aģents pats iestata Thothcraft savā datorā.';
 
   @override
   String connectAgentKeyCreated(String name) {
@@ -13855,7 +13863,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String connectAgentActiveBody(String name) {
-    return '$name ir Omi atslēga. Atsauciet to, lai pārtrauktu piekļuvi. Atkal savienot varat jebkurā laikā.';
+    return '$name ir Thothcraft atslēga. Atsauciet to, lai pārtrauktu piekļuvi. Atkal savienot varat jebkurā laikā.';
   }
 
   @override
@@ -13865,7 +13873,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String revokeAgentKeyMessage(String name) {
-    return '$name uzreiz zaudē piekļuvi jūsu Omi atmiņai.';
+    return '$name uzreiz zaudē piekļuvi jūsu Thothcraft atmiņai.';
   }
 
   @override
@@ -13873,7 +13881,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get askAboutConversationSubtitle =>
-      'Atver ChatGPT ar jau sagatavotu jautājumu. Tas atrod sarunu caur Omi, tāpēc atšifrējums nav jāielīmē.';
+      'Atver ChatGPT ar jau sagatavotu jautājumu. Tas atrod sarunu caur Thothcraft, tāpēc atšifrējums nav jāielīmē.';
 
   @override
   String get askYourQuestion => 'Jūsu jautājums';
@@ -13914,10 +13922,10 @@ class AppLocalizationsLv extends AppLocalizations {
   String get summaryNotSummarizedYet => 'Vēl nav apkopots';
 
   @override
-  String get summaryEmptyStateBody => 'Omi var pārvērst šo sarunu pārskatā, galvenajos punktos un uzdevumos.';
+  String get summaryEmptyStateBody => 'Thothcraft var pārvērst šo sarunu pārskatā, galvenajos punktos un uzdevumos.';
 
   @override
-  String get summaryWithOmi => 'Apkopot ar Omi';
+  String get summaryWithOmi => 'Apkopot ar Thothcraft';
 
   @override
   String summaryWithTemplate(String name) {
@@ -13955,7 +13963,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get summaryUseForNewConversations => 'Iestatīt kā noklusējumu';
 
   @override
-  String get summaryTemplatesLoadFailed => 'Neizdevās ielādēt jūsu veidnes. Omi joprojām darbojas.';
+  String get summaryTemplatesLoadFailed => 'Neizdevās ielādēt jūsu veidnes. Thothcraft joprojām darbojas.';
 
   @override
   String get summaryNoTemplatesYet =>
@@ -13975,13 +13983,13 @@ class AppLocalizationsLv extends AppLocalizations {
   String get summaryTemplateFailedBody => 'Veidne neatgrieza šīs sarunas kopsavilkumu.';
 
   @override
-  String get summaryWithOmiInstead => 'Tā vietā apkopot ar Omi';
+  String get summaryWithOmiInstead => 'Tā vietā apkopot ar Thothcraft';
 
   @override
   String get summaryBusyTitle => 'Joprojām notiek apstrāde';
 
   @override
-  String get summaryBusyBody => 'Omi jau apstrādā šo sarunu. Kopsavilkums parādīsies šeit, kad tas būs gatavs.';
+  String get summaryBusyBody => 'Thothcraft jau apstrādā šo sarunu. Kopsavilkums parādīsies šeit, kad tas būs gatavs.';
 
   @override
   String get summaryTranscriptionPendingTitle => 'Vēl nav transkribēts';
@@ -14015,7 +14023,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get onDeviceAtCapTitle => 'Jūs esat sasniedzis šī mēneša limitu';
 
   @override
-  String get onDeviceAtCapBody => 'Omi joprojām ieraksta. Izvēlieties, kā transkribēt atlikušo mēneša daļu.';
+  String get onDeviceAtCapBody => 'Thothcraft joprojām ieraksta. Izvēlieties, kā transkribēt atlikušo mēneša daļu.';
 
   @override
   String onDeviceLiveHoursReturn(String date) {
@@ -14032,7 +14040,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get onDeviceOptionChargingBody => 'Darbojas, kamēr tālrunis uzlādējas.';
 
   @override
-  String get onDeviceUpgradeBody => 'Pārejiet uz Omi Pro runātāju nošķiršanai un augstākai precizitātei';
+  String get onDeviceUpgradeBody => 'Pārejiet uz Thothcraft Pro runātāju nošķiršanai un augstākai precizitātei';
 
   @override
   String get onDeviceAtCapFooter => 'Nekas netiek zaudēts. To var mainīt sadaļā Iestatījumi › Transkripcija.';
@@ -14044,7 +14052,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get onDeviceSetupBody =>
-      'Omi vienreiz lejupielādē runas modeli. Pēc tam ieraksti tiek pārvērsti tekstā tieši šeit, neieskaitot tos lietojumā.';
+      'Thothcraft vienreiz lejupielādē runas modeli. Pēc tam ieraksti tiek pārvērsti tekstā tieši šeit, neieskaitot tos lietojumā.';
 
   @override
   String get onDeviceSpeechModel => 'Runas modelis';
@@ -14102,7 +14110,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get onDeviceScheduleTitle => 'Kad transkribēt';
 
   @override
-  String get onDeviceScheduleHeadline => 'Kad Omi jātranskribē?';
+  String get onDeviceScheduleHeadline => 'Kad Thothcraft jātranskribē?';
 
   @override
   String get onDeviceScheduleBody => 'To var mainīt jebkurā laikā.';
@@ -14132,7 +14140,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get onDeviceScheduleLive => 'Runājot';
 
   @override
-  String get onDeviceScheduleLiveBody => 'Regulāri transkribē, kamēr Omi ir atvērts.';
+  String get onDeviceScheduleLiveBody => 'Regulāri transkribē, kamēr Thothcraft ir atvērts.';
 
   @override
   String onDeviceBatteryPerHour(int percent) {
@@ -14149,7 +14157,8 @@ class AppLocalizationsLv extends AppLocalizations {
       'Tie būs gatavi pēc tālruņa pievienošanas lādētājam. Ierakstīšana turpinās kā parasti.';
 
   @override
-  String get onDeviceQueueHoursBody => 'Omi panāk nokavēto ik pēc dažām stundām. Ierakstīšana turpinās kā parasti.';
+  String get onDeviceQueueHoursBody =>
+      'Thothcraft panāk nokavēto ik pēc dažām stundām. Ierakstīšana turpinās kā parasti.';
 
   @override
   String get onDeviceQueueLowBatteryBody =>
@@ -14183,13 +14192,14 @@ class AppLocalizationsLv extends AppLocalizations {
   String get onDeviceTranscribedSummarizedOnIphone => 'Transkribēts un apkopots šajā iPhone';
 
   @override
-  String get onDeviceSummarizedByCloud => 'Apkopoja Omi Cloud';
+  String get onDeviceSummarizedByCloud => 'Apkopoja Thothcraft Cloud';
 
   @override
   String get onDeviceWhyPhoneTitle => 'Kāpēc tas tika veikts jūsu tālrunī';
 
   @override
-  String get onDeviceWhyLiveHoursUsed => 'Jūs sasniedzāt šī mēneša limitu, tāpēc Omi to transkribēja jūsu tālrunī.';
+  String get onDeviceWhyLiveHoursUsed =>
+      'Jūs sasniedzāt šī mēneša limitu, tāpēc Thothcraft to transkribēja jūsu tālrunī.';
 
   @override
   String get onDeviceWhySavingLiveHours => 'Izvēlējāties transkribēt šajā tālrunī, lai ietaupītu lietojumu.';
@@ -14201,21 +14211,21 @@ class AppLocalizationsLv extends AppLocalizations {
   String get onDeviceWhyNoSummary => 'Jūs visu glabājat šajā tālrunī, tāpēc kopsavilkuma nav.';
 
   @override
-  String get onDeviceWhyCloudTitle => 'Kāpēc šo kopsavilkumu uzrakstīja Omi Cloud';
+  String get onDeviceWhyCloudTitle => 'Kāpēc šo kopsavilkumu uzrakstīja Thothcraft Cloud';
 
   @override
   String get onDeviceWhyCloudIphone =>
-      'Šis iPhone pats nevar izveidot kopsavilkumu (tam nepieciešams iPhone 15 Pro vai jaunāks). Transkripcija tika izveidota jūsu tālrunī, un uz Omi kopsavilkumam tika nosūtīts tikai tās teksts. Tas netiek ieskaitīts lietojumā.';
+      'Šis iPhone pats nevar izveidot kopsavilkumu (tam nepieciešams iPhone 15 Pro vai jaunāks). Transkripcija tika izveidota jūsu tālrunī, un uz Thothcraft kopsavilkumam tika nosūtīts tikai tās teksts. Tas netiek ieskaitīts lietojumā.';
 
   @override
   String get onDeviceWhyCloudPhone =>
-      'Šis tālrunis pats nevar izveidot kopsavilkumu. Transkripcija tika izveidota jūsu tālrunī, un uz Omi kopsavilkumam tika nosūtīts tikai tās teksts. Tas netiek ieskaitīts lietojumā.';
+      'Šis tālrunis pats nevar izveidot kopsavilkumu. Transkripcija tika izveidota jūsu tālrunī, un uz Thothcraft kopsavilkumam tika nosūtīts tikai tās teksts. Tas netiek ieskaitīts lietojumā.';
 
   @override
-  String get onDeviceRedoWithCloud => 'Pārtaisīt ar Omi Cloud';
+  String get onDeviceRedoWithCloud => 'Pārtaisīt ar Thothcraft Cloud';
 
   @override
-  String get onDeviceRedoHint => 'Pārejiet uz Omi Pro runātāju nošķiršanai un augstākai precizitātei';
+  String get onDeviceRedoHint => 'Pārejiet uz Thothcraft Pro runātāju nošķiršanai un augstākai precizitātei';
 
   @override
   String get onDeviceKeepEverything => 'Glabāt visu šajā tālrunī';
@@ -14236,7 +14246,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get onDeviceSummariesOnIphone => 'Šajā iPhone';
 
   @override
-  String get onDeviceSummariesCloud => 'Ar Omi Cloud';
+  String get onDeviceSummariesCloud => 'Ar Thothcraft Cloud';
 
   @override
   String get onDeviceSaveLiveHours => 'Vienmēr transkribēt šajā tālrunī';
@@ -14268,7 +14278,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get onDeviceFinishSetupBody =>
-      'Jūs esat sasniedzis šī mēneša limitu. Omi joprojām ieraksta un saglabā audio jūsu tālrunī. Lejupielādējiet runas modeli, un tas panāks.';
+      'Jūs esat sasniedzis šī mēneša limitu. Thothcraft joprojām ieraksta un saglabā audio jūsu tālrunī. Lejupielādējiet runas modeli, un tas panāks.';
 
   @override
   String onDeviceDownloadSize(String size) {
@@ -14324,7 +14334,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get heldAudioLiveTitle => 'Mākoņa transkripcija ir apturēta';
 
   @override
-  String get heldAudioLiveBody => 'Esat sasniedzis šī mēneša limitu. Omi turpina ierakstīt.';
+  String get heldAudioLiveBody => 'Esat sasniedzis šī mēneša limitu. Thothcraft turpina ierakstīt.';
 
   @override
   String heldAudioRecordedSinceLimit(int minutes) {
@@ -14412,7 +14422,7 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get activityAttentionLinkStalledSubtitle => 'Omi joprojām ieraksta';
+  String get activityAttentionLinkStalledSubtitle => 'Thothcraft joprojām ieraksta';
 
   @override
   String get episodeNow => 'Tagad';
@@ -14476,7 +14486,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get episodeWrapUpNow => 'Pabeigt tagad';
 
   @override
-  String get episodeWrapsUpHint => 'Omi to pabeigs, kad pāriesiet pie kā cita';
+  String get episodeWrapsUpHint => 'Thothcraft to pabeigs, kad pāriesiet pie kā cita';
 
   @override
   String episodeTaskCaptured(String text) {
@@ -14495,7 +14505,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String episodeAddingFromOmi(String duration) {
-    return 'tiek pievienotas $duration no jūsu Omi';
+    return 'tiek pievienotas $duration no jūsu Thothcraft';
   }
 
   @override
@@ -14532,7 +14542,7 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get deviceOnboardingPressButtonTitle => 'Nospiediet Omi pogu';
+  String get deviceOnboardingPressButtonTitle => 'Nospiediet Thothcraft pogu';
 
   @override
   String get deviceOnboardingPressButtonSubtitle => 'Viens īss spiediens. Tad jautājiet jebko.';
@@ -14541,7 +14551,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get deviceOnboardingAskNowTitle => 'Uzdodiet jautājumu';
 
   @override
-  String get deviceOnboardingAskNowSubtitle => 'Sakiet skaļi. Omi klausās.';
+  String get deviceOnboardingAskNowSubtitle => 'Sakiet skaļi. Thothcraft klausās.';
 
   @override
   String get deviceOnboardingPressAgainHint => 'Gatavs? Nospiediet pogu vēlreiz, lai nosūtītu.';
@@ -14553,7 +14563,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String trialUpsellBody(int days) {
-    return '$days dienas Omi Pro uz mūsu rēķina. Atgādināsim pirms maksas. Atceliet jebkurā brīdī.';
+    return '$days dienas Thothcraft Pro uz mūsu rēķina. Atgādināsim pirms maksas. Atceliet jebkurā brīdī.';
   }
 
   @override
@@ -14567,13 +14577,13 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get pairingPowerOnTitle => 'Ieslēdziet Omi';
+  String get pairingPowerOnTitle => 'Ieslēdziet Thothcraft';
 
   @override
   String get pairingPowerOnSubtitle => 'Nospiediet pogu vienreiz un turiet tuvu tālrunim.';
 
   @override
-  String get walkthroughBackgroundRecordingNote => 'Tas arī viss. Omi turpinās ierakstīt jūsu sarunas fonā.';
+  String get walkthroughBackgroundRecordingNote => 'Tas arī viss. Thothcraft turpinās ierakstīt jūsu sarunas fonā.';
 
   @override
   String get noThanks => 'Nē, paldies';
@@ -14711,7 +14721,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get deleteConfirmGraceSubtitle => 'Pirms aiziešanas pārskatiet, kas notiks ar jūsu datiem.';
 
   @override
-  String get deletePauseConfirmation => 'Omi ir pauzēts. Atsāciet ierakstīšanu jebkurā laikā.';
+  String get deletePauseConfirmation => 'Thothcraft ir pauzēts. Atsāciet ierakstīšanu jebkurā laikā.';
 
   @override
   String deleteProcessingKept(int count, int days) {
@@ -14794,18 +14804,18 @@ class AppLocalizationsLv extends AppLocalizations {
   String get syncHealthAlerts => 'Sinhronizācijas stāvokļa brīdinājumi';
 
   @override
-  String get syncHealthAlertsDescription => 'Brīdināt, ja Omi vairāk nekā dienu nav sinhronizējis ierakstus';
+  String get syncHealthAlertsDescription => 'Brīdināt, ja Thothcraft vairāk nekā dienu nav sinhronizējis ierakstus';
 
   @override
-  String get syncStallAlertTitle => 'Omi nesinhronizējas';
+  String get syncStallAlertTitle => 'Thothcraft nesinhronizējas';
 
   @override
   String syncStallAlertBody(int hours) {
-    return 'Vairāk nekā $hours stundas no jūsu Omi nav sinhronizēts neviens ieraksts. Atveriet Omi, lai pārbaudītu ierīces savienojumu.';
+    return 'Vairāk nekā $hours stundas no jūsu Thothcraft nav sinhronizēts neviens ieraksts. Atveriet Thothcraft, lai pārbaudītu ierīces savienojumu.';
   }
 
   @override
-  String get activityAttentionSyncStalledTitle => 'Omi nesinhronizējas';
+  String get activityAttentionSyncStalledTitle => 'Thothcraft nesinhronizējas';
 
   @override
   String activityAttentionSyncStalledSubtitle(int hours) {
@@ -14873,7 +14883,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String chatAppsWaitingMessageIn(String app) {
-    return 'Nosūtiet ziņu lietotnē $app. Šis ekrāns atjaunosies, tiklīdz Omi to saņems.';
+    return 'Nosūtiet ziņu lietotnē $app. Šis ekrāns atjaunosies, tiklīdz Thothcraft to saņems.';
   }
 
   @override
@@ -14966,7 +14976,7 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get dreamReportFeedback => 'Paziņots Omi komandai';
+  String get dreamReportFeedback => 'Paziņots Thothcraft komandai';
 
   @override
   String dreamReportPasses(int count, int limit) {
@@ -15008,7 +15018,7 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get syncStepLabelDownload => 'Omi → tālrunis';
+  String get syncStepLabelDownload => 'Thothcraft → tālrunis';
 
   @override
   String get syncStepLabelUpload => 'Augšupielāde';
@@ -15110,7 +15120,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get privacyIntro =>
-      'Omi mēs esam apņēmušies aizsargāt jūsu privātumu. Šī lapa ļauj jums kontrolēt, kā jūsu dati tiek uzglabāti un izmantoti.';
+      'Thothcraft mēs esam apņēmušies aizsargāt jūsu privātumu. Šī lapa ļauj jums kontrolēt, kā jūsu dati tiek uzglabāti un izmantoti.';
 
   @override
   String get dataProtectionDesc =>
@@ -15180,7 +15190,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get welcomeToOmiDescription =>
-      'Laipni lūdzam Omi! Jūsu AI kompanjons ir gatavs palīdzēt jums sarunās, uzdevumos un vēl daudz ko.';
+      'Laipni lūdzam Thothcraft! Jūsu AI kompanjons ir gatavs palīdzēt jums sarunās, uzdevumos un vēl daudz ko.';
 
   @override
   String get conversationsProcessedAutomatically => 'Sarunas tiek apstrādātas automātiski';
@@ -15207,10 +15217,10 @@ class AppLocalizationsLv extends AppLocalizations {
   String get setAllMemoriesToPublic => 'Iestatīt visas atmiņas kā publiskas';
 
   @override
-  String get selectPreferredLanguageForBestExperience => 'Izvēlieties vēlamo valodu labākajai Omi pieredzei';
+  String get selectPreferredLanguageForBestExperience => 'Izvēlieties vēlamo valodu labākajai Thothcraft pieredzei';
 
   @override
-  String get enableFeaturesForBestExperience => 'Iespējojiet funkcijas labākajai Omi pieredzei jūsu ierīcē.';
+  String get enableFeaturesForBestExperience => 'Iespējojiet funkcijas labākajai Thothcraft pieredzei jūsu ierīcē.';
 
   @override
   String get deliveryTimeDescription => 'Kad saņemt dienas kopsavilkumu';
@@ -15233,30 +15243,30 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get e2eeDescription =>
-      'Pilnīga šifrēšana ir privātuma zelta standarts. Kad tā ir iespējota, jūsu dati tiek šifrēti jūsu ierīcē pirms nosūtīšanas uz mūsu serveriem. Tas nozīmē, ka neviens, pat ne Omi, nevar piekļūt jūsu saturam.';
+      'Pilnīga šifrēšana ir privātuma zelta standarts. Kad tā ir iespējota, jūsu dati tiek šifrēti jūsu ierīcē pirms nosūtīšanas uz mūsu serveriem. Tas nozīmē, ka neviens, pat ne Thothcraft, nevar piekļūt jūsu saturam.';
 
   @override
   String get secureEncryptionDescription =>
-      'Jūsu dati tiek šifrēti ar jums unikālu atslēgu mūsu serveros, kas mitināti Google Cloud. Tas nozīmē, ka jūsu neapstrādātais saturs nav pieejams nevienam, ieskaitot Omi darbiniekus vai Google, tieši no datu bāzes.';
+      'Jūsu dati tiek šifrēti ar jums unikālu atslēgu mūsu serveros, kas mitināti Google Cloud. Tas nozīmē, ka jūsu neapstrādātais saturs nav pieejams nevienam, ieskaitot Thothcraft darbiniekus vai Google, tieši no datu bāzes.';
 
   @override
   String get e2eeCardDescription =>
       'Iespējojiet maksimālu drošību, kur tikai jūs varat piekļūt saviem datiem. Pieskarieties, lai uzzinātu vairāk.';
 
   @override
-  String get yourOmiUnleashed => 'Jūsu Omi, atbrīvots. Kļūstiet neierobežots bezgalīgām iespējām.';
+  String get yourOmiUnleashed => 'Jūsu Thothcraft, atbrīvots. Kļūstiet neierobežots bezgalīgām iespējām.';
 
   @override
   String get privacyIntroText =>
-      'Omi mēs ļoti nopietni uztveram jūsu privātumu. Mēs vēlamies būt caurspīdīgi par datiem, ko apkopojam un kā tos izmantojam. Lūk, kas jums jāzina:';
+      'Thothcraft mēs ļoti nopietni uztveram jūsu privātumu. Mēs vēlamies būt caurspīdīgi par datiem, ko apkopojam un kā tos izmantojam. Lūk, kas jums jāzina:';
 
   @override
   String get commitmentText =>
-      'Mēs esam apņēmušies izmantot apkopotos datus tikai, lai padarītu Omi par labāku produktu jums. Jūsu privātums un uzticība mums ir vissvarīgākā.';
+      'Mēs esam apņēmušies izmantot apkopotos datus tikai, lai padarītu Thothcraft par labāku produktu jums. Jūsu privātums un uzticība mums ir vissvarīgākā.';
 
   @override
   String get thankYouText =>
-      'Paldies, ka esat vērtīgs Omi lietotājs. Ja jums ir kādi jautājumi vai bažas, sazinieties ar mums pa team@basedhardware.com.';
+      'Paldies, ka esat vērtīgs Thothcraft lietotājs. Ja jums ir kādi jautājumi vai bažas, sazinieties ar mums pa team@basedhardware.com.';
 
   @override
   String get knowledgeGraphDeleteDescription =>
@@ -15264,7 +15274,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get howPeopleWorks =>
-      'Kad persona ir izveidota, varat doties uz sarunas transkripciju un piešķirt viņiem atbilstošos segmentus, tādā veidā Omi varēs atpazīt arī viņu runu!';
+      'Kad persona ir izveidota, varat doties uz sarunas transkripciju un piešķirt viņiem atbilstošos segmentus, tādā veidā Thothcraft varēs atpazīt arī viņu runu!';
 
   @override
   String get buildAndShareYourCustomApp => 'Izveidojiet un kopīgojiet savu pielāgoto lietotni';
@@ -15283,10 +15293,10 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get omisStorageDesc =>
-      'Kad jūsu Omi nav savienots ar tālruni, tas saglabā audio lokāli iebūvētajā atmiņā. Jūs nekad nezaudēsiet ierakstu.';
+      'Kad jūsu Thothcraft nav savienots ar tālruni, tas saglabā audio lokāli iebūvētajā atmiņā. Jūs nekad nezaudēsiet ierakstu.';
 
   @override
-  String get permissionsSetupDescription => 'Iespējojiet dažas atļaujas, lai Omi varētu darīt savu burvību.';
+  String get permissionsSetupDescription => 'Iespējojiet dažas atļaujas, lai Thothcraft varētu darīt savu burvību.';
 
   @override
   String get architectSubtitle => 'Jaudīgs AI — tūkstošiem sarunu + aģentu automatizācija';
@@ -15300,7 +15310,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get newestFirst => 'Vispirms jaunākie';
 
   @override
-  String get backgroundModeNote => 'Pagaidām darbojas tikai ar Omi ierīcēm un tiek nepārtraukti uzlabota.';
+  String get backgroundModeNote => 'Pagaidām darbojas tikai ar Thothcraft ierīcēm un tiek nepārtraukti uzlabota.';
 
   @override
   String conversationsNotCapturedCount(int count) {
@@ -15316,14 +15326,14 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get captureRecoveryBanner => 'Omi nesūta audio — pieskarieties, lai atkārtoti izveidotu savienojumu';
+  String get captureRecoveryBanner => 'Thothcraft nesūta audio — pieskarieties, lai atkārtoti izveidotu savienojumu';
 
   @override
   String get capturePendantDisconnectedDetail =>
-      'Kulons zaudēja savienojumu ar šo tālruni. Omi pats atjaunos savienojumu, kad kulons būs ieslēgts un tuvumā. Viss, kas ierakstīts līdz šim, ir drošībā.';
+      'Kulons zaudēja savienojumu ar šo tālruni. Thothcraft pats atjaunos savienojumu, kad kulons būs ieslēgts un tuvumā. Viss, kas ierakstīts līdz šim, ir drošībā.';
 
   @override
-  String get capturePendantDisconnectedShort => 'Omi pats atjaunos savienojumu';
+  String get capturePendantDisconnectedShort => 'Thothcraft pats atjaunos savienojumu';
 
   @override
   String pinPersonSubtitle(String name) {
@@ -15331,7 +15341,7 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get pinPersonHonestLine => 'Omi pajautā, pirms saskaņo līdzīgas balsis.';
+  String get pinPersonHonestLine => 'Thothcraft pajautā, pirms saskaņo līdzīgas balsis.';
 
   @override
   String speakerTagPromptHintConfirm(String name) {
@@ -15392,7 +15402,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get referralCampaignTerms =>
-      'Draugi saņem 10% atlaidi Omi ierīcēm. Pirmo 2 dažādo draugu pirkumi atver 2 Pro mēnešus, nākamo 3 dažādo draugu pirkumi vēl 3. Līdz 5 draugiem un kopā 5 mēnešiem.';
+      'Draugi saņem 10% atlaidi Thothcraft ierīcēm. Pirmo 2 dažādo draugu pirkumi atver 2 Pro mēnešus, nākamo 3 dažādo draugu pirkumi vēl 3. Līdz 5 draugiem un kopā 5 mēnešiem.';
 
   @override
   String referralMilestone(int months, int count, int target) {
@@ -15411,10 +15421,10 @@ class AppLocalizationsLv extends AppLocalizations {
   String get referralRewardPending => 'Balva tiek glabāta līdz maksas abonementa beigām.';
 
   @override
-  String get referralCampaignTitle => 'Iesakiet Omi. Saņemiet Pro bez maksas.';
+  String get referralCampaignTitle => 'Iesakiet Thothcraft. Saņemiet Pro bez maksas.';
 
   @override
-  String get referralCampaignSubtitle => 'Viņiem 10% atlaide Omi. Tev līdz 5 mēnešiem Pro.';
+  String get referralCampaignSubtitle => 'Viņiem 10% atlaide Thothcraft. Tev līdz 5 mēnešiem Pro.';
 
   @override
   String get referralShareInvite => 'Kopīgot ielūgumu';
@@ -15426,7 +15436,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get referralRewardFirstTitle => '2 mēneši Pro';
 
   @override
-  String get referralRewardFirstDetail => 'Kad 2 draugi nopērk Omi';
+  String get referralRewardFirstDetail => 'Kad 2 draugi nopērk Thothcraft';
 
   @override
   String get referralRewardSecondTitle => 'Vēl 3 mēneši';
@@ -15508,7 +15518,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get syncTooOldExplanation =>
-      'This recording is older than Omi\'s sync window, so Omi can\'t transcribe it. Download the audio to keep it, then delete it here.';
+      'This recording is older than Thothcraft\'s sync window, so Thothcraft can\'t transcribe it. Download the audio to keep it, then delete it here.';
 
   @override
   String freeCapTitle(int minutes) {
@@ -15516,10 +15526,10 @@ class AppLocalizationsLv extends AppLocalizations {
   }
 
   @override
-  String get freeCapBody => 'Omi joprojām ieraksta. Izvēlieties, kā turpināt transkribēšanu.';
+  String get freeCapBody => 'Thothcraft joprojām ieraksta. Izvēlieties, kā turpināt transkribēšanu.';
 
   @override
-  String get omiProPlanName => 'Omi Pro';
+  String get omiProPlanName => 'Thothcraft Pro';
 
   @override
   String get freeCapProUnlimited => 'Neierobežota mākoņa transkripcija';
@@ -15546,7 +15556,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get transcribeWith => 'Transkribēt ar';
 
   @override
-  String get omiCloud => 'Omi mākonis';
+  String get omiCloud => 'Thothcraft mākonis';
 
   @override
   String get thisPhone => 'Šis tālrunis';
@@ -15671,10 +15681,11 @@ class AppLocalizationsLv extends AppLocalizations {
   String get couldNotRefreshConversations => 'Neizdevās atsvaidzināt.';
 
   @override
-  String get connectDeviceForOfflineSync => 'Pievienojiet savu Omi, lai sinhronizētu.';
+  String get connectDeviceForOfflineSync => 'Pievienojiet savu Thothcraft, lai sinhronizētu.';
 
   @override
-  String get useDifferentAccountMessage => 'Jūs tiksiet izrakstīti, un šī telefona Omi iestatījumi tiks atiestatīti.';
+  String get useDifferentAccountMessage =>
+      'Jūs tiksiet izrakstīti, un šī telefona Thothcraft iestatījumi tiks atiestatīti.';
 
   @override
   String get rayBanMetaNotFoundAfterSetup => 'Brilles nav atrastas. Vai tās ir ieslēgtas?';
@@ -15700,7 +15711,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get couldNotLoadNotificationSettings => 'Neizdevās ielādēt jūsu iestatījumus.';
 
   @override
-  String get waitForOmiToFinish => 'Gaidiet, līdz Omi pabeidz.';
+  String get waitForOmiToFinish => 'Gaidiet, līdz Thothcraft pabeidz.';
 
   @override
   String get voiceNoteTooShort => 'Pārāk īss. Turiet nospiestu, lai ierakstītu.';
@@ -15762,13 +15773,13 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get firmwareUpdateAppRequired =>
-      'Šim aparātprogrammatūras atjauninājumam nepieciešama jaunāka Omi lietotnes versija. Atjauniniet lietotni savā lietotņu veikalā un pēc tam pārbaudiet vēlreiz.';
+      'Šim aparātprogrammatūras atjauninājumam nepieciešama jaunāka Thothcraft lietotnes versija. Atjauniniet lietotni savā lietotņu veikalā un pēc tam pārbaudiet vēlreiz.';
 
   @override
   String get quietPayerTitle => '5 dienas nav ierakstu';
 
   @override
-  String get quietPayerMessage => 'Pārbaudiet savu Omi.';
+  String get quietPayerMessage => 'Pārbaudiet savu Thothcraft.';
 
   @override
   String get quietPayerCheck => 'Pārbaudīt';

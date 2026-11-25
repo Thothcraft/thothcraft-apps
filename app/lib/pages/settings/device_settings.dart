@@ -315,7 +315,7 @@ class _DeviceSettingsState extends State<DeviceSettings> {
       return;
     }
     final String url;
-    if (deviceName == 'Omi DevKit 2') {
+    if (deviceName == 'Thothcraft DevKit 2') {
       url = 'https://www.omi.me/pages/charging-devkit2';
     } else if (deviceName == 'Omi') {
       url = 'https://www.omi.me/pages/charging-omi';

@@ -1788,7 +1788,7 @@ class AnalyticsManager {
   void setUserProperties(String whatDoYouDo, String whereDoYouPlanToUseYourFriend, String ageRange) {
     _setUserPropertiesBatch({
       'What the user does': whatDoYouDo,
-      'Using Omi At': whereDoYouPlanToUseYourFriend,
+      'Using Thothcraft At': whereDoYouPlanToUseYourFriend,
       'Age Range': ageRange,
     });
   }
@@ -2713,7 +2713,7 @@ class AnalyticsManager {
   }
 
   void omiDoubleTap({required String feature}) {
-    track('Omi Double Tap', properties: {'feature': feature});
+    track('Thothcraft Double Tap', properties: {'feature': feature});
   }
 
   // ============================================================================

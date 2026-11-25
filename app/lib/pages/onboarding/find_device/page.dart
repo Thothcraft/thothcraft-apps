@@ -119,7 +119,7 @@ class _FindDevicesPageState extends State<FindDevicesPage> {
             if (cantFind)
               OmiEmptyState(
                 key: const Key('find_devices_none'),
-                glyph: Assets.images.omiWithoutRopeTurnedOff.image(width: 112, height: 112),
+                glyph: Assets.images.logoTransparent.image(width: 112, height: 112),
                 title: context.l10n.findDeviceNoneTitle,
                 message: context.l10n.findDeviceNoneMessage,
                 action: Column(

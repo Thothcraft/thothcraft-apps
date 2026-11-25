@@ -271,8 +271,7 @@ class UsageChart extends StatelessWidget {
             for (var i = 0; i < buckets.points.length; i++)
               if (!buckets.future[i])
                 '${dateLabel(i)}, ${displayAmount(buckets.points[i] == null ? 0.0 : metric.value(buckets.points[i]!))}'
-          ].join('; ')}',
-          child: SizedBox(
+          ].join('; ')}'          child: SizedBox(
               height: 165,
               child: BarChart(
                 BarChartData(

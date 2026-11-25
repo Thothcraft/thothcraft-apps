@@ -5,7 +5,7 @@
         "description": "Message shown after an expired authenticated session returns the user to sign-in"
     },
     "@@last_modified": "2024-12-26",
-    "appTitle": "Omi",
+    "appTitle": "Thothcraft",
     "@appTitle": {
         "description": "The app title displayed in various places"
     },
@@ -167,7 +167,7 @@
     "@editPerson": {
         "description": "Title for edit person dialog"
     },
-    "createPersonHint": "Create a new person and train Omi to recognize their speech too!",
+    "createPersonHint": "Create a new person and train Thothcraft to recognize their speech too!",
     "@createPersonHint": {
         "description": "Hint text for creating a person"
     },
@@ -221,7 +221,7 @@
     "@couldNotAccessFile": {
         "description": "Error when file access fails"
     },
-    "askOmi": "Ask Omi",
+    "askOmi": "Ask Thothcraft",
     "@askOmi": {
         "description": "Shortcut to ask Omi a question"
     },
@@ -359,7 +359,7 @@
     "@noMessagesYet": {
         "description": "Empty chat state message"
     },
-    "deletingMessages": "Deleting your messages from Omi's memory…",
+    "deletingMessages": "Deleting your messages from Thothcraft's memory…",
     "@deletingMessages": {
         "description": "Loading text when clearing chat"
     },
@@ -399,7 +399,7 @@
     "@maxFilesLimit": {
         "description": "Max files upload warning"
     },
-    "chatWithOmi": "Chat with Omi",
+    "chatWithOmi": "Chat with Thothcraft",
     "@chatWithOmi": {
         "description": "Chat share subject"
     },
@@ -435,7 +435,7 @@
     "@unableToFetchApps": {
         "description": "Error when apps fail to load"
     },
-    "aboutOmi": "About Omi",
+    "aboutOmi": "About Thothcraft",
     "@aboutOmi": {
         "description": "About page title"
     },
@@ -564,7 +564,7 @@
     "@autoSyncDescription": {
         "description": "Subtitle explaining the Auto-Sync toggle in device settings"
     },
-    "omiButtonActions": "Omi Button Actions",
+    "omiButtonActions": "Thothcraft Button Actions",
     "@omiButtonActions": {
         "description": "Toggle in device settings that controls whether the mobile app responds to Omi button actions"
     },
@@ -591,7 +591,7 @@
     "@developerSettings": {
         "description": "Title for developer settings page"
     },
-    "getOmiForMac": "Get Omi for Mac",
+    "getOmiForMac": "Get Thothcraft for Mac",
     "@getOmiForMac": {
         "description": "Mac app download link"
     },
@@ -699,7 +699,7 @@
     "@unpairAndForget": {
         "description": "Unpair and forget device button"
     },
-    "deviceDisconnectedMessage": "Your Omi has been disconnected 😔",
+    "deviceDisconnectedMessage": "Your Thothcraft has been disconnected 😔",
     "@deviceDisconnectedMessage": {
         "description": "Message shown when device is disconnected"
     },
@@ -719,7 +719,7 @@
     "@deviceNotConnected": {
         "description": "Device not connected header"
     },
-    "connectDeviceMessage": "Connect your Omi device to access\ndevice settings and customization",
+    "connectDeviceMessage": "Connect your Thothcraft device to access\ndevice settings and customization",
     "@connectDeviceMessage": {
         "description": "Message encouraging user to connect device"
     },
@@ -739,7 +739,7 @@
     "@v2Undetected": {
         "description": "Dialog title when the connected device has no SD-card offline sync"
     },
-    "v2UndetectedMessage": "Offline Sync needs a connected Omi device with SD-card storage. Your current device doesn't support it.",
+    "v2UndetectedMessage": "Offline Sync needs a connected Thothcraft device with SD-card storage. Your current device doesn't support it.",
     "@v2UndetectedMessage": {
         "description": "Dialog message when the connected device has no SD-card offline sync"
     },
@@ -851,7 +851,7 @@
     "@conversationTimeout": {
         "description": "Conversation timeout feature name"
     },
-    "conversationTimeoutConfig": "How long Omi waits in silence before ending a conversation",
+    "conversationTimeoutConfig": "How long Thothcraft waits in silence before ending a conversation",
     "@conversationTimeoutConfig": {
         "description": "Conversation timeout configuration subtitle"
     },
@@ -883,7 +883,7 @@
     "@docs": {
         "description": "Documentation button text"
     },
-    "yourOmiInsights": "Your Omi Insights",
+    "yourOmiInsights": "Your Thothcraft Insights",
     "@yourOmiInsights": {
         "description": "Usage page title"
     },
@@ -907,7 +907,7 @@
     "@noActivityYet": {
         "description": "Empty state title"
     },
-    "startConversationToSeeInsights": "Start a conversation with Omi\nto see your usage insights here.",
+    "startConversationToSeeInsights": "Start a conversation with Thothcraft\nto see your usage insights here.",
     "@startConversationToSeeInsights": {
         "description": "Empty state description"
     },
@@ -915,7 +915,7 @@
     "@listening": {
         "description": "Listening stat title"
     },
-    "listeningSubtitle": "Total time Omi has actively listened.",
+    "listeningSubtitle": "Total time Thothcraft has actively listened.",
     "@listeningSubtitle": {
         "description": "Listening stat subtitle"
     },
@@ -935,7 +935,7 @@
     "@remembering": {
         "description": "Remembering stat title"
     },
-    "unlimitedPlan": "Omi Pro",
+    "unlimitedPlan": "Thothcraft Pro",
     "@unlimitedPlan": {
         "description": "Plan name shown after a successful purchase; Omi Pro is a product name and is not translated"
     },
@@ -975,7 +975,7 @@
     "@upgrade": {
         "description": "Upgrade button"
     },
-    "upgradeToUnlimited": "Upgrade to Omi Pro",
+    "upgradeToUnlimited": "Upgrade to Thothcraft Pro",
     "@upgradeToUnlimited": {
         "description": "Message shown on locked memory items"
     },
@@ -989,23 +989,23 @@
             }
         }
     },
-    "shareStatsMessage": "Sharing my Omi stats! (omi.me - your always-on AI assistant)",
+    "shareStatsMessage": "Sharing my Thothcraft stats! (thothcraft.com - your always-on AI assistant)",
     "@shareStatsMessage": {
         "description": "Share stats base message"
     },
-    "sharePeriodToday": "Today, Omi has:",
+    "sharePeriodToday": "Today, Thothcraft has:",
     "@sharePeriodToday": {
         "description": "Share stats period: Today"
     },
-    "sharePeriodMonth": "This month, Omi has:",
+    "sharePeriodMonth": "This month, Thothcraft has:",
     "@sharePeriodMonth": {
         "description": "Share stats period: Month"
     },
-    "sharePeriodYear": "This year, Omi has:",
+    "sharePeriodYear": "This year, Thothcraft has:",
     "@sharePeriodYear": {
         "description": "Share stats period: Year"
     },
-    "sharePeriodAllTime": "So far, Omi has:",
+    "sharePeriodAllTime": "So far, Thothcraft has:",
     "@sharePeriodAllTime": {
         "description": "Share stats period: All Time"
     },
@@ -1052,7 +1052,7 @@
     "debugLogs": "Debug Logs",
     "debugLogsAutoDelete": "Auto-deletes after 3 days.",
     "noLogFilesFound": "No log files found.",
-    "omiDebugLog": "Omi debug log",
+    "omiDebugLog": "Thothcraft debug log",
     "logShared": "Log shared",
     "selectLogFile": "Select Log File",
     "shareLogs": "Share Logs",
@@ -1060,7 +1060,7 @@
     "exportStarted": "Export started. This may take a few seconds…",
     "exportAllData": "Export All Data",
     "exportDataDesc": "Export conversations to a JSON file",
-    "exportedConversations": "Exported Conversations from Omi",
+    "exportedConversations": "Exported Conversations from Thothcraft",
     "exportShared": "Export shared",
     "deleteKnowledgeGraphTitle": "Delete Knowledge Graph?",
     "knowledgeGraphDeleted": "Knowledge Graph deleted",
@@ -1157,7 +1157,7 @@
     "customVocabularyTitle": "Custom Vocabulary",
     "addWords": "Add Words",
     "addWordsDesc": "Names, terms, or uncommon words",
-    "vocabularyHint": "Omi, Callie, OpenAI",
+    "vocabularyHint": "Thothcraft, Callie, OpenAI",
     "connect": "Connect",
     "comingSoon": "Coming Soon",
     "integrationsFooter": "Connect your apps to view data and metrics in chat.",
@@ -1203,7 +1203,7 @@
             }
         }
     },
-    "authAccessMessage": "You'll need to authorize Omi to access your {appName} data. This will open your browser for authentication.",
+    "authAccessMessage": "You'll need to authorize Thothcraft to access your {appName} data. This will open your browser for authentication.",
     "@authAccessMessage": {
         "placeholders": {
             "appName": {
@@ -1239,7 +1239,7 @@
     "permissionRevokedMessage": "Do you want us to remove all your existing recordings too?",
     "yes": "Yes",
     "editName": "Edit Name",
-    "howShouldOmiCallYou": "How should Omi call you?",
+    "howShouldOmiCallYou": "How should Thothcraft call you?",
     "enterYourName": "Enter your name",
     "nameCannotBeEmpty": "Name cannot be empty",
     "nameUpdatedSuccessfully": "Name updated successfully!",
@@ -1302,7 +1302,7 @@
         }
     },
     "tellUsPrimaryLanguage": "Tell us your primary language",
-    "languageForTranscription": "Omi uses this language for transcription, summaries, and memories.",
+    "languageForTranscription": "Thothcraft uses this language for transcription, summaries, and memories.",
     "singleLanguageModeInfo": "Single Language Mode is enabled. Translation is disabled for higher accuracy.",
     "searchLanguageHint": "Search language by name or code",
     "noLanguagesFound": "No languages found",
@@ -1432,7 +1432,7 @@
             }
         }
     },
-    "authorizeOmiForTasks": "You'll need to authorize Omi to create tasks in your {appName} account. This will open your browser for authentication.",
+    "authorizeOmiForTasks": "You'll need to authorize Thothcraft to create tasks in your {appName} account. This will open your browser for authentication.",
     "@authorizeOmiForTasks": {
         "placeholders": {
             "appName": {
@@ -1463,9 +1463,9 @@
     "importConfiguration": "Import Configuration",
     "exportConfiguration": "Export configuration",
     "bringYourOwn": "Bring your own",
-    "payYourSttProvider": "Free in Omi. You pay your transcription provider directly.",
+    "payYourSttProvider": "Free in Thothcraft. You pay your transcription provider directly.",
     "freeMinutesMonth": "300 free minutes/month included. Unlimited with ",
-    "omiUnlimited": "Omi Unlimited",
+    "omiUnlimited": "Thothcraft Unlimited",
     "hostRequired": "Host is required",
     "validPortRequired": "Valid port is required",
     "validWebsocketUrlRequired": "Valid WebSocket URL is required (wss://)",
@@ -1523,7 +1523,7 @@
     "logs": "Logs",
     "logsCopied": "Logs copied",
     "noLogsYet": "No logs yet. Record something to see requests to your transcription provider.",
-    "deviceUsesCodec": "{device} records in a format this provider can't read ({reason}), so Omi's transcription will be used instead.",
+    "deviceUsesCodec": "{device} records in a format this provider can't read ({reason}), so Thothcraft's transcription will be used instead.",
     "@deviceUsesCodec": {
         "description": "Warning about device codec compatibility",
         "placeholders": {
@@ -1535,7 +1535,7 @@
             }
         }
     },
-    "omiTranscription": "Omi Transcription",
+    "omiTranscription": "Thothcraft Transcription",
     "instantSpeakerLabels": "Instant speaker labels",
     "languageTranslation": "100+ language translation",
     "autoLanguageDetection": "Auto language detection",
@@ -1613,7 +1613,7 @@
     "@enableBluetooth": {
         "description": "Title for dialog prompting user to enable Bluetooth"
     },
-    "bluetoothNeeded": "Omi needs Bluetooth to connect to your wearable. Please enable Bluetooth and try again.",
+    "bluetoothNeeded": "Thothcraft needs Bluetooth to connect to your wearable. Please enable Bluetooth and try again.",
     "@bluetoothNeeded": {
         "description": "Explanation text for why Bluetooth is required"
     },
@@ -1633,7 +1633,7 @@
     "@backgroundActivity": {
         "description": "Title for background activity permission"
     },
-    "backgroundActivityDesc": "So Omi keeps capturing when the screen is off or you switch apps.",
+    "backgroundActivityDesc": "So Thothcraft keeps capturing when the screen is off or you switch apps.",
     "@backgroundActivityDesc": {
         "description": "Description for background activity permission"
     },
@@ -1641,7 +1641,7 @@
     "@locationAccess": {
         "description": "Title for location access permission"
     },
-    "locationAccessDesc": "So Omi can note where your conversations happened.",
+    "locationAccessDesc": "So Thothcraft can note where your conversations happened.",
     "@locationAccessDesc": {
         "description": "Description for location access permission"
     },
@@ -1649,7 +1649,7 @@
     "@notifications": {
         "description": "AppBar title for notifications settings page"
     },
-    "notificationsDesc": "So Omi can send you conversation summaries, task reminders and replies from your apps.",
+    "notificationsDesc": "So Thothcraft can send you conversation summaries, task reminders and replies from your apps.",
     "@notificationsDesc": {
         "description": "Description for notifications permission"
     },
@@ -1672,7 +1672,7 @@
     "@backgroundLocationDeniedDesc": {
         "description": "Instructions to grant background location permission"
     },
-    "lovingOmi": "Loving Omi?",
+    "lovingOmi": "Loving Thothcraft?",
     "@lovingOmi": {
         "description": "Title for the app review prompt"
     },
@@ -1748,7 +1748,7 @@
     "@tryAgain": {
         "description": "Button text to retry an action"
     },
-    "connectOmiOmiGlass": "Connect Omi / OmiGlass",
+    "connectOmiOmiGlass": "Connect Thothcraft / ThothcraftGlass",
     "@connectOmiOmiGlass": {
         "description": "Button text to connect specific device models"
     },
@@ -1795,11 +1795,11 @@
     "@termsOfUse": {
         "description": "Link text for Terms of Use"
     },
-    "omiYourAiCompanion": "Omi – Your AI Companion",
+    "omiYourAiCompanion": "Thothcraft – Your AI Companion",
     "@omiYourAiCompanion": {
         "description": "App title or branding on onboarding screen"
     },
-    "captureEveryMoment": "Omi records your conversations and writes\nthe summary and to-dos for you.",
+    "captureEveryMoment": "Thothcraft records your conversations and writes\nthe summary and to-dos for you.",
     "@captureEveryMoment": {
         "description": "App value proposition or description"
     },
@@ -1815,7 +1815,7 @@
     "@microphonePermission": {
         "description": "Title for microphone permission section"
     },
-    "permissionGrantedNow": "Permission granted! Now:\n\nOpen the Omi app on your watch and tap \"Continue\" below",
+    "permissionGrantedNow": "Permission granted! Now:\n\nOpen the Thothcraft app on your watch and tap \"Continue\" below",
     "@permissionGrantedNow": {
         "description": "Instructions after permission is granted"
     },
@@ -1831,7 +1831,7 @@
     "@needHelp": {
         "description": "Link to help dialog"
     },
-    "troubleshootingSteps": "Troubleshooting:\n\n1. Ensure Omi is installed on your watch\n2. Open the Omi app on your watch\n3. Look for the permission popup\n4. Tap \"Allow\" when prompted\n5. App on your watch will close - reopen it\n6. Come back and tap \"Continue\" on your iPhone",
+    "troubleshootingSteps": "Troubleshooting:\n\n1. Ensure Thothcraft is installed on your watch\n2. Open the Thothcraft app on your watch\n3. Look for the permission popup\n4. Tap \"Allow\" when prompted\n5. App on your watch will close - reopen it\n6. Come back and tap \"Continue\" on your iPhone",
     "@troubleshootingSteps": {
         "description": "Troubleshooting instructions for watch setup"
     },
@@ -1868,7 +1868,7 @@
     "@selectPrimaryLanguage": {
         "description": "Title for language selection dialog"
     },
-    "languageBenefits": "Omi uses this language for transcription, summaries, and memories.",
+    "languageBenefits": "Thothcraft uses this language for transcription, summaries, and memories.",
     "@languageBenefits": {
         "description": "Explanation of why language selection matters"
     },
@@ -2077,7 +2077,7 @@
     "@addFirstMemory": {
         "description": "Button to add first memory"
     },
-    "clearMemoryTitle": "Clear Omi's Memory",
+    "clearMemoryTitle": "Clear Thothcraft's Memory",
     "@clearMemoryTitle": {
         "description": "Dialog title for clearing memory"
     },
@@ -2089,7 +2089,7 @@
     "@clearMemoryButton": {
         "description": "Button text to confirm clearing all memories"
     },
-    "memoryClearedSuccess": "Omi's memory about you has been cleared",
+    "memoryClearedSuccess": "Thothcraft's memory about you has been cleared",
     "@memoryClearedSuccess": {
         "description": "Snackbar success message"
     },
@@ -2298,7 +2298,7 @@
     "@translationNotice": {
         "description": "Title for dialog explaining that conversations are translated"
     },
-    "translationNoticeMessage": "Omi translates conversations into your primary language. Update it anytime in Settings → Profiles.",
+    "translationNoticeMessage": "Thothcraft translates conversations into your primary language. Update it anytime in Settings → Profiles.",
     "@translationNoticeMessage": {
         "description": "Message explaining how translation works and where to change language settings"
     },
@@ -2544,7 +2544,7 @@
     "@privacyPolicyTitle": {
         "description": "Title for privacy policy page"
     },
-    "omiSttProvider": "Omi",
+    "omiSttProvider": "Thothcraft",
     "@omiSttProvider": {
         "description": "Label for default Omi STT provider"
     },
@@ -2565,7 +2565,7 @@
     "@createKeyToGetStarted": {
         "description": "Hint to create first API key"
     },
-    "setWhenConversationsAutoEnd": "How long Omi waits in silence before ending a conversation",
+    "setWhenConversationsAutoEnd": "How long Thothcraft waits in silence before ending a conversation",
     "@setWhenConversationsAutoEnd": {
         "description": "Description for conversation timeout setting"
     },
@@ -2811,7 +2811,7 @@
     "@checksForAudioFiles": {
         "description": "Step 1: Checking for audio files"
     },
-    "omiSyncsAudioFiles": "Omi then syncs the audio files with the server",
+    "omiSyncsAudioFiles": "Thothcraft then syncs the audio files with the server",
     "@omiSyncsAudioFiles": {
         "description": "Step 2: Syncing audio files"
     },
@@ -2823,7 +2823,7 @@
     "@youreAllSet": {
         "description": "Completion message when onboarding is finished"
     },
-    "startUsingOmi": "Start Using Omi",
+    "startUsingOmi": "Start Using Thothcraft",
     "@startUsingOmi": {
         "description": "Button to complete onboarding and start using the app"
     },
@@ -2940,7 +2940,7 @@
     "@showAll": {
         "description": "Button text to show all items"
     },
-    "noTasksForToday": "No tasks for today.\nAsk Omi for more tasks or create manually.",
+    "noTasksForToday": "No tasks for today.\nAsk Thothcraft for more tasks or create manually.",
     "@noTasksForToday": {
         "description": "Message shown when there are no tasks due today"
     },
@@ -3135,7 +3135,7 @@
     "@createNewApp": {
         "description": "Title for the create new app page"
     },
-    "buildSubmitCustomOmiApp": "Build and submit your custom Omi app",
+    "buildSubmitCustomOmiApp": "Build and submit your custom Thothcraft app",
     "@buildSubmitCustomOmiApp": {
         "description": "Subtitle describing the purpose of the create app page"
     },
@@ -3195,7 +3195,7 @@
     "@makeMyAppPublic": {
         "description": "Checkbox label for making app publicly available"
     },
-    "submitAppTermsAgreement": "By submitting this app, I agree to the Omi AI Terms of Service and Privacy Policy",
+    "submitAppTermsAgreement": "By submitting this app, I agree to the Thothcraft AI Terms of Service and Privacy Policy",
     "@submitAppTermsAgreement": {
         "description": "Terms and conditions agreement checkbox text"
     },
@@ -3251,7 +3251,7 @@
     "@dataAccessNotice": {
         "description": "Dialog title warning about app data access"
     },
-    "dataAccessWarning": "This app will access your data. Omi AI is not responsible for how your data is used, modified, or deleted by this app",
+    "dataAccessWarning": "This app will access your data. Thothcraft AI is not responsible for how your data is used, modified, or deleted by this app",
     "@dataAccessWarning": {
         "description": "Warning message about app data access in confirmation dialog"
     },
@@ -3711,11 +3711,11 @@
     "@pro": {
         "description": "Badge label for pro/unlimited users"
     },
-    "upgradeToPro": "Upgrade to Omi Pro",
+    "upgradeToPro": "Upgrade to Thothcraft Pro",
     "@upgradeToPro": {
         "description": "Subscription banner button text"
     },
-    "getOmiDevice": "Get Omi Device",
+    "getOmiDevice": "Get Thothcraft Device",
     "@getOmiDevice": {
         "description": "Widget title for device promotion"
     },
@@ -3802,7 +3802,7 @@
     "@makeAllMemoriesPublic": {
         "description": "Action to make all memories public"
     },
-    "permanentlyRemoveAllMemories": "Permanently remove all memories from Omi",
+    "permanentlyRemoveAllMemories": "Permanently remove all memories from Thothcraft",
     "@permanentlyRemoveAllMemories": {
         "description": "Description for deleting all memories"
     },
@@ -3814,7 +3814,7 @@
     "@allMemoriesAreNowPublic": {
         "description": "Success message after making all memories public"
     },
-    "clearOmisMemory": "Clear Omi's Memory",
+    "clearOmisMemory": "Clear Thothcraft's Memory",
     "@clearOmisMemory": {
         "description": "Confirmation dialog title for clearing all memories"
     },
@@ -3827,11 +3827,11 @@
             }
         }
     },
-    "omisMemoryCleared": "Omi's memory about you has been cleared",
+    "omisMemoryCleared": "Thothcraft's memory about you has been cleared",
     "@omisMemoryCleared": {
         "description": "Success message after clearing all memories"
     },
-    "welcomeToOmi": "Welcome to Omi",
+    "welcomeToOmi": "Welcome to Thothcraft",
     "@welcomeToOmi": {
         "description": "Welcome message on auth screen"
     },
@@ -3890,7 +3890,7 @@
     "tryDifferentSearchTerm": "Try a different search term",
     "pleaseEnterYourName": "Please enter your name",
     "nameMustBeAtLeast2Characters": "Name must be at least 2 characters",
-    "tellUsHowYouWouldLikeToBeAddressed": "Tell us how you'd like to be addressed. This helps personalize your Omi experience.",
+    "tellUsHowYouWouldLikeToBeAddressed": "Tell us how you'd like to be addressed. This helps personalize your Thothcraft experience.",
     "charactersCount": "{count} characters",
     "@charactersCount": {
         "placeholders": {
@@ -3901,13 +3901,13 @@
     },
     "microphoneAccess": "Microphone Access",
     "recordAudioConversations": "Record audio conversations",
-    "microphoneAccessDescription": "Omi needs microphone access to record your conversations and provide transcriptions.",
+    "microphoneAccessDescription": "Thothcraft needs microphone access to record your conversations and provide transcriptions.",
     "screenRecording": "Screen Recording",
     "captureSystemAudioFromMeetings": "Capture system audio from meetings",
-    "screenRecordingDescription": "Omi needs screen recording permission to capture system audio from your browser-based meetings.",
+    "screenRecordingDescription": "Thothcraft needs screen recording permission to capture system audio from your browser-based meetings.",
     "accessibility": "Accessibility",
     "detectBrowserBasedMeetings": "Detect browser-based meetings",
-    "accessibilityDescription": "Omi needs accessibility permission to detect when you join Zoom, Meet, or Teams meetings in your browser.",
+    "accessibilityDescription": "Thothcraft needs accessibility permission to detect when you join Zoom, Meet, or Teams meetings in your browser.",
     "pleaseWait": "Please wait…",
     "joinTheCommunity": "Join the community!",
     "loadingProfile": "Loading profile…",
@@ -3918,12 +3918,12 @@
     "setYourName": "Set Your Name",
     "changeYourName": "Change Your Name",
     "voiceAndPeople": "Voice & People",
-    "teachOmiYourVoice": "Teach Omi your voice",
-    "tellOmiWhoSaidIt": "Tell Omi who said it 🗣️",
+    "teachOmiYourVoice": "Teach Thothcraft your voice",
+    "tellOmiWhoSaidIt": "Tell Thothcraft who said it 🗣️",
     "payment": "Payment",
     "addOrChangeYourPaymentMethod": "Add or change your payment method",
     "preferences": "Preferences",
-    "helpImproveOmiBySharing": "Help improve Omi by sharing anonymized analytics data",
+    "helpImproveOmiBySharing": "Help improve Thothcraft by sharing anonymized analytics data",
     "deleteAccount": "Delete Account",
     "deleteYourAccountAndAllData": "Delete your account and all data",
     "clearLogs": "Clear logs",
@@ -3931,7 +3931,7 @@
     "exportConversations": "Export Conversations",
     "exportAllConversationsToJson": "Export all your conversations to a JSON file.",
     "conversationsExportStarted": "Conversations Export Started. This may take a few seconds, please wait.",
-    "mcpDescription": "To connect Omi with other applications to read, search, and manage your memories and conversations. Create a key to get started.",
+    "mcpDescription": "To connect Thothcraft with other applications to read, search, and manage your memories and conversations. Create a key to get started.",
     "apiKeys": "API Keys",
     "errorLabel": "Error: {error}",
     "@errorLabel": {
@@ -3949,7 +3949,7 @@
     "triggersWhenAudioBytesReceived": "Triggers when audio bytes are received.",
     "everyXSeconds": "Every x seconds",
     "triggersWhenDaySummaryGenerated": "Triggers when day summary is generated.",
-    "tryLatestExperimentalFeatures": "Try the latest experimental features from Omi Team.",
+    "tryLatestExperimentalFeatures": "Try the latest experimental features from Thothcraft Team.",
     "transcriptionServiceDiagnosticStatus": "Transcription service diagnostic status",
     "enableDetailedDiagnosticMessages": "Enable detailed diagnostic messages from the transcription service",
     "autoCreateAndTagNewSpeakers": "Auto-create and tag new speakers",
@@ -3985,7 +3985,7 @@
             }
         }
     },
-    "letOmiChooseAutomatically": "Let Omi choose the best app automatically",
+    "letOmiChooseAutomatically": "Let Thothcraft choose the best app automatically",
     "deleteConversationConfirmation": "Delete this conversation? This can't be undone.",
     "conversationDeleted": "Conversation deleted",
     "generatingLink": "Generating link…",
@@ -4124,7 +4124,7 @@
             }
         }
     },
-    "translatedByOmi": "translated by Omi",
+    "translatedByOmi": "translated by Thothcraft",
     "@translatedByOmi": {
         "description": "Credit line for translations"
     },
@@ -4240,7 +4240,7 @@
     "@customVocabularyHeader": {
         "description": "Custom vocabulary section header"
     },
-    "addWordsDescription": "Add words that Omi should recognize during transcription.",
+    "addWordsDescription": "Add words that Thothcraft should recognize during transcription.",
     "@addWordsDescription": {
         "description": "Custom vocabulary description"
     },
@@ -4293,7 +4293,7 @@
     "exportConversationsDescription": "Export conversations to JSON",
     "exportingConversations": "Exporting conversations…",
     "deleteKnowledgeGraphQuestion": "Delete Knowledge Graph?",
-    "connectOmiWithAI": "Connect Omi with AI assistants",
+    "connectOmiWithAI": "Connect Thothcraft with AI assistants",
     "noAPIKeys": "No API keys. Create one to get started.",
     "autoCreateWhenDetected": "Auto-create when name detected",
     "trackPersonalGoals": "Track personal goals on homepage",
@@ -4313,7 +4313,7 @@
     "@holdOnPreparingForm": {
         "description": "Loading message while preparing form"
     },
-    "bySubmittingYouAgreeToOmi": "By submitting, you agree to Omi ",
+    "bySubmittingYouAgreeToOmi": "By submitting, you agree to Thothcraft ",
     "@bySubmittingYouAgreeToOmi": {
         "description": "Text before Terms & Privacy Policy link"
     },
@@ -4521,7 +4521,7 @@
     "@issueActivatingApp": {
         "description": "Dialog description for activation error"
     },
-    "dataAccessNoticeDescription": "This app will access your data. Omi AI is not responsible for how your data is used, modified, or deleted by this app",
+    "dataAccessNoticeDescription": "This app will access your data. Thothcraft AI is not responsible for how your data is used, modified, or deleted by this app",
     "@dataAccessNoticeDescription": {
         "description": "Description for data access notice dialog"
     },
@@ -4653,15 +4653,15 @@
             }
         }
     },
-    "omiApiKeys": "Omi API Keys",
+    "omiApiKeys": "Thothcraft API Keys",
     "@omiApiKeys": {
         "description": "Dialog title for API keys info"
     },
-    "apiKeysDescription": "API Keys are used for authentication when your app communicates with the Omi server. They allow your application to create memories and access other Omi services securely.",
+    "apiKeysDescription": "API Keys are used for authentication when your app communicates with the Thothcraft server. They allow your application to create memories and access other Thothcraft services securely.",
     "@apiKeysDescription": {
         "description": "Description of what API keys are used for"
     },
-    "aboutOmiApiKeys": "About Omi API Keys",
+    "aboutOmiApiKeys": "About Thothcraft API Keys",
     "@aboutOmiApiKeys": {
         "description": "Tooltip for API keys info button"
     },
@@ -4992,7 +4992,7 @@
             }
         }
     },
-    "omiTraining": "Omi Training",
+    "omiTraining": "Thothcraft Training",
     "@omiTraining": {
         "description": "Title for the Omi Training page/section"
     },
@@ -5000,7 +5000,7 @@
     "@trainingDataProgram": {
         "description": "Label for training data program"
     },
-    "getOmiUnlimitedFree": "Get Omi Pro for free by contributing your data to train AI models.",
+    "getOmiUnlimitedFree": "Get Thothcraft Pro for free by contributing your data to train AI models.",
     "@getOmiUnlimitedFree": {
         "description": "Description for getting Omi Pro free by contributing data"
     },
@@ -5008,7 +5008,7 @@
     "@trainingDataBullets": {
         "description": "Bullet points explaining training data program benefits"
     },
-    "learnMoreAtOmiTraining": "Learn more at omi.me/training",
+    "learnMoreAtOmiTraining": "Learn more at thothcraft.com/training",
     "@learnMoreAtOmiTraining": {
         "description": "Link text to learn more about training"
     },
@@ -5190,7 +5190,7 @@
     "@unlimitedConversations": {
         "description": "Feature: unlimited conversations"
     },
-    "askOmiAnything": "Ask Omi anything about your life",
+    "askOmiAnything": "Ask Thothcraft anything about your life",
     "@askOmiAnything": {
         "description": "Feature: ask Omi anything"
     },
@@ -5407,7 +5407,7 @@
     "@minutes": {
         "description": "Unit label for minutes"
     },
-    "omiHas": "Omi has:",
+    "omiHas": "Thothcraft has:",
     "@omiHas": {
         "description": "Fallback text for share stats when period is unknown"
     },
@@ -5897,7 +5897,7 @@
     "@enableApps": {
         "description": "Menu item text to navigate to apps page and enable more chat apps"
     },
-    "omiAppName": "Omi",
+    "omiAppName": "Thothcraft",
     "@omiAppName": {
         "description": "The Omi app/assistant name shown in chat app selection"
     },
@@ -5929,19 +5929,19 @@
     "@checkingAppleWatch": {
         "description": "Loading text while checking Apple Watch status"
     },
-    "installOmiOnAppleWatch": "Install Omi on your\nApple Watch",
+    "installOmiOnAppleWatch": "Install Thothcraft on your\nApple Watch",
     "@installOmiOnAppleWatch": {
         "description": "Title prompting user to install Omi on Apple Watch"
     },
-    "installOmiOnAppleWatchDescription": "To use your Apple Watch with Omi, you need to install the Omi app on your watch first.",
+    "installOmiOnAppleWatchDescription": "To use your Apple Watch with Thothcraft, you need to install the Thothcraft app on your watch first.",
     "@installOmiOnAppleWatchDescription": {
         "description": "Description explaining need to install Omi app on watch"
     },
-    "openOmiOnAppleWatch": "Open Omi on your\nApple Watch",
+    "openOmiOnAppleWatch": "Open Thothcraft on your\nApple Watch",
     "@openOmiOnAppleWatch": {
         "description": "Title prompting user to open Omi on Apple Watch"
     },
-    "openOmiOnAppleWatchDescription": "The Omi app is installed on your Apple Watch. Open it and tap Start to begin.",
+    "openOmiOnAppleWatchDescription": "The Thothcraft app is installed on your Apple Watch. Open it and tap Start to begin.",
     "@openOmiOnAppleWatchDescription": {
         "description": "Description explaining Omi is installed and user should open it"
     },
@@ -5953,7 +5953,7 @@
     "@iveInstalledAndOpenedTheApp": {
         "description": "Button text confirming user has installed and opened the app"
     },
-    "unableToOpenWatchApp": "Unable to open Apple Watch app. Please manually open the Watch app on your Apple Watch and install Omi from the \"Available Apps\" section.",
+    "unableToOpenWatchApp": "Unable to open Apple Watch app. Please manually open the Watch app on your Apple Watch and install Thothcraft from the \"Available Apps\" section.",
     "@unableToOpenWatchApp": {
         "description": "Error message when Watch app cannot be opened automatically"
     },
@@ -5961,7 +5961,7 @@
     "@appleWatchConnectedSuccessfully": {
         "description": "Success message when Apple Watch connects"
     },
-    "appleWatchNotReachable": "Apple Watch still not reachable. Please make sure the Omi app is open on your watch.",
+    "appleWatchNotReachable": "Apple Watch still not reachable. Please make sure the Thothcraft app is open on your watch.",
     "@appleWatchNotReachable": {
         "description": "Error message when Apple Watch is not reachable"
     },
@@ -6075,7 +6075,7 @@
     "@noSummary": {
         "description": "Message when no summary is available"
     },
-    "updateOmiFirmware": "Update Omi firmware",
+    "updateOmiFirmware": "Update Thothcraft firmware",
     "@updateOmiFirmware": {
         "description": "Button text to update Omi device firmware"
     },
@@ -6087,7 +6087,7 @@
     "@welcomeBackSimple": {
         "description": "Simple welcome message without user name"
     },
-    "addVocabularyDescription": "Add words that Omi should recognize during transcription.",
+    "addVocabularyDescription": "Add words that Thothcraft should recognize during transcription.",
     "@addVocabularyDescription": {
         "description": "Description for custom vocabulary section"
     },
@@ -6320,7 +6320,7 @@
     "@wrappedNoDataAvailable": {
         "description": "Shown when wrapped result is null"
     },
-    "wrappedOmiLifeRecap": "Omi Life Recap",
+    "wrappedOmiLifeRecap": "Thothcraft Life Recap",
     "@wrappedOmiLifeRecap": {
         "description": "Subtitle on the intro card"
     },
@@ -6328,7 +6328,7 @@
     "@wrappedSwipeUpToBegin": {
         "description": "Instruction text on intro card"
     },
-    "wrappedShareText": "My 2025, remembered by Omi ✨ omi.me/wrapped",
+    "wrappedShareText": "My 2025, remembered by Thothcraft ✨ thothcraft.com/wrapped",
     "@wrappedShareText": {
         "description": "Text shared when sharing wrapped images"
     },
@@ -6356,7 +6356,7 @@
     "@wrappedMy2025": {
         "description": "Title text for shareable image"
     },
-    "wrappedRememberedByOmi": "remembered by Omi",
+    "wrappedRememberedByOmi": "remembered by Thothcraft",
     "@wrappedRememberedByOmi": {
         "description": "Subtitle text for shareable image"
     },
@@ -6640,7 +6640,7 @@
     "@notificationFrequency": {
         "description": "Section header for notification frequency settings"
     },
-    "controlNotificationFrequency": "Control how often Omi sends you proactive notifications.",
+    "controlNotificationFrequency": "Control how often Thothcraft sends you proactive notifications.",
     "@controlNotificationFrequency": {
         "description": "Description for notification frequency control"
     },
@@ -6672,7 +6672,7 @@
     "@dailyScoreExplanation": {
         "description": "Explanation of how daily score is calculated"
     },
-    "notificationFrequencyDescription": "Control how often Omi sends you proactive notifications and reminders.",
+    "notificationFrequencyDescription": "Control how often Thothcraft sends you proactive notifications and reminders.",
     "@notificationFrequencyDescription": {
         "description": "Description text for notification frequency section"
     },
@@ -6942,7 +6942,7 @@
     "@noRecordings": {
         "description": "Empty state title when there are no recordings"
     },
-    "audioFromOmiWillAppearHere": "Audio from your Omi device will appear here",
+    "audioFromOmiWillAppearHere": "Audio from your Thothcraft device will appear here",
     "@audioFromOmiWillAppearHere": {
         "description": "Empty state description for recordings"
     },
@@ -7122,7 +7122,7 @@
     "@batteryUsageHigher": {
         "description": "Warning about battery usage"
     },
-    "considerOmiCloud": "Consider using Omi Cloud for better performance.",
+    "considerOmiCloud": "Consider using Thothcraft Cloud for better performance.",
     "@considerOmiCloud": {
         "description": "Suggestion to use cloud transcription"
     },
@@ -7349,7 +7349,7 @@
             }
         }
     },
-    "omiTranscriptionOptimized": "Omi's live transcription is built for real-time conversations and labels who said what.",
+    "omiTranscriptionOptimized": "Thothcraft's live transcription is built for real-time conversations and labels who said what.",
     "@omiTranscriptionOptimized": {
         "description": "Description of Omi transcription features"
     },
@@ -7471,7 +7471,7 @@
     "@writeReviewOptional": {
         "description": "Hint text for review input field"
     },
-    "setupQuestionsIntro": "Help us improve Omi by answering a few questions.  🫶 💜",
+    "setupQuestionsIntro": "Help us improve Thothcraft by answering a few questions.  🫶 💜",
     "@setupQuestionsIntro": {
         "description": "Intro text for setup questions page"
     },
@@ -7479,7 +7479,7 @@
     "@setupQuestionProfession": {
         "description": "Question about profession"
     },
-    "setupQuestionUsage": "2. Where do you plan to use your Omi?",
+    "setupQuestionUsage": "2. Where do you plan to use your Thothcraft?",
     "@setupQuestionUsage": {
         "description": "Question about Omi usage location"
     },
@@ -8125,8 +8125,8 @@
         "description": "Title for low battery notification"
     },
     "lowBatteryAlertBody": "Your battery is at {level}%. Time for a recharge! 🔋",
-    "batteryFullyChargedTitle": "Omi is fully charged",
-    "batteryFullyChargedBody": "Your Omi device is fully charged. Feel free to unplug!",
+    "batteryFullyChargedTitle": "Thothcraft is fully charged",
+    "batteryFullyChargedBody": "Your Thothcraft device is fully charged. Feel free to unplug!",
     "@lowBatteryAlertBody": {
         "description": "Body text for low battery notification",
         "placeholders": {
@@ -8135,11 +8135,11 @@
             }
         }
     },
-    "deviceDisconnectedNotificationTitle": "Your Omi Device Disconnected",
+    "deviceDisconnectedNotificationTitle": "Your Thothcraft Device Disconnected",
     "@deviceDisconnectedNotificationTitle": {
         "description": "Title for device disconnected notification"
     },
-    "deviceDisconnectedNotificationBody": "Please reconnect to continue using your Omi.",
+    "deviceDisconnectedNotificationBody": "Please reconnect to continue using your Thothcraft.",
     "@deviceDisconnectedNotificationBody": {
         "description": "Body text for device disconnected notification"
     },
@@ -8147,7 +8147,7 @@
     "@firmwareUpdateAvailable": {
         "description": "Title for firmware update available dialog"
     },
-    "firmwareUpdateAvailableDescription": "A new firmware update ({version}) is available for your Omi device. Would you like to update now?",
+    "firmwareUpdateAvailableDescription": "A new firmware update ({version}) is available for your Thothcraft device. Would you like to update now?",
     "@firmwareUpdateAvailableDescription": {
         "description": "Description for firmware update dialog with version parameter",
         "placeholders": {
@@ -8202,7 +8202,7 @@
     "@almostDone": {
         "description": "Migration is almost complete"
     },
-    "omiSays": "Omi says",
+    "omiSays": "Thothcraft says",
     "@omiSays": {
         "description": "Notification title for omi app messages"
     },
@@ -8541,7 +8541,7 @@
     "@nextButton": {
         "description": "Button text to proceed to next step"
     },
-    "connectOmiDevice": "Connect Omi Device",
+    "connectOmiDevice": "Connect Thothcraft Device",
     "@connectOmiDevice": {
         "description": "Button text to connect Omi device"
     },
@@ -8582,7 +8582,7 @@
     "@transcriptionJsonPlaceholder": {
         "description": "JSON configuration placeholder hint text in transcription settings"
     },
-    "transcriptionSourceOmi": "Omi",
+    "transcriptionSourceOmi": "Thothcraft",
     "@transcriptionSourceOmi": {
         "description": "Tab title for Omi transcription source option"
     },
@@ -8624,7 +8624,7 @@
             }
         }
     },
-    "actionItemReminderTitle": "Omi Reminder",
+    "actionItemReminderTitle": "Thothcraft Reminder",
     "@actionItemReminderTitle": {
         "description": "Title for action item reminder notifications"
     },
@@ -8668,7 +8668,7 @@
     "@onboardingComplete": {
         "description": "Onboarding step title for completion"
     },
-    "onboardingWelcomeToOmi": "Welcome to Omi",
+    "onboardingWelcomeToOmi": "Welcome to Thothcraft",
     "@onboardingWelcomeToOmi": {
         "description": "Onboarding step description for sign in"
     },
@@ -9448,7 +9448,7 @@
     "pairNewDevice": "Pair new device",
     "dontSeeYourDevice": "Don't see your device?",
     "reportAnIssue": "Report an Issue",
-    "pairingTitleOmi": "Turn On Omi",
+    "pairingTitleOmi": "Turn On Thothcraft",
     "@pairingTitleOmi": {
         "description": "Pairing title for Omi device"
     },
@@ -9456,7 +9456,7 @@
     "@pairingDescOmi": {
         "description": "Pairing description for Omi device"
     },
-    "pairingTitleOmiDevkit": "Put Omi DevKit in Pairing Mode",
+    "pairingTitleOmiDevkit": "Put Thothcraft DevKit in Pairing Mode",
     "@pairingTitleOmiDevkit": {
         "description": "Pairing title for Omi DevKit"
     },
@@ -9464,7 +9464,7 @@
     "@pairingDescOmiDevkit": {
         "description": "Pairing description for Omi DevKit"
     },
-    "pairingTitleOmiGlass": "Turn On Omi Glass",
+    "pairingTitleOmiGlass": "Turn On Thothcraft Glass",
     "@pairingTitleOmiGlass": {
         "description": "Pairing title for Omi Glass"
     },
@@ -9516,7 +9516,7 @@
     "@pairingTitleAppleWatch": {
         "description": "Pairing title for Apple Watch"
     },
-    "pairingDescAppleWatch": "Install and open the Omi app on your Apple Watch, then tap Connect in the app.",
+    "pairingDescAppleWatch": "Install and open the Thothcraft app on your Apple Watch, then tap Connect in the app.",
     "@pairingDescAppleWatch": {
         "description": "Pairing description for Apple Watch"
     },
@@ -9610,7 +9610,7 @@
     "@onboardingWhatIKnowAboutYouTitle": {
         "description": "Title for onboarding step that previews the memory graph"
     },
-    "onboardingWhatIKnowAboutYouDescription": "This map updates as Omi learns from your conversations.",
+    "onboardingWhatIKnowAboutYouDescription": "This map updates as Thothcraft learns from your conversations.",
     "@onboardingWhatIKnowAboutYouDescription": {
         "description": "Description for onboarding memory graph preview step"
     },
@@ -9664,7 +9664,7 @@
         "description": "Confirmation dialog message for cleaning today task deadlines"
     },
     "tasksOverdue": "Overdue",
-    "phoneCallsWithOmi": "Phone Calls with Omi",
+    "phoneCallsWithOmi": "Phone Calls with Thothcraft",
     "phoneCallsSubtitle": "Make calls with real-time transcription",
     "phoneSetupStep1Title": "Verify your phone number",
     "phoneSetupStep1Subtitle": "We'll call you to confirm it's yours",
@@ -9769,11 +9769,11 @@
     "@showTasksOnHomepage": {
         "description": "Description for show tasks toggle in developer settings"
     },
-    "phoneCallsUnlimitedOnly": "Phone Calls via Omi",
+    "phoneCallsUnlimitedOnly": "Phone Calls via Thothcraft",
     "@phoneCallsUnlimitedOnly": {
         "description": "Title for the phone calls upsell sheet shown to non-unlimited users"
     },
-    "phoneCallsUpsellSubtitle": "Make calls through Omi and get real-time transcription, automatic summaries, and more. Available exclusively for Unlimited plan subscribers.",
+    "phoneCallsUpsellSubtitle": "Make calls through Thothcraft and get real-time transcription, automatic summaries, and more. Available exclusively for Unlimited plan subscribers.",
     "@phoneCallsUpsellSubtitle": {
         "description": "Subtitle explaining phone calls feature on upsell sheet"
     },
@@ -9890,7 +9890,7 @@
     "fairUse3Day": "3-Day Rolling",
     "fairUseWeekly": "Weekly Rolling",
     "fairUseAboutTitle": "About Fair Use",
-    "fairUseAboutBody": "Omi is designed for personal conversations, meetings, and live interactions. Usage is measured by time spent speaking, not time connected. If your usage is far above normal personal use, you'll get a warning first. Continued heavy use can slow down or limit transcription.",
+    "fairUseAboutBody": "Thothcraft is designed for personal conversations, meetings, and live interactions. Usage is measured by time spent speaking, not time connected. If your usage is far above normal personal use, you'll get a warning first. Continued heavy use can slow down or limit transcription.",
     "fairUseCaseRefCopied": "{caseRef} copied",
     "@fairUseCaseRefCopied": {
         "description": "Snackbar message when case reference is copied to clipboard",
@@ -9932,7 +9932,7 @@
         }
     },
     "improveConnectionTitle": "Improve Connection",
-    "improveConnectionContent": "We've improved how Omi stays connected to your device. To activate this, please go to the Device Info page, tap \"Disconnect Device\", and then pair your device again.",
+    "improveConnectionContent": "We've improved how Thothcraft stays connected to your device. To activate this, please go to the Device Info page, tap \"Disconnect Device\", and then pair your device again.",
     "improveConnectionAction": "Got It",
     "clockSkewWarning": "Your device clock is off by ~{minutes} min. Check your date & time settings.",
     "@clockSkewWarning": {
@@ -9942,7 +9942,7 @@
             }
         }
     },
-    "omisStorage": "Omi's Storage",
+    "omisStorage": "Thothcraft's Storage",
     "@omisStorage": {
         "description": "Label for device storage tier in sync pipeline"
     },
@@ -9995,7 +9995,7 @@
     "@cancelSyncQuestion": {
         "description": "Title for cancel sync confirmation dialog"
     },
-    "phoneStorageDesc": "When Omi reconnects, recordings are automatically transferred to your phone as a temporary holding area before uploading.",
+    "phoneStorageDesc": "When Thothcraft reconnects, recordings are automatically transferred to your phone as a temporary holding area before uploading.",
     "@phoneStorageDesc": {
         "description": "Description of phone storage in sync info sheet"
     },
@@ -10031,11 +10031,11 @@
     "@permissionEnable": {
         "description": "Action text to enable a permission"
     },
-    "permissionsPageDescription": "Omi uses these to connect to your device, record audio, keep working in the background, send reminders, and note where conversations happened.",
+    "permissionsPageDescription": "Thothcraft uses these to connect to your device, record audio, keep working in the background, send reminders, and note where conversations happened.",
     "@permissionsPageDescription": {
         "description": "Description text shown at the bottom of the permissions page"
     },
-    "permissionsRequiredDescription": "Omi needs a few permissions to work properly. Please grant them to continue.",
+    "permissionsRequiredDescription": "Thothcraft needs a few permissions to work properly. Please grant them to continue.",
     "@permissionsRequiredDescription": {
         "description": "Description for the permissions interstitial screen"
     },
@@ -10168,7 +10168,7 @@
     "@feedbackTitleFoundAlternative": {
         "description": "Feedback title when cancel reason is found alternative"
     },
-    "feedbackTitleNotUsing": "What would make you use Omi more?",
+    "feedbackTitleNotUsing": "What would make you use Thothcraft more?",
     "@feedbackTitleNotUsing": {
         "description": "Feedback title when cancel reason is not using enough"
     },
@@ -10192,7 +10192,7 @@
     "@feedbackSubtitleFoundAlternative": {
         "description": "Feedback subtitle for found alternative"
     },
-    "feedbackSubtitleNotUsing": "We want to make Omi more useful for you.",
+    "feedbackSubtitleNotUsing": "We want to make Thothcraft more useful for you.",
     "@feedbackSubtitleNotUsing": {
         "description": "Feedback subtitle for not using enough"
     },
@@ -10380,23 +10380,23 @@
         }
     },
     "tasksMarkComplete": "Marked as complete",
-    "appleHealthManageNote": "Omi accesses Apple Health through Apple's HealthKit framework. You can revoke access anytime in iOS Settings.",
+    "appleHealthManageNote": "Thothcraft accesses Apple Health through Apple's HealthKit framework. You can revoke access anytime in iOS Settings.",
     "appleHealthConnectCta": "Connect to Apple Health",
     "appleHealthDisconnectCta": "Disconnect Apple Health",
     "appleHealthConnectedBadge": "Connected",
     "appleHealthFeatureChatTitle": "Chat about your health",
-    "appleHealthFeatureChatDesc": "Ask Omi about your steps, sleep, heart rate, and workouts.",
+    "appleHealthFeatureChatDesc": "Ask Thothcraft about your steps, sleep, heart rate, and workouts.",
     "appleHealthFeatureReadOnlyTitle": "Read-only access",
-    "appleHealthFeatureReadOnlyDesc": "Omi never writes to Apple Health or modifies your data.",
+    "appleHealthFeatureReadOnlyDesc": "Thothcraft never writes to Apple Health or modifies your data.",
     "appleHealthFeatureSecureTitle": "Secure sync",
-    "appleHealthFeatureSecureDesc": "Your Apple Health data syncs privately to your Omi account.",
+    "appleHealthFeatureSecureDesc": "Your Apple Health data syncs privately to your Thothcraft account.",
     "appleHealthDeniedTitle": "Apple Health access denied",
-    "appleHealthDeniedBody": "Omi doesn't have permission to read your Apple Health data. Enable it in iOS Settings → Privacy & Security → Health → Omi.",
+    "appleHealthDeniedBody": "Thothcraft doesn't have permission to read your Apple Health data. Enable it in iOS Settings → Privacy & Security → Health → Thothcraft.",
     "deleteFlowReasonTitle": "Why are you leaving?",
     "@deleteFlowReasonTitle": {
         "description": "Title on delete-account flow reason step"
     },
-    "deleteFlowReasonSubtitle": "Your feedback helps us improve Omi for everyone.",
+    "deleteFlowReasonSubtitle": "Your feedback helps us improve Thothcraft for everyone.",
     "@deleteFlowReasonSubtitle": {
         "description": "Subtitle on delete-account flow reason step"
     },
@@ -10428,7 +10428,7 @@
     "@deleteReasonOther": {
         "description": "Delete reason option"
     },
-    "deletePauseInsteadTitle": "Pause Omi Instead?",
+    "deletePauseInsteadTitle": "Pause Thothcraft Instead?",
     "@deletePauseInsteadTitle": {
         "description": "Interstitial offered when the delete reason is taking a break or technical issues"
     },
@@ -10448,7 +10448,7 @@
     "@deletePauseReturnLine": {
         "description": "Pause v1 keeps the session and does not change billing"
     },
-    "pauseOmiButton": "Pause Omi",
+    "pauseOmiButton": "Pause Thothcraft",
     "@pauseOmiButton": {
         "description": "Primary action of the pause-instead interstitial"
     },
@@ -10460,7 +10460,7 @@
     "@deleteFlowFeedbackTitle": {
         "description": "Title on delete-account flow feedback step"
     },
-    "deleteFlowFeedbackSubtitle": "What would have made Omi work for you?",
+    "deleteFlowFeedbackSubtitle": "What would have made Thothcraft work for you?",
     "@deleteFlowFeedbackSubtitle": {
         "description": "Subtitle on delete-account flow feedback step"
     },
@@ -10666,12 +10666,12 @@
             }
         }
     },
-    "chatQuotaSubtitle": "AI chat messages used with Omi this month.",
-    "chatQuotaExceededReply": "You've hit your monthly limit. Upgrade to keep chatting with Omi without restrictions.",
+    "chatQuotaSubtitle": "AI chat messages used with Thothcraft this month.",
+    "chatQuotaExceededReply": "You've hit your monthly limit. Upgrade to keep chatting with Thothcraft without restrictions.",
     "@chatQuotaExceededReply": {
         "description": "AI reply message shown when user exceeds chat quota"
     },
-    "voiceResponseAudio": "Speak Omi responses aloud",
+    "voiceResponseAudio": "Speak Thothcraft responses aloud",
     "@voiceResponseAudio": {
         "description": "Voice response audio feature title"
     },
@@ -10711,7 +10711,7 @@
     "@voiceMode": {
         "description": "iOS home screen quick action: opens chat in voice mode"
     },
-    "quickActionAskOmi": "Ask Omi Anything",
+    "quickActionAskOmi": "Ask Thothcraft Anything",
     "@quickActionAskOmi": {
         "description": "iOS home screen quick action: opens chat page"
     },
@@ -10851,9 +10851,9 @@
     "syncStatusFileUnavailable": "File unavailable",
     "noRecordingsYet": "No recordings yet",
     "syncInProgress": "Sync in progress",
-    "syncStatusUploaded": "Uploaded · processing on Omi",
+    "syncStatusUploaded": "Uploaded · processing on Thothcraft",
     "deleteWhileProcessingTitle": "Still Processing",
-    "deleteWhileProcessingMessage": "This recording is already uploaded and Omi is processing it. Deleting it here removes the phone's copy. If processing fails, Omi can't retry from this phone.",
+    "deleteWhileProcessingMessage": "This recording is already uploaded and Thothcraft is processing it. Deleting it here removes the phone's copy. If processing fails, Thothcraft can't retry from this phone.",
     "syncCardAllBackedUp": "All recordings synced",
     "syncCardReadyCount": "{count, plural, =1{1 recording ready to sync} other{{count} recordings ready to sync}}",
     "@syncCardReadyCount": {
@@ -10864,7 +10864,7 @@
             }
         }
     },
-    "syncCardProcessing": "Processing on Omi…",
+    "syncCardProcessing": "Processing on Thothcraft…",
     "syncCardWaitingInternet": "Waiting for internet",
     "syncCardNeedsAttention": "{count} recording{count, plural, =1{} other{s}} need attention",
     "@syncCardNeedsAttention": {
@@ -10875,11 +10875,11 @@
             }
         }
     },
-    "syncFlowIntro": "Recordings are transferred from your device to this phone and stored locally, then uploaded to Omi's server where they're transcribed and turned into conversations.",
+    "syncFlowIntro": "Recordings are transferred from your device to this phone and stored locally, then uploaded to Thothcraft's server where they're transcribed and turned into conversations.",
     "syncStepUpload": "Sync",
-    "syncStepUploadDesc": "Your recording is sent to Omi's server",
+    "syncStepUploadDesc": "Your recording is sent to Thothcraft's server",
     "syncStepProcess": "Transcribe",
-    "syncStepProcessDesc": "Omi turns the audio into a conversation",
+    "syncStepProcessDesc": "Thothcraft turns the audio into a conversation",
     "syncStepBackedUp": "Conversation ready",
     "syncStepBackedUpDesc": "Find it under Conversations",
     "syncFailureFootnote": "If processing fails, your recording is retried automatically on the next sync.",
@@ -10887,7 +10887,7 @@
     "@syncStatusConversationCreated": {
         "description": "Row subtitle on the sync page for a fully synced recording: emphasises that processing succeeded and a conversation now exists."
     },
-    "syncCardUploadingTitle": "Uploading to Omi",
+    "syncCardUploadingTitle": "Uploading to Thothcraft",
     "@syncCardUploadingTitle": {
         "description": "Top status card: phase title when uploading audio batches to Omi (sub-line shows X of Y)"
     },
@@ -10944,7 +10944,7 @@
     "@syncCardThrottlePaused": {
         "description": "Offline Sync cooldown after a temporary request throttle; syncing resumes automatically, recording is unaffected."
     },
-    "syncCardBackendBusy": "Omi servers are busy — your recordings will sync once capacity returns",
+    "syncCardBackendBusy": "Thothcraft servers are busy — your recordings will sync once capacity returns",
     "@syncCardBackendBusy": {
         "description": "Status card line when the backend stale-guard has flagged queued jobs (i.e. workers are saturated, not the user being rate-limited). Distinct from the 429 fair-use case."
     },
@@ -10972,11 +10972,11 @@
     "@backgroundModeTitle": {
         "description": "Title for the background connection mode toggle in device settings (Android only)"
     },
-    "backgroundModeDescription": "Keep your Omi recording even when the app is fully closed.",
+    "backgroundModeDescription": "Keep your Thothcraft recording even when the app is fully closed.",
     "@backgroundModeDescription": {
         "description": "Subtitle explaining the background mode toggle"
     },
-    "backgroundModeUnavailable": "Background Mode is not available because no compatible device is connected. Connect an Omi, OpenGlass, or Friend Pendant device to use this feature.",
+    "backgroundModeUnavailable": "Background Mode is not available because no compatible device is connected. Connect an Thothcraft, OpenGlass, or Friend Pendant device to use this feature.",
     "@backgroundModeUnavailable": {
         "description": "Warning shown in Background Mode sheet when no device with a native BLE audio route is connected"
     },
@@ -10985,11 +10985,11 @@
     "recapRegenerateFailed": "Couldn't regenerate the recap. Try again later.",
     "recapRegenerateCooldown": "Please wait a few seconds before regenerating again.",
     "recapRegenerateNoConversations": "No conversations to summarize for this day.",
-    "syncCustomSttWarningTitle": "Sync uses Omi transcription",
+    "syncCustomSttWarningTitle": "Sync uses Thothcraft transcription",
     "@syncCustomSttWarningTitle": {
         "description": "Title of the dialog shown when a third-party (custom) STT user manually syncs offline recordings"
     },
-    "syncCustomSttWarningMessage": "You use your own transcription provider. Syncing these recordings transcribes them on Omi's servers instead, and they count toward your plan's transcription limit.",
+    "syncCustomSttWarningMessage": "You use your own transcription provider. Syncing these recordings transcribes them on Thothcraft's servers instead, and they count toward your plan's transcription limit.",
     "@syncCustomSttWarningMessage": {
         "description": "Body warning that syncing transcribes on Omi servers and counts toward the plan limit"
     },
@@ -11001,7 +11001,7 @@
     "@transcribeLaterDescription": {
         "description": "Subtitle explaining the transcribe-later mode toggle"
     },
-    "transcribeLaterNote": "Works with the phone microphone and Omi or Limitless wearables. Audio stays on your phone until you choose to upload it.",
+    "transcribeLaterNote": "Works with the phone microphone and Thothcraft or Limitless wearables. Audio stays on your phone until you choose to upload it.",
     "@transcribeLaterNote": {
         "description": "Caveat note shown in the Transcribe Later sheet"
     },
@@ -11061,11 +11061,11 @@
     "@memoryProvenanceAndroid": {
         "description": "Provenance label for an Android capture device"
     },
-    "deviceTutorial": "How to Use Your Omi",
+    "deviceTutorial": "How to Use Your Thothcraft",
     "@deviceTutorial": {
         "description": "Row label that opens the interactive Omi device tutorial (Settings and the connected-device page)"
     },
-    "deviceOnboardingTranscriptionTitle": "Speak Into Your Omi",
+    "deviceOnboardingTranscriptionTitle": "Speak Into Your Thothcraft",
     "@deviceOnboardingTranscriptionTitle": {
         "description": "Tutorial step 1 title — prompts the user to speak into the Omi device for the live-transcription demo"
     },
@@ -11081,7 +11081,7 @@
     "@deviceOnboardingStartSpeaking": {
         "description": "Tutorial step 1 placeholder in the live transcript area before any speech is detected"
     },
-    "deviceOnboardingAskQuestionTitle": "Ask Omi a Question",
+    "deviceOnboardingAskQuestionTitle": "Ask Thothcraft a Question",
     "@deviceOnboardingAskQuestionTitle": {
         "description": "Tutorial step 2 title — prompts the user to ask Omi a voice question with a single button press"
     },
@@ -11165,7 +11165,7 @@
     "@deviceOnboardingSingleTapHint": {
         "description": "Tutorial step 4 hint shown when the user single-taps instead of double-tapping"
     },
-    "deviceOnboardingTryDoubleTap": "Try it now! Double tap your Omi",
+    "deviceOnboardingTryDoubleTap": "Try it now! Double tap your Thothcraft",
     "@deviceOnboardingTryDoubleTap": {
         "description": "Tutorial step 4 prompt encouraging the user to double-tap the device"
     },
@@ -11177,7 +11177,7 @@
     "@deviceOnboardingFinish": {
         "description": "Onboarding tutorial final button label to complete the tutorial"
     },
-    "deviceOnboardingIntroTitle": "Get to Know Your Omi",
+    "deviceOnboardingIntroTitle": "Get to Know Your Thothcraft",
     "@deviceOnboardingIntroTitle": {
         "description": "Onboarding intro screen title shown before the device tutorial steps"
     },
@@ -11227,15 +11227,15 @@
     },
     "pendantStorageAlmostFull": "Pendant storage is almost full — keep the app open to sync.",
     "connectRayBanMeta": "Connect Ray-Ban Meta",
-    "raybanMetaSetupDescription": "Use your Ray-Ban Meta glasses as your Omi capture device for conversations and visual context. Omi will open the Meta AI app to link your glasses.",
+    "raybanMetaSetupDescription": "Use your Ray-Ban Meta glasses as your Thothcraft capture device for conversations and visual context. Thothcraft will open the Meta AI app to link your glasses.",
     "raybanMetaOpenMetaAI": "Connect through Meta AI",
     "raybanMetaWaitingForMetaAI": "Finish connecting in the Meta AI app, then come back here.",
     "raybanMetaCheckAgain": "Check Again",
     "raybanMetaAllowCamera": "Allow Camera on Glasses",
-    "raybanMetaCameraExplanation": "Omi uses your glasses camera to add photos to your conversations. You can skip this and use audio only.",
+    "raybanMetaCameraExplanation": "Thothcraft uses your glasses camera to add photos to your conversations. You can skip this and use audio only.",
     "raybanMetaSkipForNow": "Skip for Now",
     "raybanMetaAudioOnlyTitle": "Ray-Ban Meta audio-only mode",
-    "raybanMetaAudioOnlyExplanation": "This version of Omi can use your glasses microphone over Bluetooth. Photo capture needs the Meta developer build of Omi.",
+    "raybanMetaAudioOnlyExplanation": "This version of Thothcraft can use your glasses microphone over Bluetooth. Photo capture needs the Meta developer build of Thothcraft.",
     "raybanMetaMusicPauseNote": "Music on your phone pauses while the glasses microphone is in use.",
     "raybanMetaContinue": "Continue",
     "raybanMetaCapturePhoto": "Capture Photo",
@@ -11510,7 +11510,7 @@
     "@rayBanMetaMicPickerTitle": {
         "description": "Title for the Bluetooth microphone picker used to connect Ray-Ban Meta glasses"
     },
-    "rayBanMetaMicPickerDescription": "Select the Bluetooth microphone for your glasses. Music pauses while Omi uses it.",
+    "rayBanMetaMicPickerDescription": "Select the Bluetooth microphone for your glasses. Music pauses while Thothcraft uses it.",
     "@rayBanMetaMicPickerDescription": {
         "description": "Explains how to choose the glasses microphone and the Bluetooth HFP music tradeoff"
     },
@@ -11526,7 +11526,7 @@
     "@rayBanMetaMicPickerConnectError": {
         "description": "Error shown when the selected Bluetooth HFP microphone cannot connect"
     },
-    "syncStatusTooOld": "Too old to sync — Omi can't accept it",
+    "syncStatusTooOld": "Too old to sync — Thothcraft can't accept it",
     "planSheetChooseYourPlan": "Choose the plan that fits you.",
     "@planSheetChooseYourPlan": {
         "description": "Plans sheet subtitle prompting a free user to pick a paid plan"
@@ -11568,7 +11568,7 @@
             }
         }
     },
-    "freemiumLimitsIntro": "Omi is free, but freemium has limits that affect your experience:",
+    "freemiumLimitsIntro": "Thothcraft is free, but freemium has limits that affect your experience:",
     "@freemiumLimitsIntro": {
         "description": "Intro line above the list of free-tier limitations"
     },
@@ -11580,7 +11580,7 @@
     "@downgradeToFreemiumAction": {
         "description": "Button that moves the user from a paid plan to the free tier"
     },
-    "getFreeUnlimitedAccess": "Get Omi Pro Free",
+    "getFreeUnlimitedAccess": "Get Thothcraft Pro Free",
     "@getFreeUnlimitedAccess": {
         "description": "Title of the training-data opt-in card offering free Omi Pro"
     },
@@ -11596,7 +11596,7 @@
     "@accountCutoverUpdateRequiredTitle": {
         "description": "Title for account cutover force-upgrade blocking screen"
     },
-    "accountCutoverUpdateRequiredMessage": "Install the latest Omi app to continue after account migration.",
+    "accountCutoverUpdateRequiredMessage": "Install the latest Thothcraft app to continue after account migration.",
     "@accountCutoverUpdateRequiredMessage": {
         "description": "Body for account cutover force-upgrade blocking screen"
     },
@@ -11629,11 +11629,11 @@
     "@askAboutThisConversation": {
         "description": "Tooltip for Ask button on conversation detail"
     },
-    "sendRawAudioToOmi": "Send raw audio to Omi",
+    "sendRawAudioToOmi": "Send raw audio to Thothcraft",
     "@sendRawAudioToOmi": {
         "description": "Toggle label controlling whether Custom STT raw audio is also sent to Omi"
     },
-    "sendRawAudioToOmiDescription": "Turn off to prevent raw audio from being sent to Omi. Transcripts and data needed by cloud features may still be sent to Omi.",
+    "sendRawAudioToOmiDescription": "Turn off to prevent raw audio from being sent to Thothcraft. Transcripts and data needed by cloud features may still be sent to Thothcraft.",
     "@sendRawAudioToOmiDescription": {
         "description": "Explains that disabling raw audio forwarding preserves transcript-based cloud features"
     },
@@ -11653,7 +11653,7 @@
     "@appDisabledWebhookFailures": {
         "description": "Explains that an app was auto-disabled because its webhook endpoint kept failing"
     },
-    "appDisabledGeneric": "It was disabled by Omi.",
+    "appDisabledGeneric": "It was disabled by Thothcraft.",
     "@appDisabledGeneric": {
         "description": "Explains that an app was disabled for a reason other than webhook failures"
     },
@@ -11810,7 +11810,7 @@
     "@speechToTextUnavailableDesc": {
         "description": "Error dialog body when neither the server transcriber nor on-device speech recognition is available for the speech profile recording"
     },
-    "speechProfileEnrollmentPrompt": "So Omi knows which voice is yours — talk for about 5 seconds about anything.",
+    "speechProfileEnrollmentPrompt": "So Thothcraft knows which voice is yours — talk for about 5 seconds about anything.",
     "@speechProfileEnrollmentPrompt": {
         "description": "First-run onboarding instruction: why Omi needs a short voice sample and the approximate duration."
     },
@@ -11839,7 +11839,7 @@
         "description": "Accessible name for the memories graph button"
     },
     "guidedVoiceExperience": "{part, select, unavailable{Voice transcription is unavailable right now. Type your answer instead.} type{Type Your Answer Instead} typing{Your answer} heard{Here's what I heard} transcribing{Got it, transcribing…} confirm{Use This Answer} answer{Save Answer} retry{Try Speaking Again} title{Here's what I'll remember} question{What should I focus on this week?} fallback{I’ll use these to help you.} thinking{Thinking about your answers…} failed{We couldn't transcribe that answer. You can type it instead or try speaking again.} engine{The microphone couldn't start. Try again or type your answer instead.} retryTranscription{Retry transcription} namePrompt{My name is ___, and I usually ___.} other{}}",
-    "voiceIntroduction": "{part, select, title{Let Omi get to know you} intro{Finish four short sentences out loud. This helps Omi recognize your voice and remember what matters to you. Share only what you want.} hint{Say the whole sentence and finish it in your own words.} name{My name is ___, and I spend most of my time ___.} work{Right now, I am working on ___.} enjoy{Outside of that, I really enjoy ___.} food{My favorite food is ___.} remember{Something I would like help remembering is ___.} day{A good day for me includes ___.} another{Try Another Prompt} start{Start Speaking} skipPrompt{Skip Question} captured{Voice sample captured} silence{Take your time. Speak toward your phone microphone.} audio{Audio detected} review{Here is what I heard} reviewHint{Uncheck anything you don't want saved.} saveVoice{Save Voice Profile} savingVoice{Saving your voice profile…} savedVoice{Voice profile saved} voiceLater{Set Up My Voice Later} keep{Save Selected Answers} without{Continue Without Saving Answers} savedMemories{Your memories are saved} short{We need a little more audio. Add one more sentence; your earlier answers are safe.} addSample{Add Another Sentence} uploadError{Your voice profile could not be saved. Retry with the same recording, or set it up later.} memoryError{Some answers could not be saved. Saved items are safe; retry to save the rest.} transcriptionError{We could not transcribe that answer. Try again, keep speaking, or skip this question.} noMemories{You can tell Omi more about yourself whenever you like.} voiceOnlyHint{You can skip any personal prompt and talk about something else.} goalPrompt{Right now my number one goal is to ___.} savedGoal{Your goal is saved} goalError{Your goal could not be saved. Retry to save the same goal without duplicating it. Any memories already saved are safe.} goalLong{Shorten your goal to 500 characters or fewer, then try again.} voiceUnavailable{Voice setup is temporarily unavailable. Saved answers are safe. Retry, or continue and set up your voice later.} saveFinish{Save and Finish} retryRemaining{Retry Remaining} saveHint{Saves your voice profile and checked answers.} savedAll{Your introduction is saved.} continueSaved{Continue With What Is Saved} reviewAnswers{Review Answers} originalGoal{Use Original Wording} savingAnswers{Saving your answers…} other{}}",
+    "voiceIntroduction": "{part, select, title{Let Thothcraft get to know you} intro{Finish four short sentences out loud. This helps Thothcraft recognize your voice and remember what matters to you. Share only what you want.} hint{Say the whole sentence and finish it in your own words.} name{My name is ___, and I spend most of my time ___.} work{Right now, I am working on ___.} enjoy{Outside of that, I really enjoy ___.} food{My favorite food is ___.} remember{Something I would like help remembering is ___.} day{A good day for me includes ___.} another{Try Another Prompt} start{Start Speaking} skipPrompt{Skip Question} captured{Voice sample captured} silence{Take your time. Speak toward your phone microphone.} audio{Audio detected} review{Here is what I heard} reviewHint{Uncheck anything you don't want saved.} saveVoice{Save Voice Profile} savingVoice{Saving your voice profile…} savedVoice{Voice profile saved} voiceLater{Set Up My Voice Later} keep{Save Selected Answers} without{Continue Without Saving Answers} savedMemories{Your memories are saved} short{We need a little more audio. Add one more sentence; your earlier answers are safe.} addSample{Add Another Sentence} uploadError{Your voice profile could not be saved. Retry with the same recording, or set it up later.} memoryError{Some answers could not be saved. Saved items are safe; retry to save the rest.} transcriptionError{We could not transcribe that answer. Try again, keep speaking, or skip this question.} noMemories{You can tell Thothcraft more about yourself whenever you like.} voiceOnlyHint{You can skip any personal prompt and talk about something else.} goalPrompt{Right now my number one goal is to ___.} savedGoal{Your goal is saved} goalError{Your goal could not be saved. Retry to save the same goal without duplicating it. Any memories already saved are safe.} goalLong{Shorten your goal to 500 characters or fewer, then try again.} voiceUnavailable{Voice setup is temporarily unavailable. Saved answers are safe. Retry, or continue and set up your voice later.} saveFinish{Save and Finish} retryRemaining{Retry Remaining} saveHint{Saves your voice profile and checked answers.} savedAll{Your introduction is saved.} continueSaved{Continue With What Is Saved} reviewAnswers{Review Answers} originalGoal{Use Original Wording} savingAnswers{Saving your answers…} other{}}",
     "@voiceIntroduction": {
         "description": "Guided voice introduction copy. English source fallback pending translation review.",
         "placeholders": {
@@ -12239,13 +12239,13 @@
     "phoneContactsAccessTitle": "Allow Contacts Access",
     "phoneSelectCountryTitle": "Select Country",
     "phoneNoVerifiedNumbersTitle": "No Verified Numbers",
-    "phoneNoVerifiedNumbersMessage": "Verify your number to make calls through Omi.",
+    "phoneNoVerifiedNumbersMessage": "Verify your number to make calls through Thothcraft.",
     "phoneDeleteNumberFailed": "Couldn't delete this number",
     "forgetDeviceConfirmTitle": "Forget Device?",
     "@forgetDeviceConfirmTitle": {
         "description": "Title of the confirmation before forgetting a paired device"
     },
-    "forgetDeviceConfirmMessage": "Omi will stop connecting to this device.",
+    "forgetDeviceConfirmMessage": "Thothcraft will stop connecting to this device.",
     "@forgetDeviceConfirmMessage": {
         "description": "Consequence of forgetting a paired device"
     },
@@ -12270,7 +12270,7 @@
             }
         }
     },
-    "diagnosticsExportTitle": "Omi Device Diagnostics",
+    "diagnosticsExportTitle": "Thothcraft Device Diagnostics",
     "@diagnosticsExportTitle": {
         "description": "Title and subject of the shared device diagnostics file"
     },
@@ -12399,7 +12399,7 @@
     "flashCustomFirmware": "Flash Custom Firmware",
     "flashCustomFirmwareDescription": "Flash custom firmware builds",
     "selectFirmwareZip": "Select firmware ZIP file",
-    "customFirmwareWarning": "Flashing custom firmware can brick your device. Make sure this is a valid Omi firmware build. Do not disconnect during the update.",
+    "customFirmwareWarning": "Flashing custom firmware can brick your device. Make sure this is a valid Thothcraft firmware build. Do not disconnect during the update.",
     "firmwareFlashed": "Firmware flashed",
     "deviceWillRestart": "Your device will restart.",
     "exportFailedTryAgain": "Export failed. Please try again.",
@@ -12460,7 +12460,7 @@
             }
         }
     },
-    "onboardingCompleteMessage": "Keep Omi running for a couple of days. Your conversations, memories, and to-dos will start filling in.",
+    "onboardingCompleteMessage": "Keep Thothcraft running for a couple of days. Your conversations, memories, and to-dos will start filling in.",
     "@onboardingCompleteMessage": {
         "description": "Completion screen at the end of first-run onboarding"
     },
@@ -12498,7 +12498,7 @@
             }
         }
     },
-    "updateOmiGlassFirmware": "Update OmiGlass Firmware",
+    "updateOmiGlassFirmware": "Update ThothcraftGlass Firmware",
     "@updateOmiGlassFirmware": {
         "description": "Card on the capture screen opening the OmiGlass update"
     },
@@ -12626,15 +12626,15 @@
     "@appNotFoundOrRemoved": {
         "description": "Toast when a link opens an app that was removed from the store"
     },
-    "startupFailedTitle": "Omi couldn’t start",
+    "startupFailedTitle": "Thothcraft couldn’t start",
     "@startupFailedTitle": {
         "description": "Title of the screen shown when the app fails to launch"
     },
-    "startupFailedMessage": "Something went wrong while Omi was starting. Check your connection, then try again.",
+    "startupFailedMessage": "Something went wrong while Thothcraft was starting. Check your connection, then try again.",
     "@startupFailedMessage": {
         "description": "Launch failure screen, runtime failure"
     },
-    "startupFailedConfigMessage": "This build of Omi has a configuration problem. It is not a problem with your device. Contact support and include the details below.",
+    "startupFailedConfigMessage": "This build of Thothcraft has a configuration problem. It is not a problem with your device. Contact support and include the details below.",
     "@startupFailedConfigMessage": {
         "description": "Launch failure screen, rejected build configuration"
     },
@@ -12663,7 +12663,7 @@
             }
         }
     },
-    "appDataAccessMessage": "{appName} will receive your conversations, memories and recordings on its developer's server. Omi isn't responsible for how that data is used there.",
+    "appDataAccessMessage": "{appName} will receive your conversations, memories and recordings on its developer's server. Thothcraft isn't responsible for how that data is used there.",
     "@appDataAccessMessage": {
         "description": "Body of the consent dialog before enabling an app that works outside Omi: what leaves Omi and where it goes",
         "placeholders": {
@@ -12751,7 +12751,7 @@
     "@chatOfflineHint": {
         "description": "Shown above the chat composer while the phone is offline; Send is disabled"
     },
-    "chatReplyFailed": "Omi couldn't reply. Check your connection and try again.",
+    "chatReplyFailed": "Thothcraft couldn't reply. Check your connection and try again.",
     "@chatReplyFailed": {
         "description": "Shown in place of a chat reply that failed, next to Try Again"
     },
@@ -13066,7 +13066,7 @@
     "@helpAndAbout": {
         "description": "Settings group: feedback, help center, what's new and the app version"
     },
-    "speakerTagPromptTitle": "Help Omi recognize voices",
+    "speakerTagPromptTitle": "Help Thothcraft recognize voices",
     "@speakerTagPromptTitle": {
         "description": "Card title asking the user to label speakers from recent conversations"
     },
@@ -13127,11 +13127,11 @@
     "@speakerTagPromptSaveVoicesTitle": {
         "description": "Label of an on/off switch to remember voices of people the user names"
     },
-    "speakerTagPromptSaveVoicesBody": "Omi keeps a short voice sample so it can recognize them next time. You can change this anytime in Settings.",
+    "speakerTagPromptSaveVoicesBody": "Thothcraft keeps a short voice sample so it can recognize them next time. You can change this anytime in Settings.",
     "@speakerTagPromptSaveVoicesBody": {
         "description": "Explanation under the remember-voices switch"
     },
-    "speakerTagPromptThanks": "Thanks! Omi will get better at recognizing voices.",
+    "speakerTagPromptThanks": "Thanks! Thothcraft will get better at recognizing voices.",
     "@speakerTagPromptThanks": {
         "description": "Shown after answering all speaker questions"
     },
@@ -13151,11 +13151,11 @@
     "@voiceSettingsAskToTag": {
         "description": "Settings switch label for periodic speaker tagging prompts"
     },
-    "voiceSettingsAskToTagSubtitle": "Once in a while, Omi asks who was speaking in your recent conversations",
+    "voiceSettingsAskToTagSubtitle": "Once in a while, Thothcraft asks who was speaking in your recent conversations",
     "@voiceSettingsAskToTagSubtitle": {
         "description": "Settings switch explanation for periodic speaker tagging prompts"
     },
-    "voiceSettingsSaveOthersSubtitle": "When you name someone, Omi keeps a short voice sample so it can recognize them next time",
+    "voiceSettingsSaveOthersSubtitle": "When you name someone, Thothcraft keeps a short voice sample so it can recognize them next time",
     "@voiceSettingsSaveOthersSubtitle": {
         "description": "Settings switch explanation for remembering voices of people the user names"
     },
@@ -13233,7 +13233,7 @@
     "@pendantIsListeningTitle": {
         "description": "Sheet title shown when the user taps the phone record button while the pendant is recording."
     },
-    "oneSourceAtATime": "Omi records from one source at a time.",
+    "oneSourceAtATime": "Thothcraft records from one source at a time.",
     "@oneSourceAtATime": {
         "description": "Explanation line under the 'Your pendant is listening' sheet title."
     },
@@ -13265,7 +13265,7 @@
     "@openCall": {
         "description": "Accessibility hint on the live card during a call; tapping opens the call screen."
     },
-    "captureRecoveryBannerTitle": "Omi isn't sending audio",
+    "captureRecoveryBannerTitle": "Thothcraft isn't sending audio",
     "@captureRecoveryBannerTitle": {
         "description": "Capture banner title: the pendant's audio stopped reaching the app; the Reconnect button sits below"
     },
@@ -13286,7 +13286,7 @@
     "@captureBannerRetrySync": {
         "description": "Banner button that retries the pending transfer (phone-storage episodes)"
     },
-    "captureWedgeBleExplanation": "The Bluetooth link to your Omi stalled, so audio isn't reaching the app. Omi keeps recording on the device and will sync once the link recovers. Retrying reconnects the link; if it keeps failing, check your device in Settings > Device.",
+    "captureWedgeBleExplanation": "The Bluetooth link to your Thothcraft stalled, so audio isn't reaching the app. Thothcraft keeps recording on the device and will sync once the link recovers. Retrying reconnects the link; if it keeps failing, check your device in Settings > Device.",
     "@captureWedgeBleExplanation": {
         "description": "Details sheet body for a BLE-health capture recovery episode: what stalled, that audio is safe, and what retry does."
     },
@@ -13298,11 +13298,11 @@
     "@captureNoAudioDetail": {
         "description": "Detail line under the no-audio-from-pendant warning: the link is fine, the audio is not flowing."
     },
-    "captureIngressNeedsReconnect": "Audio isn't reaching the app — reconnect your Omi",
+    "captureIngressNeedsReconnect": "Audio isn't reaching the app — reconnect your Thothcraft",
     "@captureIngressNeedsReconnect": {
         "description": "Capture recovery banner title for an ingress_recovery_failed episode: automatic recovery is exhausted, so the reader must manually reconnect the device. Not a retry affordance and not an in-progress claim."
     },
-    "captureIngressNeedsReconnectExplanation": "The app stopped receiving audio from your Omi and could not restore the connection automatically. Disconnect and reconnect the device — from device settings, or by powering it off and on. Any audio saved on the device will sync later.",
+    "captureIngressNeedsReconnectExplanation": "The app stopped receiving audio from your Thothcraft and could not restore the connection automatically. Disconnect and reconnect the device — from device settings, or by powering it off and on. Any audio saved on the device will sync later.",
     "@captureIngressNeedsReconnectExplanation": {
         "description": "Details sheet body for an ingress_recovery_failed capture episode: automatic recovery is exhausted; the manual fix is disconnect/reconnect. Sync-later wording is scoped to audio actually saved on the device."
     },
@@ -13314,11 +13314,11 @@
     "@captureMicInUseElsewhere": {
         "description": "Home live capture card, line 2 after the timer when the OS or another app (a call, another audio app) took the microphone and capture is paused."
     },
-    "captureMicInterruptedDetail": "A call or another app took the microphone, so Omi can't hear right now. Omi resumes on its own when the microphone is free. Everything recorded before this is safe.",
+    "captureMicInterruptedDetail": "A call or another app took the microphone, so Thothcraft can't hear right now. Thothcraft resumes on its own when the microphone is free. Everything recorded before this is safe.",
     "@captureMicInterruptedDetail": {
         "description": "Details sheet opened from the Home live capture card when a call or another app took the microphone. Explains the pause and that it resumes by itself."
     },
-    "captureCustomSttUnreachableDetail": "Your custom speech-to-text service can't be reached. Omi keeps your audio on this phone and sends it when the service is back. Nothing is lost.",
+    "captureCustomSttUnreachableDetail": "Your custom speech-to-text service can't be reached. Thothcraft keeps your audio on this phone and sends it when the service is back. Nothing is lost.",
     "@captureCustomSttUnreachableDetail": {
         "description": "Details sheet opened from the Home live capture card when the user's custom speech-to-text endpoint cannot be reached; audio is buffered on the phone."
     },
@@ -13343,13 +13343,13 @@
             }
         }
     },
-    "deviceOnboardingVoiceReplyTitle": "Hear Omi's Answers",
+    "deviceOnboardingVoiceReplyTitle": "Hear Thothcraft's Answers",
     "deviceOnboardingVoiceReplySample": "I've got it. Your next meeting starts in twenty minutes.",
     "deviceOnboardingAllSetTitle": "You're All Set",
     "deviceOnboardingAllSetSubtitle": "Tap a row to review or change it.",
     "deviceOnboardingAllSetSinglePressBadge": "1×",
     "deviceOnboardingAllSetDoublePressBadge": "2×",
-    "deviceOnboardingVoiceReplySubtitle": "When you ask with the button, Omi can read its answer out loud.",
+    "deviceOnboardingVoiceReplySubtitle": "When you ask with the button, Thothcraft can read its answer out loud.",
     "@deviceOnboardingVoiceReplySubtitle": {
         "description": "Teaching subtitle for the voice reply onboarding step"
     },
@@ -13390,11 +13390,11 @@
     "@deviceOnboardingVoiceReplyAlwaysDescription": {
         "description": "Description of the Always voice response mode"
     },
-    "deviceOnboardingVoiceReplyStatusOff": "Omi will stay silent. Answers still appear in the app.",
+    "deviceOnboardingVoiceReplyStatusOff": "Thothcraft will stay silent. Answers still appear in the app.",
     "@deviceOnboardingVoiceReplyStatusOff": {
         "description": "Output consequence when voice responses are off"
     },
-    "deviceOnboardingVoiceReplyStatusHeadphonesConnected": "{device} connected. Omi will speak here.",
+    "deviceOnboardingVoiceReplyStatusHeadphonesConnected": "{device} connected. Thothcraft will speak here.",
     "@deviceOnboardingVoiceReplyStatusHeadphonesConnected": {
         "description": "Output consequence for Headphones only mode with connected headphones",
         "placeholders": {
@@ -13403,7 +13403,7 @@
             }
         }
     },
-    "deviceOnboardingVoiceReplyStatusHeadphonesDisconnected": "No headphones connected. Omi stays silent until you connect some.",
+    "deviceOnboardingVoiceReplyStatusHeadphonesDisconnected": "No headphones connected. Thothcraft stays silent until you connect some.",
     "@deviceOnboardingVoiceReplyStatusHeadphonesDisconnected": {
         "description": "Output consequence for Headphones only mode without connected headphones"
     },
@@ -13523,7 +13523,7 @@
     "@voiceQuestionNoSpeech": {
         "description": "Shown in chat when a pendant voice question contains no detectable speech."
     },
-    "siriIndexSetting": "Use Omi with Siri & Apple Intelligence",
+    "siriIndexSetting": "Use Thothcraft with Siri & Apple Intelligence",
     "siriIndexSettingDescription": "Allow Siri to find your conversations, memories, and tasks on this device. Turning this off removes them from Apple search.",
     "sendToSupport": "Send to support",
     "@sendToSupport": {
@@ -13742,7 +13742,7 @@
     "@askSuggestOwe": {
         "description": "Ask suggestion"
     },
-    "askSuggestNotice": "What did Omi notice?",
+    "askSuggestNotice": "What did Thothcraft notice?",
     "@askSuggestNotice": {
         "description": "Ask suggestion"
     },
@@ -13758,7 +13758,7 @@
     "@startFresh": {
         "description": "Ask: under New chat"
     },
-    "noPastChats": "Your chats with Omi show up here.",
+    "noPastChats": "Your chats with Thothcraft show up here.",
     "@noPastChats": {
         "description": "Ask: Past chats when there are none"
     },
@@ -13774,7 +13774,7 @@
     "@deleteChat": {
         "description": "Ask: the confirm button"
     },
-    "appsAskWith": "Ask Omi with",
+    "appsAskWith": "Ask Thothcraft with",
     "@appsAskWith": {
         "description": "Apps: group of chat apps"
     },
@@ -13921,7 +13921,7 @@
     "@confidenceSheetTitle": {
         "description": "Title of the sheet that explains how sure Omi is about a person's voice (Title Case)."
     },
-    "confidenceSummaryConfirmed": "Omi recognizes {name}'s voice, and you've confirmed it.",
+    "confidenceSummaryConfirmed": "Thothcraft recognizes {name}'s voice, and you've confirmed it.",
     "@confidenceSummaryConfirmed": {
         "description": "Sheet summary for a Confirmed person.",
         "placeholders": {
@@ -13930,7 +13930,7 @@
             }
         }
     },
-    "confidenceSummaryLikely": "Omi usually recognizes {name}'s voice, but you've only confirmed it a few times.",
+    "confidenceSummaryLikely": "Thothcraft usually recognizes {name}'s voice, but you've only confirmed it a few times.",
     "@confidenceSummaryLikely": {
         "description": "Sheet summary for a Likely person.",
         "placeholders": {
@@ -13939,7 +13939,7 @@
             }
         }
     },
-    "confidenceSummaryUnverified": "You haven't labeled or confirmed {name} yet, so Omi isn't sure it knows their voice.",
+    "confidenceSummaryUnverified": "You haven't labeled or confirmed {name} yet, so Thothcraft isn't sure it knows their voice.",
     "@confidenceSummaryUnverified": {
         "description": "Sheet summary for an Unverified person: the user never labeled or confirmed them.",
         "placeholders": {
@@ -14050,7 +14050,7 @@
     "@confidenceToReachConfirmed": {
         "description": "Section header in the confidence sheet: what would raise this person to Confirmed (Title Case)."
     },
-    "confidenceNextVoice": "Omi also needs a voice sample of {name}. Label them with Remember voices on.",
+    "confidenceNextVoice": "Thothcraft also needs a voice sample of {name}. Label them with Remember voices on.",
     "@confidenceNextVoice": {
         "description": "What the user can do to reach Confirmed when a voice sample is missing. 'Remember voices' refers to the setting 'Remember voices of people you name'.",
         "placeholders": {
@@ -14129,7 +14129,7 @@
             }
         }
     },
-    "deletePinnedPersonMessage": "{name} is pinned. Their voice samples are removed, Omi stops recognizing them, and past transcripts show them as an unnamed speaker. This can't be undone.",
+    "deletePinnedPersonMessage": "{name} is pinned. Their voice samples are removed, Thothcraft stops recognizing them, and past transcripts show them as an unnamed speaker. This can't be undone.",
     "@deletePinnedPersonMessage": {
         "description": "Dialog message when deleting a pinned person.",
         "placeholders": {
@@ -14155,7 +14155,7 @@
     "@cleanUpEllipsis": {
         "description": "Menu item that reviews people Omi is unsure about for deletion (Title Case, one-character ellipsis because it opens a review)."
     },
-    "cleanUpUnsureCount": "{count, plural, =1{1 person Omi is unsure about} other{{count} people Omi is unsure about}}",
+    "cleanUpUnsureCount": "{count, plural, =1{1 person Thothcraft is unsure about} other{{count} people Thothcraft is unsure about}}",
     "@cleanUpUnsureCount": {
         "description": "Banner title and menu subtitle: how many people have Unverified confidence.",
         "placeholders": {
@@ -14176,7 +14176,7 @@
     "@cleanUpTitle": {
         "description": "Title of the page that reviews unsure people before deleting them (Title Case)."
     },
-    "cleanUpLead": "{count, plural, =1{Omi is unsure about this person. Untick them to keep them.} other{Omi is unsure about these {count} people. Most are names misheard from transcripts. Untick anyone you want to keep.}}",
+    "cleanUpLead": "{count, plural, =1{Thothcraft is unsure about this person. Untick them to keep them.} other{Thothcraft is unsure about these {count} people. Most are names misheard from transcripts. Untick anyone you want to keep.}}",
     "@cleanUpLead": {
         "description": "Explanation at the top of the clean-up review.",
         "placeholders": {
@@ -14211,7 +14211,7 @@
     "@cleanUpNothingTitle": {
         "description": "Empty state title when no one is unsure (Title Case)."
     },
-    "cleanUpNothingMessage": "Omi isn't unsure about anyone right now.",
+    "cleanUpNothingMessage": "Thothcraft isn't unsure about anyone right now.",
     "@cleanUpNothingMessage": {
         "description": "Empty state message when no one is unsure."
     },
@@ -14239,7 +14239,7 @@
     "@restoreAction": {
         "description": "Button that undoes Not a Person for a voice so Omi may ask about it again (Title Case)."
     },
-    "voiceRestoredToast": "Omi may ask about this voice again",
+    "voiceRestoredToast": "Thothcraft may ask about this voice again",
     "@voiceRestoredToast": {
         "description": "Toast after restoring an ignored voice."
     },
@@ -14288,7 +14288,7 @@
             }
         }
     },
-    "speakerTagPromptHintIdentify": "Your answer helps Omi recognize this voice next time.",
+    "speakerTagPromptHintIdentify": "Your answer helps Thothcraft recognize this voice next time.",
     "@speakerTagPromptHintIdentify": {
         "description": "Hint at the bottom of the 'Who is this?' card."
     },
@@ -14309,7 +14309,7 @@
     "@speakerTagPromptSavedAsYou": {
         "description": "Answered state of the voice card after the user said the voice is theirs."
     },
-    "speakerTagPromptIgnoredNote": "Omi won't ask about this voice again",
+    "speakerTagPromptIgnoredNote": "Thothcraft won't ask about this voice again",
     "@speakerTagPromptIgnoredNote": {
         "description": "Answered state after Not a Person."
     },
@@ -14385,7 +14385,7 @@
             }
         }
     },
-    "siriShortcutsSetupHint": "Turn on Omi in Shortcuts → Siri. Say “{askPhrase}” or “{questionPhrase},” then speak your question.",
+    "siriShortcutsSetupHint": "Turn on Thothcraft in Shortcuts → Siri. Say “{askPhrase}” or “{questionPhrase},” then speak your question.",
     "@siriShortcutsSetupHint": {
         "description": "Guidance for enabling Ask Omi in the iOS Shortcuts app; askPhrase/questionPhrase are literal English Siri phrases",
         "placeholders": {
@@ -14410,7 +14410,7 @@
     "@updateAvailableTitle": {
         "description": "Title of the pop-up that offers a newer version of the app"
     },
-    "updateAvailableMessage": "A new version of Omi is ready, with fixes and improvements.",
+    "updateAvailableMessage": "A new version of Thothcraft is ready, with fixes and improvements.",
     "@updateAvailableMessage": {
         "description": "Message of the pop-up that offers a newer version of the app"
     },
@@ -14418,11 +14418,11 @@
     "@updateRequiredTitle": {
         "description": "Title of the pop-up when this app version is no longer supported and must be updated"
     },
-    "updateRequiredMessage": "This version of Omi is no longer supported. Update to keep recording and syncing.",
+    "updateRequiredMessage": "This version of Thothcraft is no longer supported. Update to keep recording and syncing.",
     "@updateRequiredMessage": {
         "description": "Message of the pop-up when this app version is no longer supported and must be updated"
     },
-    "exportingAllData": "Exporting your data… Keep Omi open; large accounts can take several minutes.",
+    "exportingAllData": "Exporting your data… Keep Thothcraft open; large accounts can take several minutes.",
     "@exportingAllData": {
         "description": "Data export progress sheet - status text while the account export downloads"
     },
@@ -14477,7 +14477,7 @@
             }
         }
     },
-    "speakerLabelVoiceDetail": "{state, select, learned{Omi will recognize {name} next time.} pending{This takes a few seconds.} disabled{Turn on saving voices in Settings so Omi can recognize {name}.} other{Omi needs more clear speech from {name} and will keep trying.}}",
+    "speakerLabelVoiceDetail": "{state, select, learned{Thothcraft will recognize {name} next time.} pending{This takes a few seconds.} disabled{Turn on saving voices in Settings so Thothcraft can recognize {name}.} other{Thothcraft needs more clear speech from {name} and will keep trying.}}",
     "@speakerLabelVoiceDetail": {
         "description": "One sentence under speakerLabelVoiceStatus; name is the tagged person",
         "placeholders": {
@@ -14498,7 +14498,7 @@
             }
         }
     },
-    "speakerLabelText": "{part, select, likely{Likely} soundsLike{Sounds like {name}} notPerson{Not {name}} alsoTitle{Is this also {name}?} alsoBody{Omi found the same voice in earlier conversations.} confirmed{You confirmed this label} other{Review}}",
+    "speakerLabelText": "{part, select, likely{Likely} soundsLike{Sounds like {name}} notPerson{Not {name}} alsoTitle{Is this also {name}?} alsoBody{Thothcraft found the same voice in earlier conversations.} confirmed{You confirmed this label} other{Review}}",
     "@speakerLabelText": {
         "description": "Short speaker-label texts: likely badge, sounds-like question, reject button, earlier-voice card title and body, confirmed check label, and the Review button (other)",
         "placeholders": {
@@ -14519,7 +14519,7 @@
             }
         }
     },
-    "findDeviceNoneTitle": "No Omi Found",
+    "findDeviceNoneTitle": "No Thothcraft Found",
     "@findDeviceNoneTitle": {
         "description": "Title of the find-device screen after a scan ended with nothing found (Title Case)."
     },
@@ -14659,7 +14659,7 @@
     "@readChatRepliesAloudDescription": {
         "description": "Toggle helper text explaining replies are only spoken when Voice response mode allows it"
     },
-    "voicePreviewSample": "Hi, I'm Omi. This is my voice.",
+    "voicePreviewSample": "Hi, I'm Thothcraft. This is my voice.",
     "@voicePreviewSample": {
         "description": "Sample text synthesized when previewing an assistant voice"
     },
@@ -14719,7 +14719,7 @@
     "@unresolvedSpeakersTitle": {
         "description": "Title of the sheet explaining unresolved speaker labels"
     },
-    "unresolvedSpeakersMessage": "Omi could not tell the other voices apart across the recordings. Tap a speaker label to name who is speaking.",
+    "unresolvedSpeakersMessage": "Thothcraft could not tell the other voices apart across the recordings. Tap a speaker label to name who is speaking.",
     "@unresolvedSpeakersMessage": {
         "description": "Body of the About Speaker Labels sheet"
     },
@@ -14759,11 +14759,11 @@
     "@accountDeletionInProgressSignInAgain": {
         "description": "Shown on the sign-in screen after the backend refused every request because the account's deletion is still in progress"
     },
-    "onboardingSetupTitle": "Setting up your Omi",
+    "onboardingSetupTitle": "Setting up your Thothcraft",
     "@onboardingSetupTitle": {
         "description": "Onboarding setup page title"
     },
-    "onboardingSetupSubtitle": "Give Omi a moment to personalize",
+    "onboardingSetupSubtitle": "Give Thothcraft a moment to personalize",
     "@onboardingSetupSubtitle": {
         "description": "Onboarding setup page subtitle"
     },
@@ -14787,7 +14787,7 @@
     "@onboardingSetupStepPersonalize": {
         "description": "Onboarding setup checklist step"
     },
-    "onboardingRatingPromptTitle": "Are you enjoying Omi?",
+    "onboardingRatingPromptTitle": "Are you enjoying Thothcraft?",
     "@onboardingRatingPromptTitle": {
         "description": "Store rating pre-prompt title shown on the onboarding setup page"
     },
@@ -14984,7 +14984,7 @@
     "@reviewCaughtUpTitle": {
         "description": "Empty state title"
     },
-    "reviewCaughtUpBody": "Omi will ask here only when it needs you.",
+    "reviewCaughtUpBody": "Thothcraft will ask here only when it needs you.",
     "@reviewCaughtUpBody": {
         "description": "Empty state body"
     },
@@ -15004,11 +15004,11 @@
     "@reviewChangeRemoved": {
         "description": "Reversible retirement or dismissal in an applied change; Undo restores the item"
     },
-    "reviewChangesIntro": "What Omi changed on its own in the last 30 days. Undo anything that looks wrong.",
+    "reviewChangesIntro": "What Thothcraft changed on its own in the last 30 days. Undo anything that looks wrong.",
     "@reviewChangesIntro": {
         "description": "Intro line on Recent Changes"
     },
-    "reviewChangeUndone": "Undone. Omi won’t redo this on its own.",
+    "reviewChangeUndone": "Undone. Thothcraft won’t redo this on its own.",
     "@reviewChangeUndone": {
         "description": "Shown under a change the user undid"
     },
@@ -15024,7 +15024,7 @@
     "@reviewNoChangesTitle": {
         "description": "Empty state title"
     },
-    "reviewNoChangesBody": "When Omi tidies your notes, the changes appear here.",
+    "reviewNoChangesBody": "When Thothcraft tidies your notes, the changes appear here.",
     "@reviewNoChangesBody": {
         "description": "Empty state body"
     },
@@ -15064,7 +15064,7 @@
     "@reviewShowMore": {
         "description": "Button (Title Case)"
     },
-    "entityKeptCurrent": "Kept current by Omi",
+    "entityKeptCurrent": "Kept current by Thothcraft",
     "@entityKeptCurrent": {
         "description": "Footnote under a summary the app maintains"
     },
@@ -15076,11 +15076,11 @@
     "@entityCorrectionTitle": {
         "description": "Sheet title for correcting a person, organization or project page"
     },
-    "entityCorrectionHint": "Tell Omi what to fix",
+    "entityCorrectionHint": "Tell Thothcraft what to fix",
     "@entityCorrectionHint": {
         "description": "Text field hint"
     },
-    "entityCorrectionSaved": "Thanks. Omi will fix it.",
+    "entityCorrectionSaved": "Thanks. Thothcraft will fix it.",
     "@entityCorrectionSaved": {
         "description": "Confirmation toast"
     },
@@ -15130,7 +15130,7 @@
             }
         }
     },
-    "entityWhatOmiKnows": "What Omi knows",
+    "entityWhatOmiKnows": "What Thothcraft knows",
     "@entityWhatOmiKnows": {
         "description": "Section label: facts with their sources"
     },
@@ -15271,7 +15271,7 @@
     "@chatAppsMessage": {
         "description": "Noun used in the copy confirmation, e.g. 'Message copied'"
     },
-    "chatAppsReadOnlyBanner": "Read-only. Reply to Omi in {app}.",
+    "chatAppsReadOnlyBanner": "Read-only. Reply to Thothcraft in {app}.",
     "chatAppsWaitlistConfirmed": "Thanks. WhatsApp will show up here when it's ready.",
     "chatAppsUseTelegramForNow": "Use Telegram for Now",
     "@chatAppsProblemFailed": {
@@ -15310,19 +15310,19 @@
     "@chatAppsNotifyMe": {
         "description": "Button/chip: ask to be told when WhatsApp is available"
     },
-    "chatAppsConnectTelegramMessage": "Omi will open Telegram with a private link that's only for you.",
+    "chatAppsConnectTelegramMessage": "Thothcraft will open Telegram with a private link that's only for you.",
     "chatAppsOpenMessages": "Open Messages",
     "chatAppsDisconnectTitle": "Disconnect {app}?",
     "@chatAppsRefreshFailed": {
         "description": "Notice when a refresh failed but earlier data is still shown"
     },
     "chatAppsPrivateMemoriesSubtitle": "Health, money, and anything you marked private stay out of chat apps.",
-    "chatAppsConnectIMessageMessage": "Send Omi one message from the number you want to use. The code in it links that number to your account.",
-    "chatAppsWhatsAppMessage": "We're working on bringing Omi to WhatsApp. It will show up here when it's ready.",
+    "chatAppsConnectIMessageMessage": "Send Thothcraft one message from the number you want to use. The code in it links that number to your account.",
+    "chatAppsWhatsAppMessage": "We're working on bringing Thothcraft to WhatsApp. It will show up here when it's ready.",
     "@chatAppsHeroMessage": {
         "description": "Description under the Chat apps heading"
     },
-    "chatAppsNoChatsMessage": "Chats you have with Omi in {app} show up here.",
+    "chatAppsNoChatsMessage": "Chats you have with Thothcraft in {app} show up here.",
     "@chatAppsWhatsAppMessage": {
         "description": "Description on the WhatsApp sheet"
     },
@@ -15336,7 +15336,7 @@
     "@chatAppsIMessageSubtitle": {
         "description": "iMessage row subtitle before connecting"
     },
-    "chatAppsDisconnectMessage": "Omi will stop replying in {app} and delete the chat history it keeps for it. Messages already in {app} stay there.",
+    "chatAppsDisconnectMessage": "Thothcraft will stop replying in {app} and delete the chat history it keeps for it. Messages already in {app} stay there.",
     "chatAppsReadOnlyFooter": "These chats are read-only here. Reply in {app}.",
     "@chatAppsWhatsAppTitle": {
         "description": "Heading of the WhatsApp sheet"
@@ -15344,7 +15344,7 @@
     "@chatAppsProblemUnavailable": {
         "description": "Error when the server refuses to start linking"
     },
-    "chatAppsAddToContacts": "Add Omi to Contacts",
+    "chatAppsAddToContacts": "Add Thothcraft to Contacts",
     "@chatAppsWaitlistConfirmed": {
         "description": "Confirmation after tapping Notify Me"
     },
@@ -15363,7 +15363,7 @@
     "@chatAppsGetNewCode": {
         "description": "Button to create a new one-time code"
     },
-    "chatAppsProPerkContext": "Omi remembers context across every app",
+    "chatAppsProPerkContext": "Thothcraft remembers context across every app",
     "@chatAppsWaitingTitle": {
         "description": "Heading while waiting for the person's text to arrive"
     },
@@ -15452,7 +15452,7 @@
         "description": "Description while waiting"
     },
     "chatAppsLoadFailedTitle": "Couldn't load chat apps",
-    "chatAppsInsights": "Insights from Omi",
+    "chatAppsInsights": "Insights from Thothcraft",
     "@chatAppsIsConnected": {
         "description": "Success banner title after linking; app is Telegram or iMessage",
         "placeholders": {
@@ -15478,9 +15478,9 @@
     "@chatAppsMoreComing": {
         "description": "Footnote under the list of chat apps"
     },
-    "chatAppsProPerkText": "Text Omi from Telegram and iMessage",
-    "chatAppsVoiceNotesSubtitle": "Send a voice note and Omi will answer it.",
-    "chatAppsPartOfPro": "Chat apps are part of Omi Pro",
+    "chatAppsProPerkText": "Text Thothcraft from Telegram and iMessage",
+    "chatAppsVoiceNotesSubtitle": "Send a voice note and Thothcraft will answer it.",
+    "chatAppsPartOfPro": "Chat apps are part of Thothcraft Pro",
     "chatAppsMessagesApp": "Messages",
     "@chatAppsShowInApp": {
         "description": "Switch title"
@@ -15489,7 +15489,7 @@
     "@chatAppsPrivateMemories": {
         "description": "Setting title"
     },
-    "chatAppsHeroMessage": "Ask about your day, save memories, and manage tasks from Telegram or iMessage. Your chats stay in the app you use, and Omi remembers what you talked about everywhere.",
+    "chatAppsHeroMessage": "Ask about your day, save memories, and manage tasks from Telegram or iMessage. Your chats stay in the app you use, and Thothcraft remembers what you talked about everywhere.",
     "@chatAppsProblemRateLimited": {
         "description": "Error when the person tried too often"
     },
@@ -15504,9 +15504,9 @@
     },
     "chatAppsNeverMessagesOthers": "Never messages other people for you",
     "chatAppsNotConnectedTitle": "Not connected",
-    "chatAppsTelegramPrivacyNote": "Your chats with Omi are also stored by Telegram. Omi only answers you, never other people, and you can disconnect anytime.",
+    "chatAppsTelegramPrivacyNote": "Your chats with Thothcraft are also stored by Telegram. Thothcraft only answers you, never other people, and you can disconnect anytime.",
     "chatAppsProblemOffline": "You're offline. Check your connection and try again.",
-    "chatAppsIMessageSubtitle": "Text Omi from your phone number",
+    "chatAppsIMessageSubtitle": "Text Thothcraft from your phone number",
     "@chatAppsReadOnlyFooter": {
         "description": "Footer under the chat list",
         "placeholders": {
@@ -15530,7 +15530,7 @@
     },
     "chatAppsPrivateMemories": "Keep private memories in the app",
     "chatAppsConnectTelegramTitle": "Connect Telegram",
-    "chatAppsInsightsSubtitle": "Let Omi send you a recap or an insight here.",
+    "chatAppsInsightsSubtitle": "Let Thothcraft send you a recap or an insight here.",
     "@chatAppsViewChats": {
         "description": "Row that opens the list of this chat app's chats"
     },
@@ -15544,7 +15544,7 @@
         }
     },
     "chatAppsTelegramWaiting": "Waiting for you to tap Start in Telegram…",
-    "chatAppsEntrySubtitle": "Talk to Omi from the apps you already use every day.",
+    "chatAppsEntrySubtitle": "Talk to Thothcraft from the apps you already use every day.",
     "chatAppsConnectedAs": "Connected as {handle}",
     "chatAppsProPerkSave": "Save memories and manage tasks right from the chat",
     "@chatAppsOpenApp": {
@@ -15556,9 +15556,9 @@
             }
         }
     },
-    "chatAppsConnectIMessageTitle": "Text Omi to connect",
-    "chatAppsWaitingMessage": "Send the message in Messages. This screen updates as soon as Omi gets it.",
-    "chatAppsShowInApp": "Show these chats in the Omi app",
+    "chatAppsConnectIMessageTitle": "Text Thothcraft to connect",
+    "chatAppsWaitingMessage": "Send the message in Messages. This screen updates as soon as Thothcraft gets it.",
+    "chatAppsShowInApp": "Show these chats in the Thothcraft app",
     "@chatAppsDisconnectTitle": {
         "description": "Confirmation dialog title",
         "placeholders": {
@@ -15573,7 +15573,7 @@
         "description": "Shown before a Copy link button on the Telegram connect sheet"
     },
     "chatAppsNoMessages": "No messages",
-    "chatAppsHeroTitle": "Chat with Omi where you already chat",
+    "chatAppsHeroTitle": "Chat with Thothcraft where you already chat",
     "@chatAppsCodeExpiredTitle": {
         "description": "Heading when the one-time code expired"
     },
@@ -15592,15 +15592,15 @@
     },
     "chatAppsCodeExpiresIn": "Code expires in {time}",
     "chatAppsNotConnectedMessage": "This chat app was disconnected.",
-    "chatAppsRepliesOnlyNote": "Omi only replies to you. It never texts first.",
+    "chatAppsRepliesOnlyNote": "Thothcraft only replies to you. It never texts first.",
     "@chatAppsCodeNote": {
         "description": "Note about the one-time code"
     },
     "@chatAppsNeverMessagesOthers": {
         "description": "Capability bullet with a cross: something Omi never does"
     },
-    "chatAppsDisconnectFooter": "Disconnecting deletes the history Omi keeps for {app}.",
-    "chatAppsReplyThereAnytime": "Message Omi in {app} anytime.",
+    "chatAppsDisconnectFooter": "Disconnecting deletes the history Thothcraft keeps for {app}.",
+    "chatAppsReplyThereAnytime": "Message Thothcraft in {app} anytime.",
     "@chatAppsLocked": {
         "description": "Accessibility label for the lock icon on a chat app row for free users"
     },
@@ -15626,7 +15626,7 @@
     "@chatAppsProPerkText": {
         "description": "Pro benefit bullet"
     },
-    "chatAppsChannelFooter": "Your {app} chats stay in {app}. Omi still knows what you talked about in the app and your other chat apps.",
+    "chatAppsChannelFooter": "Your {app} chats stay in {app}. Thothcraft still knows what you talked about in the app and your other chat apps.",
     "chatAppsWhatsAppTitle": "WhatsApp is coming",
     "@chatAppsTryRemind": {
         "description": "Example request to send Omi"
@@ -15654,7 +15654,7 @@
     "@chatAppsConnectIMessageMessage": {
         "description": "Description on the iMessage connect sheet"
     },
-    "chatAppsWhatOmiDoes": "What Omi does in chat apps",
+    "chatAppsWhatOmiDoes": "What Thothcraft does in chat apps",
     "@chatAppsContactsApp": {
         "description": "Name of the system Contacts app"
     },
@@ -15708,7 +15708,7 @@
         "description": "Title of a tip"
     },
     "chatAppsWaitingTitle": "Waiting for your text",
-    "chatAppsEntryTitle": "Chat with Omi",
+    "chatAppsEntryTitle": "Chat with Thothcraft",
     "@chatAppsProPerkContext": {
         "description": "Pro benefit bullet"
     },
@@ -15725,7 +15725,7 @@
     "@chatAppsShowInAppOn": {
         "description": "Switch subtitle when on"
     },
-    "chatAppsShowInAppOn": "On: they appear in the Omi app as read-only chats.",
+    "chatAppsShowInAppOn": "On: they appear in the Thothcraft app as read-only chats.",
     "chatAppsDisconnectChannel": "Disconnect {app}",
     "@chatAppsInsightsSubtitle": {
         "description": "Setting subtitle"
@@ -15733,9 +15733,9 @@
     "@chatAppsDoesAnswer": {
         "description": "Capability bullet"
     },
-    "chatAppsTelegramStepStart": "Tap Start in your chat with Omi",
-    "chatAppsLocked": "Requires Omi Pro",
-    "chatAppsIMessageBody": "Hi Omi, link code {code}",
+    "chatAppsTelegramStepStart": "Tap Start in your chat with Thothcraft",
+    "chatAppsLocked": "Requires Thothcraft Pro",
+    "chatAppsIMessageBody": "Hi Thothcraft, link code {code}",
     "@chatAppsChatIn": {
         "description": "Fallback title for an untitled chat",
         "placeholders": {
@@ -15800,7 +15800,7 @@
         "description": "Heading of the Telegram connect sheet"
     },
     "chatAppsLinkExpired": "That link expired. Tap Open Telegram for a new one.",
-    "chatAppsIMessageTo": "To: Omi · {address}",
+    "chatAppsIMessageTo": "To: Thothcraft · {address}",
     "@chatAppsIncludedWithPro": {
         "description": "Small all-caps tag: chat apps come with the Omi Pro plan"
     },
@@ -15923,27 +15923,27 @@
     },
     "firstCaptureTitle": "How will you capture?",
     "firstCaptureDescription": "Choose how you want to capture your first conversation.",
-    "firstCaptureOmi": "I Have an Omi",
+    "firstCaptureOmi": "I Have an Thothcraft",
     "firstCapturePhone": "This Phone",
     "firstCaptureWatch": "Apple Watch",
-    "firstCaptureConnectTitle": "Connect your Omi",
+    "firstCaptureConnectTitle": "Connect your Thothcraft",
     "@firstCaptureConnectTitle": {
         "description": "Onboarding device step title"
     },
-    "firstCaptureConnectDescription": "Pair your Omi and it captures your conversations hands-free, all day.",
+    "firstCaptureConnectDescription": "Pair your Thothcraft and it captures your conversations hands-free, all day.",
     "@firstCaptureConnectDescription": {
         "description": "Onboarding device step description"
     },
-    "firstCaptureConnect": "Connect my Omi",
+    "firstCaptureConnect": "Connect my Thothcraft",
     "@firstCaptureConnect": {
         "description": "Onboarding device step primary button"
     },
-    "firstCaptureNoDevice": "I don't have an Omi yet",
+    "firstCaptureNoDevice": "I don't have an Thothcraft yet",
     "@firstCaptureNoDevice": {
         "description": "Onboarding device step secondary button, opens the store"
     },
     "firstCaptureSkip": "Skip for Now",
-    "firstCapturePrompt": "Tell Omi what you're working on today, or what's on your mind. Talk for about 30 seconds.",
+    "firstCapturePrompt": "Tell Thothcraft what you're working on today, or what's on your mind. Talk for about 30 seconds.",
     "firstCaptureKeepGoing": "Keep going… 30 seconds is ideal.",
     "firstCaptureReady": "You can finish now, or keep talking.",
     "firstCaptureStart": "Start Recording",
@@ -15953,27 +15953,27 @@
     "firstCaptureResult": "Your first conversation",
     "firstCaptureEmpty": "I didn't catch enough speech, try again with a few sentences",
     "watchCaptureTitle": "Record from your Apple Watch",
-    "watchCaptureOpen": "Open Omi on your Apple Watch.",
+    "watchCaptureOpen": "Open Thothcraft on your Apple Watch.",
     "watchCaptureRecord": "Tap Record. Allow microphone access if asked.",
-    "watchCaptureSync": "Your recording syncs to Omi on this phone.",
+    "watchCaptureSync": "Your recording syncs to Thothcraft on this phone.",
     "pairingBluetoothOff": "Turn on Bluetooth on your phone, then try again.",
-    "pairingBluetoothPermission": "Allow Bluetooth access for Omi in Settings, then try again.",
-    "pairingNearbyPermission": "Allow Nearby devices access for Omi in Settings, then try again.",
-    "pairingLocationPermission": "Allow location access for Omi in Settings so this phone can find your device, then try again.",
-    "pairingNotFoundOrDropped": "Couldn't reach your Omi. Make sure it's charged, close to your phone, and its light is blinking, then try again.",
-    "pairingBondRecovery": "Forget Omi in your phone’s Bluetooth settings, then try pairing again.",
+    "pairingBluetoothPermission": "Allow Bluetooth access for Thothcraft in Settings, then try again.",
+    "pairingNearbyPermission": "Allow Nearby devices access for Thothcraft in Settings, then try again.",
+    "pairingLocationPermission": "Allow location access for Thothcraft in Settings so this phone can find your device, then try again.",
+    "pairingNotFoundOrDropped": "Couldn't reach your Thothcraft. Make sure it's charged, close to your phone, and its light is blinking, then try again.",
+    "pairingBondRecovery": "Forget Thothcraft in your phone’s Bluetooth settings, then try pairing again.",
     "pairingHowTo": "How to pair",
-    "firstCaptureWatchInstructions": "Open Omi on your Apple Watch and tap Record. Allow microphone access if asked. Your capture will sync to Omi on this phone.",
-    "firstCaptureWatchInstall": "In the Watch app on your iPhone, install Omi on your Apple Watch. Then open Omi on your watch and tap Record.",
-    "firstCaptureWatchPair": "Pair your Apple Watch with this iPhone using the Watch app, then install and open Omi on your watch.",
+    "firstCaptureWatchInstructions": "Open Thothcraft on your Apple Watch and tap Record. Allow microphone access if asked. Your capture will sync to Thothcraft on this phone.",
+    "firstCaptureWatchInstall": "In the Watch app on your iPhone, install Thothcraft on your Apple Watch. Then open Thothcraft on your watch and tap Record.",
+    "firstCaptureWatchPair": "Pair your Apple Watch with this iPhone using the Watch app, then install and open Thothcraft on your watch.",
     "firstCaptureUnavailable": "Recording could not start. Check microphone access and your connection, then try again.",
     "firstCaptureDelayed": "Your recording is taking longer to process. You can check your conversations on Home or try again.",
     "firstCaptureEmptyTitle": "Let's try that again",
     "firstCaptureShortTitle": "Finish This Recording?",
-    "firstCaptureShortWarning": "A few more sentences help Omi understand you. About 30 seconds is ideal.",
+    "firstCaptureShortWarning": "A few more sentences help Thothcraft understand you. About 30 seconds is ideal.",
     "firstCaptureCancelTitle": "Leave This Recording?",
-    "firstCaptureCancelWarning": "Going back stops this recording. Keep talking to give Omi a few more sentences.",
-    "firstCaptureSiriTip": "Tip: Enable Omi in Shortcuts → Siri.",
+    "firstCaptureCancelWarning": "Going back stops this recording. Keep talking to give Thothcraft a few more sentences.",
+    "firstCaptureSiriTip": "Tip: Enable Thothcraft in Shortcuts → Siri.",
     "paywallOutlineHeadline": "Never miss a word again.",
     "@paywallOutlineHeadline": {
         "description": "Headline of the Outline paywall variant (mobile paywall A/B test)"
@@ -16005,7 +16005,7 @@
             }
         }
     },
-    "paywallTrialBrand": "Omi Pro",
+    "paywallTrialBrand": "Thothcraft Pro",
     "@paywallTrialBrand": {
         "description": "Paywall header: plan name"
     },
@@ -16086,7 +16086,7 @@
             }
         }
     },
-    "paywallTrialFreeDaysBody": "{days} days of Omi Pro, on us.",
+    "paywallTrialFreeDaysBody": "{days} days of Thothcraft Pro, on us.",
     "@paywallTrialFreeDaysBody": {
         "description": "Paywall timeline row body",
         "placeholders": {
@@ -16112,7 +16112,7 @@
     "@paywallTrialFeatureModels": {
         "description": "Paywall feature row"
     },
-    "paywallTrialFeatureAsk": "Unlimited Ask Omi",
+    "paywallTrialFeatureAsk": "Unlimited Ask Thothcraft",
     "@paywallTrialFeatureAsk": {
         "description": "Paywall feature row"
     },
@@ -16142,7 +16142,7 @@
             }
         }
     },
-    "paywallTrialCodeHint": "Have an Omi Pro code? Add it on the next screen.",
+    "paywallTrialCodeHint": "Have an Thothcraft Pro code? Add it on the next screen.",
     "@paywallTrialCodeHint": {
         "description": "Trial paywall line under the Try button: a prepaid or promo code is entered on the Stripe checkout screen that opens next"
     },
@@ -16170,7 +16170,7 @@
     "@paywallMonthlyFallbackTrialCta": {
         "description": "Button on that sheet: opens the monthly checkout with the free trial."
     },
-    "paywallTrialStarted": "Your {days}-day free trial of Omi Pro has started.",
+    "paywallTrialStarted": "Your {days}-day free trial of Thothcraft Pro has started.",
     "@paywallTrialStarted": {
         "description": "Toast after a trial checkout completes; days is the trial length",
         "placeholders": {
@@ -16204,7 +16204,7 @@
     "@syncCardSyncingTitle": {
         "description": "Offline Sync status card title while a sync runs and the amount of audio is not known yet."
     },
-    "syncStepDownloadingAmount": "Downloading from your Omi · {done} of {total}",
+    "syncStepDownloadingAmount": "Downloading from your Thothcraft · {done} of {total}",
     "@syncStepDownloadingAmount": {
         "description": "Offline Sync status card subtitle: audio moved from the Omi device to the phone so far, as compact lengths.",
         "placeholders": {
@@ -16245,7 +16245,7 @@
     "@syncDetailsRightNow": {
         "description": "Section header in Sync details: where unsynced audio is at this moment."
     },
-    "syncDetailsYourOmi": "Your Omi",
+    "syncDetailsYourOmi": "Your Thothcraft",
     "@syncDetailsYourOmi": {
         "description": "Sync details row label for the Omi device; the value is Connected or Disconnected."
     },
@@ -16253,7 +16253,7 @@
     "@syncDetailsTransferSpeed": {
         "description": "Sync details row label for the Bluetooth transfer speed, e.g. 50 KB/s."
     },
-    "syncDetailsWaitingOnOmi": "Waiting on your Omi",
+    "syncDetailsWaitingOnOmi": "Waiting on your Thothcraft",
     "@syncDetailsWaitingOnOmi": {
         "description": "Sync details row label: audio still stored on the Omi device."
     },
@@ -16277,7 +16277,7 @@
     "@syncDetailsCopy": {
         "description": "Sync details button that copies the diagnostics text to the clipboard."
     },
-    "chatAppsChannelPlanRequired": "Available on Omi Pro",
+    "chatAppsChannelPlanRequired": "Available on Thothcraft Pro",
     "@chatAppsChannelPlanRequired": {
         "description": "Chat apps row subtitle when the channel (iMessage) needs the Omi Pro plan; the plan name is not translated"
     },
@@ -16329,11 +16329,11 @@
     "@onboardingActDemoTitle": {
         "description": "Activation slide illustration: example note title"
     },
-    "onboardingActDictateBody": "Say it your way. Omi handles the rest.",
+    "onboardingActDictateBody": "Say it your way. Thothcraft handles the rest.",
     "@onboardingActDictateBody": {
         "description": "Activation: line under the dictation title"
     },
-    "onboardingActDictateBodyOmi": "Just talk. Your Omi is listening.",
+    "onboardingActDictateBodyOmi": "Just talk. Your Thothcraft is listening.",
     "@onboardingActDictateBodyOmi": {
         "description": "Onboarding dictation subtitle when the words come from the connected Omi"
     },
@@ -16345,11 +16345,11 @@
     "@onboardingActDictateHint": {
         "description": "Activation: hint in the dictation bar next to the check button"
     },
-    "onboardingActDictateTitle": "Tell Omi about your day",
+    "onboardingActDictateTitle": "Tell Thothcraft about your day",
     "@onboardingActDictateTitle": {
         "description": "Activation: dictation step title"
     },
-    "onboardingActIntro": "Let's try Omi.",
+    "onboardingActIntro": "Let's try Thothcraft.",
     "@onboardingActIntro": {
         "description": "Activation: animated line before the demo slides"
     },
@@ -16361,19 +16361,19 @@
     "@onboardingActMicAllow": {
         "description": "Activation: button that shows the microphone system prompt"
     },
-    "onboardingActMicBody": "So Omi can hear you when you talk to it.",
+    "onboardingActMicBody": "So Thothcraft can hear you when you talk to it.",
     "@onboardingActMicBody": {
         "description": "Activation: why the microphone is needed"
     },
-    "onboardingActMicFallbackBody": "Your Omi isn't sending audio yet. Use your phone for now.",
+    "onboardingActMicFallbackBody": "Your Thothcraft isn't sending audio yet. Use your phone for now.",
     "@onboardingActMicFallbackBody": {
         "description": "Onboarding microphone ask when the connected Omi is not streaming"
     },
-    "onboardingActMicTitle": "Omi needs your microphone",
+    "onboardingActMicTitle": "Thothcraft needs your microphone",
     "@onboardingActMicTitle": {
         "description": "Activation: microphone pre-permission title (phone users)"
     },
-    "onboardingActNoAudioOmi": "Can't hear your Omi. Make sure it's on and close by.",
+    "onboardingActNoAudioOmi": "Can't hear your Thothcraft. Make sure it's on and close by.",
     "@onboardingActNoAudioOmi": {
         "description": "Onboarding dictation hint after a while with no words from the Omi"
     },
@@ -16389,11 +16389,11 @@
     "@onboardingActPhoneMic": {
         "description": "Activation: which microphone is listening (phone)"
     },
-    "onboardingActRateTitle": "Enjoying Omi so far?",
+    "onboardingActRateTitle": "Enjoying Thothcraft so far?",
     "@onboardingActRateTitle": {
         "description": "Activation: rating ask on the congratulations screen"
     },
-    "onboardingActRemembers": "Omi remembers so you don't have to",
+    "onboardingActRemembers": "Thothcraft remembers so you don't have to",
     "@onboardingActRemembers": {
         "description": "Line above the summary title at the end of the onboarding dictation"
     },
@@ -16401,7 +16401,7 @@
     "@onboardingActSavedToTasks": {
         "description": "Confirmation under the to-dos Omi found in onboarding"
     },
-    "onboardingActTasksLabel": "Omi caught your to-dos",
+    "onboardingActTasksLabel": "Thothcraft caught your to-dos",
     "@onboardingActTasksLabel": {
         "description": "Activation: small label above the generated tasks"
     },
@@ -16413,15 +16413,15 @@
     "@onboardingActYourWords": {
         "description": "Activation: fallback label when no summary could be made"
     },
-    "onboardingConnectOmi": "Connect Omi",
+    "onboardingConnectOmi": "Connect Thothcraft",
     "@onboardingConnectOmi": {
         "description": "Onboarding connect step title; Omi is the brand name of the wearable"
     },
-    "onboardingConnectTapToConnect": "Tap your Omi to connect.",
+    "onboardingConnectTapToConnect": "Tap your Thothcraft to connect.",
     "@onboardingConnectTapToConnect": {
         "description": "Connect Omi onboarding step, under the title once an Omi is found nearby"
     },
-    "onboardingNoOmiYet": "Don't have your Omi yet?",
+    "onboardingNoOmiYet": "Don't have your Thothcraft yet?",
     "@onboardingNoOmiYet": {
         "description": "Onboarding connect step: small prompt for people without their Omi device"
     },
@@ -16519,7 +16519,7 @@
     "@activityAttentionSemantics": {
         "description": "Bell accessibility label when its warning dot is lit for attention items"
     },
-    "connectAgentHeadline": "Use your Omi memory in ChatGPT and your AI agents",
+    "connectAgentHeadline": "Use your Thothcraft memory in ChatGPT and your AI agents",
     "@connectAgentHeadline": {
         "description": "Headline at the top of the Connect an Agent screen"
     },
@@ -16535,7 +16535,7 @@
     "@connectAgentComputerAgents": {
         "description": "Section header for AI agents that run on their own computer (Grok Bot, Muse, Instinct)"
     },
-    "connectAgentComputerAgentsSubtitle": "Copy one prompt. Omi makes a key just for that agent and sends it securely.",
+    "connectAgentComputerAgentsSubtitle": "Copy one prompt. Thothcraft makes a key just for that agent and sends it securely.",
     "@connectAgentComputerAgentsSubtitle": {
         "description": "Explains how agents with their own computer are connected"
     },
@@ -16576,15 +16576,15 @@
     "@connectChatGptSubtitle": {
         "description": "Subtitle of the Connect ChatGPT sheet"
     },
-    "connectChatGptStepOpen": "We open Omi in ChatGPT",
+    "connectChatGptStepOpen": "We open Thothcraft in ChatGPT",
     "@connectChatGptStepOpen": {
         "description": "Step 1 title in the Connect ChatGPT sheet"
     },
-    "connectChatGptStepOpenBody": "ChatGPT opens straight to the Omi app page.",
+    "connectChatGptStepOpenBody": "ChatGPT opens straight to the Thothcraft app page.",
     "@connectChatGptStepOpenBody": {
         "description": "Step 1 detail in the Connect ChatGPT sheet"
     },
-    "connectChatGptStepApprove": "Tap Connect, then sign in to Omi",
+    "connectChatGptStepApprove": "Tap Connect, then sign in to Thothcraft",
     "@connectChatGptStepApprove": {
         "description": "Step 2 title in the Connect ChatGPT sheet"
     },
@@ -16592,7 +16592,7 @@
     "@connectChatGptStepApproveBody": {
         "description": "Step 2 detail in the Connect ChatGPT sheet"
     },
-    "connectChatGptStepReturn": "Come back to Omi",
+    "connectChatGptStepReturn": "Come back to Thothcraft",
     "@connectChatGptStepReturn": {
         "description": "Step 3 title in the Connect ChatGPT sheet"
     },
@@ -16620,11 +16620,11 @@
     "@chatGptExampleMeetings": {
         "description": "Example question a person can ask ChatGPT about their Omi data"
     },
-    "chatGptExampleTasks": "Turn my open Omi tasks into a plan for this week.",
+    "chatGptExampleTasks": "Turn my open Thothcraft tasks into a plan for this week.",
     "@chatGptExampleTasks": {
         "description": "Example question a person can ask ChatGPT about their Omi data"
     },
-    "chatGptExampleGoals": "What does Omi know about my goals?",
+    "chatGptExampleGoals": "What does Thothcraft know about my goals?",
     "@chatGptExampleGoals": {
         "description": "Example question a person can ask ChatGPT about their Omi data"
     },
@@ -16636,7 +16636,7 @@
     "@disconnectChatGptQuestion": {
         "description": "Confirm dialog title before removing ChatGPT's access"
     },
-    "disconnectChatGptMessage": "ChatGPT will no longer be able to read your Omi memories, conversations, or tasks.",
+    "disconnectChatGptMessage": "ChatGPT will no longer be able to read your Thothcraft memories, conversations, or tasks.",
     "@disconnectChatGptMessage": {
         "description": "Confirm dialog message before removing ChatGPT's access"
     },
@@ -16649,7 +16649,7 @@
             }
         }
     },
-    "connectAgentPromptSubtitle": "Paste one prompt. {name} sets up Omi on its own computer.",
+    "connectAgentPromptSubtitle": "Paste one prompt. {name} sets up Thothcraft on its own computer.",
     "@connectAgentPromptSubtitle": {
         "description": "Subtitle of the sheet that connects an AI agent; name is the agent's product name",
         "placeholders": {
@@ -16658,7 +16658,7 @@
             }
         }
     },
-    "connectAgentGenericPromptSubtitle": "Paste one prompt. Your agent sets up Omi on its own computer.",
+    "connectAgentGenericPromptSubtitle": "Paste one prompt. Your agent sets up Thothcraft on its own computer.",
     "@connectAgentGenericPromptSubtitle": {
         "description": "Subtitle of the sheet that connects an unnamed AI agent"
     },
@@ -16700,7 +16700,7 @@
             }
         }
     },
-    "connectAgentActiveBody": "{name} holds an Omi key. Revoke it to cut off access. You can connect again anytime.",
+    "connectAgentActiveBody": "{name} holds an Thothcraft key. Revoke it to cut off access. You can connect again anytime.",
     "@connectAgentActiveBody": {
         "description": "Explains an agent's active key and how to remove it",
         "placeholders": {
@@ -16718,7 +16718,7 @@
             }
         }
     },
-    "revokeAgentKeyMessage": "{name} loses access to your Omi memory right away.",
+    "revokeAgentKeyMessage": "{name} loses access to your Thothcraft memory right away.",
     "@revokeAgentKeyMessage": {
         "description": "Confirm dialog message before deleting an agent's Omi key",
         "placeholders": {
@@ -16731,7 +16731,7 @@
     "@askAboutConversation": {
         "description": "Menu item and sheet title for asking ChatGPT about a conversation"
     },
-    "askAboutConversationSubtitle": "Opens ChatGPT with your question ready. It looks the conversation up through Omi, so you don't paste the transcript.",
+    "askAboutConversationSubtitle": "Opens ChatGPT with your question ready. It looks the conversation up through Thothcraft, so you don't paste the transcript.",
     "@askAboutConversationSubtitle": {
         "description": "Explains the ask-about-this-conversation sheet"
     },
@@ -16788,11 +16788,11 @@
     "@summaryNotSummarizedYet": {
         "description": "Title of the card shown on a conversation that has no summary yet."
     },
-    "summaryEmptyStateBody": "Omi can turn this conversation into an overview, key points and action items.",
+    "summaryEmptyStateBody": "Thothcraft can turn this conversation into an overview, key points and action items.",
     "@summaryEmptyStateBody": {
         "description": "Body of the card shown on a conversation that has no summary yet. Omi is the product name; keep it untranslated."
     },
-    "summaryWithOmi": "Summarize with Omi",
+    "summaryWithOmi": "Summarize with Thothcraft",
     "@summaryWithOmi": {
         "description": "Button that summarizes the conversation with Omi's built-in summary. Omi is the product name."
     },
@@ -16845,7 +16845,7 @@
     "@summaryUseForNewConversations": {
         "description": "Checkbox label in the summary template sheet: remember the chosen template (or Omi) as the default this device offers first."
     },
-    "summaryTemplatesLoadFailed": "Couldn't load your templates. Omi still works.",
+    "summaryTemplatesLoadFailed": "Couldn't load your templates. Thothcraft still works.",
     "@summaryTemplatesLoadFailed": {
         "description": "Inline message when the user's summary templates could not be loaded; the built-in Omi summary still works."
     },
@@ -16875,7 +16875,7 @@
     "@summaryTemplateFailedBody": {
         "description": "Body when a summary template failed to produce a summary."
     },
-    "summaryWithOmiInstead": "Summarize with Omi Instead",
+    "summaryWithOmiInstead": "Summarize with Thothcraft Instead",
     "@summaryWithOmiInstead": {
         "description": "Button that falls back to Omi's built-in summary after a template failed. Omi is the product name."
     },
@@ -16883,7 +16883,7 @@
     "@summaryBusyTitle": {
         "description": "Heading when the conversation is already being processed and a new summary cannot start."
     },
-    "summaryBusyBody": "Omi is already working on this conversation. The summary will appear here when it finishes.",
+    "summaryBusyBody": "Thothcraft is already working on this conversation. The summary will appear here when it finishes.",
     "@summaryBusyBody": {
         "description": "Body when the conversation is already being processed. Omi is the product name."
     },
@@ -16927,7 +16927,7 @@
     "@onDeviceAtCapTitle": {
         "description": "Title of the sheet shown when this month's usage limit is reached"
     },
-    "onDeviceAtCapBody": "Omi is still recording. Choose how the rest of this month gets transcribed.",
+    "onDeviceAtCapBody": "Thothcraft is still recording. Choose how the rest of this month gets transcribed.",
     "@onDeviceAtCapBody": {
         "description": "Body of the live-hours-used sheet"
     },
@@ -16952,7 +16952,7 @@
     "@onDeviceOptionChargingBody": {
         "description": "Explains the on-phone transcription option that runs while the phone charges"
     },
-    "onDeviceUpgradeBody": "Upgrade to Omi Pro for speaker separation and higher accuracy",
+    "onDeviceUpgradeBody": "Upgrade to Thothcraft Pro for speaker separation and higher accuracy",
     "@onDeviceUpgradeBody": {
         "description": "Explains what upgrading the plan gives"
     },
@@ -16972,7 +16972,7 @@
             }
         }
     },
-    "onDeviceSetupBody": "Omi downloads a speech model once. After that, your recordings are turned into text right here, without counting toward your usage.",
+    "onDeviceSetupBody": "Thothcraft downloads a speech model once. After that, your recordings are turned into text right here, without counting toward your usage.",
     "@onDeviceSetupBody": {
         "description": "Explains the one-time speech model download and that on-phone transcription does not count toward usage"
     },
@@ -17061,7 +17061,7 @@
     "@onDeviceScheduleTitle": {
         "description": "Screen title: choose when recordings are transcribed on the phone"
     },
-    "onDeviceScheduleHeadline": "When should Omi transcribe?",
+    "onDeviceScheduleHeadline": "When should Thothcraft transcribe?",
     "@onDeviceScheduleHeadline": {
         "description": "Heading of the schedule screen"
     },
@@ -17102,7 +17102,7 @@
     "@onDeviceScheduleLive": {
         "description": "Schedule option: transcribe continuously while recording"
     },
-    "onDeviceScheduleLiveBody": "Transcribes regularly while Omi is open.",
+    "onDeviceScheduleLiveBody": "Transcribes regularly while Thothcraft is open.",
     "@onDeviceScheduleLiveBody": {
         "description": "Explains the as-you-talk option"
     },
@@ -17128,7 +17128,7 @@
     "@onDeviceQueueChargingBody": {
         "description": "Banner text: waiting recordings get transcribed when the phone charges"
     },
-    "onDeviceQueueHoursBody": "Omi catches up every few hours. Recording continues as normal.",
+    "onDeviceQueueHoursBody": "Thothcraft catches up every few hours. Recording continues as normal.",
     "@onDeviceQueueHoursBody": {
         "description": "Banner text for the every-few-hours schedule"
     },
@@ -17172,7 +17172,7 @@
     "@onDeviceTranscribedSummarizedOnIphone": {
         "description": "Provenance label: transcript and summary were made on the iPhone"
     },
-    "onDeviceSummarizedByCloud": "Summarized by Omi Cloud",
+    "onDeviceSummarizedByCloud": "Summarized by Thothcraft Cloud",
     "@onDeviceSummarizedByCloud": {
         "description": "Provenance label: the summary was written by Omi's cloud service"
     },
@@ -17180,7 +17180,7 @@
     "@onDeviceWhyPhoneTitle": {
         "description": "Heading of an explanation box"
     },
-    "onDeviceWhyLiveHoursUsed": "You reached this month's limit, so Omi transcribed this on your phone.",
+    "onDeviceWhyLiveHoursUsed": "You reached this month's limit, so Thothcraft transcribed this on your phone.",
     "@onDeviceWhyLiveHoursUsed": {
         "description": "Why a conversation was transcribed on the phone after the usage limit was reached"
     },
@@ -17196,23 +17196,23 @@
     "@onDeviceWhyNoSummary": {
         "description": "Explanation: no summary because the user keeps everything local"
     },
-    "onDeviceWhyCloudTitle": "Why Omi Cloud wrote this summary",
+    "onDeviceWhyCloudTitle": "Why Thothcraft Cloud wrote this summary",
     "@onDeviceWhyCloudTitle": {
         "description": "Heading of an explanation box"
     },
-    "onDeviceWhyCloudIphone": "This iPhone can't summarize on its own (that needs an iPhone 15 Pro or later). The transcript was made on your phone, and only its text was sent to Omi to summarize. It doesn't count toward your usage.",
+    "onDeviceWhyCloudIphone": "This iPhone can't summarize on its own (that needs an iPhone 15 Pro or later). The transcript was made on your phone, and only its text was sent to Thothcraft to summarize. It doesn't count toward your usage.",
     "@onDeviceWhyCloudIphone": {
         "description": "Why a summary used the cloud on an iPhone that cannot summarize on device; it does not count toward usage"
     },
-    "onDeviceWhyCloudPhone": "This phone can't summarize on its own. The transcript was made on your phone, and only its text was sent to Omi to summarize. It doesn't count toward your usage.",
+    "onDeviceWhyCloudPhone": "This phone can't summarize on its own. The transcript was made on your phone, and only its text was sent to Thothcraft to summarize. It doesn't count toward your usage.",
     "@onDeviceWhyCloudPhone": {
         "description": "Why a summary used the cloud on a phone that cannot summarize on device; it does not count toward usage"
     },
-    "onDeviceRedoWithCloud": "Redo with Omi Cloud",
+    "onDeviceRedoWithCloud": "Redo with Thothcraft Cloud",
     "@onDeviceRedoWithCloud": {
         "description": "Button: transcribe and summarize this conversation again in Omi's cloud"
     },
-    "onDeviceRedoHint": "Upgrade to Omi Pro for speaker separation and higher accuracy",
+    "onDeviceRedoHint": "Upgrade to Thothcraft Pro for speaker separation and higher accuracy",
     "@onDeviceRedoHint": {
         "description": "Hint under the Redo with Omi Cloud button"
     },
@@ -17240,7 +17240,7 @@
     "@onDeviceSummariesOnIphone": {
         "description": "Value: summaries are made on the iPhone"
     },
-    "onDeviceSummariesCloud": "By Omi Cloud",
+    "onDeviceSummariesCloud": "By Thothcraft Cloud",
     "@onDeviceSummariesCloud": {
         "description": "Value: summaries are made by Omi's cloud"
     },
@@ -17280,7 +17280,7 @@
     "@onDeviceFinishSetupTitle": {
         "description": "Banner title when recordings are waiting for the speech model"
     },
-    "onDeviceFinishSetupBody": "You've reached this month's limit. Omi is still recording and saving audio on your phone. Download the speech model and it will catch up.",
+    "onDeviceFinishSetupBody": "You've reached this month's limit. Thothcraft is still recording and saving audio on your phone. Download the speech model and it will catch up.",
     "@onDeviceFinishSetupBody": {
         "description": "Explains recordings are waiting because the usage limit was reached"
     },
@@ -17381,7 +17381,7 @@
     "@heldAudioLiveTitle": {
         "description": "Title of the banner shown while a live recording continues after the monthly limit."
     },
-    "heldAudioLiveBody": "You've reached this month's limit. Omi keeps recording.",
+    "heldAudioLiveBody": "You've reached this month's limit. Thothcraft keeps recording.",
     "@heldAudioLiveBody": {
         "description": "Body of the live-recording banner after the monthly limit."
     },
@@ -17488,7 +17488,7 @@
             }
         }
     },
-    "activityAttentionLinkStalledSubtitle": "Still recording on your Omi",
+    "activityAttentionLinkStalledSubtitle": "Still recording on your Thothcraft",
     "@activityAttentionLinkStalledSubtitle": {
         "description": "Activity > Needs attention row subtitle when the Omi pendant's audio link stalled; the pendant keeps recording to its own storage"
     },
@@ -17570,7 +17570,7 @@
     "@episodeWrapUpNow": {
         "description": "Button that ends a live episode now and makes its full notes."
     },
-    "episodeWrapsUpHint": "Omi wraps this up when you move on",
+    "episodeWrapsUpHint": "Thothcraft wraps this up when you move on",
     "@episodeWrapsUpHint": {
         "description": "Above the Wrap Up Now button: the episode also ends by itself when the user moves on."
     },
@@ -17604,7 +17604,7 @@
             }
         }
     },
-    "episodeAddingFromOmi": "adding {duration} from your Omi",
+    "episodeAddingFromOmi": "adding {duration} from your Thothcraft",
     "@episodeAddingFromOmi": {
         "description": "Subtitle of a conversation row that offline sync is still filling in: how much audio from the Omi device is being added.",
         "placeholders": {
@@ -17669,7 +17669,7 @@
             }
         }
     },
-    "deviceOnboardingPressButtonTitle": "Press the button on your Omi",
+    "deviceOnboardingPressButtonTitle": "Press the button on your Thothcraft",
     "@deviceOnboardingPressButtonTitle": {
         "description": "Device walkthrough, Ask Omi step: PressButtonTitle"
     },
@@ -17681,7 +17681,7 @@
     "@deviceOnboardingAskNowTitle": {
         "description": "Device walkthrough, Ask Omi step: AskNowTitle"
     },
-    "deviceOnboardingAskNowSubtitle": "Say it out loud. Omi is listening.",
+    "deviceOnboardingAskNowSubtitle": "Say it out loud. Thothcraft is listening.",
     "@deviceOnboardingAskNowSubtitle": {
         "description": "Device walkthrough, Ask Omi step: AskNowSubtitle"
     },
@@ -17698,7 +17698,7 @@
             }
         }
     },
-    "trialUpsellBody": "{days} days of Omi Pro, on us. We'll remind you before anything is charged. Cancel anytime.",
+    "trialUpsellBody": "{days} days of Thothcraft Pro, on us. We'll remind you before anything is charged. Cancel anytime.",
     "@trialUpsellBody": {
         "description": "Pocket onboarding arm: trialUpsellBody",
         "placeholders": {
@@ -17725,7 +17725,7 @@
             }
         }
     },
-    "pairingPowerOnTitle": "Power on your Omi",
+    "pairingPowerOnTitle": "Power on your Thothcraft",
     "@pairingPowerOnTitle": {
         "description": "Pocket onboarding arm: pairingPowerOnTitle"
     },
@@ -17733,7 +17733,7 @@
     "@pairingPowerOnSubtitle": {
         "description": "Pocket onboarding arm: pairingPowerOnSubtitle"
     },
-    "walkthroughBackgroundRecordingNote": "That's it. Omi will keep recording your conversations in the background.",
+    "walkthroughBackgroundRecordingNote": "That's it. Thothcraft will keep recording your conversations in the background.",
     "@walkthroughBackgroundRecordingNote": {
         "description": "Pocket onboarding arm: walkthroughBackgroundRecordingNote"
     },
@@ -17919,7 +17919,7 @@
     "@deleteConfirmGraceSubtitle": {
         "description": "Confirmation subtitle when a backend restore window is available"
     },
-    "deletePauseConfirmation": "Omi is paused. Resume recording anytime.",
+    "deletePauseConfirmation": "Thothcraft is paused. Resume recording anytime.",
     "@deletePauseConfirmation": {
         "description": "Brief confirmation after capture pause succeeds"
     },
@@ -18005,15 +18005,15 @@
     "@syncHealthAlerts": {
         "description": "Device Settings toggle title: stall alerts for the paired pendant"
     },
-    "syncHealthAlertsDescription": "Alert if Omi hasn't synced recordings for over a day",
+    "syncHealthAlertsDescription": "Alert if Thothcraft hasn't synced recordings for over a day",
     "@syncHealthAlertsDescription": {
         "description": "Device Settings toggle subtitle under Sync Health Alerts"
     },
-    "syncStallAlertTitle": "Omi Not Syncing",
+    "syncStallAlertTitle": "Thothcraft Not Syncing",
     "@syncStallAlertTitle": {
         "description": "Local notification title when the sync stall alert fires"
     },
-    "syncStallAlertBody": "No recordings have synced from your Omi in over {hours} hours. Open Omi to check your device connection.",
+    "syncStallAlertBody": "No recordings have synced from your Thothcraft in over {hours} hours. Open Thothcraft to check your device connection.",
     "@syncStallAlertBody": {
         "description": "Local notification body when the sync stall alert fires",
         "placeholders": {
@@ -18022,7 +18022,7 @@
             }
         }
     },
-    "activityAttentionSyncStalledTitle": "Omi isn't syncing",
+    "activityAttentionSyncStalledTitle": "Thothcraft isn't syncing",
     "@activityAttentionSyncStalledTitle": {
         "description": "Needs attention row title: no sync activity at all for the stall threshold"
     },
@@ -18129,7 +18129,7 @@
             }
         }
     },
-    "chatAppsWaitingMessageIn": "Send the message in {app}. This screen updates as soon as Omi gets it.",
+    "chatAppsWaitingMessageIn": "Send the message in {app}. This screen updates as soon as Thothcraft gets it.",
     "@chatAppsWaitingMessageIn": {
         "description": "Waiting step after opening a chat app with the link code. app is a brand name such as WhatsApp.",
         "placeholders": {
@@ -18248,7 +18248,7 @@
             }
         }
     },
-    "dreamReportFeedback": "Reported to the Omi team",
+    "dreamReportFeedback": "Reported to the Thothcraft team",
     "@dreamReportFeedback": {
         "description": "Section label for anonymous diagnostics sent to developers. 'Omi' is a product name."
     },
@@ -18291,7 +18291,7 @@
             }
         }
     },
-    "syncStepLabelDownload": "Omi → phone",
+    "syncStepLabelDownload": "Thothcraft → phone",
     "@syncStepLabelDownload": {
         "description": "Tiny label under the first of three Offline Sync progress segments: moving audio from the Omi device to the phone."
     },
@@ -18392,7 +18392,7 @@
     "@membersAndCounting": {
         "description": "Discord member count"
     },
-    "privacyIntro": "At Omi, we are committed to protecting your privacy. This page allows you to control how your data is stored and used.",
+    "privacyIntro": "At Thothcraft, we are committed to protecting your privacy. This page allows you to control how your data is stored and used.",
     "@privacyIntro": {
         "description": "Data privacy page introduction"
     },
@@ -18459,7 +18459,7 @@
     "@clearAllNodesAndConnections": {
         "description": "Description for delete knowledge graph"
     },
-    "welcomeToOmiDescription": "Welcome to Omi! Your AI companion is ready to assist you with conversations, tasks, and more.",
+    "welcomeToOmiDescription": "Welcome to Thothcraft! Your AI companion is ready to assist you with conversations, tasks, and more.",
     "@welcomeToOmiDescription": {
         "description": "Welcome message on completion screen"
     },
@@ -18495,8 +18495,8 @@
     "@setAllMemoriesToPublic": {
         "description": "Description for making all memories public"
     },
-    "selectPreferredLanguageForBestExperience": "Select your preferred language for the best Omi experience",
-    "enableFeaturesForBestExperience": "Enable features for the best Omi experience on your device.",
+    "selectPreferredLanguageForBestExperience": "Select your preferred language for the best Thothcraft experience",
+    "enableFeaturesForBestExperience": "Enable features for the best Thothcraft experience on your device.",
     "deliveryTimeDescription": "When to receive your daily summary",
     "@deliveryTimeDescription": {
         "description": "Delivery time description"
@@ -18509,11 +18509,11 @@
     "@createAndShareYourApp": {
         "description": "Subtitle for create app option"
     },
-    "e2eeDescription": "End-to-end encryption is the gold standard for privacy. When enabled, your data is encrypted on your device before it's sent to our servers. This means no one, not even Omi, can access your content.",
+    "e2eeDescription": "End-to-end encryption is the gold standard for privacy. When enabled, your data is encrypted on your device before it's sent to our servers. This means no one, not even Thothcraft, can access your content.",
     "@e2eeDescription": {
         "description": "Description of E2EE encryption explaining its benefits"
     },
-    "secureEncryptionDescription": "Your data is encrypted with a key unique to you on our servers, hosted on Google Cloud. This means your raw content is inaccessible to anyone, including Omi staff or Google, directly from the database.",
+    "secureEncryptionDescription": "Your data is encrypted with a key unique to you on our servers, hosted on Google Cloud. This means your raw content is inaccessible to anyone, including Thothcraft staff or Google, directly from the database.",
     "@secureEncryptionDescription": {
         "description": "Description of secure encryption explaining how data is protected"
     },
@@ -18521,19 +18521,19 @@
     "@e2eeCardDescription": {
         "description": "Description for E2EE card explaining its benefit"
     },
-    "yourOmiUnleashed": "Your Omi, unleashed. Go unlimited for endless possibilities.",
+    "yourOmiUnleashed": "Your Thothcraft, unleashed. Go unlimited for endless possibilities.",
     "@yourOmiUnleashed": {
         "description": "Marketing text for unlimited plan"
     },
-    "privacyIntroText": "At Omi, we take your privacy very seriously. We want to be transparent about the data we collect and how we use it to improve our product for you. Here's what you need to know:",
+    "privacyIntroText": "At Thothcraft, we take your privacy very seriously. We want to be transparent about the data we collect and how we use it to improve our product for you. Here's what you need to know:",
     "@privacyIntroText": {
         "description": "Privacy page - privacyIntroText"
     },
-    "commitmentText": "We are committed to using the data we collect only to make Omi a better product for you. Your privacy and trust are paramount to us.",
+    "commitmentText": "We are committed to using the data we collect only to make Thothcraft a better product for you. Your privacy and trust are paramount to us.",
     "@commitmentText": {
         "description": "Privacy page - commitmentText"
     },
-    "thankYouText": "Thank you for being a valued user of Omi. If you have any questions or concerns, feel free to reach out to us to team@basedhardware.com.",
+    "thankYouText": "Thank you for being a valued user of Thothcraft. If you have any questions or concerns, feel free to reach out to us to team@basedhardware.com.",
     "@thankYouText": {
         "description": "Privacy page - thankYouText"
     },
@@ -18541,7 +18541,7 @@
     "@knowledgeGraphDeleteDescription": {
         "description": "Developer settings - knowledgeGraphDeleteDescription"
     },
-    "howPeopleWorks": "Once a person is created, you can go to a conversation transcript, and assign them their corresponding segments, that way Omi will be able to recognize their speech too!",
+    "howPeopleWorks": "Once a person is created, you can go to a conversation transcript, and assign them their corresponding segments, that way Thothcraft will be able to recognize their speech too!",
     "@howPeopleWorks": {
         "description": "Explanation of how people/speech recognition works"
     },
@@ -18565,11 +18565,11 @@
     "@phoneCallsUpsellFeature4": {
         "description": "Phone calls upsell feature 4"
     },
-    "omisStorageDesc": "When your Omi is not connected to your phone, it stores audio locally on its built-in memory. You never lose a recording.",
+    "omisStorageDesc": "When your Thothcraft is not connected to your phone, it stores audio locally on its built-in memory. You never lose a recording.",
     "@omisStorageDesc": {
         "description": "Description of device storage in sync info sheet"
     },
-    "permissionsSetupDescription": "Enable a few permissions so Omi can work its magic.",
+    "permissionsSetupDescription": "Enable a few permissions so Thothcraft can work its magic.",
     "@permissionsSetupDescription": {
         "description": "Subtitle for the permissions interstitial screen"
     },
@@ -18590,7 +18590,7 @@
     "@newestFirst": {
         "description": "Subtle sort-order indicator next to the recordings list header so the user knows the newest items are at the top."
     },
-    "backgroundModeNote": "Works with Omi devices only for now, and is being improved continuously.",
+    "backgroundModeNote": "Works with Thothcraft devices only for now, and is being improved continuously.",
     "@backgroundModeNote": {
         "description": "Caveat note shown in the Background Mode sheet"
     },
@@ -18616,15 +18616,15 @@
             }
         }
     },
-    "captureRecoveryBanner": "Omi isn't sending audio — tap to reconnect",
+    "captureRecoveryBanner": "Thothcraft isn't sending audio — tap to reconnect",
     "@captureRecoveryBanner": {
         "description": "Reconnect banner shown after automatic BLE recovery has not restored pendant audio; tapping opens device settings"
     },
-    "capturePendantDisconnectedDetail": "Your pendant lost its connection to this phone. Omi reconnects on its own when the pendant is on and nearby. Everything recorded before this is safe.",
+    "capturePendantDisconnectedDetail": "Your pendant lost its connection to this phone. Thothcraft reconnects on its own when the pendant is on and nearby. Everything recorded before this is safe.",
     "@capturePendantDisconnectedDetail": {
         "description": "Details sheet from the Home live capture card when the pendant disconnected in the middle of a capture."
     },
-    "capturePendantDisconnectedShort": "Omi reconnects on its own",
+    "capturePendantDisconnectedShort": "Thothcraft reconnects on its own",
     "@capturePendantDisconnectedShort": {
         "description": "Listening pill, after the status, when the pendant dropped and is not reconnecting yet: the one-line reassurance. The details sheet has the full explanation."
     },
@@ -18637,7 +18637,7 @@
             }
         }
     },
-    "pinPersonHonestLine": "Omi asks before matching close voices.",
+    "pinPersonHonestLine": "Thothcraft asks before matching close voices.",
     "@pinPersonHonestLine": {
         "description": "Footer under the Pin switch: pinning makes Omi ask about near matches rather than label them."
     },
@@ -18721,7 +18721,7 @@
         "description": "notCompletedStatus"
     },
     "referralAffiliate": "Affiliate program",
-    "referralCampaignTerms": "Friends get 10% off Omi hardware. Your first 2 friends who purchase unlock 2 months of Pro. The next 3 unlock 3 more. Up to 5 friends and 5 months total.",
+    "referralCampaignTerms": "Friends get 10% off Thothcraft hardware. Your first 2 friends who purchase unlock 2 months of Pro. The next 3 unlock 3 more. Up to 5 friends and 5 months total.",
     "referralMilestone": "{months} months of Pro · {count}/{target} purchases",
     "@referralMilestone": {
         "placeholders": {
@@ -18746,8 +18746,8 @@
         }
     },
     "referralRewardPending": "Your reward is saved until your paid subscription ends.",
-    "referralCampaignTitle": "Refer Omi. Get free Pro.",
-    "referralCampaignSubtitle": "10% off Omi for them. Up to 5 months of Pro for you.",
+    "referralCampaignTitle": "Refer Thothcraft. Get free Pro.",
+    "referralCampaignSubtitle": "10% off Thothcraft for them. Up to 5 months of Pro for you.",
     "@referralCampaignSubtitle": {
         "description": "Referral page subtitle under the title"
     },
@@ -18763,7 +18763,7 @@
     "@referralRewardFirstTitle": {
         "description": "First referral reward row title"
     },
-    "referralRewardFirstDetail": "When 2 friends buy Omi",
+    "referralRewardFirstDetail": "When 2 friends buy Thothcraft",
     "@referralRewardFirstDetail": {
         "description": "First referral reward row condition"
     },
@@ -18877,7 +18877,7 @@
     "@processingDeleteScopeChanged": {
         "description": "Deletion was cancelled because recordings left the visible processing scope during confirmation. Review the current list before deleting again."
     },
-    "syncTooOldExplanation": "This recording is older than Omi's sync window, so Omi can't transcribe it. Download the audio to keep it, then delete it here.",
+    "syncTooOldExplanation": "This recording is older than Thothcraft's sync window, so Thothcraft can't transcribe it. Download the audio to keep it, then delete it here.",
     "freeCapTitle": "You've used this month's {minutes} minutes",
     "@freeCapTitle": {
         "description": "Title of the sheet shown when a free plan has used all of its monthly cloud transcription minutes",
@@ -18887,11 +18887,11 @@
             }
         }
     },
-    "freeCapBody": "Omi is still recording. Choose how to keep transcribing.",
+    "freeCapBody": "Thothcraft is still recording. Choose how to keep transcribing.",
     "@freeCapBody": {
         "description": "Body of the free-plan cap sheet"
     },
-    "omiProPlanName": "Omi Pro",
+    "omiProPlanName": "Thothcraft Pro",
     "@omiProPlanName": {
         "description": "Product name of the paid plan; keep the brand name"
     },
@@ -18927,7 +18927,7 @@
     "@transcribeWith": {
         "description": "Settings section header above the transcription source choices"
     },
-    "omiCloud": "Omi cloud",
+    "omiCloud": "Thothcraft cloud",
     "@omiCloud": {
         "description": "Transcription source: Omi's cloud service; keep 'Omi'"
     },
@@ -19109,11 +19109,11 @@
     "@couldNotRefreshConversations": {
         "description": "Error toast after pull-to-refresh on the conversation list failed; the rows already shown stay. Shown with a Try Again button."
     },
-    "connectDeviceForOfflineSync": "Connect your Omi to sync.",
+    "connectDeviceForOfflineSync": "Connect your Thothcraft to sync.",
     "@connectDeviceForOfflineSync": {
         "description": "Toast when the user taps Offline Sync while their wearable device is disconnected."
     },
-    "useDifferentAccountMessage": "You'll be signed out, and this phone's Omi settings will be reset.",
+    "useDifferentAccountMessage": "You'll be signed out, and this phone's Thothcraft settings will be reset.",
     "@useDifferentAccountMessage": {
         "description": "Confirmation dialog message before 'Use a Different Account' during onboarding signs the user out and clears local settings."
     },
@@ -19142,7 +19142,7 @@
     "@couldNotLoadNotificationSettings": {
         "description": "Error state on the notification settings page when the settings could not be read from the server. Shown with a Try Again button."
     },
-    "waitForOmiToFinish": "Wait for Omi to finish.",
+    "waitForOmiToFinish": "Wait for Thothcraft to finish.",
     "@waitForOmiToFinish": {
         "description": "Toast when the user tries to clear the chat or switch chat persona while Omi is still answering."
     },
@@ -19223,7 +19223,7 @@
     "@firmwareUpdateFirmwareTooOld": {
         "description": "Firmware update unavailable because the device is below the release minimum firmware version."
     },
-    "firmwareUpdateAppRequired": "This firmware update needs a newer Omi app. Update the app from your app store, then check again.",
+    "firmwareUpdateAppRequired": "This firmware update needs a newer Thothcraft app. Update the app from your app store, then check again.",
     "@firmwareUpdateAppRequired": {
         "description": "Firmware update unavailable because the installed Omi app does not meet the release app version or build requirement."
     },
@@ -19231,7 +19231,7 @@
     "@quietPayerTitle": {
         "description": "Home row title for a paying monthly subscriber whose Omi has recorded nothing for 5 days"
     },
-    "quietPayerMessage": "Check your Omi.",
+    "quietPayerMessage": "Check your Thothcraft.",
     "@quietPayerMessage": {
         "description": "Home row line under quietPayerTitle"
     },

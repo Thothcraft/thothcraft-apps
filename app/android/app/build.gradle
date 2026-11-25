@@ -78,7 +78,7 @@ android {
         prod {
             dimension "flavor-type"
             applicationId "com.friend.ios"
-            resValue "string", "app_name", "Omi"
+            resValue "string", "app_name", "Thothcraft"
         }
         dev {
             dimension "flavor-type"

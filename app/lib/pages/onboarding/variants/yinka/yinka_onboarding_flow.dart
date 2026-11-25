@@ -110,7 +110,7 @@ class _YinkaOnboardingFlowState extends State<YinkaOnboardingFlow> {
 
   Future<void> _leaveConnectOmi(OnboardingDeviceChoice choice) async {
     _deviceChoice = choice;
-    PlatformManager.instance.analytics.onboardingStepCompleted('Connect Omi');
+    PlatformManager.instance.analytics.onboardingStepCompleted('Connect Thothcraft');
     // A reader who just connected an Omi learns its button now, before trying it; the tutorial
     // marks itself done, so Home won't show it again.
     if (choice == OnboardingDeviceChoice.connected && _needsDeviceTutorial()) {

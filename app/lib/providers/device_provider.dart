@@ -734,8 +734,8 @@ class DeviceProvider extends ChangeNotifier implements IDeviceServiceSubsciption
     final generation = _sessionGeneration;
     final ctx = globalNavigatorKey.currentContext;
     final presented = await NotificationService.instance.createNotification(
-      title: ctx?.l10n.batteryFullyChargedTitle ?? "Omi is fully charged",
-      body: ctx?.l10n.batteryFullyChargedBody ?? "Your Omi device is fully charged. Feel free to unplug!",
+      title: ctx?.l10n.batteryFullyChargedTitle ?? "Thothcraft is fully charged",
+      body: ctx?.l10n.batteryFullyChargedBody ?? "Your Thothcraft device is fully charged. Feel free to unplug!",
     );
     if (!_isCurrent(generation) || !presented) return;
     _fullyChargedAlert.markPresented(deviceId);
@@ -1035,7 +1035,7 @@ class DeviceProvider extends ChangeNotifier implements IDeviceServiceSubsciption
 
     if (!_isCurrent(generation)) return;
 
-    PlatformManager.instance.crashReporter.logInfo('Omi Device Disconnected');
+    PlatformManager.instance.crashReporter.logInfo('Thothcraft Device Disconnected');
 
     unawaited(_trackDeviceDisconnected(disconnectedDeviceId, generation));
     BatteryWidgetService().updateBatteryInfo(

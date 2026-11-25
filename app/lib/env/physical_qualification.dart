@@ -96,7 +96,7 @@ class PhysicalQualification {
     required List<String> candidateIds,
   }) {
     if (candidateIds.length != 1 || candidateIds.single.isEmpty) {
-      throw StateError('Wearable qualification requires exactly one discovered Omi.');
+      throw StateError('Wearable qualification requires exactly one discovered Thothcraft.');
     }
     if (control['command'] == 'wait') return null;
     if (control['command'] != 'select_wearable' ||

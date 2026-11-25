@@ -1928,7 +1928,7 @@ class CaptureController extends ChangeNotifier
         effectiveConfig,
         allowanceOnDevice: decision.allowanceOnDevice,
       )) {
-        Logger.warning('[CustomSTT] Codec $codec is unsupported; refusing Omi fallback (${decision.reason})');
+        Logger.warning('[CustomSTT] Codec $codec is unsupported; refusing Thothcraft fallback (${decision.reason})');
         await _abandonTranscriptionSocket(reason: 'unsupported custom STT codec');
         if (!_captureSessionIsCurrent(sessionToken)) return null;
         await _reconcileNativeBackgroundStreamingPolicy();
@@ -1936,7 +1936,7 @@ class CaptureController extends ChangeNotifier
         _startKeepAliveServices();
         return null;
       }
-      Logger.debug('[CustomSTT] Codec $codec not supported, falling back to Omi');
+      Logger.debug('[CustomSTT] Codec $codec not supported, falling back to Thothcraft');
       effectiveConfig = null;
     }
 

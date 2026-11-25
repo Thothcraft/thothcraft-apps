@@ -309,7 +309,7 @@ mixin ConversationSummaryGeneration on ChangeNotifier {
       return App(
           id: appId,
           name: 'The Best Summarizer',
-          author: 'Omi',
+          author: 'Thothcraft',
           description: '',
           image: '',
           capabilities: {'memories'},

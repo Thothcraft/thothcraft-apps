@@ -49,7 +49,7 @@ class PlatformManager {
   static void initializeForLocalHarness({String deviceIdHash = 'journey-device-hash'}) {
     assert(() {
       _instance._packageInfo = PackageInfo(
-        appName: 'Omi Journey Harness',
+        appName: 'Thothcraft Journey Harness',
         packageName: 'dev.omi.journey',
         version: '0.0.0+journey',
         buildNumber: '0',

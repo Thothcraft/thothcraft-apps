@@ -12,7 +12,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get sessionExpiredSignInAgain => 'Platnosť relácie vypršala — prihláste sa znova.';
 
   @override
-  String get appTitle => 'Omi';
+  String get appTitle => 'Thothcraft';
 
   @override
   String get conversationTab => 'Konverzácia';
@@ -131,7 +131,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get editPerson => 'Upraviť osobu';
 
   @override
-  String get createPersonHint => 'Vytvorte novú osobu a naučte Omi rozpoznávať aj jej hlas!';
+  String get createPersonHint => 'Vytvorte novú osobu a naučte Thothcraft rozpoznávať aj jej hlas!';
 
   @override
   String get speechProfile => 'Hlasový profil';
@@ -170,7 +170,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get couldNotAccessFile => 'Nepodarilo sa pristúpiť k vybranému súboru';
 
   @override
-  String get askOmi => 'Opýtať sa Omi';
+  String get askOmi => 'Opýtať sa Thothcraft';
 
   @override
   String get done => 'Hotovo';
@@ -271,7 +271,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get noMessagesYet => 'Zatiaľ žiadne správy!\nPrečo nespustíte konverzáciu?';
 
   @override
-  String get deletingMessages => 'Odstraňovanie vašich správ z pamäte Omi…';
+  String get deletingMessages => 'Odstraňovanie vašich správ z pamäte Thothcraft…';
 
   @override
   String get messageCopied => '✨ Správa skopírovaná do schránky';
@@ -301,7 +301,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get maxFilesLimit => 'Môžete nahrať maximálne 4 súbory naraz';
 
   @override
-  String get chatWithOmi => 'Chat s Omi';
+  String get chatWithOmi => 'Chat s Thothcraft';
 
   @override
   String get apps => 'Aplikácie';
@@ -329,7 +329,7 @@ class AppLocalizationsSk extends AppLocalizations {
       'Nepodarilo sa načítať aplikácie :(\n\nSkontrolujte prosím svoje internetové pripojenie a skúste to znova.';
 
   @override
-  String get aboutOmi => 'O Omi';
+  String get aboutOmi => 'O Thothcraft';
 
   @override
   String get privacyPolicy => 'Zásady ochrany osobných údajov';
@@ -432,7 +432,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get autoSyncDescription => 'Automaticky synchronizovať offline nahrávky pri pripojení zariadenia';
 
   @override
-  String get omiButtonActions => 'Akcie tlačidla Omi';
+  String get omiButtonActions => 'Akcie tlačidla Thothcraft';
 
   @override
   String get deviceSettings => 'Nastavenia zariadenia';
@@ -450,7 +450,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get developerSettings => 'Nastavenia vývojára';
 
   @override
-  String get getOmiForMac => 'Získať Omi pre Mac';
+  String get getOmiForMac => 'Získať Thothcraft pre Mac';
 
   @override
   String get referralProgram => 'Odporúčací program';
@@ -532,7 +532,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get unpairAndForget => 'Zrušiť párovanie a zabudnúť zariadenie';
 
   @override
-  String get deviceDisconnectedMessage => 'Vaše Omi bolo odpojené 😔';
+  String get deviceDisconnectedMessage => 'Vaše Thothcraft bolo odpojené 😔';
 
   @override
   String get deviceUnpairedMessage =>
@@ -550,7 +550,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get connectDeviceMessage =>
-      'Pripojte svoje zariadenie Omi pre prístup\nk nastaveniam a prispôsobeniu zariadenia';
+      'Pripojte svoje zariadenie Thothcraft pre prístup\nk nastaveniam a prispôsobeniu zariadenia';
 
   @override
   String get deviceInfoSection => 'Informácie o zariadení';
@@ -566,7 +566,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get v2UndetectedMessage =>
-      'Offline synchronizácia vyžaduje pripojené zariadenie Omi s úložiskom na SD karte. Vaše súčasné zariadenie ju nepodporuje.';
+      'Offline synchronizácia vyžaduje pripojené zariadenie Thothcraft s úložiskom na SD karte. Vaše súčasné zariadenie ju nepodporuje.';
 
   @override
   String get endConversation => 'Ukončiť konverzáciu';
@@ -650,7 +650,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get conversationTimeout => 'Časový limit konverzácie';
 
   @override
-  String get conversationTimeoutConfig => 'Ako dlho Omi čaká na ticho, kým konverzáciu ukončí';
+  String get conversationTimeoutConfig => 'Ako dlho Thothcraft čaká na ticho, kým konverzáciu ukončí';
 
   @override
   String get importData => 'Importovať údaje';
@@ -674,7 +674,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get docs => 'Dokumentácia';
 
   @override
-  String get yourOmiInsights => 'Vaše štatistiky Omi';
+  String get yourOmiInsights => 'Vaše štatistiky Thothcraft';
 
   @override
   String get today => 'Dnes';
@@ -693,13 +693,13 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get startConversationToSeeInsights =>
-      'Začnite konverzáciu s Omi,\naby ste tu videli svoje štatistiky využitia.';
+      'Začnite konverzáciu s Thothcraft,\naby ste tu videli svoje štatistiky využitia.';
 
   @override
   String get listening => 'Počúvanie';
 
   @override
-  String get listeningSubtitle => 'Celkový čas, počas ktorého Omi aktívne počúvalo.';
+  String get listeningSubtitle => 'Celkový čas, počas ktorého Thothcraft aktívne počúvalo.';
 
   @override
   String get understanding => 'Porozumenie';
@@ -714,7 +714,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get remembering => 'Pamätanie';
 
   @override
-  String get unlimitedPlan => 'Omi Pro';
+  String get unlimitedPlan => 'Thothcraft Pro';
 
   @override
   String get managePlan => 'Spravovať plán';
@@ -736,7 +736,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get upgrade => 'Upgradovať';
 
   @override
-  String get upgradeToUnlimited => 'Upgrade na Omi Pro';
+  String get upgradeToUnlimited => 'Upgrade na Thothcraft Pro';
 
   @override
   String basicPlanDesc(int limit) {
@@ -744,19 +744,20 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get shareStatsMessage => 'Zdieľam svoje štatistiky Omi! (omi.me - váš AI asistent vždy po ruke)';
+  String get shareStatsMessage =>
+      'Zdieľam svoje štatistiky Thothcraft! (thothcraft.com - váš AI asistent vždy po ruke)';
 
   @override
-  String get sharePeriodToday => 'Dnes Omi:';
+  String get sharePeriodToday => 'Dnes Thothcraft:';
 
   @override
-  String get sharePeriodMonth => 'Tento mesiac Omi:';
+  String get sharePeriodMonth => 'Tento mesiac Thothcraft:';
 
   @override
-  String get sharePeriodYear => 'Tento rok Omi:';
+  String get sharePeriodYear => 'Tento rok Thothcraft:';
 
   @override
-  String get sharePeriodAllTime => 'Doteraz Omi:';
+  String get sharePeriodAllTime => 'Doteraz Thothcraft:';
 
   @override
   String shareStatsListened(String minutes) {
@@ -788,7 +789,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get noLogFilesFound => 'Nenašli sa žiadne súbory denníka.';
 
   @override
-  String get omiDebugLog => 'Omi debug log';
+  String get omiDebugLog => 'Thothcraft debug log';
 
   @override
   String get logShared => 'Log bol zdieľaný';
@@ -812,7 +813,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get exportDataDesc => 'Exportovať konverzácie do JSON súboru';
 
   @override
-  String get exportedConversations => 'Exportované konverzácie z Omi';
+  String get exportedConversations => 'Exportované konverzácie z Thothcraft';
 
   @override
   String get exportShared => 'Export bol zdieľaný';
@@ -979,7 +980,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get addWordsDesc => 'Mená, výrazy alebo neobvyklé slová';
 
   @override
-  String get vocabularyHint => 'Omi, Callie, OpenAI';
+  String get vocabularyHint => 'Thothcraft, Callie, OpenAI';
 
   @override
   String get connect => 'Pripojiť';
@@ -1024,7 +1025,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String authAccessMessage(String appName) {
-    return 'Budete musieť autorizovať Omi na prístup k vašim údajom $appName. Toto otvorí váš prehliadač pre autentifikáciu.';
+    return 'Budete musieť autorizovať Thothcraft na prístup k vašim údajom $appName. Toto otvorí váš prehliadač pre autentifikáciu.';
   }
 
   @override
@@ -1116,7 +1117,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get editName => 'Upraviť meno';
 
   @override
-  String get howShouldOmiCallYou => 'Ako by vás malo Omi oslovovať?';
+  String get howShouldOmiCallYou => 'Ako by vás malo Thothcraft oslovovať?';
 
   @override
   String get enterYourName => 'Zadajte svoje meno';
@@ -1246,7 +1247,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get tellUsPrimaryLanguage => 'Povedzte nám váš primárny jazyk';
 
   @override
-  String get languageForTranscription => 'Omi používa tento jazyk na prepis, zhrnutia a spomienky.';
+  String get languageForTranscription => 'Thothcraft používa tento jazyk na prepis, zhrnutia a spomienky.';
 
   @override
   String get singleLanguageModeInfo => 'Režim jedného jazyka je povolený. Preklad je vypnutý pre vyššiu presnosť.';
@@ -1392,7 +1393,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String authorizeOmiForTasks(String appName) {
-    return 'Budete musieť autorizovať Omi na vytváranie úloh vo vašom účte $appName. Toto otvorí váš prehliadač pre autentifikáciu.';
+    return 'Budete musieť autorizovať Thothcraft na vytváranie úloh vo vašom účte $appName. Toto otvorí váš prehliadač pre autentifikáciu.';
   }
 
   @override
@@ -1427,13 +1428,13 @@ class AppLocalizationsSk extends AppLocalizations {
   String get bringYourOwn => 'Prineste si vlastný';
 
   @override
-  String get payYourSttProvider => 'V Omi je to zadarmo. Platíte priamo svojmu poskytovateľovi prepisu.';
+  String get payYourSttProvider => 'V Thothcraft je to zadarmo. Platíte priamo svojmu poskytovateľovi prepisu.';
 
   @override
   String get freeMinutesMonth => '300 bezplatných minút/mesiac je zahrnutých. Neobmedzené s ';
 
   @override
-  String get omiUnlimited => 'Omi Unlimited';
+  String get omiUnlimited => 'Thothcraft Unlimited';
 
   @override
   String get hostRequired => 'Hostiteľ je povinný';
@@ -1552,11 +1553,11 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String deviceUsesCodec(String device, String reason) {
-    return '$device nahráva vo formáte, ktorý tento poskytovateľ nedokáže čítať ($reason), takže sa namiesto toho použije prepis Omi.';
+    return '$device nahráva vo formáte, ktorý tento poskytovateľ nedokáže čítať ($reason), takže sa namiesto toho použije prepis Thothcraft.';
   }
 
   @override
-  String get omiTranscription => 'Omi Prepis';
+  String get omiTranscription => 'Thothcraft Prepis';
 
   @override
   String get instantSpeakerLabels => 'Okamžité značky rečníkov';
@@ -1696,7 +1697,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get bluetoothNeeded =>
-      'Omi potrebuje Bluetooth na pripojenie k vášmu nositeľnému zariadeniu. Povoľte prosím Bluetooth a skúste to znova.';
+      'Thothcraft potrebuje Bluetooth na pripojenie k vášmu nositeľnému zariadeniu. Povoľte prosím Bluetooth a skúste to znova.';
 
   @override
   String get contactSupport => 'Kontaktovať podporu?';
@@ -1712,20 +1713,20 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get backgroundActivityDesc =>
-      'Aby Omi pokračoval v zázname aj pri vypnutej obrazovke alebo po prepnutí aplikácie.';
+      'Aby Thothcraft pokračoval v zázname aj pri vypnutej obrazovke alebo po prepnutí aplikácie.';
 
   @override
   String get locationAccess => 'Prístup k polohe';
 
   @override
-  String get locationAccessDesc => 'Aby Omi mohol zaznamenať, kde sa vaše konverzácie odohrali.';
+  String get locationAccessDesc => 'Aby Thothcraft mohol zaznamenať, kde sa vaše konverzácie odohrali.';
 
   @override
   String get notifications => 'Upozornenia';
 
   @override
   String get notificationsDesc =>
-      'Aby vám Omi mohol posielať zhrnutia konverzácií, pripomienky úloh a odpovede z vašich aplikácií.';
+      'Aby vám Thothcraft mohol posielať zhrnutia konverzácií, pripomienky úloh a odpovede z vašich aplikácií.';
 
   @override
   String get locationServiceDisabled => 'Služba polohy je vypnutá';
@@ -1742,13 +1743,13 @@ class AppLocalizationsSk extends AppLocalizations {
       'Prejdite do nastavení zariadenia a nastavte povolenie polohy na \"Vždy povoliť\"';
 
   @override
-  String get lovingOmi => 'Páči sa vám Omi?';
+  String get lovingOmi => 'Páči sa vám Thothcraft?';
 
   @override
   String get maybeLater => 'Možno neskôr';
 
   @override
-  String get speechProfileIntro => 'Omi potrebuje spoznať vaše ciele a váš hlas. Neskôr to budete môcť zmeniť.';
+  String get speechProfileIntro => 'Thothcraft potrebuje spoznať vaše ciele a váš hlas. Neskôr to budete môcť zmeniť.';
 
   @override
   String get getStarted => 'Začať';
@@ -1803,7 +1804,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get tryAgain => 'Skúsiť znova';
 
   @override
-  String get connectOmiOmiGlass => 'Pripojiť Omi / OmiGlass';
+  String get connectOmiOmiGlass => 'Pripojiť Thothcraft / ThothcraftGlass';
 
   @override
   String get continueWithoutDevice => 'Pokračovať bez zariadenia';
@@ -1837,10 +1838,10 @@ class AppLocalizationsSk extends AppLocalizations {
   String get termsOfUse => 'Podmienky používania';
 
   @override
-  String get omiYourAiCompanion => 'Omi – Váš AI spoločník';
+  String get omiYourAiCompanion => 'Thothcraft – Váš AI spoločník';
 
   @override
-  String get captureEveryMoment => 'Omi zaznamenáva vaše konverzácie a za vás píše\nzhrnutie a úlohy.';
+  String get captureEveryMoment => 'Thothcraft zaznamenáva vaše konverzácie a za vás píše\nzhrnutie a úlohy.';
 
   @override
   String get appleWatchSetup => 'Nastavenie Apple Watch';
@@ -1853,7 +1854,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get permissionGrantedNow =>
-      'Povolenie bolo udelené! Teraz:\n\nOtvorte aplikáciu Omi na hodinkách a ťuknite na \"Pokračovať\" nižšie';
+      'Povolenie bolo udelené! Teraz:\n\nOtvorte aplikáciu Thothcraft na hodinkách a ťuknite na \"Pokračovať\" nižšie';
 
   @override
   String get needMicrophonePermission =>
@@ -1867,7 +1868,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get troubleshootingSteps =>
-      'Riešenie problémov:\n\n1. Uistite sa, že Omi je nainštalované na vašich hodinkách\n2. Otvorte aplikáciu Omi na hodinkách\n3. Hľadajte vyskakovacie okno s povolením\n4. Ťuknite na \"Povoliť\", keď sa zobrazí\n5. Aplikácia na hodinkách sa zatvorí - znovu ju otvorte\n6. Vráťte sa a ťuknite na \"Pokračovať\" na vašom iPhone';
+      'Riešenie problémov:\n\n1. Uistite sa, že Thothcraft je nainštalované na vašich hodinkách\n2. Otvorte aplikáciu Thothcraft na hodinkách\n3. Hľadajte vyskakovacie okno s povolením\n4. Ťuknite na \"Povoliť\", keď sa zobrazí\n5. Aplikácia na hodinkách sa zatvorí - znovu ju otvorte\n6. Vráťte sa a ťuknite na \"Pokračovať\" na vašom iPhone';
 
   @override
   String get recordingStartedSuccessfully => 'Nahrávanie bolo úspešne spustené!';
@@ -1890,7 +1891,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get selectPrimaryLanguage => 'Vyberte svoj primárny jazyk';
 
   @override
-  String get languageBenefits => 'Omi používa tento jazyk na prepis, zhrnutia a spomienky.';
+  String get languageBenefits => 'Thothcraft používa tento jazyk na prepis, zhrnutia a spomienky.';
 
   @override
   String get whatsYourPrimaryLanguage => 'Aký je váš primárny jazyk?';
@@ -2031,7 +2032,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get addFirstMemory => 'Pridajte svoju prvú spomienku';
 
   @override
-  String get clearMemoryTitle => 'Vymazať pamäť Omi';
+  String get clearMemoryTitle => 'Vymazať pamäť Thothcraft';
 
   @override
   String get clearMemoryMessage => 'Všetky vaše spomienky budú vymazané. Túto akciu nie je možné vrátiť späť.';
@@ -2040,7 +2041,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get clearMemoryButton => 'Vymazať pamäť';
 
   @override
-  String get memoryClearedSuccess => 'Pamäť Omi o vás bola vymazaná';
+  String get memoryClearedSuccess => 'Pamäť Thothcraft o vás bola vymazaná';
 
   @override
   String get noMemoriesToDelete => 'Žiadne spomienky na odstránenie';
@@ -2197,7 +2198,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get translationNoticeMessage =>
-      'Omi prekladá konverzácie do vášho hlavného jazyka. Aktualizujte to kedykoľvek v Nastavenia → Profily.';
+      'Thothcraft prekladá konverzácie do vášho hlavného jazyka. Aktualizujte to kedykoľvek v Nastavenia → Profily.';
 
   @override
   String get pleaseCheckInternetConnection => 'Skontrolujte prosím pripojenie k internetu a skúste to znova';
@@ -2380,7 +2381,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get privacyPolicyTitle => 'Zásady ochrany osobných údajov';
 
   @override
-  String get omiSttProvider => 'Omi';
+  String get omiSttProvider => 'Thothcraft';
 
   @override
   String labelCopied(String label) {
@@ -2394,7 +2395,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get createKeyToGetStarted => 'Vytvorte kľúč pre začatie';
 
   @override
-  String get setWhenConversationsAutoEnd => 'Ako dlho Omi čaká na ticho, kým konverzáciu ukončí';
+  String get setWhenConversationsAutoEnd => 'Ako dlho Thothcraft čaká na ticho, kým konverzáciu ukončí';
 
   @override
   String get importDataFromOtherSources => 'Import údajov z iných zdrojov';
@@ -2507,7 +2508,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get checksForAudioFiles => 'Kontroluje zvukové súbory na SD karte';
 
   @override
-  String get omiSyncsAudioFiles => 'Omi potom synchronizuje zvukové súbory so serverom';
+  String get omiSyncsAudioFiles => 'Thothcraft potom synchronizuje zvukové súbory so serverom';
 
   @override
   String get serverProcessesAudio => 'Server spracováva zvukové súbory a vytvára spomienky';
@@ -2516,7 +2517,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get youreAllSet => 'Všetko je pripravené!';
 
   @override
-  String get startUsingOmi => 'Začať používať Omi';
+  String get startUsingOmi => 'Začať používať Thothcraft';
 
   @override
   String get back => 'Späť';
@@ -2598,7 +2599,8 @@ class AppLocalizationsSk extends AppLocalizations {
   String get showAll => 'Zobraziť všetko →';
 
   @override
-  String get noTasksForToday => 'Žiadne úlohy na dnes.\nSpýtajte sa Omi na ďalšie úlohy alebo ich vytvorte manuálne.';
+  String get noTasksForToday =>
+      'Žiadne úlohy na dnes.\nSpýtajte sa Thothcraft na ďalšie úlohy alebo ich vytvorte manuálne.';
 
   @override
   String get dailyScore => 'DENNÉ SKÓRE';
@@ -2743,7 +2745,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get createNewApp => 'Vytvoriť novú aplikáciu';
 
   @override
-  String get buildSubmitCustomOmiApp => 'Vytvorte a odošlite svoju vlastnú Omi aplikáciu';
+  String get buildSubmitCustomOmiApp => 'Vytvorte a odošlite svoju vlastnú Thothcraft aplikáciu';
 
   @override
   String get submittingYourApp => 'Odosielanie vašej aplikácie…';
@@ -2790,7 +2792,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get submitAppTermsAgreement =>
-      'Odoslaním tejto aplikácie súhlasím so Zmluvnými podmienkami a Zásadami ochrany osobných údajov Omi AI';
+      'Odoslaním tejto aplikácie súhlasím so Zmluvnými podmienkami a Zásadami ochrany osobných údajov Thothcraft AI';
 
   @override
   String get submitApp => 'Odoslať aplikáciu';
@@ -2835,7 +2837,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get dataAccessWarning =>
-      'Táto aplikácia bude mať prístup k vašim údajom. Omi AI nie je zodpovedný za to, ako táto aplikácia používa, upravuje alebo maže vaše údaje';
+      'Táto aplikácia bude mať prístup k vašim údajom. Thothcraft AI nie je zodpovedný za to, ako táto aplikácia používa, upravuje alebo maže vaše údaje';
 
   @override
   String get installApp => 'Inštalovať aplikáciu';
@@ -3172,10 +3174,10 @@ class AppLocalizationsSk extends AppLocalizations {
   String get pro => 'Pro';
 
   @override
-  String get upgradeToPro => 'Upgrade na Omi Pro';
+  String get upgradeToPro => 'Upgrade na Thothcraft Pro';
 
   @override
-  String get getOmiDevice => 'Získať zariadenie Omi';
+  String get getOmiDevice => 'Získať zariadenie Thothcraft';
 
   @override
   String get loadingMemories => 'Načítavanie spomienok…';
@@ -3229,7 +3231,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get makeAllMemoriesPublic => 'Nastaviť všetky spomienky ako verejné';
 
   @override
-  String get permanentlyRemoveAllMemories => 'Trvalo odstrániť všetky spomienky z Omi';
+  String get permanentlyRemoveAllMemories => 'Trvalo odstrániť všetky spomienky z Thothcraft';
 
   @override
   String get allMemoriesAreNowPrivate => 'Všetky spomienky sú teraz súkromné';
@@ -3238,7 +3240,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get allMemoriesAreNowPublic => 'Všetky spomienky sú teraz verejné';
 
   @override
-  String get clearOmisMemory => 'Vymazať pamäť Omi';
+  String get clearOmisMemory => 'Vymazať pamäť Thothcraft';
 
   @override
   String clearMemoryConfirmation(int count) {
@@ -3246,10 +3248,10 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get omisMemoryCleared => 'Pamäť Omi o vás bola vymazaná';
+  String get omisMemoryCleared => 'Pamäť Thothcraft o vás bola vymazaná';
 
   @override
-  String get welcomeToOmi => 'Vitajte v Omi';
+  String get welcomeToOmi => 'Vitajte v Thothcraft';
 
   @override
   String get continueWithApple => 'Pokračovať s Apple';
@@ -3311,7 +3313,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get tellUsHowYouWouldLikeToBeAddressed =>
-      'Povedzte nám, ako by ste chceli byť oslovovaní. To pomáha prispôsobiť váš Omi zážitok.';
+      'Povedzte nám, ako by ste chceli byť oslovovaní. To pomáha prispôsobiť váš Thothcraft zážitok.';
 
   @override
   String charactersCount(int count) {
@@ -3326,7 +3328,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get microphoneAccessDescription =>
-      'Omi potrebuje prístup k mikrofónu na nahrávanie vašich konverzácií a poskytovanie prepisov.';
+      'Thothcraft potrebuje prístup k mikrofónu na nahrávanie vašich konverzácií a poskytovanie prepisov.';
 
   @override
   String get screenRecording => 'Záznam obrazovky';
@@ -3336,7 +3338,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get screenRecordingDescription =>
-      'Omi potrebuje povolenie na záznam obrazovky na zachytenie systémového zvuku z vašich schôdzok v prehliadači.';
+      'Thothcraft potrebuje povolenie na záznam obrazovky na zachytenie systémového zvuku z vašich schôdzok v prehliadači.';
 
   @override
   String get accessibility => 'Prístupnosť';
@@ -3346,7 +3348,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get accessibilityDescription =>
-      'Omi potrebuje povolenie prístupnosti na detekciu, kedy sa pripájate k schôdzkam Zoom, Meet alebo Teams vo vašom prehliadači.';
+      'Thothcraft potrebuje povolenie prístupnosti na detekciu, kedy sa pripájate k schôdzkam Zoom, Meet alebo Teams vo vašom prehliadači.';
 
   @override
   String get pleaseWait => 'Prosím čakajte…';
@@ -3379,10 +3381,10 @@ class AppLocalizationsSk extends AppLocalizations {
   String get voiceAndPeople => 'Hlas a Ľudia';
 
   @override
-  String get teachOmiYourVoice => 'Naučiť Omi svoj hlas';
+  String get teachOmiYourVoice => 'Naučiť Thothcraft svoj hlas';
 
   @override
-  String get tellOmiWhoSaidIt => 'Povedzte Omi, kto to povedal 🗣️';
+  String get tellOmiWhoSaidIt => 'Povedzte Thothcraft, kto to povedal 🗣️';
 
   @override
   String get payment => 'Platba';
@@ -3394,7 +3396,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get preferences => 'Predvoľby';
 
   @override
-  String get helpImproveOmiBySharing => 'Pomôžte vylepšiť Omi zdieľaním anonymizovaných analytických dát';
+  String get helpImproveOmiBySharing => 'Pomôžte vylepšiť Thothcraft zdieľaním anonymizovaných analytických dát';
 
   @override
   String get deleteAccount => 'Zmazať Účet';
@@ -3419,7 +3421,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get mcpDescription =>
-      'Na pripojenie Omi k iným aplikáciám na čítanie, vyhľadávanie a správu vašich spomienok a konverzácií. Vytvorte kľúč na začatie.';
+      'Na pripojenie Thothcraft k iným aplikáciám na čítanie, vyhľadávanie a správu vašich spomienok a konverzácií. Vytvorte kľúč na začatie.';
 
   @override
   String get apiKeys => 'API kľúče';
@@ -3454,7 +3456,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get triggersWhenDaySummaryGenerated => 'Spustí sa pri vytvorení denného súhrnu.';
 
   @override
-  String get tryLatestExperimentalFeatures => 'Vyskúšajte najnovšie experimentálne funkcie od tímu Omi.';
+  String get tryLatestExperimentalFeatures => 'Vyskúšajte najnovšie experimentálne funkcie od tímu Thothcraft.';
 
   @override
   String get transcriptionServiceDiagnosticStatus => 'Diagnostický stav služby prepisu';
@@ -3525,7 +3527,7 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get letOmiChooseAutomatically => 'Nechajte Omi automaticky vybrať najlepšiu aplikáciu';
+  String get letOmiChooseAutomatically => 'Nechajte Thothcraft automaticky vybrať najlepšiu aplikáciu';
 
   @override
   String get deleteConversationConfirmation => 'Odstrániť túto konverzáciu? Túto akciu nie je možné vrátiť späť.';
@@ -3652,7 +3654,7 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get translatedByOmi => 'preložené pomocou Omi';
+  String get translatedByOmi => 'preložené pomocou Thothcraft';
 
   @override
   String get backToConversations => 'Späť na konverzácie';
@@ -3714,7 +3716,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get customVocabularyHeader => 'VLASTNÝ SLOVNÍK';
 
   @override
-  String get addWordsDescription => 'Pridajte slová, ktoré má Omi rozpoznávať počas prepisu.';
+  String get addWordsDescription => 'Pridajte slová, ktoré má Thothcraft rozpoznávať počas prepisu.';
 
   @override
   String get enterWordsHint => 'Zadajte slová (oddelené čiarkami)';
@@ -3783,7 +3785,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get deleteKnowledgeGraphQuestion => 'Vymazať graf znalostí?';
 
   @override
-  String get connectOmiWithAI => 'Pripojte Omi k AI asistentom';
+  String get connectOmiWithAI => 'Pripojte Thothcraft k AI asistentom';
 
   @override
   String get noAPIKeys => 'Žiadne kľúče API. Vytvorte jeden na začatie.';
@@ -3816,7 +3818,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get holdOnPreparingForm => 'Počkajte, pripravujeme pre vás formulár';
 
   @override
-  String get bySubmittingYouAgreeToOmi => 'Odoslaním súhlasíte s Omi ';
+  String get bySubmittingYouAgreeToOmi => 'Odoslaním súhlasíte s Thothcraft ';
 
   @override
   String get termsAndPrivacyPolicy => 'Podmienky a Zásady ochrany osobných údajov';
@@ -3971,7 +3973,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get issueActivatingApp => 'Pri aktivácii tejto aplikácie došlo k problému. Skúste to prosím znova.';
 
   @override
-  String get dataAccessNoticeDescription => 'Omi pristupuje k vašim údajom len na zlepšenie vášho zážitku';
+  String get dataAccessNoticeDescription => 'Thothcraft pristupuje k vašim údajom len na zlepšenie vášho zážitku';
 
   @override
   String get copyUrl => 'Kopírovať URL';
@@ -4056,14 +4058,14 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get omiApiKeys => 'Omi API kľúče';
+  String get omiApiKeys => 'Thothcraft API kľúče';
 
   @override
   String get apiKeysDescription =>
-      'API kľúče sa používajú na overenie, keď vaša aplikácia komunikuje so serverom Omi. Umožňujú vašej aplikácii vytvárať spomienky a bezpečne pristupovať k ďalším službám Omi.';
+      'API kľúče sa používajú na overenie, keď vaša aplikácia komunikuje so serverom Thothcraft. Umožňujú vašej aplikácii vytvárať spomienky a bezpečne pristupovať k ďalším službám Thothcraft.';
 
   @override
-  String get aboutOmiApiKeys => 'O Omi API kľúčoch';
+  String get aboutOmiApiKeys => 'O Thothcraft API kľúčoch';
 
   @override
   String get yourNewKey => 'Váš nový kľúč:';
@@ -4283,19 +4285,19 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get omiTraining => 'Školenie Omi';
+  String get omiTraining => 'Školenie Thothcraft';
 
   @override
   String get trainingDataProgram => 'Program tréningových dát';
 
   @override
-  String get getOmiUnlimitedFree => 'Získajte Omi Pro zadarmo prispením vašich dát na trénovanie AI modelov.';
+  String get getOmiUnlimitedFree => 'Získajte Thothcraft Pro zadarmo prispením vašich dát na trénovanie AI modelov.';
 
   @override
   String get trainingDataBullets => '• Vaše dáta pomáhajú zlepšovať AI modely\n• Zdieľajú sa len necitlivé dáta';
 
   @override
-  String get learnMoreAtOmiTraining => 'Zistite viac na omi.me/training';
+  String get learnMoreAtOmiTraining => 'Zistite viac na thothcraft.com/training';
 
   @override
   String get agreeToContributeData => 'Rozumiem a súhlasím s prispením mojich dát na trénovanie AI';
@@ -4409,7 +4411,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get unlimitedConversations => 'Neobmedzené konverzácie';
 
   @override
-  String get askOmiAnything => 'Opýtajte sa Omi čokoľvek o svojom živote';
+  String get askOmiAnything => 'Opýtajte sa Thothcraft čokoľvek o svojom živote';
 
   @override
   String get unlockOmiInfiniteMemory => 'Neobmedzené spomienky';
@@ -4560,7 +4562,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get minutes => 'minút';
 
   @override
-  String get omiHas => 'Omi má:';
+  String get omiHas => 'Thothcraft má:';
 
   @override
   String get premiumMinutesUsed => 'Prémiové minúty vyčerpané.';
@@ -4927,7 +4929,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get enableApps => 'Povoliť aplikácie';
 
   @override
-  String get omiAppName => 'Omi';
+  String get omiAppName => 'Thothcraft';
 
   @override
   String get showMore => 'zobraziť viac ↓';
@@ -4951,18 +4953,18 @@ class AppLocalizationsSk extends AppLocalizations {
   String get checkingAppleWatch => 'Kontrola Apple Watch…';
 
   @override
-  String get installOmiOnAppleWatch => 'Nainštalujte Omi na\nApple Watch';
+  String get installOmiOnAppleWatch => 'Nainštalujte Thothcraft na\nApple Watch';
 
   @override
   String get installOmiOnAppleWatchDescription =>
-      'Ak chcete používať Apple Watch s Omi, musíte najprv nainštalovať aplikáciu Omi na hodinky.';
+      'Ak chcete používať Apple Watch s Thothcraft, musíte najprv nainštalovať aplikáciu Thothcraft na hodinky.';
 
   @override
-  String get openOmiOnAppleWatch => 'Otvorte Omi na\nApple Watch';
+  String get openOmiOnAppleWatch => 'Otvorte Thothcraft na\nApple Watch';
 
   @override
   String get openOmiOnAppleWatchDescription =>
-      'Aplikácia Omi je nainštalovaná na Apple Watch. Otvorte ju a klepnite na Štart.';
+      'Aplikácia Thothcraft je nainštalovaná na Apple Watch. Otvorte ju a klepnite na Štart.';
 
   @override
   String get openWatchApp => 'Otvoriť aplikáciu Watch';
@@ -4972,14 +4974,14 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get unableToOpenWatchApp =>
-      'Aplikáciu Apple Watch sa nepodarilo otvoriť. Manuálne otvorte aplikáciu Watch na Apple Watch a nainštalujte Omi zo sekcie \"Dostupné aplikácie\".';
+      'Aplikáciu Apple Watch sa nepodarilo otvoriť. Manuálne otvorte aplikáciu Watch na Apple Watch a nainštalujte Thothcraft zo sekcie \"Dostupné aplikácie\".';
 
   @override
   String get appleWatchConnectedSuccessfully => 'Apple Watch úspešne pripojené!';
 
   @override
   String get appleWatchNotReachable =>
-      'Apple Watch stále nie je dostupné. Uistite sa, že aplikácia Omi je na hodinkách otvorená.';
+      'Apple Watch stále nie je dostupné. Uistite sa, že aplikácia Thothcraft je na hodinkách otvorená.';
 
   @override
   String errorCheckingConnection(String error) {
@@ -5054,7 +5056,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get noSummary => 'Žiadny súhrn';
 
   @override
-  String get updateOmiFirmware => 'Aktualizovať firmvér Omi';
+  String get updateOmiFirmware => 'Aktualizovať firmvér Thothcraft';
 
   @override
   String get anErrorOccurredTryAgain => 'Vyskytla sa chyba. Skúste to znova.';
@@ -5063,7 +5065,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get welcomeBackSimple => 'Vitajte späť';
 
   @override
-  String get addVocabularyDescription => 'Pridajte slová, ktoré má Omi rozpoznať počas prepisu.';
+  String get addVocabularyDescription => 'Pridajte slová, ktoré má Thothcraft rozpoznať počas prepisu.';
 
   @override
   String get enterWordsCommaSeparated => 'Zadajte slová (oddelené čiarkou)';
@@ -5224,13 +5226,13 @@ class AppLocalizationsSk extends AppLocalizations {
   String get wrappedNoDataAvailable => 'Žiadne údaje nie sú k dispozícii';
 
   @override
-  String get wrappedOmiLifeRecap => 'Omi zhrnutie života';
+  String get wrappedOmiLifeRecap => 'Thothcraft zhrnutie života';
 
   @override
   String get wrappedSwipeUpToBegin => 'Potiahni nahor pre začiatok';
 
   @override
-  String get wrappedShareText => 'Môj 2025, zaznamenaný Omi ✨ omi.me/wrapped';
+  String get wrappedShareText => 'Môj 2025, zaznamenaný Thothcraft ✨ thothcraft.com/wrapped';
 
   @override
   String get wrappedFailedToShare => 'Zdieľanie zlyhalo. Skúste to znova.';
@@ -5251,7 +5253,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get wrappedMy2025 => 'Môj 2025';
 
   @override
-  String get wrappedRememberedByOmi => 'zaznamenaný Omi';
+  String get wrappedRememberedByOmi => 'zaznamenaný Thothcraft';
 
   @override
   String get wrappedMostFunDay => 'Najzábavnejší';
@@ -5467,7 +5469,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get notificationFrequency => 'Frekvencia upozornení';
 
   @override
-  String get controlNotificationFrequency => 'Ovládajte, ako často vám Omi posiela proaktívne oznámenia.';
+  String get controlNotificationFrequency => 'Ovládajte, ako často vám Thothcraft posiela proaktívne oznámenia.';
 
   @override
   String get yourScore => 'Vaše skóre';
@@ -5493,7 +5495,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get notificationFrequencyDescription =>
-      'Ovládajte, ako často vám Omi posiela proaktívne upozornenia a pripomienky.';
+      'Ovládajte, ako často vám Thothcraft posiela proaktívne upozornenia a pripomienky.';
 
   @override
   String get sliderOff => 'Vyp.';
@@ -5687,7 +5689,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get noRecordings => 'Žiadne nahrávky';
 
   @override
-  String get audioFromOmiWillAppearHere => 'Audio z vášho zariadenia Omi sa zobrazí tu';
+  String get audioFromOmiWillAppearHere => 'Audio z vášho zariadenia Thothcraft sa zobrazí tu';
 
   @override
   String get deleteProcessed => 'Odstrániť spracované';
@@ -5807,7 +5809,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get batteryUsageHigher => 'Spotreba batérie bude vyššia ako pri cloudovom prepise.';
 
   @override
-  String get considerOmiCloud => 'Zvážte použitie Omi Cloud pre lepší výkon.';
+  String get considerOmiCloud => 'Zvážte použitie Thothcraft Cloud pre lepší výkon.';
 
   @override
   String get highResourceUsage => 'Vysoká spotreba zdrojov';
@@ -5966,7 +5968,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get omiTranscriptionOptimized =>
-      'Živý prepis Omi je navrhnutý na konverzácie v reálnom čase a označuje, kto čo povedal.';
+      'Živý prepis Thothcraft je navrhnutý na konverzácie v reálnom čase a označuje, kto čo povedal.';
 
   @override
   String get reset => 'Resetovať';
@@ -6060,7 +6062,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get setupQuestionProfession => 'Aká je vaša profesia?';
 
   @override
-  String get setupQuestionUsage => 'Kde budete Omi najviac používať?';
+  String get setupQuestionUsage => 'Kde budete Thothcraft najviac používať?';
 
   @override
   String get setupQuestionAge => 'Aký je váš vek?';
@@ -6574,24 +6576,24 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get batteryFullyChargedTitle => 'Omi je plne nabitý';
+  String get batteryFullyChargedTitle => 'Thothcraft je plne nabitý';
 
   @override
-  String get batteryFullyChargedBody => 'Vaše zariadenie Omi je plne nabité. Môžete ho odpojiť!';
+  String get batteryFullyChargedBody => 'Vaše zariadenie Thothcraft je plne nabité. Môžete ho odpojiť!';
 
   @override
-  String get deviceDisconnectedNotificationTitle => 'Vaše zariadenie Omi bolo odpojené';
+  String get deviceDisconnectedNotificationTitle => 'Vaše zariadenie Thothcraft bolo odpojené';
 
   @override
   String get deviceDisconnectedNotificationBody =>
-      'Prosím, znova sa pripojte, aby ste mohli pokračovať v používaní Omi.';
+      'Prosím, znova sa pripojte, aby ste mohli pokračovať v používaní Thothcraft.';
 
   @override
   String get firmwareUpdateAvailable => 'K dispozícii je aktualizácia firmvéru';
 
   @override
   String firmwareUpdateAvailableDescription(String version) {
-    return 'Pre vaše zariadenie Omi je k dispozícii nová aktualizácia firmvéru ($version). Chcete aktualizovať teraz?';
+    return 'Pre vaše zariadenie Thothcraft je k dispozícii nová aktualizácia firmvéru ($version). Chcete aktualizovať teraz?';
   }
 
   @override
@@ -6629,7 +6631,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get almostDone => 'Takmer hotovo…';
 
   @override
-  String get omiSays => 'Omi says';
+  String get omiSays => 'Thothcraft says';
 
   @override
   String get analyzingYourData => 'Analyzujú sa vaše údaje';
@@ -6868,7 +6870,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get nextButton => 'Ďalej';
 
   @override
-  String get connectOmiDevice => 'Pripojiť zariadenie Omi';
+  String get connectOmiDevice => 'Pripojiť zariadenie Thothcraft';
 
   @override
   String planSwitchingDescriptionWithTitle(String title) {
@@ -6898,7 +6900,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get transcriptionJsonPlaceholder => 'Tu sa zobrazí JSON prepisu';
 
   @override
-  String get transcriptionSourceOmi => 'Omi';
+  String get transcriptionSourceOmi => 'Thothcraft';
 
   @override
   String get pricePlaceholder => '0.00';
@@ -6922,7 +6924,7 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get actionItemReminderTitle => 'Pripomienka Omi';
+  String get actionItemReminderTitle => 'Pripomienka Thothcraft';
 
   @override
   String deviceDisconnectedTitle(String deviceName) {
@@ -6950,7 +6952,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get onboardingComplete => 'Hotovo';
 
   @override
-  String get onboardingWelcomeToOmi => 'Vitajte v Omi';
+  String get onboardingWelcomeToOmi => 'Vitajte v Thothcraft';
 
   @override
   String get onboardingTellUsAboutYourself => 'Povedzte nám niečo o sebe';
@@ -7678,19 +7680,19 @@ class AppLocalizationsSk extends AppLocalizations {
   String get reportAnIssue => 'Nahlásiť problém';
 
   @override
-  String get pairingTitleOmi => 'Zapnite Omi';
+  String get pairingTitleOmi => 'Zapnite Thothcraft';
 
   @override
   String get pairingDescOmi => 'Stlačte a podržte zariadenie, kým nezavibruje, pre zapnutie.';
 
   @override
-  String get pairingTitleOmiDevkit => 'Prepnite Omi DevKit do režimu párovania';
+  String get pairingTitleOmiDevkit => 'Prepnite Thothcraft DevKit do režimu párovania';
 
   @override
   String get pairingDescOmiDevkit => 'Stlačte tlačidlo raz pre zapnutie. LED bude blikať fialovo v režime párovania.';
 
   @override
-  String get pairingTitleOmiGlass => 'Zapnite Omi Glass';
+  String get pairingTitleOmiGlass => 'Zapnite Thothcraft Glass';
 
   @override
   String get pairingDescOmiGlass => 'Stlačte a podržte bočné tlačidlo na 3 sekundy pre zapnutie.';
@@ -7733,7 +7735,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get pairingDescAppleWatch =>
-      'Nainštalujte a otvorte aplikáciu Omi na Apple Watch, potom klepnite na Pripojiť v aplikácii.';
+      'Nainštalujte a otvorte aplikáciu Thothcraft na Apple Watch, potom klepnite na Pripojiť v aplikácii.';
 
   @override
   String get pairingTitleNeoOne => 'Prepnite Neo One do režimu párovania';
@@ -7828,7 +7830,8 @@ class AppLocalizationsSk extends AppLocalizations {
   String get onboardingWhatIKnowAboutYouTitle => 'Tu je, čo o vás viem';
 
   @override
-  String get onboardingWhatIKnowAboutYouDescription => 'Táto mapa sa aktualizuje, keď sa Omi učí z vašich konverzácií.';
+  String get onboardingWhatIKnowAboutYouDescription =>
+      'Táto mapa sa aktualizuje, keď sa Thothcraft učí z vašich konverzácií.';
 
   @override
   String get apiEnvironment => 'API prostredie';
@@ -7879,7 +7882,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get tasksOverdue => 'Po termíne';
 
   @override
-  String get phoneCallsWithOmi => 'Hovory s Omi';
+  String get phoneCallsWithOmi => 'Hovory s Thothcraft';
 
   @override
   String get phoneCallsSubtitle => 'Volajte s prepisom v realnom case';
@@ -8081,11 +8084,11 @@ class AppLocalizationsSk extends AppLocalizations {
   String get showTasksOnHomepage => 'Zobraziť úlohy na domovskej stránke';
 
   @override
-  String get phoneCallsUnlimitedOnly => 'Telefonáty cez Omi';
+  String get phoneCallsUnlimitedOnly => 'Telefonáty cez Thothcraft';
 
   @override
   String get phoneCallsUpsellSubtitle =>
-      'Telefonujte cez Omi a získajte prepis v reálnom čase, automatické zhrnutia a ďalšie.';
+      'Telefonujte cez Thothcraft a získajte prepis v reálnom čase, automatické zhrnutia a ďalšie.';
 
   @override
   String get phoneCallsUpsellFeature1 => 'Prepis každého hovoru v reálnom čase';
@@ -8202,7 +8205,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get fairUseAboutBody =>
-      'Omi je navrhnutý pre osobné konverzácie, stretnutia a živé interakcie. Používanie sa meria časom reči, nie časom pripojenia. Ak vaše používanie výrazne presahuje bežné osobné používanie, najskôr dostanete upozornenie. Dlhodobé intenzívne používanie môže prepis spomaliť alebo obmedziť.';
+      'Thothcraft je navrhnutý pre osobné konverzácie, stretnutia a živé interakcie. Používanie sa meria časom reči, nie časom pripojenia. Ak vaše používanie výrazne presahuje bežné osobné používanie, najskôr dostanete upozornenie. Dlhodobé intenzívne používanie môže prepis spomaliť alebo obmedziť.';
 
   @override
   String fairUseCaseRefCopied(String caseRef) {
@@ -8241,7 +8244,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get improveConnectionContent =>
-      'Vylepšili sme spôsob, akým Omi zostáva pripojené k vášmu zariadeniu. Pre aktiváciu prejdite na stránku Informácie o zariadení, klepnite na \"Odpojiť zariadenie\" a znova spárujte zariadenie.';
+      'Vylepšili sme spôsob, akým Thothcraft zostáva pripojené k vášmu zariadeniu. Pre aktiváciu prejdite na stránku Informácie o zariadení, klepnite na \"Odpojiť zariadenie\" a znova spárujte zariadenie.';
 
   @override
   String get improveConnectionAction => 'Rozumiem';
@@ -8252,7 +8255,7 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get omisStorage => 'Úložisko Omi';
+  String get omisStorage => 'Úložisko Thothcraft';
 
   @override
   String get phoneStorage => 'Úložisko telefónu';
@@ -8296,7 +8299,8 @@ class AppLocalizationsSk extends AppLocalizations {
   String get cancelSyncQuestion => 'Zrušiť synchronizáciu?';
 
   @override
-  String get phoneStorageDesc => 'Keď sa Omi znova pripojí, nahrávky sa automaticky prenesú do telefónu pred nahraním.';
+  String get phoneStorageDesc =>
+      'Keď sa Thothcraft znova pripojí, nahrávky sa automaticky prenesú do telefónu pred nahraním.';
 
   @override
   String get cloudStorageDesc => 'Po nahraní sa vaše nahrávky spracujú a prepíšu. Konverzácie budú dostupné do minúty.';
@@ -8324,11 +8328,11 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get permissionsPageDescription =>
-      'Omi tieto povolenia používa na pripojenie k vášmu zariadeniu, nahrávanie zvuku, prácu na pozadí, odosielanie pripomienok a zaznamenávanie miesta konverzácií.';
+      'Thothcraft tieto povolenia používa na pripojenie k vášmu zariadeniu, nahrávanie zvuku, prácu na pozadí, odosielanie pripomienok a zaznamenávanie miesta konverzácií.';
 
   @override
   String get permissionsRequiredDescription =>
-      'Omi potrebuje niekoľko oprávnení, aby správne fungoval. Prosím, udeľte ich pre pokračovanie.';
+      'Thothcraft potrebuje niekoľko oprávnení, aby správne fungoval. Prosím, udeľte ich pre pokračovanie.';
 
   @override
   String get permissionsSetupTitle => 'Získajte najlepší zážitok';
@@ -8426,7 +8430,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get feedbackTitleFoundAlternative => 'Na čo prechádzate?';
 
   @override
-  String get feedbackTitleNotUsing => 'Čo by vás primälo používať Omi viac?';
+  String get feedbackTitleNotUsing => 'Čo by vás primälo používať Thothcraft viac?';
 
   @override
   String get feedbackSubtitleTooExpensive => 'Vaša spätná väzba nám pomáha nájsť správnu rovnováhu.';
@@ -8444,7 +8448,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get feedbackSubtitleFoundAlternative => 'Radi by sme sa dozvedeli, čo vás zaujalo.';
 
   @override
-  String get feedbackSubtitleNotUsing => 'Chceme, aby bol Omi pre vás užitočnejší.';
+  String get feedbackSubtitleNotUsing => 'Chceme, aby bol Thothcraft pre vás užitočnejší.';
 
   @override
   String get deviceDiagnostics => 'Diagnostika zariadenia';
@@ -8663,7 +8667,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get appleHealthManageNote =>
-      'Omi pristupuje k Apple Health prostredníctvom frameworku HealthKit od spoločnosti Apple. Prístup môžete kedykoľvek zrušiť v Nastaveniach iOS.';
+      'Thothcraft pristupuje k Apple Health prostredníctvom frameworku HealthKit od spoločnosti Apple. Prístup môžete kedykoľvek zrušiť v Nastaveniach iOS.';
 
   @override
   String get appleHealthConnectCta => 'Pripojiť k Apple Health';
@@ -8678,32 +8682,32 @@ class AppLocalizationsSk extends AppLocalizations {
   String get appleHealthFeatureChatTitle => 'Hovorte o svojom zdraví';
 
   @override
-  String get appleHealthFeatureChatDesc => 'Pýtajte sa Omi na kroky, spánok, tep a tréningy.';
+  String get appleHealthFeatureChatDesc => 'Pýtajte sa Thothcraft na kroky, spánok, tep a tréningy.';
 
   @override
   String get appleHealthFeatureReadOnlyTitle => 'Prístup iba na čítanie';
 
   @override
-  String get appleHealthFeatureReadOnlyDesc => 'Omi nikdy nezapisuje do Apple Health ani neupravuje vaše údaje.';
+  String get appleHealthFeatureReadOnlyDesc => 'Thothcraft nikdy nezapisuje do Apple Health ani neupravuje vaše údaje.';
 
   @override
   String get appleHealthFeatureSecureTitle => 'Bezpečná synchronizácia';
 
   @override
-  String get appleHealthFeatureSecureDesc => 'Vaše údaje z Apple Health sa súkromne synchronizujú s účtom Omi.';
+  String get appleHealthFeatureSecureDesc => 'Vaše údaje z Apple Health sa súkromne synchronizujú s účtom Thothcraft.';
 
   @override
   String get appleHealthDeniedTitle => 'Prístup k Apple Health zamietnutý';
 
   @override
   String get appleHealthDeniedBody =>
-      'Omi nemá povolenie na čítanie vašich údajov Apple Health. Povoľte ho v Nastaveniach iOS → Súkromie a bezpečnosť → Health → Omi.';
+      'Thothcraft nemá povolenie na čítanie vašich údajov Apple Health. Povoľte ho v Nastaveniach iOS → Súkromie a bezpečnosť → Health → Thothcraft.';
 
   @override
   String get deleteFlowReasonTitle => 'Prečo odchádzate?';
 
   @override
-  String get deleteFlowReasonSubtitle => 'Vaša spätná väzba nám pomáha zlepšovať Omi pre všetkých.';
+  String get deleteFlowReasonSubtitle => 'Vaša spätná väzba nám pomáha zlepšovať Thothcraft pre všetkých.';
 
   @override
   String get deleteReasonPrivacy => 'Obavy o súkromie';
@@ -8727,7 +8731,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get deleteReasonOther => 'Iné';
 
   @override
-  String get deletePauseInsteadTitle => 'Pozastaviť Omi namiesto odstránenia?';
+  String get deletePauseInsteadTitle => 'Pozastaviť Thothcraft namiesto odstránenia?';
 
   @override
   String get deletePauseInsteadSubtitle => 'Zastavte nahrávanie a všetko si ponechajte. Vráťte sa kedykoľvek.';
@@ -8743,7 +8747,7 @@ class AppLocalizationsSk extends AppLocalizations {
       'Zostanete prihlásený. Nahrávanie môžete kedykoľvek obnoviť. Vaše predplatné zostane nezmenené.';
 
   @override
-  String get pauseOmiButton => 'Pozastaviť Omi';
+  String get pauseOmiButton => 'Pozastaviť Thothcraft';
 
   @override
   String get continueDeletingButton => 'Pokračovať v odstraňovaní';
@@ -8752,7 +8756,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get deleteFlowFeedbackTitle => 'Povedzte nám viac';
 
   @override
-  String get deleteFlowFeedbackSubtitle => 'Čo by spôsobilo, že by Omi pre vás fungovalo?';
+  String get deleteFlowFeedbackSubtitle => 'Čo by spôsobilo, že by Thothcraft pre vás fungovalo?';
 
   @override
   String get deleteFlowFeedbackHint => 'Nepovinné — vaše myšlienky nám pomáhajú vytvoriť lepší produkt.';
@@ -8914,14 +8918,14 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get chatQuotaSubtitle => 'AI chat messages used with Omi this month.';
+  String get chatQuotaSubtitle => 'AI chat messages used with Thothcraft this month.';
 
   @override
   String get chatQuotaExceededReply =>
-      'Dosiahli ste svoj mesačný limit. Inovujte, aby ste mohli pokračovať v chate s Omi bez obmedzení.';
+      'Dosiahli ste svoj mesačný limit. Inovujte, aby ste mohli pokračovať v chate s Thothcraft bez obmedzení.';
 
   @override
-  String get voiceResponseAudio => 'Prečítať odpoveď Omi nahlas';
+  String get voiceResponseAudio => 'Prečítať odpoveď Thothcraft nahlas';
 
   @override
   String get voiceResponseMode => 'Hlasová odpoveď';
@@ -8954,7 +8958,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get voiceMode => 'Hlasový režim';
 
   @override
-  String get quickActionAskOmi => 'Spýtajte sa Omi na čokoľvek';
+  String get quickActionAskOmi => 'Spýtajte sa Thothcraft na čokoľvek';
 
   @override
   String get record => 'Nahrať';
@@ -9066,14 +9070,14 @@ class AppLocalizationsSk extends AppLocalizations {
   String get syncInProgress => 'Prebieha synchronizácia';
 
   @override
-  String get syncStatusUploaded => 'Nahraté · spracúva sa v Omi';
+  String get syncStatusUploaded => 'Nahraté · spracúva sa v Thothcraft';
 
   @override
   String get deleteWhileProcessingTitle => 'Stále sa spracúva';
 
   @override
   String get deleteWhileProcessingMessage =>
-      'Tento záznam je už nahraný a Omi ho spracováva. Odstránením tu vymažete kópiu v telefóne. Ak spracovanie zlyhá, Omi to z tohto telefónu nebude môcť skúsiť znova.';
+      'Tento záznam je už nahraný a Thothcraft ho spracováva. Odstránením tu vymažete kópiu v telefóne. Ak spracovanie zlyhá, Thothcraft to z tohto telefónu nebude môcť skúsiť znova.';
 
   @override
   String get syncCardAllBackedUp => 'Všetky nahrávky synchronizované';
@@ -9092,7 +9096,7 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get syncCardProcessing => 'Spracovanie v Omi…';
+  String get syncCardProcessing => 'Spracovanie v Thothcraft…';
 
   @override
   String get syncCardWaitingInternet => 'Čaká sa na internet';
@@ -9112,19 +9116,19 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get syncFlowIntro =>
-      'Nahrávky sa prenášajú z vášho zariadenia do tohto telefónu a ukladajú sa lokálne, potom sa nahrávajú na server Omi, kde sa prepisujú a menia na konverzácie.';
+      'Nahrávky sa prenášajú z vášho zariadenia do tohto telefónu a ukladajú sa lokálne, potom sa nahrávajú na server Thothcraft, kde sa prepisujú a menia na konverzácie.';
 
   @override
   String get syncStepUpload => 'Synchronizácia';
 
   @override
-  String get syncStepUploadDesc => 'Vaša nahrávka sa odosiela na server Omi';
+  String get syncStepUploadDesc => 'Vaša nahrávka sa odosiela na server Thothcraft';
 
   @override
   String get syncStepProcess => 'Prepis';
 
   @override
-  String get syncStepProcessDesc => 'Omi premení zvuk na konverzáciu';
+  String get syncStepProcessDesc => 'Thothcraft premení zvuk na konverzáciu';
 
   @override
   String get syncStepBackedUp => 'Konverzácia je hotová';
@@ -9139,7 +9143,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get syncStatusConversationCreated => 'Konverzácia vytvorená';
 
   @override
-  String get syncCardUploadingTitle => 'Nahráva sa do Omi';
+  String get syncCardUploadingTitle => 'Nahráva sa do Thothcraft';
 
   @override
   String get syncCardDownloadingTitle => 'Sťahovanie z vášho zariadenia';
@@ -9177,7 +9181,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get syncCardBackendBusy =>
-      'Servery Omi sú vyťažené — vaše nahrávky sa zosynchronizujú, hneď ako sa uvoľní kapacita';
+      'Servery Thothcraft sú vyťažené — vaše nahrávky sa zosynchronizujú, hneď ako sa uvoľní kapacita';
 
   @override
   String get unableToDetermineFirmwareVersion => 'Nedá sa určiť aktuálna verzia firmvéru';
@@ -9213,11 +9217,11 @@ class AppLocalizationsSk extends AppLocalizations {
   String get backgroundModeTitle => 'Režim na pozadí';
 
   @override
-  String get backgroundModeDescription => 'Udržujte nahrávanie Omi, aj keď je aplikácia úplne zatvorená.';
+  String get backgroundModeDescription => 'Udržujte nahrávanie Thothcraft, aj keď je aplikácia úplne zatvorená.';
 
   @override
   String get backgroundModeUnavailable =>
-      'Režim na pozadí nie je dostupný, pretože nie je pripojené žiadne kompatibilné zariadenie. Ak chcete túto funkciu používať, pripojte zariadenie Omi, OpenGlass alebo Friend Pendant.';
+      'Režim na pozadí nie je dostupný, pretože nie je pripojené žiadne kompatibilné zariadenie. Ak chcete túto funkciu používať, pripojte zariadenie Thothcraft, OpenGlass alebo Friend Pendant.';
 
   @override
   String get regenerateRecap => 'Znovu vygenerovať zhrnutie';
@@ -9235,11 +9239,11 @@ class AppLocalizationsSk extends AppLocalizations {
   String get recapRegenerateNoConversations => 'Pre tento deň nie sú žiadne konverzácie na zhrnutie.';
 
   @override
-  String get syncCustomSttWarningTitle => 'Synchronizácia používa prepis Omi';
+  String get syncCustomSttWarningTitle => 'Synchronizácia používa prepis Thothcraft';
 
   @override
   String get syncCustomSttWarningMessage =>
-      'Používate vlastného poskytovateľa prepisu. Synchronizácia týchto nahrávok ich prepíše na serveroch Omi a započítajú sa do limitu prepisu vášho plánu.';
+      'Používate vlastného poskytovateľa prepisu. Synchronizácia týchto nahrávok ich prepíše na serveroch Thothcraft a započítajú sa do limitu prepisu vášho plánu.';
 
   @override
   String get transcribeLaterTitle => 'Prepísať neskôr';
@@ -9250,7 +9254,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get transcribeLaterNote =>
-      'Funguje s mikrofónom telefónu a so zariadeniami Omi a Limitless. Zvuk zostáva v telefóne, kým sa ho nerozhodnete odoslať.';
+      'Funguje s mikrofónom telefónu a so zariadeniami Thothcraft a Limitless. Zvuk zostáva v telefóne, kým sa ho nerozhodnete odoslať.';
 
   @override
   String get transcribeLaterStorageFull =>
@@ -9296,10 +9300,10 @@ class AppLocalizationsSk extends AppLocalizations {
   String get memoryProvenanceAndroid => 'Android';
 
   @override
-  String get deviceTutorial => 'Ako používať Omi';
+  String get deviceTutorial => 'Ako používať Thothcraft';
 
   @override
-  String get deviceOnboardingTranscriptionTitle => 'Hovorte do svojho Omi';
+  String get deviceOnboardingTranscriptionTitle => 'Hovorte do svojho Thothcraft';
 
   @override
   String get deviceOnboardingTranscriptionSubtitle => 'Povedzte pár slov a sledujte, ako sa zobrazia v reálnom čase';
@@ -9311,7 +9315,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get deviceOnboardingStartSpeaking => 'Začnite hovoriť…';
 
   @override
-  String get deviceOnboardingAskQuestionTitle => 'Spýtajte sa Omi';
+  String get deviceOnboardingAskQuestionTitle => 'Spýtajte sa Thothcraft';
 
   @override
   String get deviceOnboardingAskQuestionSubtitle => 'Stlačte tlačidlo raz, položte otázku a po dokončení stlačte znova';
@@ -9374,7 +9378,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get deviceOnboardingSingleTapHint => 'To bolo jedno ťuknutie – skúste ťuknúť dvakrát rýchlo za sebou!';
 
   @override
-  String get deviceOnboardingTryDoubleTap => 'Skúste to hneď! Dvakrát ťuknite na svoje Omi';
+  String get deviceOnboardingTryDoubleTap => 'Skúste to hneď! Dvakrát ťuknite na svoje Thothcraft';
 
   @override
   String get deviceOnboardingContinue => 'Pokračovať';
@@ -9383,7 +9387,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get deviceOnboardingFinish => 'Dokončiť';
 
   @override
-  String get deviceOnboardingIntroTitle => 'Spoznajte svoj Omi';
+  String get deviceOnboardingIntroTitle => 'Spoznajte svoj Thothcraft';
 
   @override
   String get deviceOnboardingIntroSubtitle => 'Vyskúšajte živý prepis, položte otázku a skratku dvojitým ťuknutím.';
@@ -9432,7 +9436,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get raybanMetaSetupDescription =>
-      'Používajte svoje okuliare Ray-Ban Meta ako zariadenie na zaznamenávanie Omi pre konverzácie a vizuálny kontext. Omi otvorí aplikáciu Meta AI, aby prepojila vaše okuliare.';
+      'Používajte svoje okuliare Ray-Ban Meta ako zariadenie na zaznamenávanie Thothcraft pre konverzácie a vizuálny kontext. Thothcraft otvorí aplikáciu Meta AI, aby prepojila vaše okuliare.';
 
   @override
   String get raybanMetaOpenMetaAI => 'Pripojiť cez Meta AI';
@@ -9448,7 +9452,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get raybanMetaCameraExplanation =>
-      'Omi používa kameru vašich okuliarov na pridávanie fotografií do vašich konverzácií. Tento krok môžete preskočiť a používať iba zvuk.';
+      'Thothcraft používa kameru vašich okuliarov na pridávanie fotografií do vašich konverzácií. Tento krok môžete preskočiť a používať iba zvuk.';
 
   @override
   String get raybanMetaSkipForNow => 'Zatiaľ preskočiť';
@@ -9458,7 +9462,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get raybanMetaAudioOnlyExplanation =>
-      'Táto verzia Omi môže používať mikrofón vašich okuliarov cez Bluetooth. Snímanie fotografií vyžaduje verziu Omi pre vývojárov Meta.';
+      'Táto verzia Thothcraft môže používať mikrofón vašich okuliarov cez Bluetooth. Snímanie fotografií vyžaduje verziu Thothcraft pre vývojárov Meta.';
 
   @override
   String get raybanMetaMusicPauseNote => 'Hudba vo vašom telefóne sa pozastaví, kým sa používa mikrofón okuliarov.';
@@ -9673,7 +9677,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get rayBanMetaMicPickerDescription =>
-      'Vyberte Bluetooth mikrofón okuliarov. Počas jeho používania aplikáciou Omi sa hudba pozastaví.';
+      'Vyberte Bluetooth mikrofón okuliarov. Počas jeho používania aplikáciou Thothcraft sa hudba pozastaví.';
 
   @override
   String get rayBanMetaMicPickerEmpty =>
@@ -9688,7 +9692,7 @@ class AppLocalizationsSk extends AppLocalizations {
       'K tomuto mikrofónu sa nepodarilo pripojiť. Uistite sa, že je pripojený v nastaveniach iPhonu.';
 
   @override
-  String get syncStatusTooOld => 'Príliš staré na synchronizáciu — Omi ho nemôže prijať';
+  String get syncStatusTooOld => 'Príliš staré na synchronizáciu — Thothcraft ho nemôže prijať';
 
   @override
   String get planSheetChooseYourPlan => 'Vyberte si plán, ktorý vám vyhovuje.';
@@ -9724,7 +9728,8 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get freemiumLimitsIntro => 'Omi je zadarmo, ale bezplatná verzia má obmedzenia, ktoré ovplyvňujú váš zážitok:';
+  String get freemiumLimitsIntro =>
+      'Thothcraft je zadarmo, ale bezplatná verzia má obmedzenia, ktoré ovplyvňujú váš zážitok:';
 
   @override
   String get downgradeLimitDelayNotRealTime => 'Oneskorenie 5–7 sekúnd (nie v reálnom čase)';
@@ -9733,7 +9738,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get downgradeToFreemiumAction => 'Prejsť na bezplatnú verziu';
 
   @override
-  String get getFreeUnlimitedAccess => 'Získajte Omi Pro zadarmo';
+  String get getFreeUnlimitedAccess => 'Získajte Thothcraft Pro zadarmo';
 
   @override
   String get shareDataForTraining => 'Zdieľať údaje na trénovanie';
@@ -9746,7 +9751,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get accountCutoverUpdateRequiredMessage =>
-      'Nainstalujte nejnovější aplikaci Omi, abyste mohli pokračovat po migraci účtu.';
+      'Nainstalujte nejnovější aplikaci Thothcraft, abyste mohli pokračovat po migraci účtu.';
 
   @override
   String get accountCutoverMigrationInProgressTitle => 'Probíhá migrace';
@@ -9771,11 +9776,11 @@ class AppLocalizationsSk extends AppLocalizations {
   String get askAboutThisConversation => 'Opýtať sa na to';
 
   @override
-  String get sendRawAudioToOmi => 'Odosielať nespracovaný zvuk do Omi';
+  String get sendRawAudioToOmi => 'Odosielať nespracovaný zvuk do Thothcraft';
 
   @override
   String get sendRawAudioToOmiDescription =>
-      'Vypnutím zabránite odosielaniu nespracovaného zvuku do Omi. Prepisy a údaje potrebné pre cloudové funkcie sa môžu naďalej odosielať do Omi.';
+      'Vypnutím zabránite odosielaniu nespracovaného zvuku do Thothcraft. Prepisy a údaje potrebné pre cloudové funkcie sa môžu naďalej odosielať do Thothcraft.';
 
   @override
   String get findDevice => 'Nájsť';
@@ -9790,7 +9795,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get appDisabledWebhookFailures => 'Jej endpoint zlyhával 72 hodín v kuse, preto bolo doručovanie zastavené.';
 
   @override
-  String get appDisabledGeneric => 'Vypla ju Omi.';
+  String get appDisabledGeneric => 'Vypla ju Thothcraft.';
 
   @override
   String get appDisabledOwnerHint =>
@@ -9905,7 +9910,8 @@ class AppLocalizationsSk extends AppLocalizations {
       'Prevod reči na text momentálne nie je dostupný. Skontrolujte internetové pripojenie a nastavenia rozpoznávania reči v zariadení a skúste to znova.';
 
   @override
-  String get speechProfileEnrollmentPrompt => 'Aby Omi vedel, ktorý hlas je váš — hovorte asi 5 sekúnd o čomkoľvek.';
+  String get speechProfileEnrollmentPrompt =>
+      'Aby Thothcraft vedel, ktorý hlas je váš — hovorte asi 5 sekúnd o čomkoľvek.';
 
   @override
   String get home => 'Domov';
@@ -9957,9 +9963,9 @@ class AppLocalizationsSk extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       part,
       {
-        'title': 'Let Omi get to know you',
+        'title': 'Let Thothcraft get to know you',
         'intro':
-            'Finish four short sentences out loud. This helps Omi recognize your voice and remember what matters to you. Share only what you want.',
+            'Finish four short sentences out loud. This helps Thothcraft recognize your voice and remember what matters to you. Share only what you want.',
         'hint': 'Say the whole sentence and finish it in your own words.',
         'name': 'My name is ___, and I spend most of my time ___.',
         'work': 'Right now, I am working on ___.',
@@ -9987,7 +9993,7 @@ class AppLocalizationsSk extends AppLocalizations {
         'uploadError': 'Your voice profile could not be saved. Retry with the same recording, or set it up later.',
         'memoryError': 'Some answers could not be saved. Saved items are safe; retry to save the rest.',
         'transcriptionError': 'We could not transcribe that answer. Try again, keep speaking, or skip this question.',
-        'noMemories': 'You can tell Omi more about yourself whenever you like.',
+        'noMemories': 'You can tell Thothcraft more about yourself whenever you like.',
         'voiceOnlyHint': 'You can skip any personal prompt and talk about something else.',
         'goalPrompt': 'Right now my number one goal is to ___.',
         'savedGoal': 'Your goal is saved',
@@ -10374,7 +10380,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get phoneNoVerifiedNumbersTitle => 'Žiadne overené čísla';
 
   @override
-  String get phoneNoVerifiedNumbersMessage => 'Overte svoje číslo, aby ste mohli volať cez Omi.';
+  String get phoneNoVerifiedNumbersMessage => 'Overte svoje číslo, aby ste mohli volať cez Thothcraft.';
 
   @override
   String get phoneDeleteNumberFailed => 'Toto číslo sa nepodarilo odstrániť';
@@ -10383,7 +10389,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get forgetDeviceConfirmTitle => 'Zabudnúť zariadenie?';
 
   @override
-  String get forgetDeviceConfirmMessage => 'Omi sa prestane pripájať k tomuto zariadeniu.';
+  String get forgetDeviceConfirmMessage => 'Thothcraft sa prestane pripájať k tomuto zariadeniu.';
 
   @override
   String get deviceForgottenMessage => 'Zariadenie zabudnuté';
@@ -10400,7 +10406,7 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get diagnosticsExportTitle => 'Diagnostika zariadenia Omi';
+  String get diagnosticsExportTitle => 'Diagnostika zariadenia Thothcraft';
 
   @override
   String get diagnosticsFailBadge => 'Zlyhalo';
@@ -10514,7 +10520,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get customFirmwareWarning =>
-      'Vlastný firmvér môže zariadenie nenávratne poškodiť. Uistite sa, že ide o platnú zostavu firmvéru Omi, a počas aktualizácie zariadenie neodpájajte.';
+      'Vlastný firmvér môže zariadenie nenávratne poškodiť. Uistite sa, že ide o platnú zostavu firmvéru Thothcraft, a počas aktualizácie zariadenie neodpájajte.';
 
   @override
   String get firmwareFlashed => 'Firmvér nahraný';
@@ -10566,7 +10572,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get onboardingCompleteMessage =>
-      'Nechajte Omi bežať niekoľko dní. Vaše konverzácie, spomienky a úlohy sa začnú zapĺňať.';
+      'Nechajte Thothcraft bežať niekoľko dní. Vaše konverzácie, spomienky a úlohy sa začnú zapĺňať.';
 
   @override
   String get cantFindDeviceHint =>
@@ -10592,7 +10598,7 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get updateOmiGlassFirmware => 'Aktualizovať firmvér OmiGlass';
+  String get updateOmiGlassFirmware => 'Aktualizovať firmvér ThothcraftGlass';
 
   @override
   String get deviceConnecting => 'Pripája sa…';
@@ -10685,14 +10691,15 @@ class AppLocalizationsSk extends AppLocalizations {
   String get appNotFoundOrRemoved => 'Táto aplikácia už nie je k dispozícii';
 
   @override
-  String get startupFailedTitle => 'Omi sa nepodarilo spustiť';
+  String get startupFailedTitle => 'Thothcraft sa nepodarilo spustiť';
 
   @override
-  String get startupFailedMessage => 'Pri spúšťaní Omi sa niečo pokazilo. Skontrolujte pripojenie a skúste to znova.';
+  String get startupFailedMessage =>
+      'Pri spúšťaní Thothcraft sa niečo pokazilo. Skontrolujte pripojenie a skúste to znova.';
 
   @override
   String get startupFailedConfigMessage =>
-      'Táto verzia Omi má problém s konfiguráciou. Nejde o problém s vaším zariadením. Kontaktujte podporu a priložte podrobnosti nižšie.';
+      'Táto verzia Thothcraft má problém s konfiguráciou. Nejde o problém s vaším zariadením. Kontaktujte podporu a priložte podrobnosti nižšie.';
 
   @override
   String get discardRecordingTitle => 'Zahodiť nahrávanie?';
@@ -10713,7 +10720,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String appDataAccessMessage(String appName) {
-    return '$appName bude dostávať vaše konverzácie, spomienky a nahrávky na server svojho vývojára. Omi nezodpovedá za to, ako sa tam s týmito údajmi zaobchádza.';
+    return '$appName bude dostávať vaše konverzácie, spomienky a nahrávky na server svojho vývojára. Thothcraft nezodpovedá za to, ako sa tam s týmito údajmi zaobchádza.';
   }
 
   @override
@@ -10769,7 +10776,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get chatOfflineHint => 'Ste offline. Na odosielanie správ sa znova pripojte.';
 
   @override
-  String get chatReplyFailed => 'Omi nemohol odpovedať. Skontrolujte pripojenie a skúste to znova.';
+  String get chatReplyFailed => 'Thothcraft nemohol odpovedať. Skontrolujte pripojenie a skúste to znova.';
 
   @override
   String disableAppNamed(String appName) {
@@ -11006,7 +11013,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get helpAndAbout => 'Pomoc a o aplikácii';
 
   @override
-  String get speakerTagPromptTitle => 'Pomôžte Omi rozpoznávať hlasy';
+  String get speakerTagPromptTitle => 'Pomôžte Thothcraft rozpoznávať hlasy';
 
   @override
   String get speakerTagPromptIsThisYou => 'Boli ste to vy?';
@@ -11047,10 +11054,10 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get speakerTagPromptSaveVoicesBody =>
-      'Omi si uchová krátku ukážku hlasu, aby ich nabudúce spoznal. Môžete to kedykoľvek zmeniť v Nastaveniach.';
+      'Thothcraft si uchová krátku ukážku hlasu, aby ich nabudúce spoznal. Môžete to kedykoľvek zmeniť v Nastaveniach.';
 
   @override
-  String get speakerTagPromptThanks => 'Ďakujeme! Omi bude hlasy rozpoznávať čoraz lepšie.';
+  String get speakerTagPromptThanks => 'Ďakujeme! Thothcraft bude hlasy rozpoznávať čoraz lepšie.';
 
   @override
   String get speakerTagPromptNameHint => 'Meno';
@@ -11065,11 +11072,12 @@ class AppLocalizationsSk extends AppLocalizations {
   String get voiceSettingsAskToTag => 'Žiadať ma o označenie hlasov';
 
   @override
-  String get voiceSettingsAskToTagSubtitle => 'Omi sa občas opýta, kto hovoril vo vašich nedávnych konverzáciách';
+  String get voiceSettingsAskToTagSubtitle =>
+      'Thothcraft sa občas opýta, kto hovoril vo vašich nedávnych konverzáciách';
 
   @override
   String get voiceSettingsSaveOthersSubtitle =>
-      'Keď niekoho pomenujete, Omi si uchová krátku ukážku hlasu, aby ho nabudúce spoznal';
+      'Keď niekoho pomenujete, Thothcraft si uchová krátku ukážku hlasu, aby ho nabudúce spoznal';
 
   @override
   String get leaveBlank => 'Nechajte prázdne';
@@ -11121,7 +11129,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get pendantIsListeningTitle => 'Váš prívesok počúva';
 
   @override
-  String get oneSourceAtATime => 'Omi nahráva vždy len z jedného zdroja.';
+  String get oneSourceAtATime => 'Thothcraft nahráva vždy len z jedného zdroja.';
 
   @override
   String get recordWithPhoneInstead => 'Nahrávať radšej telefónom';
@@ -11145,7 +11153,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get openCall => 'Otvoriť hovor';
 
   @override
-  String get captureRecoveryBannerTitle => 'Omi neposiela zvuk';
+  String get captureRecoveryBannerTitle => 'Thothcraft neposiela zvuk';
 
   @override
   String get phoneRecordingBlockedByPendantBatch => 'Pred nahrávaním telefónom zastavte Transcribe Later na prívesku.';
@@ -11164,7 +11172,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get captureWedgeBleExplanation =>
-      'Bluetoothové prepojenie s vaším zariadením Omi sa zastavilo, takže zvuk sa do aplikácie nedostáva. Omi naďalej nahráva na zariadení a po obnovení prepojenia sa synchronizuje. Opätovný pokus prepojenie znovu naviaže; ak to naďalej zlyháva, skontrolujte zariadenie v Nastavenia > Zariadenie.';
+      'Bluetoothové prepojenie s vaším zariadením Thothcraft sa zastavilo, takže zvuk sa do aplikácie nedostáva. Thothcraft naďalej nahráva na zariadení a po obnovení prepojenia sa synchronizuje. Opätovný pokus prepojenie znovu naviaže; ak to naďalej zlyháva, skontrolujte zariadenie v Nastavenia > Zariadenie.';
 
   @override
   String get captureConnecting => 'Pripája sa…';
@@ -11173,11 +11181,11 @@ class AppLocalizationsSk extends AppLocalizations {
   String get captureNoAudioDetail => 'Prívesok je pripojený, ale žiadny zvuk sa nedostáva do vášho telefónu';
 
   @override
-  String get captureIngressNeedsReconnect => 'Zvuk sa do aplikácie nedostáva — znovu pripojte Omi';
+  String get captureIngressNeedsReconnect => 'Zvuk sa do aplikácie nedostáva — znovu pripojte Thothcraft';
 
   @override
   String get captureIngressNeedsReconnectExplanation =>
-      'Aplikácia už nedokáže prijímať zvuk zo zariadenia Omi a nepodarilo sa jej automaticky obnoviť pripojenie. Odpojte a znovu pripojte zariadenie — v nastaveniach zariadenia alebo jeho vypnutím a zapnutím. Zvuk uložený v zariadení sa synchronizuje neskôr.';
+      'Aplikácia už nedokáže prijímať zvuk zo zariadenia Thothcraft a nepodarilo sa jej automaticky obnoviť pripojenie. Odpojte a znovu pripojte zariadenie — v nastaveniach zariadenia alebo jeho vypnutím a zapnutím. Zvuk uložený v zariadení sa synchronizuje neskôr.';
 
   @override
   String get captureStillRecording => 'Stále sa nahráva';
@@ -11187,11 +11195,11 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get captureMicInterruptedDetail =>
-      'Hovor alebo iná aplikácia prevzala mikrofón, takže Omi teraz nepočuje. Omi bude pokračovať sám, keď sa mikrofón uvoľní. Všetko nahraté predtým je v bezpečí.';
+      'Hovor alebo iná aplikácia prevzala mikrofón, takže Thothcraft teraz nepočuje. Thothcraft bude pokračovať sám, keď sa mikrofón uvoľní. Všetko nahraté predtým je v bezpečí.';
 
   @override
   String get captureCustomSttUnreachableDetail =>
-      'Vaša vlastná služba prevodu reči na text nie je dostupná. Omi uchováva zvuk v tomto telefóne a odošle ho, keď bude služba opäť k dispozícii. Nič sa nestratí.';
+      'Vaša vlastná služba prevodu reči na text nie je dostupná. Thothcraft uchováva zvuk v tomto telefóne a odošle ho, keď bude služba opäť k dispozícii. Nič sa nestratí.';
 
   @override
   String get captureStarting => 'Spúšťa sa…';
@@ -11208,7 +11216,7 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get deviceOnboardingVoiceReplyTitle => 'Vypočujte si odpovede Omi';
+  String get deviceOnboardingVoiceReplyTitle => 'Vypočujte si odpovede Thothcraft';
 
   @override
   String get deviceOnboardingVoiceReplySample => 'Rozumiem. Vaše ďalšie stretnutie sa začne o dvadsať minút.';
@@ -11227,7 +11235,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get deviceOnboardingVoiceReplySubtitle =>
-      'Keď sa spýtate tlačidlom, číslo Omi dokáže prečítať svoju odpoveď nahlas.';
+      'Keď sa spýtate tlačidlom, číslo Thothcraft dokáže prečítať svoju odpoveď nahlas.';
 
   @override
   String get deviceOnboardingVoiceReplyPreviewIdle => 'Vypočujte si svoju poslednú odpoveď';
@@ -11258,16 +11266,17 @@ class AppLocalizationsSk extends AppLocalizations {
       'Používa reproduktor telefónu, keď nie sú pripojené žiadne slúchadlá.';
 
   @override
-  String get deviceOnboardingVoiceReplyStatusOff => 'Omi zostane ticho. Odpovede sa stále zobrazujú v aplikácii.';
+  String get deviceOnboardingVoiceReplyStatusOff =>
+      'Thothcraft zostane ticho. Odpovede sa stále zobrazujú v aplikácii.';
 
   @override
   String deviceOnboardingVoiceReplyStatusHeadphonesConnected(String device) {
-    return '$device pripojené. Tu bude hovoriť Omi.';
+    return '$device pripojené. Tu bude hovoriť Thothcraft.';
   }
 
   @override
   String get deviceOnboardingVoiceReplyStatusHeadphonesDisconnected =>
-      'Nie sú pripojené žiadne slúchadlá. Omi zostane ticho, kým nejaké nepripojíte.';
+      'Nie sú pripojené žiadne slúchadlá. Thothcraft zostane ticho, kým nejaké nepripojíte.';
 
   @override
   String deviceOnboardingVoiceReplyStatusAlwaysHeadphones(String device) {
@@ -11354,7 +11363,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get voiceQuestionNoSpeech => 'Nerozumel som — skúste to znova';
 
   @override
-  String get siriIndexSetting => 'Use Omi with Siri & Apple Intelligence';
+  String get siriIndexSetting => 'Use Thothcraft with Siri & Apple Intelligence';
 
   @override
   String get siriIndexSettingDescription =>
@@ -11525,7 +11534,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get askSuggestOwe => 'Čo ešte dlhujem ľuďom?';
 
   @override
-  String get askSuggestNotice => 'Čo si Omi všimol?';
+  String get askSuggestNotice => 'Čo si Thothcraft všimol?';
 
   @override
   String get pastChats => 'Predchádzajúce chaty';
@@ -11537,7 +11546,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get startFresh => 'Začať odznova';
 
   @override
-  String get noPastChats => 'Tu sa zobrazia vaše chaty s Omi.';
+  String get noPastChats => 'Tu sa zobrazia vaše chaty s Thothcraft.';
 
   @override
   String get deleteChatQuestion => 'Odstrániť tento chat?';
@@ -11549,7 +11558,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get deleteChat => 'Odstrániť chat';
 
   @override
-  String get appsAskWith => 'Pýtajte sa Omi s';
+  String get appsAskWith => 'Pýtajte sa Thothcraft s';
 
   @override
   String conversationsTodayCount(int count) {
@@ -11680,17 +11689,17 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String confidenceSummaryConfirmed(String name) {
-    return 'Omi rozpoznáva hlas osoby $name a vy ste to potvrdili.';
+    return 'Thothcraft rozpoznáva hlas osoby $name a vy ste to potvrdili.';
   }
 
   @override
   String confidenceSummaryLikely(String name) {
-    return 'Omi zvyčajne rozpoznáva hlas osoby $name, ale potvrdili ste to len niekoľkokrát.';
+    return 'Thothcraft zvyčajne rozpoznáva hlas osoby $name, ale potvrdili ste to len niekoľkokrát.';
   }
 
   @override
   String confidenceSummaryUnverified(String name) {
-    return 'Zatiaľ ste nepotvrdili ani neoznačili $name, takže Omi si nie je istý, či pozná hlas tejto osoby.';
+    return 'Zatiaľ ste nepotvrdili ani neoznačili $name, takže Thothcraft si nie je istý, či pozná hlas tejto osoby.';
   }
 
   @override
@@ -11797,7 +11806,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String confidenceNextVoice(String name) {
-    return 'Omi potrebuje aj vzorku hlasu osoby $name. Označte ju so zapnutým „Zapamätať si hlasy“.';
+    return 'Thothcraft potrebuje aj vzorku hlasu osoby $name. Označte ju so zapnutým „Zapamätať si hlasy“.';
   }
 
   @override
@@ -11845,7 +11854,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String deletePinnedPersonMessage(String name) {
-    return 'Osoba $name je pripnutá. Jej vzorky hlasu sa odstránia, Omi ju prestane rozpoznávať a v minulých prepisoch sa zobrazí ako nepomenovaný hovoriaci. Túto akciu nemožno vrátiť späť.';
+    return 'Osoba $name je pripnutá. Jej vzorky hlasu sa odstránia, Thothcraft ju prestane rozpoznávať a v minulých prepisoch sa zobrazí ako nepomenovaný hovoriaci. Túto akciu nemožno vrátiť späť.';
   }
 
   @override
@@ -11864,8 +11873,8 @@ class AppLocalizationsSk extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Osôb, o ktorých si Omi nie je istý: $count',
-      one: '1 osoba, o ktorej si Omi nie je istý',
+      other: 'Osôb, o ktorých si Thothcraft nie je istý: $count',
+      one: '1 osoba, o ktorej si Thothcraft nie je istý',
     );
     return '$_temp0';
   }
@@ -11886,8 +11895,8 @@ class AppLocalizationsSk extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Omi si nie je istý týmito osobami ($count). Väčšinou ide o mená nesprávne rozpoznané v prepisoch. Zrušte začiarknutie pri tých, ktorých chcete ponechať.',
-      one: 'Omi si nie je istý touto osobou. Zrušte začiarknutie, ak ju chcete ponechať.',
+          'Thothcraft si nie je istý týmito osobami ($count). Väčšinou ide o mená nesprávne rozpoznané v prepisoch. Zrušte začiarknutie pri tých, ktorých chcete ponechať.',
+      one: 'Thothcraft si nie je istý touto osobou. Zrušte začiarknutie, ak ju chcete ponechať.',
     );
     return '$_temp0';
   }
@@ -11921,7 +11930,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get cleanUpNothingTitle => 'Nie je čo čistiť';
 
   @override
-  String get cleanUpNothingMessage => 'Omi teraz o nikom nepochybuje.';
+  String get cleanUpNothingMessage => 'Thothcraft teraz o nikom nepochybuje.';
 
   @override
   String get selectAllSkipsPinned =>
@@ -11943,7 +11952,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get restoreAction => 'Obnoviť';
 
   @override
-  String get voiceRestoredToast => 'Omi sa na tento hlas môže opäť opýtať';
+  String get voiceRestoredToast => 'Thothcraft sa na tento hlas môže opäť opýtať';
 
   @override
   String get speakerTagPromptSomeoneElse => 'Niekto iný…';
@@ -11978,7 +11987,7 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get speakerTagPromptHintIdentify => 'Vaša odpoveď pomôže Omi rozpoznať tento hlas nabudúce.';
+  String get speakerTagPromptHintIdentify => 'Vaša odpoveď pomôže Thothcraft rozpoznať tento hlas nabudúce.';
 
   @override
   String get speakerTagPromptHintOwner => 'Vaša odpoveď označí iba prehratý úryvok.';
@@ -11992,7 +12001,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get speakerTagPromptSavedAsYou => 'Uložené ako vy';
 
   @override
-  String get speakerTagPromptIgnoredNote => 'Omi sa na tento hlas už nebude pýtať';
+  String get speakerTagPromptIgnoredNote => 'Thothcraft sa na tento hlas už nebude pýtať';
 
   @override
   String speakerTagPromptLabeledToast(String name) {
@@ -12049,7 +12058,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String siriShortcutsSetupHint(String askPhrase, String questionPhrase) {
-    return 'Zapnite Omi v Skratkách → Siri. Povedzte „$askPhrase“ alebo „$questionPhrase“ a potom položte svoju otázku.';
+    return 'Zapnite Thothcraft v Skratkách → Siri. Povedzte „$askPhrase“ alebo „$questionPhrase“ a potom položte svoju otázku.';
   }
 
   @override
@@ -12061,18 +12070,18 @@ class AppLocalizationsSk extends AppLocalizations {
   String get updateAvailableTitle => 'K dispozícii je aktualizácia';
 
   @override
-  String get updateAvailableMessage => 'Nová verzia Omi je pripravená, s opravami a vylepšeniami.';
+  String get updateAvailableMessage => 'Nová verzia Thothcraft je pripravená, s opravami a vylepšeniami.';
 
   @override
   String get updateRequiredTitle => 'Vyžaduje sa aktualizácia';
 
   @override
   String get updateRequiredMessage =>
-      'Táto verzia Omi už nie je podporovaná. Aktualizujte ju, aby ste mohli ďalej nahrávať a synchronizovať.';
+      'Táto verzia Thothcraft už nie je podporovaná. Aktualizujte ju, aby ste mohli ďalej nahrávať a synchronizovať.';
 
   @override
   String get exportingAllData =>
-      'Exportujú sa vaše údaje… Nechajte Omi otvorené; pri veľkých účtoch to môže trvať niekoľko minút.';
+      'Exportujú sa vaše údaje… Nechajte Thothcraft otvorené; pri veľkých účtoch to môže trvať niekoľko minút.';
 
   @override
   String transcriptSpeakerCount(int count) {
@@ -12128,10 +12137,10 @@ class AppLocalizationsSk extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       state,
       {
-        'learned': 'Omi nabudúce rozpozná osobu $name.',
+        'learned': 'Thothcraft nabudúce rozpozná osobu $name.',
         'pending': 'Trvá to niekoľko sekúnd.',
-        'disabled': 'Zapnite ukladanie hlasov v Nastaveniach, aby Omi mohol rozpoznať osobu $name.',
-        'other': 'Omi potrebuje viac zreteľnej reči osoby $name a bude to skúšať ďalej.',
+        'disabled': 'Zapnite ukladanie hlasov v Nastaveniach, aby Thothcraft mohol rozpoznať osobu $name.',
+        'other': 'Thothcraft potrebuje viac zreteľnej reči osoby $name a bude to skúšať ďalej.',
       },
     );
     return '$_temp0';
@@ -12157,7 +12166,7 @@ class AppLocalizationsSk extends AppLocalizations {
         'soundsLike': 'Znie ako $name',
         'notPerson': 'Nie je to $name',
         'alsoTitle': 'Je to aj $name?',
-        'alsoBody': 'Omi našiel rovnaký hlas v predchádzajúcich rozhovoroch.',
+        'alsoBody': 'Thothcraft našiel rovnaký hlas v predchádzajúcich rozhovoroch.',
         'confirmed': 'Tento štítok ste potvrdili',
         'other': 'Skontrolovať',
       },
@@ -12171,7 +12180,7 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get findDeviceNoneTitle => 'Omi sa nenašlo';
+  String get findDeviceNoneTitle => 'Thothcraft sa nenašlo';
 
   @override
   String get findDeviceNoneMessage => 'Zapnite ho a podržte ho pri telefóne.';
@@ -12265,7 +12274,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get readChatRepliesAloudDescription => 'Hovorí iba vtedy, keď to povolí \"Hlasová odpoveď\".';
 
   @override
-  String get voicePreviewSample => 'Ahoj, som Omi. Toto je môj hlas.';
+  String get voicePreviewSample => 'Ahoj, som Thothcraft. Toto je môj hlas.';
 
   @override
   String get peopleStatsIncomplete => 'Počty môžu byť neúplné.';
@@ -12313,7 +12322,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get unresolvedSpeakersMessage =>
-      'Omi nedokázalo naprieč nahrávkami rozlíšiť ostatné hlasy. Klepnutím na popisok rečníka pomenujete, kto hovorí.';
+      'Thothcraft nedokázalo naprieč nahrávkami rozlíšiť ostatné hlasy. Klepnutím na popisok rečníka pomenujete, kto hovorí.';
 
   @override
   String get nameSpeakerTitle => 'Pomenovať rečníka';
@@ -12344,10 +12353,10 @@ class AppLocalizationsSk extends AppLocalizations {
       'Tento účet sa odstraňuje. Prihláste sa iným účtom alebo počkajte niekoľko minút a skúste to znova.';
 
   @override
-  String get onboardingSetupTitle => 'Nastavujeme váš Omi';
+  String get onboardingSetupTitle => 'Nastavujeme váš Thothcraft';
 
   @override
-  String get onboardingSetupSubtitle => 'Dajte Omi chvíľu na prispôsobenie';
+  String get onboardingSetupSubtitle => 'Dajte Thothcraft chvíľu na prispôsobenie';
 
   @override
   String get onboardingSetupStepWorkspace => 'Pripravujeme váš pracovný priestor';
@@ -12365,7 +12374,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get onboardingSetupStepPersonalize => 'Prispôsobujeme váš zážitok';
 
   @override
-  String get onboardingRatingPromptTitle => 'Páči sa vám Omi?';
+  String get onboardingRatingPromptTitle => 'Páči sa vám Thothcraft?';
 
   @override
   String get onboardingRatingPromptYes => 'Áno';
@@ -12504,7 +12513,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get reviewCaughtUpTitle => 'Nie je na čo odpovedať';
 
   @override
-  String get reviewCaughtUpBody => 'Omi sa tu opýta, len keď vás bude potrebovať.';
+  String get reviewCaughtUpBody => 'Thothcraft sa tu opýta, len keď vás bude potrebovať.';
 
   @override
   String get reviewRecentChanges => 'Nedávne zmeny';
@@ -12519,10 +12528,11 @@ class AppLocalizationsSk extends AppLocalizations {
   String get reviewChangeRemoved => 'Odstránené z aktívneho zoznamu';
 
   @override
-  String get reviewChangesIntro => 'Čo Omi samo zmenilo za posledných 30 dní. Vráťte späť všetko, čo vyzerá zle.';
+  String get reviewChangesIntro =>
+      'Čo Thothcraft samo zmenilo za posledných 30 dní. Vráťte späť všetko, čo vyzerá zle.';
 
   @override
-  String get reviewChangeUndone => 'Vrátené späť. Omi to samo znova neurobí.';
+  String get reviewChangeUndone => 'Vrátené späť. Thothcraft to samo znova neurobí.';
 
   @override
   String get reviewChangeFailed => 'Túto zmenu sa nepodarilo aktualizovať. Skúste to znova.';
@@ -12534,7 +12544,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get reviewNoChangesTitle => 'Zatiaľ žiadne zmeny';
 
   @override
-  String get reviewNoChangesBody => 'Keď Omi upratá vaše poznámky, zmeny sa zobrazia tu.';
+  String get reviewNoChangesBody => 'Keď Thothcraft upratá vaše poznámky, zmeny sa zobrazia tu.';
 
   @override
   String get reviewChangesSectionTerms => 'Mená a pojmy';
@@ -12560,7 +12570,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get reviewShowMore => 'Zobraziť viac';
 
   @override
-  String get entityKeptCurrent => 'Aktuálnosť udržiava Omi';
+  String get entityKeptCurrent => 'Aktuálnosť udržiava Thothcraft';
 
   @override
   String get entityNotRight => 'Nie je to správne?';
@@ -12569,10 +12579,10 @@ class AppLocalizationsSk extends AppLocalizations {
   String get entityCorrectionTitle => 'Čo nie je správne?';
 
   @override
-  String get entityCorrectionHint => 'Povedzte Omi, čo opraviť';
+  String get entityCorrectionHint => 'Povedzte Thothcraft, čo opraviť';
 
   @override
-  String get entityCorrectionSaved => 'Vďaka. Omi to opraví.';
+  String get entityCorrectionSaved => 'Vďaka. Thothcraft to opraví.';
 
   @override
   String get entityCorrectionFailed => 'Opravu sa nepodarilo odoslať. Skúste to znova.';
@@ -12606,7 +12616,7 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get entityWhatOmiKnows => 'Čo Omi vie';
+  String get entityWhatOmiKnows => 'Čo Thothcraft vie';
 
   @override
   String get entityRecentConversations => 'Nedávne konverzácie';
@@ -12734,7 +12744,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String chatAppsReadOnlyBanner(String app) {
-    return 'Iba na čítanie. Odpovedajte Omi v aplikácii $app.';
+    return 'Iba na čítanie. Odpovedajte Thothcraft v aplikácii $app.';
   }
 
   @override
@@ -12766,7 +12776,7 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get chatAppsConnectTelegramMessage => 'Omi otvorí Telegram so súkromným odkazom, ktorý je len pre vás.';
+  String get chatAppsConnectTelegramMessage => 'Thothcraft otvorí Telegram so súkromným odkazom, ktorý je len pre vás.';
 
   @override
   String get chatAppsOpenMessages => 'Otvoriť Správy';
@@ -12782,15 +12792,15 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get chatAppsConnectIMessageMessage =>
-      'Pošlite Omi jednu správu z čísla, ktoré chcete používať. Kód v nej prepojí toto číslo s vaším účtom.';
+      'Pošlite Thothcraft jednu správu z čísla, ktoré chcete používať. Kód v nej prepojí toto číslo s vaším účtom.';
 
   @override
   String get chatAppsWhatsAppMessage =>
-      'Pracujeme na tom, aby sa Omi dostala aj do WhatsAppu. Keď bude pripravený, objaví sa tu.';
+      'Pracujeme na tom, aby sa Thothcraft dostala aj do WhatsAppu. Keď bude pripravený, objaví sa tu.';
 
   @override
   String chatAppsNoChatsMessage(String app) {
-    return 'Chaty s Omi v aplikácii $app sa zobrazia tu.';
+    return 'Chaty s Thothcraft v aplikácii $app sa zobrazia tu.';
   }
 
   @override
@@ -12798,7 +12808,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String chatAppsDisconnectMessage(String app) {
-    return 'Omi prestane odpovedať v aplikácii $app a odstráni históriu chatov, ktorú pre ňu uchováva. Správy, ktoré už v aplikácii $app sú, tam zostanú.';
+    return 'Thothcraft prestane odpovedať v aplikácii $app a odstráni históriu chatov, ktorú pre ňu uchováva. Správy, ktoré už v aplikácii $app sú, tam zostanú.';
   }
 
   @override
@@ -12807,10 +12817,10 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get chatAppsAddToContacts => 'Pridať Omi do Kontaktov';
+  String get chatAppsAddToContacts => 'Pridať Thothcraft do Kontaktov';
 
   @override
-  String get chatAppsProPerkContext => 'Omi si pamätá kontext vo všetkých aplikáciách';
+  String get chatAppsProPerkContext => 'Thothcraft si pamätá kontext vo všetkých aplikáciách';
 
   @override
   String get chatAppsWhatsAppMeantime => 'Telegram a iMessage fungujú už dnes, s rovnakými spomienkami a úlohami.';
@@ -12836,7 +12846,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get chatAppsLoadFailedTitle => 'Chatovacie aplikácie sa nepodarilo načítať';
 
   @override
-  String get chatAppsInsights => 'Postrehy od Omi';
+  String get chatAppsInsights => 'Postrehy od Thothcraft';
 
   @override
   String chatAppsShowInAppOff(String app) {
@@ -12844,13 +12854,13 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get chatAppsProPerkText => 'Píšte Omi z Telegramu a iMessage';
+  String get chatAppsProPerkText => 'Píšte Thothcraft z Telegramu a iMessage';
 
   @override
-  String get chatAppsVoiceNotesSubtitle => 'Pošlite hlasovú správu a Omi na ňu odpovie.';
+  String get chatAppsVoiceNotesSubtitle => 'Pošlite hlasovú správu a Thothcraft na ňu odpovie.';
 
   @override
-  String get chatAppsPartOfPro => 'Chatovacie aplikácie sú súčasťou Omi Pro';
+  String get chatAppsPartOfPro => 'Chatovacie aplikácie sú súčasťou Thothcraft Pro';
 
   @override
   String get chatAppsMessagesApp => 'Správy';
@@ -12860,7 +12870,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get chatAppsHeroMessage =>
-      'Pýtajte sa na svoj deň, ukladajte spomienky a spravujte úlohy z Telegramu alebo iMessage. Vaše chaty zostávajú v aplikácii, ktorú používate, a Omi si pamätá, o čom ste sa rozprávali, všade.';
+      'Pýtajte sa na svoj deň, ukladajte spomienky a spravujte úlohy z Telegramu alebo iMessage. Vaše chaty zostávajú v aplikácii, ktorú používate, a Thothcraft si pamätá, o čom ste sa rozprávali, všade.';
 
   @override
   String get chatAppsTryRemind => 'Pripomeň mi, aby som v nedeľu zavolal mame';
@@ -12890,13 +12900,13 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get chatAppsTelegramPrivacyNote =>
-      'Vaše chaty s Omi ukladá aj Telegram. Omi odpovedá iba vám, nikdy iným ľuďom, a odpojiť sa môžete kedykoľvek.';
+      'Vaše chaty s Thothcraft ukladá aj Telegram. Thothcraft odpovedá iba vám, nikdy iným ľuďom, a odpojiť sa môžete kedykoľvek.';
 
   @override
   String get chatAppsProblemOffline => 'Ste offline. Skontrolujte pripojenie a skúste to znova.';
 
   @override
-  String get chatAppsIMessageSubtitle => 'Píšte Omi zo svojho telefónneho čísla';
+  String get chatAppsIMessageSubtitle => 'Píšte Thothcraft zo svojho telefónneho čísla';
 
   @override
   String get chatAppsPrivateMemories => 'Súkromné spomienky nechať v aplikácii';
@@ -12905,13 +12915,13 @@ class AppLocalizationsSk extends AppLocalizations {
   String get chatAppsConnectTelegramTitle => 'Pripojiť Telegram';
 
   @override
-  String get chatAppsInsightsSubtitle => 'Nechajte Omi, aby vám tu poslala zhrnutie alebo postreh.';
+  String get chatAppsInsightsSubtitle => 'Nechajte Thothcraft, aby vám tu poslala zhrnutie alebo postreh.';
 
   @override
   String get chatAppsTelegramWaiting => 'Čakáme, kým v Telegrame klepnete na Spustiť…';
 
   @override
-  String get chatAppsEntrySubtitle => 'Rozprávajte sa s Omi v aplikáciách, ktoré už používate každý deň.';
+  String get chatAppsEntrySubtitle => 'Rozprávajte sa s Thothcraft v aplikáciách, ktoré už používate každý deň.';
 
   @override
   String chatAppsConnectedAs(String handle) {
@@ -12922,14 +12932,14 @@ class AppLocalizationsSk extends AppLocalizations {
   String get chatAppsProPerkSave => 'Ukladajte spomienky a spravujte úlohy priamo z chatu';
 
   @override
-  String get chatAppsConnectIMessageTitle => 'Napíšte Omi a pripojte sa';
+  String get chatAppsConnectIMessageTitle => 'Napíšte Thothcraft a pripojte sa';
 
   @override
   String get chatAppsWaitingMessage =>
-      'Pošlite správu v aplikácii Správy. Táto obrazovka sa aktualizuje hneď, ako ju Omi dostane.';
+      'Pošlite správu v aplikácii Správy. Táto obrazovka sa aktualizuje hneď, ako ju Thothcraft dostane.';
 
   @override
-  String get chatAppsShowInApp => 'Zobrazovať tieto chaty v aplikácii Omi';
+  String get chatAppsShowInApp => 'Zobrazovať tieto chaty v aplikácii Thothcraft';
 
   @override
   String get chatAppsCodeExpiredMessage => 'Získajte nový kód a pošlite ho zo Správ.';
@@ -12938,7 +12948,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get chatAppsNoMessages => 'Žiadne správy';
 
   @override
-  String get chatAppsHeroTitle => 'Chatujte s Omi tam, kde už chatujete';
+  String get chatAppsHeroTitle => 'Chatujte s Thothcraft tam, kde už chatujete';
 
   @override
   String get chatAppsEntryRowSubtitle => 'Telegram, iMessage a ďalšie';
@@ -12952,16 +12962,16 @@ class AppLocalizationsSk extends AppLocalizations {
   String get chatAppsNotConnectedMessage => 'Táto chatovacia aplikácia bola odpojená.';
 
   @override
-  String get chatAppsRepliesOnlyNote => 'Omi odpovedá iba vám. Nikdy nepíše ako prvá.';
+  String get chatAppsRepliesOnlyNote => 'Thothcraft odpovedá iba vám. Nikdy nepíše ako prvá.';
 
   @override
   String chatAppsDisconnectFooter(String app) {
-    return 'Odpojením sa odstráni história, ktorú Omi uchováva pre $app.';
+    return 'Odpojením sa odstráni história, ktorú Thothcraft uchováva pre $app.';
   }
 
   @override
   String chatAppsReplyThereAnytime(String app) {
-    return 'Píšte Omi v aplikácii $app kedykoľvek.';
+    return 'Píšte Thothcraft v aplikácii $app kedykoľvek.';
   }
 
   @override
@@ -12978,7 +12988,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String chatAppsChannelFooter(String app) {
-    return 'Vaše chaty z $app zostávajú v $app. Omi aj tak vie, o čom ste sa rozprávali v tejto aplikácii a vo vašich ďalších chatovacích aplikáciách.';
+    return 'Vaše chaty z $app zostávajú v $app. Thothcraft aj tak vie, o čom ste sa rozprávali v tejto aplikácii a vo vašich ďalších chatovacích aplikáciách.';
   }
 
   @override
@@ -12991,7 +13001,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get chatAppsProblemUnavailable => 'Chatovacie aplikácie zatiaľ nie sú pre váš účet dostupné.';
 
   @override
-  String get chatAppsWhatOmiDoes => 'Čo Omi robí v chatovacích aplikáciách';
+  String get chatAppsWhatOmiDoes => 'Čo Thothcraft robí v chatovacích aplikáciách';
 
   @override
   String get chatAppsVoiceNotes => 'Hlasové správy';
@@ -13011,13 +13021,13 @@ class AppLocalizationsSk extends AppLocalizations {
   String get chatAppsWaitingTitle => 'Čakáme na vašu správu';
 
   @override
-  String get chatAppsEntryTitle => 'Chatujte s Omi';
+  String get chatAppsEntryTitle => 'Chatujte s Thothcraft';
 
   @override
   String get chatAppsTelegramStepOpen => 'Klepnite nižšie na Otvoriť Telegram';
 
   @override
-  String get chatAppsShowInAppOn => 'Zapnuté: v aplikácii Omi sa zobrazia ako chaty iba na čítanie.';
+  String get chatAppsShowInAppOn => 'Zapnuté: v aplikácii Thothcraft sa zobrazia ako chaty iba na čítanie.';
 
   @override
   String chatAppsDisconnectChannel(String app) {
@@ -13025,14 +13035,14 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get chatAppsTelegramStepStart => 'V chate s Omi klepnite na Spustiť';
+  String get chatAppsTelegramStepStart => 'V chate s Thothcraft klepnite na Spustiť';
 
   @override
-  String get chatAppsLocked => 'Vyžaduje Omi Pro';
+  String get chatAppsLocked => 'Vyžaduje Thothcraft Pro';
 
   @override
   String chatAppsIMessageBody(String code) {
-    return 'Ahoj Omi, kód na prepojenie $code';
+    return 'Ahoj Thothcraft, kód na prepojenie $code';
   }
 
   @override
@@ -13071,7 +13081,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String chatAppsIMessageTo(String address) {
-    return 'Komu: Omi · $address';
+    return 'Komu: Thothcraft · $address';
   }
 
   @override
@@ -13167,7 +13177,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get firstCaptureDescription => 'Choose how you want to capture your first conversation.';
 
   @override
-  String get firstCaptureOmi => 'I Have an Omi';
+  String get firstCaptureOmi => 'I Have an Thothcraft';
 
   @override
   String get firstCapturePhone => 'This Phone';
@@ -13176,24 +13186,24 @@ class AppLocalizationsSk extends AppLocalizations {
   String get firstCaptureWatch => 'Apple Watch';
 
   @override
-  String get firstCaptureConnectTitle => 'Pripojte svoj Omi';
+  String get firstCaptureConnectTitle => 'Pripojte svoj Thothcraft';
 
   @override
   String get firstCaptureConnectDescription =>
-      'Spárujte svoj Omi a bude nahrávať vaše konverzácie bez použitia rúk, celý deň.';
+      'Spárujte svoj Thothcraft a bude nahrávať vaše konverzácie bez použitia rúk, celý deň.';
 
   @override
-  String get firstCaptureConnect => 'Pripojiť môj Omi';
+  String get firstCaptureConnect => 'Pripojiť môj Thothcraft';
 
   @override
-  String get firstCaptureNoDevice => 'Ešte nemám Omi';
+  String get firstCaptureNoDevice => 'Ešte nemám Thothcraft';
 
   @override
   String get firstCaptureSkip => 'Skip for Now';
 
   @override
   String get firstCapturePrompt =>
-      'Tell Omi what you\'re working on today, or what\'s on your mind. Talk for about 30 seconds.';
+      'Tell Thothcraft what you\'re working on today, or what\'s on your mind. Talk for about 30 seconds.';
 
   @override
   String get firstCaptureKeepGoing => 'Keep going… 30 seconds is ideal.';
@@ -13223,48 +13233,48 @@ class AppLocalizationsSk extends AppLocalizations {
   String get watchCaptureTitle => 'Record from your Apple Watch';
 
   @override
-  String get watchCaptureOpen => 'Open Omi on your Apple Watch.';
+  String get watchCaptureOpen => 'Open Thothcraft on your Apple Watch.';
 
   @override
   String get watchCaptureRecord => 'Tap Record. Allow microphone access if asked.';
 
   @override
-  String get watchCaptureSync => 'Your recording syncs to Omi on this phone.';
+  String get watchCaptureSync => 'Your recording syncs to Thothcraft on this phone.';
 
   @override
   String get pairingBluetoothOff => 'Turn on Bluetooth on your phone, then try again.';
 
   @override
-  String get pairingBluetoothPermission => 'Allow Bluetooth access for Omi in Settings, then try again.';
+  String get pairingBluetoothPermission => 'Allow Bluetooth access for Thothcraft in Settings, then try again.';
 
   @override
-  String get pairingNearbyPermission => 'Allow Nearby devices access for Omi in Settings, then try again.';
+  String get pairingNearbyPermission => 'Allow Nearby devices access for Thothcraft in Settings, then try again.';
 
   @override
   String get pairingLocationPermission =>
-      'Allow location access for Omi in Settings so this phone can find your device, then try again.';
+      'Allow location access for Thothcraft in Settings so this phone can find your device, then try again.';
 
   @override
   String get pairingNotFoundOrDropped =>
-      'Couldn\'t reach your Omi. Make sure it\'s charged, close to your phone, and its light is blinking, then try again.';
+      'Couldn\'t reach your Thothcraft. Make sure it\'s charged, close to your phone, and its light is blinking, then try again.';
 
   @override
-  String get pairingBondRecovery => 'Forget Omi in your phone’s Bluetooth settings, then try pairing again.';
+  String get pairingBondRecovery => 'Forget Thothcraft in your phone’s Bluetooth settings, then try pairing again.';
 
   @override
   String get pairingHowTo => 'How to pair';
 
   @override
   String get firstCaptureWatchInstructions =>
-      'Open Omi on your Apple Watch and tap Record. Allow microphone access if asked. Your capture will sync to Omi on this phone.';
+      'Open Thothcraft on your Apple Watch and tap Record. Allow microphone access if asked. Your capture will sync to Thothcraft on this phone.';
 
   @override
   String get firstCaptureWatchInstall =>
-      'In the Watch app on your iPhone, install Omi on your Apple Watch. Then open Omi on your watch and tap Record.';
+      'In the Watch app on your iPhone, install Thothcraft on your Apple Watch. Then open Thothcraft on your watch and tap Record.';
 
   @override
   String get firstCaptureWatchPair =>
-      'Pair your Apple Watch with this iPhone using the Watch app, then install and open Omi on your watch.';
+      'Pair your Apple Watch with this iPhone using the Watch app, then install and open Thothcraft on your watch.';
 
   @override
   String get firstCaptureUnavailable =>
@@ -13281,17 +13291,18 @@ class AppLocalizationsSk extends AppLocalizations {
   String get firstCaptureShortTitle => 'Finish This Recording?';
 
   @override
-  String get firstCaptureShortWarning => 'A few more sentences help Omi understand you. About 30 seconds is ideal.';
+  String get firstCaptureShortWarning =>
+      'A few more sentences help Thothcraft understand you. About 30 seconds is ideal.';
 
   @override
   String get firstCaptureCancelTitle => 'Leave This Recording?';
 
   @override
   String get firstCaptureCancelWarning =>
-      'Going back stops this recording. Keep talking to give Omi a few more sentences.';
+      'Going back stops this recording. Keep talking to give Thothcraft a few more sentences.';
 
   @override
-  String get firstCaptureSiriTip => 'Tip: Enable Omi in Shortcuts → Siri.';
+  String get firstCaptureSiriTip => 'Tip: Enable Thothcraft in Shortcuts → Siri.';
 
   @override
   String get paywallOutlineHeadline => 'Už vám neunikne ani slovo.';
@@ -13321,7 +13332,7 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get paywallTrialBrand => 'Omi Pro';
+  String get paywallTrialBrand => 'Thothcraft Pro';
 
   @override
   String get paywallTrialHeadline => 'Takto funguje vaša bezplatná skúšobná verzia.';
@@ -13382,7 +13393,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String paywallTrialFreeDaysBody(int days) {
-    return '$days dní Omi Pro, na nás.';
+    return '$days dní Thothcraft Pro, na nás.';
   }
 
   @override
@@ -13397,7 +13408,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get paywallTrialFeatureModels => 'Najnovšie modely AI';
 
   @override
-  String get paywallTrialFeatureAsk => 'Neobmedzené Ask Omi';
+  String get paywallTrialFeatureAsk => 'Neobmedzené Ask Thothcraft';
 
   @override
   String get paywallTrialBilledMonthly => 'Účtované mesačne';
@@ -13416,7 +13427,7 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get paywallTrialCodeHint => 'Máte kód Omi Pro? Zadajte ho na ďalšej obrazovke.';
+  String get paywallTrialCodeHint => 'Máte kód Thothcraft Pro? Zadajte ho na ďalšej obrazovke.';
 
   @override
   String get paywallTrialCancelNote => 'Zrušiť kedykoľvek. Žiadne poplatky, žiadne pokuty.';
@@ -13434,7 +13445,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String paywallTrialStarted(int days) {
-    return 'Vaša $days-dňová bezplatná skúška Omi Pro sa začala.';
+    return 'Vaša $days-dňová bezplatná skúška Thothcraft Pro sa začala.';
   }
 
   @override
@@ -13456,7 +13467,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String syncStepDownloadingAmount(String done, String total) {
-    return 'Sťahovanie z Omi · $done z $total';
+    return 'Sťahovanie z Thothcraft · $done z $total';
   }
 
   @override
@@ -13476,13 +13487,13 @@ class AppLocalizationsSk extends AppLocalizations {
   String get syncDetailsRightNow => 'Práve teraz';
 
   @override
-  String get syncDetailsYourOmi => 'Váš Omi';
+  String get syncDetailsYourOmi => 'Váš Thothcraft';
 
   @override
   String get syncDetailsTransferSpeed => 'Rýchlosť prenosu';
 
   @override
-  String get syncDetailsWaitingOnOmi => 'Čaká na Omi';
+  String get syncDetailsWaitingOnOmi => 'Čaká na Thothcraft';
 
   @override
   String get syncDetailsWaitingOnPhone => 'Čaká v tomto telefóne';
@@ -13500,7 +13511,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get syncDetailsCopy => 'Kopírovať podrobnosti pre podporu';
 
   @override
-  String get chatAppsChannelPlanRequired => 'K dispozícii v Omi Pro';
+  String get chatAppsChannelPlanRequired => 'K dispozícii v Thothcraft Pro';
 
   @override
   String chatAppsAtCapacity(String app) {
@@ -13535,10 +13546,10 @@ class AppLocalizationsSk extends AppLocalizations {
   String get onboardingActDemoTitle => 'Obed so Sam';
 
   @override
-  String get onboardingActDictateBody => 'Povedzte to po svojom. Zvyšok zariadi Omi.';
+  String get onboardingActDictateBody => 'Povedzte to po svojom. Zvyšok zariadi Thothcraft.';
 
   @override
-  String get onboardingActDictateBodyOmi => 'Jednoducho hovorte. Vaše Omi počúva.';
+  String get onboardingActDictateBodyOmi => 'Jednoducho hovorte. Vaše Thothcraft počúva.';
 
   @override
   String get onboardingActDictateExample =>
@@ -13548,10 +13559,10 @@ class AppLocalizationsSk extends AppLocalizations {
   String get onboardingActDictateHint => 'Keď skončíte, ťuknite na fajku';
 
   @override
-  String get onboardingActDictateTitle => 'Povedzte Omi o svojom dni';
+  String get onboardingActDictateTitle => 'Povedzte Thothcraft o svojom dni';
 
   @override
-  String get onboardingActIntro => 'Vyskúšajme Omi.';
+  String get onboardingActIntro => 'Vyskúšajme Thothcraft.';
 
   @override
   String get onboardingActJustNow => 'Práve teraz';
@@ -13560,16 +13571,16 @@ class AppLocalizationsSk extends AppLocalizations {
   String get onboardingActMicAllow => 'Povoliť mikrofón';
 
   @override
-  String get onboardingActMicBody => 'Aby vás Omi počul, keď naň hovoríte.';
+  String get onboardingActMicBody => 'Aby vás Thothcraft počul, keď naň hovoríte.';
 
   @override
-  String get onboardingActMicFallbackBody => 'Omi zatiaľ neposiela zvuk. Zatiaľ použite telefón.';
+  String get onboardingActMicFallbackBody => 'Thothcraft zatiaľ neposiela zvuk. Zatiaľ použite telefón.';
 
   @override
-  String get onboardingActMicTitle => 'Omi potrebuje mikrofón';
+  String get onboardingActMicTitle => 'Thothcraft potrebuje mikrofón';
 
   @override
-  String get onboardingActNoAudioOmi => 'Omi nepočuť. Skontrolujte, či je zapnuté a blízko.';
+  String get onboardingActNoAudioOmi => 'Thothcraft nepočuť. Skontrolujte, či je zapnuté a blízko.';
 
   @override
   String get onboardingActNoAudioPhone => 'Zatiaľ vás nepočuť. Skúste hovoriť trochu hlasnejšie.';
@@ -13581,16 +13592,16 @@ class AppLocalizationsSk extends AppLocalizations {
   String get onboardingActPhoneMic => 'Mikrofón telefónu';
 
   @override
-  String get onboardingActRateTitle => 'Páči sa vám zatiaľ Omi?';
+  String get onboardingActRateTitle => 'Páči sa vám zatiaľ Thothcraft?';
 
   @override
-  String get onboardingActRemembers => 'Omi si to pamätá, aby ste nemuseli vy';
+  String get onboardingActRemembers => 'Thothcraft si to pamätá, aby ste nemuseli vy';
 
   @override
   String get onboardingActSavedToTasks => 'Uložené do vašich úloh';
 
   @override
-  String get onboardingActTasksLabel => 'Omi zachytil vaše úlohy';
+  String get onboardingActTasksLabel => 'Thothcraft zachytil vaše úlohy';
 
   @override
   String get onboardingActWriting => 'Zhrnujeme…';
@@ -13599,13 +13610,13 @@ class AppLocalizationsSk extends AppLocalizations {
   String get onboardingActYourWords => 'Toto ste povedali';
 
   @override
-  String get onboardingConnectOmi => 'Pripojte Omi';
+  String get onboardingConnectOmi => 'Pripojte Thothcraft';
 
   @override
-  String get onboardingConnectTapToConnect => 'Ťuknutím na Omi sa pripojíte.';
+  String get onboardingConnectTapToConnect => 'Ťuknutím na Thothcraft sa pripojíte.';
 
   @override
-  String get onboardingNoOmiYet => 'Ešte nemáte Omi?';
+  String get onboardingNoOmiYet => 'Ešte nemáte Thothcraft?';
 
   @override
   String get onboardingOmiNotOrdered => 'Ešte neobjednané';
@@ -13687,7 +13698,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get activityAttentionSemantics => 'Aktivita, vyžaduje pozornosť';
 
   @override
-  String get connectAgentHeadline => 'Používajte svoju pamäť Omi v ChatGPT a svojich AI agentoch';
+  String get connectAgentHeadline => 'Používajte svoju pamäť Thothcraft v ChatGPT a svojich AI agentoch';
 
   @override
   String get connectAgentIntro => 'Pripojte sa raz. Potom sa ich pýtajte na svoje konverzácie, spomienky a úlohy.';
@@ -13700,7 +13711,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get connectAgentComputerAgentsSubtitle =>
-      'Skopírujte jeden prompt. Omi vytvorí kľúč len pre tohto agenta a bezpečne ho odošle.';
+      'Skopírujte jeden prompt. Thothcraft vytvorí kľúč len pre tohto agenta a bezpečne ho odošle.';
 
   @override
   String get connectAgentOtherAgent => 'Iný agent';
@@ -13730,19 +13741,19 @@ class AppLocalizationsSk extends AppLocalizations {
       'Trvá to asi 30 sekúnd. Schválite to priamo v ChatGPT a funguje to v telefóne aj počítači.';
 
   @override
-  String get connectChatGptStepOpen => 'Otvoríme Omi v ChatGPT';
+  String get connectChatGptStepOpen => 'Otvoríme Thothcraft v ChatGPT';
 
   @override
-  String get connectChatGptStepOpenBody => 'ChatGPT sa otvorí priamo na stránke aplikácie Omi.';
+  String get connectChatGptStepOpenBody => 'ChatGPT sa otvorí priamo na stránke aplikácie Thothcraft.';
 
   @override
-  String get connectChatGptStepApprove => 'Ťuknite na „Pripojiť“ a prihláste sa do Omi';
+  String get connectChatGptStepApprove => 'Ťuknite na „Pripojiť“ a prihláste sa do Thothcraft';
 
   @override
   String get connectChatGptStepApproveBody => 'Použite rovnaký účet ako tu.';
 
   @override
-  String get connectChatGptStepReturn => 'Vráťte sa do Omi';
+  String get connectChatGptStepReturn => 'Vráťte sa do Thothcraft';
 
   @override
   String get connectChatGptStepReturnBody => 'Pripojenie skontrolujeme automaticky.';
@@ -13763,10 +13774,10 @@ class AppLocalizationsSk extends AppLocalizations {
   String get chatGptExampleMeetings => 'S čím som súhlasil na včerajších stretnutiach?';
 
   @override
-  String get chatGptExampleTasks => 'Sprav z mojich otvorených úloh v Omi plán na tento týždeň.';
+  String get chatGptExampleTasks => 'Sprav z mojich otvorených úloh v Thothcraft plán na tento týždeň.';
 
   @override
-  String get chatGptExampleGoals => 'Čo Omi vie o mojich cieľoch?';
+  String get chatGptExampleGoals => 'Čo Thothcraft vie o mojich cieľoch?';
 
   @override
   String get disconnectChatGpt => 'Odpojiť ChatGPT';
@@ -13775,7 +13786,8 @@ class AppLocalizationsSk extends AppLocalizations {
   String get disconnectChatGptQuestion => 'Odpojiť ChatGPT?';
 
   @override
-  String get disconnectChatGptMessage => 'ChatGPT už nebude môcť čítať vaše spomienky, konverzácie ani úlohy v Omi.';
+  String get disconnectChatGptMessage =>
+      'ChatGPT už nebude môcť čítať vaše spomienky, konverzácie ani úlohy v Thothcraft.';
 
   @override
   String connectAgentNamed(String name) {
@@ -13784,11 +13796,12 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String connectAgentPromptSubtitle(String name) {
-    return 'Vložte jeden prompt. $name si Omi nastaví na svojom počítači.';
+    return 'Vložte jeden prompt. $name si Thothcraft nastaví na svojom počítači.';
   }
 
   @override
-  String get connectAgentGenericPromptSubtitle => 'Vložte jeden prompt. Váš agent si Omi nastaví na svojom počítači.';
+  String get connectAgentGenericPromptSubtitle =>
+      'Vložte jeden prompt. Váš agent si Thothcraft nastaví na svojom počítači.';
 
   @override
   String connectAgentKeyCreated(String name) {
@@ -13818,7 +13831,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String connectAgentActiveBody(String name) {
-    return '$name má kľúč Omi. Odvolajte ho, ak chcete zrušiť prístup. Znova sa môžete pripojiť kedykoľvek.';
+    return '$name má kľúč Thothcraft. Odvolajte ho, ak chcete zrušiť prístup. Znova sa môžete pripojiť kedykoľvek.';
   }
 
   @override
@@ -13828,7 +13841,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String revokeAgentKeyMessage(String name) {
-    return '$name okamžite stratí prístup k vašej pamäti Omi.';
+    return '$name okamžite stratí prístup k vašej pamäti Thothcraft.';
   }
 
   @override
@@ -13836,7 +13849,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get askAboutConversationSubtitle =>
-      'Otvorí ChatGPT s pripravenou otázkou. Konverzáciu si vyhľadá cez Omi, takže nemusíte vkladať prepis.';
+      'Otvorí ChatGPT s pripravenou otázkou. Konverzáciu si vyhľadá cez Thothcraft, takže nemusíte vkladať prepis.';
 
   @override
   String get askYourQuestion => 'Vaša otázka';
@@ -13877,10 +13890,10 @@ class AppLocalizationsSk extends AppLocalizations {
   String get summaryNotSummarizedYet => 'Zatiaľ nezhrnuté';
 
   @override
-  String get summaryEmptyStateBody => 'Omi dokáže z tohto rozhovoru vytvoriť prehľad, kľúčové body a úlohy.';
+  String get summaryEmptyStateBody => 'Thothcraft dokáže z tohto rozhovoru vytvoriť prehľad, kľúčové body a úlohy.';
 
   @override
-  String get summaryWithOmi => 'Zhrnúť pomocou Omi';
+  String get summaryWithOmi => 'Zhrnúť pomocou Thothcraft';
 
   @override
   String summaryWithTemplate(String name) {
@@ -13918,7 +13931,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get summaryUseForNewConversations => 'Nastaviť ako predvolené';
 
   @override
-  String get summaryTemplatesLoadFailed => 'Vaše šablóny sa nepodarilo načítať. Omi stále funguje.';
+  String get summaryTemplatesLoadFailed => 'Vaše šablóny sa nepodarilo načítať. Thothcraft stále funguje.';
 
   @override
   String get summaryNoTemplatesYet =>
@@ -13938,13 +13951,13 @@ class AppLocalizationsSk extends AppLocalizations {
   String get summaryTemplateFailedBody => 'Šablóna pre tento rozhovor nevrátila zhrnutie.';
 
   @override
-  String get summaryWithOmiInstead => 'Radšej zhrnúť pomocou Omi';
+  String get summaryWithOmiInstead => 'Radšej zhrnúť pomocou Thothcraft';
 
   @override
   String get summaryBusyTitle => 'Stále sa spracúva';
 
   @override
-  String get summaryBusyBody => 'Omi už na tomto rozhovore pracuje. Zhrnutie sa tu zobrazí po dokončení.';
+  String get summaryBusyBody => 'Thothcraft už na tomto rozhovore pracuje. Zhrnutie sa tu zobrazí po dokončení.';
 
   @override
   String get summaryTranscriptionPendingTitle => 'Zatiaľ neprepísané';
@@ -13977,7 +13990,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get onDeviceAtCapTitle => 'Dosiahli ste limit tohto mesiaca';
 
   @override
-  String get onDeviceAtCapBody => 'Omi stále nahráva. Vyberte, ako sa prepíše zvyšok mesiaca.';
+  String get onDeviceAtCapBody => 'Thothcraft stále nahráva. Vyberte, ako sa prepíše zvyšok mesiaca.';
 
   @override
   String onDeviceLiveHoursReturn(String date) {
@@ -13994,7 +14007,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get onDeviceOptionChargingBody => 'Beží, kým sa telefón nabíja.';
 
   @override
-  String get onDeviceUpgradeBody => 'Prejdite na Omi Pro na rozlíšenie hovoriacich a vyššiu presnosť';
+  String get onDeviceUpgradeBody => 'Prejdite na Thothcraft Pro na rozlíšenie hovoriacich a vyššiu presnosť';
 
   @override
   String get onDeviceAtCapFooter => 'Tak či tak sa nič nestratí. Môžete to zmeniť v Nastavenia › Prepis.';
@@ -14006,7 +14019,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get onDeviceSetupBody =>
-      'Omi raz stiahne rečový model. Potom sa vaše nahrávky premenia na text priamo tu a nezapočítajú sa do využitia.';
+      'Thothcraft raz stiahne rečový model. Potom sa vaše nahrávky premenia na text priamo tu a nezapočítajú sa do využitia.';
 
   @override
   String get onDeviceSpeechModel => 'Rečový model';
@@ -14064,7 +14077,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get onDeviceScheduleTitle => 'Kedy prepisovať';
 
   @override
-  String get onDeviceScheduleHeadline => 'Kedy má Omi prepisovať?';
+  String get onDeviceScheduleHeadline => 'Kedy má Thothcraft prepisovať?';
 
   @override
   String get onDeviceScheduleBody => 'Toto môžete kedykoľvek zmeniť.';
@@ -14094,7 +14107,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get onDeviceScheduleLive => 'Počas rozprávania';
 
   @override
-  String get onDeviceScheduleLiveBody => 'Pravidelne prepisuje, keď je Omi otvorené.';
+  String get onDeviceScheduleLiveBody => 'Pravidelne prepisuje, keď je Thothcraft otvorené.';
 
   @override
   String onDeviceBatteryPerHour(int percent) {
@@ -14111,7 +14124,7 @@ class AppLocalizationsSk extends AppLocalizations {
       'Budú pripravené, keď telefón pripojíte k nabíjačke. Nahrávanie pokračuje normálne.';
 
   @override
-  String get onDeviceQueueHoursBody => 'Omi dobieha každých pár hodín. Nahrávanie pokračuje normálne.';
+  String get onDeviceQueueHoursBody => 'Thothcraft dobieha každých pár hodín. Nahrávanie pokračuje normálne.';
 
   @override
   String get onDeviceQueueLowBatteryBody =>
@@ -14145,13 +14158,14 @@ class AppLocalizationsSk extends AppLocalizations {
   String get onDeviceTranscribedSummarizedOnIphone => 'Prepísané a zhrnuté v tomto iPhone';
 
   @override
-  String get onDeviceSummarizedByCloud => 'Zhrnul Omi Cloud';
+  String get onDeviceSummarizedByCloud => 'Zhrnul Thothcraft Cloud';
 
   @override
   String get onDeviceWhyPhoneTitle => 'Prečo sa to spracovalo vo vašom telefóne';
 
   @override
-  String get onDeviceWhyLiveHoursUsed => 'Dosiahli ste limit tohto mesiaca, preto to Omi prepísal na vašom telefóne.';
+  String get onDeviceWhyLiveHoursUsed =>
+      'Dosiahli ste limit tohto mesiaca, preto to Thothcraft prepísal na vašom telefóne.';
 
   @override
   String get onDeviceWhySavingLiveHours => 'Rozhodli ste sa prepisovať na tomto telefóne, aby ste ušetrili využitie.';
@@ -14163,21 +14177,21 @@ class AppLocalizationsSk extends AppLocalizations {
   String get onDeviceWhyNoSummary => 'Všetko uchovávate v tomto telefóne, takže zhrnutie nie je k dispozícii.';
 
   @override
-  String get onDeviceWhyCloudTitle => 'Prečo toto zhrnutie napísal Omi Cloud';
+  String get onDeviceWhyCloudTitle => 'Prečo toto zhrnutie napísal Thothcraft Cloud';
 
   @override
   String get onDeviceWhyCloudIphone =>
-      'Tento iPhone nedokáže sám vytvárať zhrnutia (vyžaduje to iPhone 15 Pro alebo novší). Prepis vznikol vo vašom telefóne a do Omi sa na zhrnutie odoslal iba jeho text. Nezapočítava sa to do využitia.';
+      'Tento iPhone nedokáže sám vytvárať zhrnutia (vyžaduje to iPhone 15 Pro alebo novší). Prepis vznikol vo vašom telefóne a do Thothcraft sa na zhrnutie odoslal iba jeho text. Nezapočítava sa to do využitia.';
 
   @override
   String get onDeviceWhyCloudPhone =>
-      'Tento telefón nedokáže sám vytvárať zhrnutia. Prepis vznikol vo vašom telefóne a do Omi sa na zhrnutie odoslal iba jeho text. Nezapočítava sa to do využitia.';
+      'Tento telefón nedokáže sám vytvárať zhrnutia. Prepis vznikol vo vašom telefóne a do Thothcraft sa na zhrnutie odoslal iba jeho text. Nezapočítava sa to do využitia.';
 
   @override
-  String get onDeviceRedoWithCloud => 'Prerobiť cez Omi Cloud';
+  String get onDeviceRedoWithCloud => 'Prerobiť cez Thothcraft Cloud';
 
   @override
-  String get onDeviceRedoHint => 'Prejdite na Omi Pro na rozlíšenie hovoriacich a vyššiu presnosť';
+  String get onDeviceRedoHint => 'Prejdite na Thothcraft Pro na rozlíšenie hovoriacich a vyššiu presnosť';
 
   @override
   String get onDeviceKeepEverything => 'Uchovávať všetko v tomto telefóne';
@@ -14198,7 +14212,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get onDeviceSummariesOnIphone => 'V tomto iPhone';
 
   @override
-  String get onDeviceSummariesCloud => 'Cez Omi Cloud';
+  String get onDeviceSummariesCloud => 'Cez Thothcraft Cloud';
 
   @override
   String get onDeviceSaveLiveHours => 'Vždy prepisovať na tomto telefóne';
@@ -14230,7 +14244,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get onDeviceFinishSetupBody =>
-      'Dosiahli ste limit tohto mesiaca. Omi stále nahráva a ukladá zvuk na vašom telefóne. Stiahnite rečový model a dobehne to.';
+      'Dosiahli ste limit tohto mesiaca. Thothcraft stále nahráva a ukladá zvuk na vašom telefóne. Stiahnite rečový model a dobehne to.';
 
   @override
   String onDeviceDownloadSize(String size) {
@@ -14286,7 +14300,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get heldAudioLiveTitle => 'Prepis v cloude je pozastavený';
 
   @override
-  String get heldAudioLiveBody => 'Dosiahli ste limit na tento mesiac. Omi ďalej nahráva.';
+  String get heldAudioLiveBody => 'Dosiahli ste limit na tento mesiac. Thothcraft ďalej nahráva.';
 
   @override
   String heldAudioRecordedSinceLimit(int minutes) {
@@ -14374,7 +14388,7 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get activityAttentionLinkStalledSubtitle => 'Omi stále nahráva';
+  String get activityAttentionLinkStalledSubtitle => 'Thothcraft stále nahráva';
 
   @override
   String get episodeNow => 'Teraz';
@@ -14438,7 +14452,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get episodeWrapUpNow => 'Uzavrieť teraz';
 
   @override
-  String get episodeWrapsUpHint => 'Omi to uzavrie, keď prejdete k niečomu inému';
+  String get episodeWrapsUpHint => 'Thothcraft to uzavrie, keď prejdete k niečomu inému';
 
   @override
   String episodeTaskCaptured(String text) {
@@ -14457,7 +14471,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String episodeAddingFromOmi(String duration) {
-    return 'pridáva sa $duration z vášho Omi';
+    return 'pridáva sa $duration z vášho Thothcraft';
   }
 
   @override
@@ -14494,7 +14508,7 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get deviceOnboardingPressButtonTitle => 'Stlačte tlačidlo na Omi';
+  String get deviceOnboardingPressButtonTitle => 'Stlačte tlačidlo na Thothcraft';
 
   @override
   String get deviceOnboardingPressButtonSubtitle => 'Jedno krátke stlačenie. Potom sa spýtajte na čokoľvek.';
@@ -14503,7 +14517,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get deviceOnboardingAskNowTitle => 'Položte otázku';
 
   @override
-  String get deviceOnboardingAskNowSubtitle => 'Povedzte to nahlas. Omi počúva.';
+  String get deviceOnboardingAskNowSubtitle => 'Povedzte to nahlas. Thothcraft počúva.';
 
   @override
   String get deviceOnboardingPressAgainHint => 'Hotovo? Stlačte tlačidlo znova na odoslanie.';
@@ -14515,7 +14529,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String trialUpsellBody(int days) {
-    return '$days dní Omi Pro na nás. Pripomenieme sa pred účtovaním. Zrušte kedykoľvek.';
+    return '$days dní Thothcraft Pro na nás. Pripomenieme sa pred účtovaním. Zrušte kedykoľvek.';
   }
 
   @override
@@ -14529,13 +14543,14 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get pairingPowerOnTitle => 'Zapnite Omi';
+  String get pairingPowerOnTitle => 'Zapnite Thothcraft';
 
   @override
   String get pairingPowerOnSubtitle => 'Raz stlačte tlačidlo a držte ho pri telefóne.';
 
   @override
-  String get walkthroughBackgroundRecordingNote => 'To je všetko. Omi bude ďalej nahrávať vaše rozhovory na pozadí.';
+  String get walkthroughBackgroundRecordingNote =>
+      'To je všetko. Thothcraft bude ďalej nahrávať vaše rozhovory na pozadí.';
 
   @override
   String get noThanks => 'Nie, ďakujem';
@@ -14672,7 +14687,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get deleteConfirmGraceSubtitle => 'Pred odchodom si pozrite, čo sa stane s vašimi údajmi.';
 
   @override
-  String get deletePauseConfirmation => 'Omi je pozastavený. Nahrávanie môžete kedykoľvek obnoviť.';
+  String get deletePauseConfirmation => 'Thothcraft je pozastavený. Nahrávanie môžete kedykoľvek obnoviť.';
 
   @override
   String deleteProcessingKept(int count, int days) {
@@ -14754,18 +14769,18 @@ class AppLocalizationsSk extends AppLocalizations {
   String get syncHealthAlerts => 'Upozornenia na stav synchronizácie';
 
   @override
-  String get syncHealthAlertsDescription => 'Upozorniť, keď Omi viac než deň nesynchronizuje nahrávky';
+  String get syncHealthAlertsDescription => 'Upozorniť, keď Thothcraft viac než deň nesynchronizuje nahrávky';
 
   @override
-  String get syncStallAlertTitle => 'Omi sa nesynchronizuje';
+  String get syncStallAlertTitle => 'Thothcraft sa nesynchronizuje';
 
   @override
   String syncStallAlertBody(int hours) {
-    return 'Viac než $hours hodín sa z vášho Omi nesynchronizovali žiadne nahrávky. Otvorte Omi a skontrolujte pripojenie zariadenia.';
+    return 'Viac než $hours hodín sa z vášho Thothcraft nesynchronizovali žiadne nahrávky. Otvorte Thothcraft a skontrolujte pripojenie zariadenia.';
   }
 
   @override
-  String get activityAttentionSyncStalledTitle => 'Omi sa nesynchronizuje';
+  String get activityAttentionSyncStalledTitle => 'Thothcraft sa nesynchronizuje';
 
   @override
   String activityAttentionSyncStalledSubtitle(int hours) {
@@ -14833,7 +14848,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String chatAppsWaitingMessageIn(String app) {
-    return 'Pošlite správu v aplikácii $app. Táto obrazovka sa aktualizuje hneď, ako ju Omi dostane.';
+    return 'Pošlite správu v aplikácii $app. Táto obrazovka sa aktualizuje hneď, ako ju Thothcraft dostane.';
   }
 
   @override
@@ -14927,7 +14942,7 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get dreamReportFeedback => 'Nahlásené tímu Omi';
+  String get dreamReportFeedback => 'Nahlásené tímu Thothcraft';
 
   @override
   String dreamReportPasses(int count, int limit) {
@@ -14969,7 +14984,7 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get syncStepLabelDownload => 'Omi → telefón';
+  String get syncStepLabelDownload => 'Thothcraft → telefón';
 
   @override
   String get syncStepLabelUpload => 'Nahrávanie';
@@ -15071,7 +15086,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get privacyIntro =>
-      'V Omi sa zaväzujeme chrániť vaše súkromie. Táto stránka vám umožňuje kontrolovať, ako sú vaše údaje ukladané a používané.';
+      'V Thothcraft sa zaväzujeme chrániť vaše súkromie. Táto stránka vám umožňuje kontrolovať, ako sú vaše údaje ukladané a používané.';
 
   @override
   String get dataProtectionDesc =>
@@ -15141,7 +15156,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get welcomeToOmiDescription =>
-      'Vitajte v Omi! Váš AI spoločník je pripravený pomôcť vám s rozhovormi, úlohami a oveľa viac.';
+      'Vitajte v Thothcraft! Váš AI spoločník je pripravený pomôcť vám s rozhovormi, úlohami a oveľa viac.';
 
   @override
   String get conversationsProcessedAutomatically => 'Konverzácie sa spracovávajú automaticky';
@@ -15168,10 +15183,10 @@ class AppLocalizationsSk extends AppLocalizations {
   String get setAllMemoriesToPublic => 'Nastaviť všetky spomienky na verejnú viditeľnosť';
 
   @override
-  String get selectPreferredLanguageForBestExperience => 'Vyberte si preferovaný jazyk pre najlepší Omi zážitok';
+  String get selectPreferredLanguageForBestExperience => 'Vyberte si preferovaný jazyk pre najlepší Thothcraft zážitok';
 
   @override
-  String get enableFeaturesForBestExperience => 'Povoľte funkcie pre najlepší Omi zážitok na vašom zariadení.';
+  String get enableFeaturesForBestExperience => 'Povoľte funkcie pre najlepší Thothcraft zážitok na vašom zariadení.';
 
   @override
   String get deliveryTimeDescription => 'Kedy prijímať denný súhrn';
@@ -15194,30 +15209,30 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get e2eeDescription =>
-      'End-to-end šifrovanie je zlatý štandard ochrany súkromia. Keď je povolené, vaše údaje sú šifrované na vašom zariadení pred odoslaním na naše servery. To znamená, že nikto, ani Omi, nemôže pristupovať k vášmu obsahu.';
+      'End-to-end šifrovanie je zlatý štandard ochrany súkromia. Keď je povolené, vaše údaje sú šifrované na vašom zariadení pred odoslaním na naše servery. To znamená, že nikto, ani Thothcraft, nemôže pristupovať k vášmu obsahu.';
 
   @override
   String get secureEncryptionDescription =>
-      'Vaše údaje sú šifrované kľúčom jedinečným pre vás na našich serveroch hostovaných v Google Cloud. To znamená, že váš surový obsah je neprístupný nikomu, vrátane zamestnancov Omi alebo Google, priamo z databázy.';
+      'Vaše údaje sú šifrované kľúčom jedinečným pre vás na našich serveroch hostovaných v Google Cloud. To znamená, že váš surový obsah je neprístupný nikomu, vrátane zamestnancov Thothcraft alebo Google, priamo z databázy.';
 
   @override
   String get e2eeCardDescription =>
       'Povoľte pre maximálne zabezpečenie, kde iba vy máte prístup k vašim údajom. Klepnutím sa dozviete viac.';
 
   @override
-  String get yourOmiUnleashed => 'Váš Omi, uvoľnený. Prejdite na neobmedzený pre nekonečné možnosti.';
+  String get yourOmiUnleashed => 'Váš Thothcraft, uvoľnený. Prejdite na neobmedzený pre nekonečné možnosti.';
 
   @override
   String get privacyIntroText =>
-      'V Omi berieme vaše súkromie veľmi vážne. Chceme byť transparentní ohľadom údajov, ktoré zhromažďujeme a ako ich používame. Tu je to, čo potrebujete vedieť:';
+      'V Thothcraft berieme vaše súkromie veľmi vážne. Chceme byť transparentní ohľadom údajov, ktoré zhromažďujeme a ako ich používame. Tu je to, čo potrebujete vedieť:';
 
   @override
   String get commitmentText =>
-      'Zaväzujeme sa používať zhromaždené údaje len na to, aby sme z Omi urobili lepší produkt pre vás. Vaše súkromie a dôvera sú pre nás prvoradé.';
+      'Zaväzujeme sa používať zhromaždené údaje len na to, aby sme z Thothcraft urobili lepší produkt pre vás. Vaše súkromie a dôvera sú pre nás prvoradé.';
 
   @override
   String get thankYouText =>
-      'Ďakujeme, že ste cenený používateľ Omi. Ak máte akékoľvek otázky alebo obavy, neváhajte nás kontaktovať na team@basedhardware.com.';
+      'Ďakujeme, že ste cenený používateľ Thothcraft. Ak máte akékoľvek otázky alebo obavy, neváhajte nás kontaktovať na team@basedhardware.com.';
 
   @override
   String get knowledgeGraphDeleteDescription =>
@@ -15225,7 +15240,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get howPeopleWorks =>
-      'Po vytvorení osoby môžete prejsť na prepis konverzácie a priradiť im zodpovedajúce segmenty, takto bude Omi schopné rozpoznať aj ich reč!';
+      'Po vytvorení osoby môžete prejsť na prepis konverzácie a priradiť im zodpovedajúce segmenty, takto bude Thothcraft schopné rozpoznať aj ich reč!';
 
   @override
   String get buildAndShareYourCustomApp => 'Vytvorte a zdieľajte svoju vlastnú aplikáciu';
@@ -15244,10 +15259,10 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get omisStorageDesc =>
-      'Keď váš Omi nie je pripojený k telefónu, ukladá zvuk lokálne vo vstavanej pamäti. Nikdy nestratíte nahrávku.';
+      'Keď váš Thothcraft nie je pripojený k telefónu, ukladá zvuk lokálne vo vstavanej pamäti. Nikdy nestratíte nahrávku.';
 
   @override
-  String get permissionsSetupDescription => 'Povoľte niekoľko oprávnení, aby Omi mohol fungovať naplno.';
+  String get permissionsSetupDescription => 'Povoľte niekoľko oprávnení, aby Thothcraft mohol fungovať naplno.';
 
   @override
   String get architectSubtitle => 'Pokročilé AI — tisíce chatov + agentná automatizácia';
@@ -15261,7 +15276,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get newestFirst => 'Najnovšie ako prvé';
 
   @override
-  String get backgroundModeNote => 'Zatiaľ funguje len so zariadeniami Omi a priebežne sa vylepšuje.';
+  String get backgroundModeNote => 'Zatiaľ funguje len so zariadeniami Thothcraft a priebežne sa vylepšuje.';
 
   @override
   String conversationsNotCapturedCount(int count) {
@@ -15277,14 +15292,14 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get captureRecoveryBanner => 'Omi neposiela zvuk — klepnutím sa znova pripojte';
+  String get captureRecoveryBanner => 'Thothcraft neposiela zvuk — klepnutím sa znova pripojte';
 
   @override
   String get capturePendantDisconnectedDetail =>
-      'Prívesok stratil spojenie s týmto telefónom. Omi sa znova pripojí sám, keď bude prívesok zapnutý a nablízku. Všetko nahraté predtým je v bezpečí.';
+      'Prívesok stratil spojenie s týmto telefónom. Thothcraft sa znova pripojí sám, keď bude prívesok zapnutý a nablízku. Všetko nahraté predtým je v bezpečí.';
 
   @override
-  String get capturePendantDisconnectedShort => 'Omi sa znova pripojí sám';
+  String get capturePendantDisconnectedShort => 'Thothcraft sa znova pripojí sám';
 
   @override
   String pinPersonSubtitle(String name) {
@@ -15292,7 +15307,7 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get pinPersonHonestLine => 'Omi sa opýta, než priradí podobné hlasy.';
+  String get pinPersonHonestLine => 'Thothcraft sa opýta, než priradí podobné hlasy.';
 
   @override
   String speakerTagPromptHintConfirm(String name) {
@@ -15353,7 +15368,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get referralCampaignTerms =>
-      'Priatelia získajú 10% zľavu na zariadenia Omi. Nákupy prvých 2 rôznych priateľov odomknú 2 mesiace Pro, nákupy ďalších 3 rôznych priateľov ešte 3. Najviac 5 priateľov a spolu 5 mesiacov.';
+      'Priatelia získajú 10% zľavu na zariadenia Thothcraft. Nákupy prvých 2 rôznych priateľov odomknú 2 mesiace Pro, nákupy ďalších 3 rôznych priateľov ešte 3. Najviac 5 priateľov a spolu 5 mesiacov.';
 
   @override
   String referralMilestone(int months, int count, int target) {
@@ -15372,10 +15387,10 @@ class AppLocalizationsSk extends AppLocalizations {
   String get referralRewardPending => 'Odmena sa uchová do konca plateného predplatného.';
 
   @override
-  String get referralCampaignTitle => 'Odporučte Omi. Získajte Pro zadarmo.';
+  String get referralCampaignTitle => 'Odporučte Thothcraft. Získajte Pro zadarmo.';
 
   @override
-  String get referralCampaignSubtitle => 'Pre nich 10% zľava na Omi. Pre teba až 5 mesiacov Pro.';
+  String get referralCampaignSubtitle => 'Pre nich 10% zľava na Thothcraft. Pre teba až 5 mesiacov Pro.';
 
   @override
   String get referralShareInvite => 'Zdieľať pozvánku';
@@ -15387,7 +15402,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get referralRewardFirstTitle => '2 mesiace Pro';
 
   @override
-  String get referralRewardFirstDetail => 'Keď si 2 priatelia kúpia Omi';
+  String get referralRewardFirstDetail => 'Keď si 2 priatelia kúpia Thothcraft';
 
   @override
   String get referralRewardSecondTitle => 'Ďalšie 3 mesiace';
@@ -15469,7 +15484,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get syncTooOldExplanation =>
-      'This recording is older than Omi\'s sync window, so Omi can\'t transcribe it. Download the audio to keep it, then delete it here.';
+      'This recording is older than Thothcraft\'s sync window, so Thothcraft can\'t transcribe it. Download the audio to keep it, then delete it here.';
 
   @override
   String freeCapTitle(int minutes) {
@@ -15477,10 +15492,10 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get freeCapBody => 'Omi stále nahráva. Vyberte, ako pokračovať v prepise.';
+  String get freeCapBody => 'Thothcraft stále nahráva. Vyberte, ako pokračovať v prepise.';
 
   @override
-  String get omiProPlanName => 'Omi Pro';
+  String get omiProPlanName => 'Thothcraft Pro';
 
   @override
   String get freeCapProUnlimited => 'Neobmedzený prepis v cloude';
@@ -15507,7 +15522,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get transcribeWith => 'Prepisovať pomocou';
 
   @override
-  String get omiCloud => 'Cloud Omi';
+  String get omiCloud => 'Cloud Thothcraft';
 
   @override
   String get thisPhone => 'Tento telefón';
@@ -15632,10 +15647,10 @@ class AppLocalizationsSk extends AppLocalizations {
   String get couldNotRefreshConversations => 'Nepodarilo sa obnoviť.';
 
   @override
-  String get connectDeviceForOfflineSync => 'Pre synchronizáciu pripojte svoje Omi.';
+  String get connectDeviceForOfflineSync => 'Pre synchronizáciu pripojte svoje Thothcraft.';
 
   @override
-  String get useDifferentAccountMessage => 'Odhlásime vás a nastavenia Omi na tomto telefóne sa obnovia.';
+  String get useDifferentAccountMessage => 'Odhlásime vás a nastavenia Thothcraft na tomto telefóne sa obnovia.';
 
   @override
   String get rayBanMetaNotFoundAfterSetup => 'Okuliare sa nenašli. Sú zapnuté?';
@@ -15661,7 +15676,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get couldNotLoadNotificationSettings => 'Nepodarilo sa načítať vaše nastavenia.';
 
   @override
-  String get waitForOmiToFinish => 'Počkajte, kým Omi dokončí.';
+  String get waitForOmiToFinish => 'Počkajte, kým Thothcraft dokončí.';
 
   @override
   String get voiceNoteTooShort => 'Príliš krátke. Podržte pre nahrávanie.';
@@ -15722,13 +15737,13 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get firmwareUpdateAppRequired =>
-      'Táto aktualizácia firmvéru vyžaduje novšiu aplikáciu Omi. Aktualizujte aplikáciu v obchode s aplikáciami a potom znova skontrolujte aktualizácie.';
+      'Táto aktualizácia firmvéru vyžaduje novšiu aplikáciu Thothcraft. Aktualizujte aplikáciu v obchode s aplikáciami a potom znova skontrolujte aktualizácie.';
 
   @override
   String get quietPayerTitle => 'Žiadne nahrávky za 5 dní';
 
   @override
-  String get quietPayerMessage => 'Skontrolujte svoj Omi.';
+  String get quietPayerMessage => 'Skontrolujte svoj Thothcraft.';
 
   @override
   String get quietPayerCheck => 'Skontrolovať';

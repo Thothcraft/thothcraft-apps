@@ -137,7 +137,7 @@ class DeviceUtils {
         } else {
           return (
             status: FirmwareUpdateCheck.updateAvailable,
-            message: 'A new version is available! Update your Omi now.',
+            message: 'A new version is available! Update your Thothcraft now.',
             version: latestVersionStr,
           );
         }

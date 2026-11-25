@@ -122,7 +122,7 @@ class _OnboardingCompleteScreenState extends State<OnboardingCompleteScreen> {
     return ColoredBox(
         color: OmiColors.surface0,
         child: FirstCaptureLayout(content: [
-          Assets.images.omiWithRopeNoPadding.image(
+          Assets.images.logoTransparent.image(
             height: 180,
             fit: BoxFit.contain,
             errorBuilder: (_, __, ___) => Icon(Icons.bluetooth, size: 64, color: OmiColors.textPrimary),

@@ -179,7 +179,7 @@ class CompositeTranscriptionSocket implements IPureSocket {
 
   void _continueWithPrimary(String reason) {
     _status = PureSocketStatus.connected;
-    CustomSttLogService.instance.warning('Composite', 'Primary connected, Omi socket failed - continuing on primary');
+    CustomSttLogService.instance.warning('Composite', 'Primary connected, Thothcraft socket failed - continuing on primary');
     DebugLogManager.logWarning('composite_socket_connected_primary_only', {
       'primary_status': primarySocket.status.toString(),
       'secondary_status': secondarySocket.status.toString(),
@@ -224,7 +224,7 @@ class CompositeTranscriptionSocket implements IPureSocket {
     _nextSecondaryRetryDelay = secondaryRetryInitialDelay;
     CustomSttLogService.instance.warning(
       'Composite',
-      'Omi socket unavailable ($reason) - keeping custom STT live, retrying Omi in ${_nextSecondaryRetryDelay.inSeconds}s',
+      'Thothcraft socket unavailable ($reason) - keeping custom STT live, retrying Thothcraft in ${_nextSecondaryRetryDelay.inSeconds}s',
     );
     DebugLogManager.logWarning('composite_secondary_degraded', {'reason': reason});
     _scheduleSecondaryRetry();
@@ -257,7 +257,7 @@ class CompositeTranscriptionSocket implements IPureSocket {
     try {
       ok = await secondarySocket.connect();
     } catch (e) {
-      CustomSttLogService.instance.warning('Composite', 'Omi socket retry error: $e');
+      CustomSttLogService.instance.warning('Composite', 'Thothcraft socket retry error: $e');
     } finally {
       if (epoch == _degradedEpoch) _secondaryRetryInFlight = false;
     }
@@ -274,7 +274,7 @@ class CompositeTranscriptionSocket implements IPureSocket {
     // A connect that raced with another attempt can report false while the
     // socket is in fact connected; trust the socket's own status.
     if (secondarySocket.status == PureSocketStatus.connected) {
-      CustomSttLogService.instance.info('Composite', 'Omi socket restored after $_secondaryRetryAttempts attempt(s)');
+      CustomSttLogService.instance.info('Composite', 'Thothcraft socket restored after $_secondaryRetryAttempts attempt(s)');
       DebugLogManager.logEvent('composite_secondary_restored', {'attempts': _secondaryRetryAttempts});
       _clearDegraded();
       _flushPendingSuggestedTranscripts();
@@ -414,7 +414,7 @@ class CompositeTranscriptionSocket implements IPureSocket {
   void _queueSuggestedTranscript(String message) {
     final length = message.length;
     if (length > _maxPendingSuggestedTranscriptCharacters) {
-      CustomSttLogService.instance.warning('Composite', 'Omi transcript buffer skipped an oversized message');
+      CustomSttLogService.instance.warning('Composite', 'Thothcraft transcript buffer skipped an oversized message');
       return;
     }
 
@@ -428,7 +428,7 @@ class CompositeTranscriptionSocket implements IPureSocket {
     _pendingSuggestedTranscriptCharacters += length;
     if (dropped > 0) {
       CustomSttLogService.instance
-          .warning('Composite', 'Omi transcript buffer limit reached; dropped $dropped old message(s)');
+          .warning('Composite', 'Thothcraft transcript buffer limit reached; dropped $dropped old message(s)');
     }
   }
 

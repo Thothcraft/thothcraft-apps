@@ -12,7 +12,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sessionExpiredSignInAgain => 'セッションの有効期限が切れました。もう一度サインインしてください。';
 
   @override
-  String get appTitle => 'Omi';
+  String get appTitle => 'Thothcraft';
 
   @override
   String get conversationTab => '会話';
@@ -702,7 +702,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get remembering => '記憶';
 
   @override
-  String get unlimitedPlan => 'Omi Pro';
+  String get unlimitedPlan => 'Thothcraft Pro';
 
   @override
   String get managePlan => 'プランの管理';
@@ -724,7 +724,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get upgrade => 'アップグレード';
 
   @override
-  String get upgradeToUnlimited => 'Omi Proにアップグレード';
+  String get upgradeToUnlimited => 'Thothcraft Proにアップグレード';
 
   @override
   String basicPlanDesc(int limit) {
@@ -732,7 +732,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get shareStatsMessage => 'Omiの統計をシェア！(omi.me - 常時ONのAIアシスタント)';
+  String get shareStatsMessage => 'Omiの統計をシェア！(thothcraft.com - 常時ONのAIアシスタント)';
 
   @override
   String get sharePeriodToday => '今日、Omiは:';
@@ -966,7 +966,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get addWordsDesc => '名前、用語、珍しい単語';
 
   @override
-  String get vocabularyHint => 'Omi, Callie, OpenAI';
+  String get vocabularyHint => 'Thothcraft, Callie, OpenAI';
 
   @override
   String get connect => '接続';
@@ -1412,7 +1412,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get freeMinutesMonth => '月300分無料。無制限は';
 
   @override
-  String get omiUnlimited => 'Omi Unlimited';
+  String get omiUnlimited => 'Thothcraft Unlimited';
 
   @override
   String get hostRequired => 'ホストが必要です';
@@ -1766,7 +1766,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tryAgain => '再試行';
 
   @override
-  String get connectOmiOmiGlass => 'Omi / OmiGlassを接続';
+  String get connectOmiOmiGlass => 'Thothcraft / ThothcraftGlassを接続';
 
   @override
   String get continueWithoutDevice => 'デバイスなしで続ける';
@@ -1799,7 +1799,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get termsOfUse => '利用規約';
 
   @override
-  String get omiYourAiCompanion => 'Omi – あなたのAIコンパニオン';
+  String get omiYourAiCompanion => 'Thothcraft – あなたのAIコンパニオン';
 
   @override
   String get captureEveryMoment => 'Omiが会話を記録し、\n要約とタスクを作成します。';
@@ -2337,7 +2337,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get privacyPolicyTitle => 'プライバシーポリシー';
 
   @override
-  String get omiSttProvider => 'Omi';
+  String get omiSttProvider => 'Thothcraft';
 
   @override
   String labelCopied(String label) {
@@ -2464,7 +2464,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get checksForAudioFiles => 'SD カード上の音声ファイルを確認します';
 
   @override
-  String get omiSyncsAudioFiles => 'Omi はその後、音声ファイルをサーバーと同期します';
+  String get omiSyncsAudioFiles => 'Thothcraft はその後、音声ファイルをサーバーと同期します';
 
   @override
   String get serverProcessesAudio => 'サーバーが音声ファイルを処理し、記憶を作成します';
@@ -2744,7 +2744,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get makeMyAppPublic => 'アプリを公開する';
 
   @override
-  String get submitAppTermsAgreement => 'このアプリを送信することにより、Omi AIの利用規約とプライバシーポリシーに同意します';
+  String get submitAppTermsAgreement => 'このアプリを送信することにより、Thothcraft AIの利用規約とプライバシーポリシーに同意します';
 
   @override
   String get submitApp => 'アプリを送信';
@@ -2786,7 +2786,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dataAccessNotice => 'データアクセス通知';
 
   @override
-  String get dataAccessWarning => 'このアプリはあなたのデータにアクセスします。Omi AIは、このアプリによってデータがどのように使用、変更、または削除されるかについて責任を負いません';
+  String get dataAccessWarning => 'このアプリはあなたのデータにアクセスします。Thothcraft AIは、このアプリによってデータがどのように使用、変更、または削除されるかについて責任を負いません';
 
   @override
   String get installApp => 'アプリをインストール';
@@ -3120,7 +3120,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pro => 'Pro';
 
   @override
-  String get upgradeToPro => 'Omi Proにアップグレード';
+  String get upgradeToPro => 'Thothcraft Proにアップグレード';
 
   @override
   String get getOmiDevice => 'Omiデバイスを入手';
@@ -3280,7 +3280,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get captureSystemAudioFromMeetings => '会議のシステム音声をキャプチャ';
 
   @override
-  String get screenRecordingDescription => 'Omi はブラウザベースの会議からシステム音声をキャプチャするために画面録画権限が必要です。';
+  String get screenRecordingDescription => 'Thothcraft はブラウザベースの会議からシステム音声をキャプチャするために画面録画権限が必要です。';
 
   @override
   String get accessibility => 'アクセシビリティ';
@@ -3723,7 +3723,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get deleteKnowledgeGraphQuestion => 'ナレッジグラフを削除しますか？';
 
   @override
-  String get connectOmiWithAI => 'Omi を AI アシスタントに接続';
+  String get connectOmiWithAI => 'Thothcraft を AI アシスタントに接続';
 
   @override
   String get noAPIKeys => 'APIキーがありません。開始するには作成してください。';
@@ -3909,7 +3909,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get issueActivatingApp => 'このアプリのアクティベーションで問題が発生しました。もう一度お試しください。';
 
   @override
-  String get dataAccessNoticeDescription => 'このアプリはあなたのデータにアクセスします。Omi AIは、このアプリによるデータの使用、変更、削除について責任を負いません';
+  String get dataAccessNoticeDescription => 'このアプリはあなたのデータにアクセスします。Thothcraft AIは、このアプリによるデータの使用、変更、削除について責任を負いません';
 
   @override
   String get copyUrl => 'URLをコピー';
@@ -3994,13 +3994,13 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get omiApiKeys => 'Omi APIキー';
+  String get omiApiKeys => 'Thothcraft APIキー';
 
   @override
   String get apiKeysDescription => 'APIキーは、アプリがOmiサーバーと通信する際の認証に使用されます。アプリケーションが記憶を作成し、他のOmiサービスに安全にアクセスできるようにします。';
 
   @override
-  String get aboutOmiApiKeys => 'Omi APIキーについて';
+  String get aboutOmiApiKeys => 'Thothcraft APIキーについて';
 
   @override
   String get yourNewKey => '新しいキー:';
@@ -4218,19 +4218,19 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get omiTraining => 'Omi トレーニング';
+  String get omiTraining => 'Thothcraft トレーニング';
 
   @override
   String get trainingDataProgram => 'トレーニングデータプログラム';
 
   @override
-  String get getOmiUnlimitedFree => 'AIモデルのトレーニングにデータを提供することで、Omi Proを無料で入手できます。';
+  String get getOmiUnlimitedFree => 'AIモデルのトレーニングにデータを提供することで、Thothcraft Proを無料で入手できます。';
 
   @override
   String get trainingDataBullets => '• あなたのデータはAIモデルの改善に役立ちます\n• 機密性のないデータのみが共有されます';
 
   @override
-  String get learnMoreAtOmiTraining => '詳細はomi.me/trainingをご覧ください';
+  String get learnMoreAtOmiTraining => '詳細はthothcraft.com/trainingをご覧ください';
 
   @override
   String get agreeToContributeData => 'AIトレーニングのためにデータを提供することを理解し、同意します';
@@ -4851,7 +4851,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enableApps => 'アプリを有効化';
 
   @override
-  String get omiAppName => 'Omi';
+  String get omiAppName => 'Thothcraft';
 
   @override
   String get showMore => 'もっと見る ↓';
@@ -5151,7 +5151,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get wrappedSwipeUpToBegin => '上にスワイプして開始';
 
   @override
-  String get wrappedShareText => '私の2025年、Omiが記録 ✨ omi.me/wrapped';
+  String get wrappedShareText => '私の2025年、Omiが記録 ✨ thothcraft.com/wrapped';
 
   @override
   String get wrappedFailedToShare => '共有に失敗しました。もう一度お試しください。';
@@ -5602,7 +5602,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get noRecordings => '録音なし';
 
   @override
-  String get audioFromOmiWillAppearHere => 'Omi デバイスからの音声がここに表示されます';
+  String get audioFromOmiWillAppearHere => 'Thothcraft デバイスからの音声がここに表示されます';
 
   @override
   String get deleteProcessed => '処理済みを削除';
@@ -6797,7 +6797,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get transcriptionJsonPlaceholder => 'JSON設定をここに貼り付け…';
 
   @override
-  String get transcriptionSourceOmi => 'Omi';
+  String get transcriptionSourceOmi => 'Thothcraft';
 
   @override
   String get pricePlaceholder => '0.00';
@@ -7582,13 +7582,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pairingDescOmi => 'デバイスが振動するまで長押しして電源を入れてください。';
 
   @override
-  String get pairingTitleOmiDevkit => 'Omi DevKitをペアリングモードにする';
+  String get pairingTitleOmiDevkit => 'Thothcraft DevKitをペアリングモードにする';
 
   @override
   String get pairingDescOmiDevkit => 'ボタンを1回押して電源を入れてください。ペアリングモードではLEDが紫色に点滅します。';
 
   @override
-  String get pairingTitleOmiGlass => 'Omi Glassの電源を入れる';
+  String get pairingTitleOmiGlass => 'Thothcraft Glassの電源を入れる';
 
   @override
   String get pairingDescOmiGlass => 'サイドボタンを3秒間長押しして電源を入れてください。';
@@ -8548,7 +8548,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get appleHealthManageNote =>
-      'Omi は Apple の HealthKit フレームワークを通じて Apple Health にアクセスします。アクセスはいつでも iOS の設定から取り消せます。';
+      'Thothcraft は Apple の HealthKit フレームワークを通じて Apple Health にアクセスします。アクセスはいつでも iOS の設定から取り消せます。';
 
   @override
   String get appleHealthConnectCta => 'Apple Health に接続';
@@ -8563,26 +8563,26 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appleHealthFeatureChatTitle => '健康についてチャット';
 
   @override
-  String get appleHealthFeatureChatDesc => '歩数、睡眠、心拍数、ワークアウトについて Omi に質問できます。';
+  String get appleHealthFeatureChatDesc => '歩数、睡眠、心拍数、ワークアウトについて Thothcraft に質問できます。';
 
   @override
   String get appleHealthFeatureReadOnlyTitle => '読み取り専用アクセス';
 
   @override
-  String get appleHealthFeatureReadOnlyDesc => 'Omi は Apple Health に書き込みや変更を行いません。';
+  String get appleHealthFeatureReadOnlyDesc => 'Thothcraft は Apple Health に書き込みや変更を行いません。';
 
   @override
   String get appleHealthFeatureSecureTitle => '安全な同期';
 
   @override
-  String get appleHealthFeatureSecureDesc => 'Apple Health のデータは Omi アカウントに安全に同期されます。';
+  String get appleHealthFeatureSecureDesc => 'Apple Health のデータは Thothcraft アカウントに安全に同期されます。';
 
   @override
   String get appleHealthDeniedTitle => 'Apple Health へのアクセスが拒否されました';
 
   @override
   String get appleHealthDeniedBody =>
-      'Omi は Apple Health データを読み取る権限がありません。iOS の設定 → プライバシーとセキュリティ → ヘルスケア → Omi で有効にしてください。';
+      'Thothcraft は Apple Health データを読み取る権限がありません。iOS の設定 → プライバシーとセキュリティ → ヘルスケア → Thothcraft で有効にしてください。';
 
   @override
   String get deleteFlowReasonTitle => 'どうして離れるのですか?';
@@ -8798,7 +8798,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get chatQuotaSubtitle => '今月 Omi で使用した AI チャットメッセージ数。';
+  String get chatQuotaSubtitle => '今月 Thothcraft で使用した AI チャットメッセージ数。';
 
   @override
   String get chatQuotaExceededReply => '月間制限に達しました。制限なくOmiとチャットを続けるにはアップグレードしてください。';
@@ -8948,14 +8948,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get syncInProgress => '同期中';
 
   @override
-  String get syncStatusUploaded => 'アップロード済み · Omi で処理中';
+  String get syncStatusUploaded => 'アップロード済み · Thothcraft で処理中';
 
   @override
   String get deleteWhileProcessingTitle => 'まだ処理中です';
 
   @override
   String get deleteWhileProcessingMessage =>
-      'この録音はすでにアップロード済みで、Omi が処理中です。ここで削除するとスマートフォン上のコピーが消えます。処理に失敗した場合、Omi はこのスマートフォンから再試行できません。';
+      'この録音はすでにアップロード済みで、Thothcraft が処理中です。ここで削除するとスマートフォン上のコピーが消えます。処理に失敗した場合、Thothcraft はこのスマートフォンから再試行できません。';
 
   @override
   String get syncCardAllBackedUp => 'すべての録音を同期済み';
@@ -8987,7 +8987,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get syncFlowIntro => '録音はデバイスからこの電話に転送されてローカルに保存され、その後 Omi のサーバーにアップロードされて文字起こしされ、会話に変換されます。';
+  String get syncFlowIntro => '録音はデバイスからこの電話に転送されてローカルに保存され、その後 Thothcraft のサーバーにアップロードされて文字起こしされ、会話に変換されます。';
 
   @override
   String get syncStepUpload => '同期';
@@ -8999,7 +8999,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get syncStepProcess => '文字起こし';
 
   @override
-  String get syncStepProcessDesc => 'Omi が音声を会話に変換します';
+  String get syncStepProcessDesc => 'Thothcraft が音声を会話に変換します';
 
   @override
   String get syncStepBackedUp => '会話の準備が完了';
@@ -9051,7 +9051,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get syncCardThrottlePaused => '同期を一時停止しています — 自動的に再開します';
 
   @override
-  String get syncCardBackendBusy => 'Omi のサーバーが混雑しています — 空き容量が戻り次第、録音が同期されます';
+  String get syncCardBackendBusy => 'Thothcraft のサーバーが混雑しています — 空き容量が戻り次第、録音が同期されます';
 
   @override
   String get unableToDetermineFirmwareVersion => '現在のファームウェアバージョンを特定できません';
@@ -9087,11 +9087,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get backgroundModeTitle => 'バックグラウンドモード';
 
   @override
-  String get backgroundModeDescription => 'アプリを完全に閉じても Omi の録音を続けます。';
+  String get backgroundModeDescription => 'アプリを完全に閉じても Thothcraft の録音を続けます。';
 
   @override
   String get backgroundModeUnavailable =>
-      '互換性のあるデバイスが接続されていないため、バックグラウンドモードは利用できません。この機能を使用するには、Omi、OpenGlass、またはFriend Pendantデバイスを接続してください。';
+      '互換性のあるデバイスが接続されていないため、バックグラウンドモードは利用できません。この機能を使用するには、Thothcraft、OpenGlass、またはFriend Pendantデバイスを接続してください。';
 
   @override
   String get regenerateRecap => '要約を再生成';
@@ -9109,11 +9109,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get recapRegenerateNoConversations => 'この日の要約対象となる会話はありません。';
 
   @override
-  String get syncCustomSttWarningTitle => '同期では Omi の文字起こしを使用します';
+  String get syncCustomSttWarningTitle => '同期では Thothcraft の文字起こしを使用します';
 
   @override
   String get syncCustomSttWarningMessage =>
-      'ご自身の文字起こしプロバイダーを使用しています。これらの録音を同期すると Omi のサーバーで文字起こしされ、プランの文字起こし上限にカウントされます。';
+      'ご自身の文字起こしプロバイダーを使用しています。これらの録音を同期すると Thothcraft のサーバーで文字起こしされ、プランの文字起こし上限にカウントされます。';
 
   @override
   String get transcribeLaterTitle => '後で文字起こし';
@@ -9167,7 +9167,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoryProvenanceAndroid => 'Android';
 
   @override
-  String get deviceTutorial => 'Omi の使い方';
+  String get deviceTutorial => 'Thothcraft の使い方';
 
   @override
   String get deviceOnboardingTranscriptionTitle => 'Omiに話しかけてみよう';
@@ -9254,7 +9254,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get deviceOnboardingFinish => '完了';
 
   @override
-  String get deviceOnboardingIntroTitle => 'Omi を知ろう';
+  String get deviceOnboardingIntroTitle => 'Thothcraft を知ろう';
 
   @override
   String get deviceOnboardingIntroSubtitle => 'リアルタイム文字起こし、質問、ダブルタップのショートカットを試してみましょう。';
@@ -9301,7 +9301,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get raybanMetaSetupDescription =>
-      'Ray-Ban Meta グラスを、会話や視覚的なコンテキストのための Omi のキャプチャデバイスとして使用します。Omi が Meta AI アプリを開いてグラスをリンクします。';
+      'Ray-Ban Meta グラスを、会話や視覚的なコンテキストのための Thothcraft のキャプチャデバイスとして使用します。Thothcraft が Meta AI アプリを開いてグラスをリンクします。';
 
   @override
   String get raybanMetaOpenMetaAI => 'Meta AI 経由で接続';
@@ -9316,7 +9316,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get raybanMetaAllowCamera => 'グラスのカメラを許可';
 
   @override
-  String get raybanMetaCameraExplanation => 'Omi はグラスのカメラを使って会話に写真を追加します。これをスキップして音声のみを使用することもできます。';
+  String get raybanMetaCameraExplanation => 'Thothcraft はグラスのカメラを使って会話に写真を追加します。これをスキップして音声のみを使用することもできます。';
 
   @override
   String get raybanMetaSkipForNow => '今はスキップ';
@@ -9326,7 +9326,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get raybanMetaAudioOnlyExplanation =>
-      'このバージョンの Omi は Bluetooth 経由でグラスのマイクを使用できます。写真の撮影には Omi の Meta 開発者ビルドが必要です。';
+      'このバージョンの Thothcraft は Bluetooth 経由でグラスのマイクを使用できます。写真の撮影には Thothcraft の Meta 開発者ビルドが必要です。';
 
   @override
   String get raybanMetaMusicPauseNote => 'グラスのマイクの使用中は、スマートフォンの音楽が一時停止します。';
@@ -9537,7 +9537,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get rayBanMetaMicPickerTitle => 'Ray-Ban Meta のマイクを選択';
 
   @override
-  String get rayBanMetaMicPickerDescription => 'メガネの Bluetooth マイクを選択してください。Omi の使用中は音楽が一時停止します。';
+  String get rayBanMetaMicPickerDescription => 'メガネの Bluetooth マイクを選択してください。Thothcraft の使用中は音楽が一時停止します。';
 
   @override
   String get rayBanMetaMicPickerEmpty => 'Bluetooth マイクが見つかりません。iPhone の設定でメガネを接続してから、もう一度お試しください。';
@@ -9549,7 +9549,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get rayBanMetaMicPickerConnectError => 'そのマイクに接続できませんでした。iPhone の設定で接続されていることを確認してください。';
 
   @override
-  String get syncStatusTooOld => '古すぎて同期できません — Omi は受け付けられません';
+  String get syncStatusTooOld => '古すぎて同期できません — Thothcraft は受け付けられません';
 
   @override
   String get planSheetChooseYourPlan => 'あなたに合ったプランを選んでください。';
@@ -9592,7 +9592,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get downgradeToFreemiumAction => '無料版に変更';
 
   @override
-  String get getFreeUnlimitedAccess => 'Omi Proを無料で入手';
+  String get getFreeUnlimitedAccess => 'Thothcraft Proを無料で入手';
 
   @override
   String get shareDataForTraining => 'トレーニング用にデータを共有';
@@ -9627,10 +9627,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get askAboutThisConversation => 'これについて尋ねる';
 
   @override
-  String get sendRawAudioToOmi => '未処理の音声を Omi に送信';
+  String get sendRawAudioToOmi => '未処理の音声を Thothcraft に送信';
 
   @override
-  String get sendRawAudioToOmiDescription => 'オフにすると、未処理の音声は Omi に送信されません。文字起こしとクラウド機能に必要なデータは、引き続き Omi に送信される場合があります。';
+  String get sendRawAudioToOmiDescription =>
+      'オフにすると、未処理の音声は Thothcraft に送信されません。文字起こしとクラウド機能に必要なデータは、引き続き Thothcraft に送信される場合があります。';
 
   @override
   String get findDevice => '探す';
@@ -9645,7 +9646,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appDisabledWebhookFailures => 'エンドポイントが72時間連続で失敗したため、配信が停止されました。';
 
   @override
-  String get appDisabledGeneric => 'Omi によって無効化されました。';
+  String get appDisabledGeneric => 'Thothcraft によって無効化されました。';
 
   @override
   String get appDisabledOwnerHint => '先にエンドポイントを修正してください。再有効化すると、設定済みのすべての URL が再確認されます。';
@@ -9809,9 +9810,9 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       part,
       {
-        'title': 'Let Omi get to know you',
+        'title': 'Let Thothcraft get to know you',
         'intro':
-            'Finish four short sentences out loud. This helps Omi recognize your voice and remember what matters to you. Share only what you want.',
+            'Finish four short sentences out loud. This helps Thothcraft recognize your voice and remember what matters to you. Share only what you want.',
         'hint': 'Say the whole sentence and finish it in your own words.',
         'name': 'My name is ___, and I spend most of my time ___.',
         'work': 'Right now, I am working on ___.',
@@ -9839,7 +9840,7 @@ class AppLocalizationsJa extends AppLocalizations {
         'uploadError': 'Your voice profile could not be saved. Retry with the same recording, or set it up later.',
         'memoryError': 'Some answers could not be saved. Saved items are safe; retry to save the rest.',
         'transcriptionError': 'We could not transcribe that answer. Try again, keep speaking, or skip this question.',
-        'noMemories': 'You can tell Omi more about yourself whenever you like.',
+        'noMemories': 'You can tell Thothcraft more about yourself whenever you like.',
         'voiceOnlyHint': 'You can skip any personal prompt and talk about something else.',
         'goalPrompt': 'Right now my number one goal is to ___.',
         'savedGoal': 'Your goal is saved',
@@ -10250,7 +10251,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get diagnosticsExportTitle => 'Omi デバイス診断';
+  String get diagnosticsExportTitle => 'Thothcraft デバイス診断';
 
   @override
   String get diagnosticsFailBadge => '失敗';
@@ -10439,7 +10440,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get updateOmiGlassFirmware => 'OmiGlass のファームウェアを更新';
+  String get updateOmiGlassFirmware => 'ThothcraftGlass のファームウェアを更新';
 
   @override
   String get deviceConnecting => '接続中…';
@@ -10556,7 +10557,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String appDataAccessMessage(String appName) {
-    return '$appName は、あなたの会話・メモリー・録音を開発元のサーバーで受け取ります。そこでのデータの扱いについて Omi は責任を負いません。';
+    return '$appName は、あなたの会話・メモリー・録音を開発元のサーバーで受け取ります。そこでのデータの扱いについて Thothcraft は責任を負いません。';
   }
 
   @override
@@ -10612,7 +10613,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get chatOfflineHint => 'オフラインです。メッセージを送信するには再接続してください。';
 
   @override
-  String get chatReplyFailed => 'Omi は返信できませんでした。接続を確認して、もう一度お試しください。';
+  String get chatReplyFailed => 'Thothcraft は返信できませんでした。接続を確認して、もう一度お試しください。';
 
   @override
   String disableAppNamed(String appName) {
@@ -11065,7 +11066,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get deviceOnboardingAllSetDoublePressBadge => '2×';
 
   @override
-  String get deviceOnboardingVoiceReplySubtitle => 'ボタンで質問すると、Omi が答えを読み上げます。';
+  String get deviceOnboardingVoiceReplySubtitle => 'ボタンで質問すると、Thothcraft が答えを読み上げます。';
 
   @override
   String get deviceOnboardingVoiceReplyPreviewIdle => '最後の答えを聞いてください';
@@ -11098,11 +11099,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String deviceOnboardingVoiceReplyStatusHeadphonesConnected(String device) {
-    return '$device 接続されました。 Omi がここで話します。';
+    return '$device 接続されました。 Thothcraft がここで話します。';
   }
 
   @override
-  String get deviceOnboardingVoiceReplyStatusHeadphonesDisconnected => 'ヘッドフォンが接続されていません。 Omi は接続するまで沈黙を保ちます。';
+  String get deviceOnboardingVoiceReplyStatusHeadphonesDisconnected => 'ヘッドフォンが接続されていません。 Thothcraft は接続するまで沈黙を保ちます。';
 
   @override
   String deviceOnboardingVoiceReplyStatusAlwaysHeadphones(String device) {
@@ -11898,7 +11899,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get updateRequiredMessage => 'このバージョンのOmiはサポートが終了しました。録音と同期を続けるにはアップデートしてください。';
 
   @override
-  String get exportingAllData => 'データをエクスポートしています… Omi を開いたままにしてください。大きなアカウントでは数分かかることがあります。';
+  String get exportingAllData => 'データをエクスポートしています… Thothcraft を開いたままにしてください。大きなアカウントでは数分かかることがあります。';
 
   @override
   String transcriptSpeakerCount(int count) {
@@ -11954,10 +11955,10 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       state,
       {
-        'learned': '次回から Omi が$nameさんを認識します。',
+        'learned': '次回から Thothcraft が$nameさんを認識します。',
         'pending': '数秒かかります。',
-        'disabled': 'Omi が$nameさんを認識できるように、設定で声の保存をオンにしてください。',
-        'other': 'Omi は$nameさんのはっきりした音声がもっと必要です。引き続き試みます。',
+        'disabled': 'Thothcraft が$nameさんを認識できるように、設定で声の保存をオンにしてください。',
+        'other': 'Thothcraft は$nameさんのはっきりした音声がもっと必要です。引き続き試みます。',
       },
     );
     return '$_temp0';
@@ -11983,7 +11984,7 @@ class AppLocalizationsJa extends AppLocalizations {
         'soundsLike': '$nameさんの声に似ています',
         'notPerson': '$nameさんではない',
         'alsoTitle': 'これも$nameさんですか？',
-        'alsoBody': 'Omi は過去の会話で同じ声を見つけました。',
+        'alsoBody': 'Thothcraft は過去の会話で同じ声を見つけました。',
         'confirmed': 'このラベルを確認済みです',
         'other': '確認する',
       },
@@ -12845,11 +12846,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get chatAppsTelegramStepStart => 'Omiとのチャットで開始をタップ';
 
   @override
-  String get chatAppsLocked => 'Omi Proが必要です';
+  String get chatAppsLocked => 'Thothcraft Proが必要です';
 
   @override
   String chatAppsIMessageBody(String code) {
-    return 'こんにちは、Omi。連携コードは$codeです';
+    return 'こんにちは、Thothcraft。連携コードは$codeです';
   }
 
   @override
@@ -12888,7 +12889,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String chatAppsIMessageTo(String address) {
-    return '宛先: Omi · $address';
+    return '宛先: Thothcraft · $address';
   }
 
   @override
@@ -12984,7 +12985,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get firstCaptureDescription => 'Choose how you want to capture your first conversation.';
 
   @override
-  String get firstCaptureOmi => 'I Have an Omi';
+  String get firstCaptureOmi => 'I Have an Thothcraft';
 
   @override
   String get firstCapturePhone => 'This Phone';
@@ -13009,7 +13010,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get firstCapturePrompt =>
-      'Tell Omi what you\'re working on today, or what\'s on your mind. Talk for about 30 seconds.';
+      'Tell Thothcraft what you\'re working on today, or what\'s on your mind. Talk for about 30 seconds.';
 
   @override
   String get firstCaptureKeepGoing => 'Keep going… 30 seconds is ideal.';
@@ -13039,48 +13040,48 @@ class AppLocalizationsJa extends AppLocalizations {
   String get watchCaptureTitle => 'Record from your Apple Watch';
 
   @override
-  String get watchCaptureOpen => 'Open Omi on your Apple Watch.';
+  String get watchCaptureOpen => 'Open Thothcraft on your Apple Watch.';
 
   @override
   String get watchCaptureRecord => 'Tap Record. Allow microphone access if asked.';
 
   @override
-  String get watchCaptureSync => 'Your recording syncs to Omi on this phone.';
+  String get watchCaptureSync => 'Your recording syncs to Thothcraft on this phone.';
 
   @override
   String get pairingBluetoothOff => 'Turn on Bluetooth on your phone, then try again.';
 
   @override
-  String get pairingBluetoothPermission => 'Allow Bluetooth access for Omi in Settings, then try again.';
+  String get pairingBluetoothPermission => 'Allow Bluetooth access for Thothcraft in Settings, then try again.';
 
   @override
-  String get pairingNearbyPermission => 'Allow Nearby devices access for Omi in Settings, then try again.';
+  String get pairingNearbyPermission => 'Allow Nearby devices access for Thothcraft in Settings, then try again.';
 
   @override
   String get pairingLocationPermission =>
-      'Allow location access for Omi in Settings so this phone can find your device, then try again.';
+      'Allow location access for Thothcraft in Settings so this phone can find your device, then try again.';
 
   @override
   String get pairingNotFoundOrDropped =>
-      'Couldn\'t reach your Omi. Make sure it\'s charged, close to your phone, and its light is blinking, then try again.';
+      'Couldn\'t reach your Thothcraft. Make sure it\'s charged, close to your phone, and its light is blinking, then try again.';
 
   @override
-  String get pairingBondRecovery => 'Forget Omi in your phone’s Bluetooth settings, then try pairing again.';
+  String get pairingBondRecovery => 'Forget Thothcraft in your phone’s Bluetooth settings, then try pairing again.';
 
   @override
   String get pairingHowTo => 'How to pair';
 
   @override
   String get firstCaptureWatchInstructions =>
-      'Open Omi on your Apple Watch and tap Record. Allow microphone access if asked. Your capture will sync to Omi on this phone.';
+      'Open Thothcraft on your Apple Watch and tap Record. Allow microphone access if asked. Your capture will sync to Thothcraft on this phone.';
 
   @override
   String get firstCaptureWatchInstall =>
-      'In the Watch app on your iPhone, install Omi on your Apple Watch. Then open Omi on your watch and tap Record.';
+      'In the Watch app on your iPhone, install Thothcraft on your Apple Watch. Then open Thothcraft on your watch and tap Record.';
 
   @override
   String get firstCaptureWatchPair =>
-      'Pair your Apple Watch with this iPhone using the Watch app, then install and open Omi on your watch.';
+      'Pair your Apple Watch with this iPhone using the Watch app, then install and open Thothcraft on your watch.';
 
   @override
   String get firstCaptureUnavailable =>
@@ -13097,17 +13098,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get firstCaptureShortTitle => 'Finish This Recording?';
 
   @override
-  String get firstCaptureShortWarning => 'A few more sentences help Omi understand you. About 30 seconds is ideal.';
+  String get firstCaptureShortWarning =>
+      'A few more sentences help Thothcraft understand you. About 30 seconds is ideal.';
 
   @override
   String get firstCaptureCancelTitle => 'Leave This Recording?';
 
   @override
   String get firstCaptureCancelWarning =>
-      'Going back stops this recording. Keep talking to give Omi a few more sentences.';
+      'Going back stops this recording. Keep talking to give Thothcraft a few more sentences.';
 
   @override
-  String get firstCaptureSiriTip => 'Tip: Enable Omi in Shortcuts → Siri.';
+  String get firstCaptureSiriTip => 'Tip: Enable Thothcraft in Shortcuts → Siri.';
 
   @override
   String get paywallOutlineHeadline => 'もう一言も聞き逃さない。';
@@ -13137,7 +13139,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get paywallTrialBrand => 'Omi Pro';
+  String get paywallTrialBrand => 'Thothcraft Pro';
 
   @override
   String get paywallTrialHeadline => '無料トライアルの仕組みはこちら。';
@@ -13212,7 +13214,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get paywallTrialFeatureModels => '最新のAIモデル';
 
   @override
-  String get paywallTrialFeatureAsk => 'Unlimited Ask Omi';
+  String get paywallTrialFeatureAsk => 'Unlimited Ask Thothcraft';
 
   @override
   String get paywallTrialBilledMonthly => '月額課金';
@@ -13231,7 +13233,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get paywallTrialCodeHint => 'Omi Pro のコードをお持ちですか？次の画面で入力してください。';
+  String get paywallTrialCodeHint => 'Thothcraft Pro のコードをお持ちですか？次の画面で入力してください。';
 
   @override
   String get paywallTrialCancelNote => 'いつでもキャンセル可能。手数料や違約金なし。';
@@ -13249,7 +13251,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String paywallTrialStarted(int days) {
-    return 'Omi Proの$days日間無料トライアルが開始されました。';
+    return 'Thothcraft Proの$days日間無料トライアルが開始されました。';
   }
 
   @override
@@ -13315,7 +13317,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get syncDetailsCopy => 'サポート用に詳細をコピー';
 
   @override
-  String get chatAppsChannelPlanRequired => 'Omi Proで利用できます';
+  String get chatAppsChannelPlanRequired => 'Thothcraft Proで利用できます';
 
   @override
   String chatAppsAtCapacity(String app) {
@@ -13397,7 +13399,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onboardingActRateTitle => 'Omiはいかがですか？';
 
   @override
-  String get onboardingActRemembers => '覚えておくのは Omi にお任せ';
+  String get onboardingActRemembers => '覚えておくのは Thothcraft にお任せ';
 
   @override
   String get onboardingActSavedToTasks => 'タスクに保存しました';
@@ -13687,10 +13689,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get summaryNotSummarizedYet => 'まだ要約されていません';
 
   @override
-  String get summaryEmptyStateBody => 'Omi はこの会話を概要、要点、アクションアイテムにまとめられます。';
+  String get summaryEmptyStateBody => 'Thothcraft はこの会話を概要、要点、アクションアイテムにまとめられます。';
 
   @override
-  String get summaryWithOmi => 'Omi で要約';
+  String get summaryWithOmi => 'Thothcraft で要約';
 
   @override
   String summaryWithTemplate(String name) {
@@ -13728,7 +13730,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get summaryUseForNewConversations => 'これをデフォルトにする';
 
   @override
-  String get summaryTemplatesLoadFailed => 'テンプレートを読み込めませんでした。Omi は引き続き使えます。';
+  String get summaryTemplatesLoadFailed => 'テンプレートを読み込めませんでした。Thothcraft は引き続き使えます。';
 
   @override
   String get summaryNoTemplatesYet => 'まだテンプレートを追加していません。いくつか見てみるか、自分で作成しましょう。';
@@ -13747,13 +13749,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get summaryTemplateFailedBody => 'このテンプレートでは、この会話の要約を作成できませんでした。';
 
   @override
-  String get summaryWithOmiInstead => '代わりに Omi で要約';
+  String get summaryWithOmiInstead => '代わりに Thothcraft で要約';
 
   @override
   String get summaryBusyTitle => 'まだ処理中です';
 
   @override
-  String get summaryBusyBody => 'Omi はすでにこの会話を処理しています。完了すると、ここに要約が表示されます。';
+  String get summaryBusyBody => 'Thothcraft はすでにこの会話を処理しています。完了すると、ここに要約が表示されます。';
 
   @override
   String get summaryTranscriptionPendingTitle => 'まだ文字起こしされていません';
@@ -13950,7 +13952,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onDeviceTranscribedSummarizedOnIphone => 'このiPhoneで文字起こし・要約';
 
   @override
-  String get onDeviceSummarizedByCloud => 'Omi Cloudで要約';
+  String get onDeviceSummarizedByCloud => 'Thothcraft Cloudで要約';
 
   @override
   String get onDeviceWhyPhoneTitle => 'スマホで処理された理由';
@@ -13968,7 +13970,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onDeviceWhyNoSummary => 'すべてをこのスマホに保存する設定のため、要約はありません。';
 
   @override
-  String get onDeviceWhyCloudTitle => 'Omi Cloudが要約を作成した理由';
+  String get onDeviceWhyCloudTitle => 'Thothcraft Cloudが要約を作成した理由';
 
   @override
   String get onDeviceWhyCloudIphone =>
@@ -13978,7 +13980,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onDeviceWhyCloudPhone => 'このスマホは単独で要約できません。文字起こしはスマホで行われ、要約のためにテキストのみがOmiに送信されました。使用量には数えません。';
 
   @override
-  String get onDeviceRedoWithCloud => 'Omi Cloudでやり直す';
+  String get onDeviceRedoWithCloud => 'Thothcraft Cloudでやり直す';
 
   @override
   String get onDeviceRedoHint => '話者の分離と精度向上のためにOmi Proにアップグレード';
@@ -14002,7 +14004,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onDeviceSummariesOnIphone => 'このiPhoneで';
 
   @override
-  String get onDeviceSummariesCloud => 'Omi Cloudで';
+  String get onDeviceSummariesCloud => 'Thothcraft Cloudで';
 
   @override
   String get onDeviceSaveLiveHours => '常にこのスマホで文字起こし';
@@ -14173,7 +14175,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get activityAttentionLinkStalledSubtitle => 'Omi で録音を続けています';
+  String get activityAttentionLinkStalledSubtitle => 'Thothcraft で録音を続けています';
 
   @override
   String get episodeNow => '現在';
@@ -14237,7 +14239,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get episodeWrapUpNow => '今すぐまとめる';
 
   @override
-  String get episodeWrapsUpHint => '次のことに移ると Omi がまとめます';
+  String get episodeWrapsUpHint => '次のことに移ると Thothcraft がまとめます';
 
   @override
   String episodeTaskCaptured(String text) {
@@ -14256,7 +14258,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String episodeAddingFromOmi(String duration) {
-    return 'Omi から $duration を追加中';
+    return 'Thothcraft から $duration を追加中';
   }
 
   @override
@@ -14293,7 +14295,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get deviceOnboardingPressButtonTitle => 'Omi のボタンを押してください';
+  String get deviceOnboardingPressButtonTitle => 'Thothcraft のボタンを押してください';
 
   @override
   String get deviceOnboardingPressButtonSubtitle => '短く1回押します。あとは何でも聞いてください。';
@@ -14302,7 +14304,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get deviceOnboardingAskNowTitle => '質問をどうぞ';
 
   @override
-  String get deviceOnboardingAskNowSubtitle => '声に出して話してください。Omi が聞いています。';
+  String get deviceOnboardingAskNowSubtitle => '声に出して話してください。Thothcraft が聞いています。';
 
   @override
   String get deviceOnboardingPressAgainHint => '話し終えたら、もう一度ボタンを押して送信します。';
@@ -14314,7 +14316,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String trialUpsellBody(int days) {
-    return 'Omi Pro を $days 日間無料で。請求前にお知らせします。いつでもキャンセルできます。';
+    return 'Thothcraft Pro を $days 日間無料で。請求前にお知らせします。いつでもキャンセルできます。';
   }
 
   @override
@@ -14328,13 +14330,13 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get pairingPowerOnTitle => 'Omi の電源を入れてください';
+  String get pairingPowerOnTitle => 'Thothcraft の電源を入れてください';
 
   @override
   String get pairingPowerOnSubtitle => 'ボタンを1回押して、スマートフォンの近くに置いてください。';
 
   @override
-  String get walkthroughBackgroundRecordingNote => 'これで完了です。Omi はバックグラウンドで会話を記録し続けます。';
+  String get walkthroughBackgroundRecordingNote => 'これで完了です。Thothcraft はバックグラウンドで会話を記録し続けます。';
 
   @override
   String get noThanks => 'いいえ、結構です';
@@ -14548,18 +14550,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get syncHealthAlerts => '同期状態の通知';
 
   @override
-  String get syncHealthAlertsDescription => 'Omi の録音が 1 日以上同期されていないときに通知します';
+  String get syncHealthAlertsDescription => 'Thothcraft の録音が 1 日以上同期されていないときに通知します';
 
   @override
-  String get syncStallAlertTitle => 'Omi が同期されていません';
+  String get syncStallAlertTitle => 'Thothcraft が同期されていません';
 
   @override
   String syncStallAlertBody(int hours) {
-    return '$hours 時間以上、Omi から録音が同期されていません。端末の接続を確認するには Omi を開いてください。';
+    return '$hours 時間以上、Thothcraft から録音が同期されていません。端末の接続を確認するには Thothcraft を開いてください。';
   }
 
   @override
-  String get activityAttentionSyncStalledTitle => 'Omi が同期されていません';
+  String get activityAttentionSyncStalledTitle => 'Thothcraft が同期されていません';
 
   @override
   String activityAttentionSyncStalledSubtitle(int hours) {
@@ -14717,7 +14719,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get dreamReportFeedback => 'Omi チームに送信済み';
+  String get dreamReportFeedback => 'Thothcraft チームに送信済み';
 
   @override
   String dreamReportPasses(int count, int limit) {
@@ -14759,7 +14761,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get syncStepLabelDownload => 'Omi → スマホ';
+  String get syncStepLabelDownload => 'Thothcraft → スマホ';
 
   @override
   String get syncStepLabelUpload => 'アップロード';
@@ -15022,7 +15024,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get phoneCallsUpsellFeature4 => '通話はプライベートで安全';
 
   @override
-  String get omisStorageDesc => 'Omi がスマートフォンに接続されていない時、内蔵メモリに音声をローカル保存します。録音を失うことはありません。';
+  String get omisStorageDesc => 'Thothcraft がスマートフォンに接続されていない時、内蔵メモリに音声をローカル保存します。録音を失うことはありません。';
 
   @override
   String get permissionsSetupDescription => 'いくつかの権限を有効にして、Omiの魔法を体験しましょう。';
@@ -15039,7 +15041,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get newestFirst => '新しい順';
 
   @override
-  String get backgroundModeNote => '現在は Omi デバイスのみ対応しており、継続的に改善しています。';
+  String get backgroundModeNote => '現在は Thothcraft デバイスのみ対応しており、継続的に改善しています。';
 
   @override
   String conversationsNotCapturedCount(int count) {
@@ -15130,7 +15132,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get referralAffiliate => 'アフィリエイトプログラム';
 
   @override
-  String get referralCampaignTerms => '友達は Omi デバイスが10%オフに。最初の2人の購入でProを2か月、次の3人でさらに3か月獲得。最大5人、合計5か月です。';
+  String get referralCampaignTerms => '友達は Thothcraft デバイスが10%オフに。最初の2人の購入でProを2か月、次の3人でさらに3か月獲得。最大5人、合計5か月です。';
 
   @override
   String referralMilestone(int months, int count, int target) {
@@ -15246,7 +15248,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get syncTooOldExplanation =>
-      'This recording is older than Omi\'s sync window, so Omi can\'t transcribe it. Download the audio to keep it, then delete it here.';
+      'This recording is older than Thothcraft\'s sync window, so Thothcraft can\'t transcribe it. Download the audio to keep it, then delete it here.';
 
   @override
   String freeCapTitle(int minutes) {
@@ -15254,10 +15256,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get freeCapBody => 'Omi は録音を続けています。文字起こしを続ける方法を選んでください。';
+  String get freeCapBody => 'Thothcraft は録音を続けています。文字起こしを続ける方法を選んでください。';
 
   @override
-  String get omiProPlanName => 'Omi Pro';
+  String get omiProPlanName => 'Thothcraft Pro';
 
   @override
   String get freeCapProUnlimited => 'クラウド文字起こしが無制限';
@@ -15284,7 +15286,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get transcribeWith => '文字起こしの方法';
 
   @override
-  String get omiCloud => 'Omi クラウド';
+  String get omiCloud => 'Thothcraft クラウド';
 
   @override
   String get thisPhone => 'このスマートフォン';

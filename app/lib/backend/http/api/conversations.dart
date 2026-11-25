@@ -862,8 +862,7 @@ Future<bool> assignBulkConversationTranscriptSegments(
         : '${Env.apiBaseUrl}v1/conversations/$conversationId/assign-speaker/$speakerId?${Uri(queryParameters: {
                 'assign_type': assignType,
                 'value': value ?? 'null'
-              }).query}',
-    headers: {},
+              }).query}'    headers: {},
     method: 'PATCH',
     body: jsonEncode({'segment_ids': segmentIds, 'assign_type': assignType, 'value': value}),
   );

@@ -122,7 +122,7 @@ class _PocketOnboardingFlowState extends State<PocketOnboardingFlow> {
       case kPairingPage:
         return PocketPairingStep(onDone: _leavePairing);
       case kFoundOmiPage:
-        return FoundOmiWidget(goNext: () => _step('Found Omi', kPrimaryLanguagePage));
+        return FoundOmiWidget(goNext: () => _step('Found Thothcraft', kPrimaryLanguagePage));
       case kPrimaryLanguagePage:
         return PrimaryLanguageWidget(goNext: () => _step('Primary Language', _afterLanguage));
       default:

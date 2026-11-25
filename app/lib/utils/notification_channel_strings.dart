@@ -30,14 +30,14 @@ class NotificationChannelStrings {
 
   /// Display name of the main Omi notification channel.
   static String get omiChannelName {
-    if (_isJapanese) return 'Omi の通知';
-    return 'Omi Notifications';
+    if (_isJapanese) return 'Thothcraft の通知';
+    return 'Thothcraft Notifications';
   }
 
   /// Description of the main Omi notification channel.
   static String get omiChannelDescription {
-    if (_isJapanese) return 'Omi の通知チャンネル';
-    return 'Notification channel for Omi';
+    if (_isJapanese) return 'Thothcraft の通知チャンネル';
+    return 'Notification channel for Thothcraft';
   }
 
   /// Display name of the foreground-transcription notification channel.

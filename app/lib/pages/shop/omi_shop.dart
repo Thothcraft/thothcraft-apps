@@ -13,7 +13,7 @@ Uri omiShopUrl(String source) => Uri.https('www.omi.me', '/', {'_ref': source});
 /// when the reader closes the store.
 Future<void> openOmiShop(BuildContext context, {required String source}) async {
   PlatformManager.instance.analytics.getOmiDeviceClicked();
-  PlatformManager.instance.analytics.track('Omi Shop Opened', properties: {'source': source});
+  PlatformManager.instance.analytics.track('Thothcraft Shop Opened', properties: {'source': source});
   final title = context.l10n.getOmiDevice;
   // Presented as a sheet that slides up, with Close rather than Back: it is a detour, not a step.
   await Navigator.of(context).push(
