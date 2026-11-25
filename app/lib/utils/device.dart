@@ -50,6 +50,8 @@ class DeviceUtils {
         return 'limitless';
       case DeviceType.raybanMeta:
         return 'rayban_meta';
+      case DeviceType.room1:
+        return 'room1';
     }
   }
 
@@ -218,6 +220,8 @@ class DeviceUtils {
           return Assets.images.friendPendant.path;
         case DeviceType.raybanMeta:
           return Assets.images.raybanMeta.path;
+        case DeviceType.room1:
+          return Assets.images.logoTransparent.path;
         case DeviceType.omi:
           // For omi type, need to check model/name to distinguish between devkit and regular omi
           if (modelNumber != null && modelNumber.isNotEmpty && modelNumber.toUpperCase() != 'UNKNOWN') {

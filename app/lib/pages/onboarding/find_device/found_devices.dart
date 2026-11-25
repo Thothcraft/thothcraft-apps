@@ -311,6 +311,18 @@ class _FoundDevicesState extends State<FoundDevices> with WidgetsBindingObserver
     );
   }
 
+  /// Room nodes (Room1) are presence-detected over BLE but pair through
+  /// WiFi/Brain — tapping shows info instead of starting BLE pairing.
+  void _showRoomNode(BtDevice device) {
+    unawaited(showOmiAlert(
+      context,
+      title: device.name,
+      message:
+          'Room node detected. It connects to Thothcraft over WiFi, not Bluetooth — finish setup from the Room screen once it is online.',
+      okLabel: context.l10n.iUnderstand,
+    ));
+  }
+
   @override
   Widget build(BuildContext context) {
     return Consumer<OnboardingProvider>(
@@ -418,6 +430,10 @@ class _FoundDevicesState extends State<FoundDevices> with WidgetsBindingObserver
               OmiHaptics.selection();
               if (isOfflineSavedDevice) {
                 _showOffline(device);
+                return;
+              }
+              if (device.type == DeviceType.room1) {
+                _showRoomNode(device);
                 return;
               }
               if (device.type == DeviceType.appleWatch) {

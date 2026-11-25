@@ -94,7 +94,14 @@ class NativeBluetoothDiscoverer extends DeviceDiscoverer {
   static BtDevice peripheralToDevice(BlePeripheral p) => _peripheralToDevice(p);
 
   static bool _isSupportedPeripheral(BlePeripheral p) {
-    return _isBee(p) || _isPlaud(p) || _isFieldy(p) || _isFriendPendant(p) || _isLimitless(p) || _isOmi(p);
+    return _isBee(p) || _isPlaud(p) || _isFieldy(p) || _isFriendPendant(p) || _isLimitless(p) || _isOmi(p) || _isThothRoom(p);
+  }
+
+  /// Room nodes (Room1) advertise a presence UUID + name. They are not BLE
+  /// pairing targets — detection feeds the room-setup flow.
+  static bool _isThothRoom(BlePeripheral p) {
+    final name = p.name.toLowerCase();
+    return name.startsWith('room') || _hasService(p, thothRoomServiceUuid);
   }
 
   static bool _isBee(BlePeripheral p) {
@@ -143,6 +150,8 @@ class NativeBluetoothDiscoverer extends DeviceDiscoverer {
       type = DeviceType.limitless;
     } else if (_isOmi(p)) {
       type = DeviceType.omi;
+    } else if (_isThothRoom(p)) {
+      type = DeviceType.room1;
     } else {
       type = DeviceType.omi;
     }

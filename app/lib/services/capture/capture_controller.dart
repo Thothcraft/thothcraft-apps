@@ -2865,6 +2865,7 @@ class CaptureController extends ChangeNotifier
       // Ray-Ban Meta audio is bridged from the platform HFP route, so there is
       // no native BLE GATT target; capture runs on the foreground Dart path.
       case DeviceType.raybanMeta:
+      case DeviceType.room1:
         return null;
     }
   }

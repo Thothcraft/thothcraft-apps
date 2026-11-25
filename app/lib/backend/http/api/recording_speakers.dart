@@ -97,7 +97,8 @@ Future<ApiResult<int>> _assignLegacy(
       : '${Env.apiBaseUrl}v1/conversations/${Uri.encodeComponent(conversationId)}/assign-speaker/$speakerId?${Uri(queryParameters: {
               'assign_type': assignType,
               'value': value ?? 'null'
-            }).query}'  // Explicit ids keep the selection bounded; the legacy speaker route also
+            }).query}';
+  // Explicit ids keep the selection bounded; the legacy speaker route also
   // preserves its numeric stale-speaker fence when a voice was selected.
   final result = await executeApi<int>(
     request: ApiRequest(

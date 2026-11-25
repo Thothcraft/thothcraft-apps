@@ -207,7 +207,7 @@ int mapCodecToBitDepth(BleAudioCodec codec) {
   }
 }
 
-enum DeviceType { omi, openglass, appleWatch, plaud, bee, fieldy, friendPendant, limitless, raybanMeta }
+enum DeviceType { omi, openglass, appleWatch, plaud, bee, fieldy, friendPendant, limitless, raybanMeta, room1 }
 
 extension DeviceTypeAnalytics on DeviceType {
   String get analyticsVendor {
@@ -229,6 +229,8 @@ extension DeviceTypeAnalytics on DeviceType {
         return 'limitless';
       case DeviceType.raybanMeta:
         return 'meta';
+      case DeviceType.room1:
+        return 'thothcraft';
     }
   }
 }
@@ -659,6 +661,7 @@ class BtDevice {
       case DeviceType.openglass:
       case DeviceType.appleWatch:
       case DeviceType.raybanMeta:
+      case DeviceType.room1:
         return ''; // No warning needed
     }
   }
@@ -711,6 +714,7 @@ class BtDevice {
       case DeviceType.openglass:
       case DeviceType.appleWatch:
       case DeviceType.raybanMeta:
+      case DeviceType.room1:
         return ''; // No warning needed
     }
   }

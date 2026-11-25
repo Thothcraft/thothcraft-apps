@@ -187,6 +187,12 @@ class DeviceConnectionFactory {
         return LimitlessDeviceConnection(device, transport);
       case DeviceType.raybanMeta:
         return RayBanMetaDeviceConnection(device, transport);
+      case DeviceType.room1:
+        // Room nodes link to Brain over WiFi — BLE advert is presence-only,
+        // never a pairing target. The found-devices UI treats them as
+        // informational entries, so reaching the factory is a bug.
+        throw DeviceConnectionException(
+            'Room1 links over WiFi/Brain, not Bluetooth pairing');
     }
   }
 }

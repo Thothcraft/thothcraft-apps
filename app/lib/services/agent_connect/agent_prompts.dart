@@ -39,7 +39,8 @@ List<String> _zkrReceiveSteps(String agentLink, String envVar, String file) => [
 /// The prompt for an agent that runs on its own computer: an Omi MCP key arrives through [agentLink].
 String buildMcpKeyPrompt(String apiBase, String agentLink) {
   final url = hostedMcpUrl(apiBase);
-  return '''
+  return '''Connect yourself to my Thothcraft account over MCP using an API key.
+
 $_aboutOmi
 
 Server: $url
@@ -65,7 +66,8 @@ ${_numbered([
       ])}
 
 Rules:
-${_bullets(_dataRules)}'''}
+${_bullets(_dataRules)}''';
+}
 
 /// A question about one conversation, for an app that reaches Omi through its connector. The app
 /// looks the conversation up itself, so no transcript is pasted.
