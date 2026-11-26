@@ -1906,12 +1906,14 @@ export type StickyNotesReadResult = {
 // --- Auth: backend-mediated provider sign-in (system browser + loopback) ---
 
 /** Result of the main-process sign-in flow. On ok the renderer completes the
- *  session with firebase signInWithCustomToken(customToken); email/name are
- *  display-only claims decoded (unverified) from the provider's id_token. */
+ *  session with firebase signInWithCredential(GoogleAuthProvider.credential)
+ *  when idToken is present (thothcraft Brain returns the provider id_token),
+ *  else signInWithCustomToken(customToken) (omi-backend parity). email/name
+ *  are display-only claims decoded (unverified) from the provider's id_token. */
 export type SignInProvider = 'google' | 'apple'
 
 export type SignInResult =
-  | { ok: true; customToken: string; email?: string; givenName?: string; familyName?: string }
+  | { ok: true; idToken?: string; customToken?: string; email?: string; givenName?: string; familyName?: string }
   | { ok: false; error: string }
 
 // --- Integrations: Gmail via an Omi-owned Electron session (Option B) ---

@@ -3,6 +3,8 @@ import {
   initializeAuth,
   getAuth,
   signInWithCustomToken,
+  signInWithCredential,
+  GoogleAuthProvider,
   signOut,
   updateProfile,
   onAuthStateChanged,
@@ -65,13 +67,17 @@ onAuthStateChanged(auth, (user) => {
  * Google or Apple sign-in via the backend-mediated OAuth flow in the SYSTEM browser.
  * The main process runs the whole PKCE + loopback dance (Google blocks OAuth
  * inside embedded webviews, so the old signInWithPopup path is gone for good)
- * and hands back a Firebase CUSTOM token; from signInWithCustomToken on,
- * persistence and onAuthStateChanged behave exactly as before.
+ * and hands back either the provider's OIDC id_token (thothcraft Brain) or a
+ * Firebase custom token (omi-backend parity); from signInWithCredential /
+ * signInWithCustomToken on, persistence and onAuthStateChanged behave exactly
+ * as before.
  */
 export async function signInWithProvider(provider: SignInProvider): Promise<User> {
   const result = await window.omi.signInWithProvider(provider)
   if (!result.ok) throw new Error(result.error)
-  const cred = await signInWithCustomToken(auth, result.customToken)
+  const cred = result.idToken
+    ? await signInWithCredential(auth, GoogleAuthProvider.credential(result.idToken))
+    : await signInWithCustomToken(auth, result.customToken as string)
   // Custom-token sessions can start with an empty displayName (fresh Firebase
   // user record); best-effort seed it from the provider profile claims so the
   // sidebar/home greeting show a name immediately.

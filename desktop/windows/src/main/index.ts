@@ -472,8 +472,8 @@ function maybeShowCloseToTrayNotice(): void {
   if (getAppSettings().closeToTrayNoticeShown) return
   setAppSettings({ closeToTrayNoticeShown: true })
   showBestEffortNotification(
-    'Omi is still running',
-    'Omi keeps listening in the tray. Right-click the tray icon to pause or quit.'
+    'thothcraft is still running',
+    'thothcraft keeps listening in the tray. Right-click the tray icon to pause or quit.'
   )
 }
 
@@ -489,7 +489,7 @@ function createWindow(): BrowserWindow {
   // data-mica); older builds fall back to the flat token canvas.
   const mica = supportsMica()
   const mainWindow = new BrowserWindow({
-    title: 'omi',
+    title: 'thothcraft',
     width: DEFAULT_WINDOW_WIDTH,
     height: DEFAULT_WINDOW_HEIGHT,
     minWidth: 500,

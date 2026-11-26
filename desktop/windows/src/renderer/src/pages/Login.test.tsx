@@ -17,19 +17,20 @@ afterEach(() => {
 })
 
 describe('Login page', () => {
-  it('offers Apple before Google using the system-browser sign-in labels', () => {
+  it('offers Google sign-in only (thothcraft drops Apple)', () => {
     render(<Login />)
 
     const buttons = screen.getAllByRole('button')
-    expect(buttons[0].textContent).toContain('Continue with Apple')
-    expect(buttons[1].textContent).toContain('Continue with Google')
+    expect(buttons).toHaveLength(1)
+    expect(buttons[0].textContent).toContain('Continue with Google')
+    expect(screen.queryByRole('button', { name: /Apple/i })).toBeNull()
   })
 
-  it('starts Apple sign-in through the shared provider bridge', async () => {
+  it('starts Google sign-in through the shared provider bridge', async () => {
     render(<Login />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Continue with Apple' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Continue with Google' }))
 
-    await waitFor(() => expect(signInWithProvider).toHaveBeenCalledWith('apple'))
+    await waitFor(() => expect(signInWithProvider).toHaveBeenCalledWith('google'))
   })
 })

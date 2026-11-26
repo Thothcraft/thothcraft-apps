@@ -203,12 +203,23 @@ describe('exchangeCodeForCustomToken', () => {
       )
     }) as unknown as typeof fetch
     const out = await exchangeCodeForCustomToken('https://api.omi.me', args, fetchImpl)
-    expect(out).toEqual({
-      customToken: 'CT',
-      email: 'ada@omi.me',
-      givenName: 'Ada',
-      familyName: 'Lovelace'
-    })
+    expect(out.customToken).toBe('CT')
+    expect(out.idToken).toBeTruthy()
+    expect(out.email).toBe('ada@omi.me')
+    expect(out.givenName).toBe('Ada')
+    expect(out.familyName).toBe('Lovelace')
+  })
+
+  it('accepts an id_token-only response (thothcraft Brain)', async () => {
+    const googleIdt = fakeJwt({ email: 'ada@thothcraft.com' })
+    const fetchImpl = (async () =>
+      new Response(JSON.stringify({ id_token: googleIdt, access_token: googleIdt }), {
+        status: 200
+      })) as unknown as typeof fetch
+    const out = await exchangeCodeForCustomToken('https://api.omi.me', args, fetchImpl)
+    expect(out.idToken).toBe(googleIdt)
+    expect(out.customToken).toBeUndefined()
+    expect(out.email).toBe('ada@thothcraft.com')
   })
 
   it('falls back to splitting the "name" claim (macOS parity)', async () => {
@@ -232,11 +243,11 @@ describe('exchangeCodeForCustomToken', () => {
     )
   })
 
-  it('rejects a 200 with no custom_token', async () => {
+  it('rejects a 200 with no token at all', async () => {
     const fetchImpl = (async () =>
-      new Response(JSON.stringify({ id_token: 'x' }), { status: 200 })) as unknown as typeof fetch
+      new Response(JSON.stringify({}), { status: 200 })) as unknown as typeof fetch
     await expect(exchangeCodeForCustomToken('https://api.omi.me', args, fetchImpl)).rejects.toThrow(
-      /no custom_token/
+      /no id_token/
     )
   })
 })
@@ -245,7 +256,7 @@ describe('callback pages', () => {
   it('are dark, branded, and purple-free (INV-UI-1)', () => {
     for (const html of [successHtml(), errorHtml('Nope <script>')]) {
       expect(html).toContain('#121212')
-      expect(html).toContain('omi')
+      expect(html).toContain('thothcraft')
       expect(html.toLowerCase()).not.toMatch(/purple|#a855f7|#8b5cf6|#7c3aed/)
     }
   })

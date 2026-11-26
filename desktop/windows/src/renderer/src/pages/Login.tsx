@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react'
-import { Apple } from 'lucide-react'
 import type { SignInProvider } from '../../../shared/types'
 import { signInWithProvider } from '../lib/firebase'
-import omiLogo from '../assets/omilogo.png'
+import thothcraftLogo from '../assets/thothcraft-logo.png'
 import { BrandImage } from '../components/ui/BrandImage'
 
 export function Login(): React.JSX.Element {
@@ -39,17 +38,9 @@ export function Login(): React.JSX.Element {
   return (
     <div className="app-canvas relative flex h-full items-center justify-center p-8">
       <div className="animate-fade-in relative z-10 flex w-full max-w-[420px] flex-col items-center">
-        <BrandImage src={omiLogo} alt="omi" className="h-24 w-auto" />
+        <BrandImage src={thothcraftLogo} alt="thothcraft" className="h-16 w-auto" />
         <p className="mt-6 text-base leading-relaxed text-white/70">Sign in to continue</p>
         <div className="h-48" />
-        <button
-          type="button"
-          onClick={() => void onClick('apple')}
-          className="flex items-center justify-center gap-3 rounded-xl bg-black px-8 py-3.5 font-medium text-white transition-opacity hover:opacity-90"
-        >
-          <Apple className="h-5 w-5" strokeWidth={2.5} aria-hidden="true" />
-          {activeProvider === 'apple' ? 'Try again' : 'Continue with Apple'}
-        </button>
         <button
           type="button"
           onClick={() => void onClick('google')}

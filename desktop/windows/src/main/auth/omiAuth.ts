@@ -128,7 +128,12 @@ export function decodeUidFromIdToken(token: string): string {
 }
 
 export type TokenExchangeSuccess = {
-  customToken: string
+  /** Provider OIDC id_token (thothcraft Brain) — sign in via
+   *  GoogleAuthProvider.credential. */
+  idToken?: string
+  /** Firebase custom token (omi-backend parity) — sign in via
+   *  signInWithCustomToken. */
+  customToken?: string
   email?: string
   givenName?: string
   familyName?: string
@@ -156,7 +161,9 @@ export async function exchangeCodeForCustomToken(
     throw new Error(`Token exchange failed (${res.status})${detail ? `: ${detail}` : ''}`)
   }
   const json = (await res.json()) as { custom_token?: string; id_token?: string }
-  if (!json.custom_token) throw new Error('Token exchange response had no custom_token')
+  if (!json.id_token && !json.custom_token) {
+    throw new Error('Token exchange response had no id_token')
+  }
 
   let email: string | undefined
   let givenName: string | undefined
@@ -173,7 +180,7 @@ export async function exchangeCodeForCustomToken(
       familyName = parts.length > 1 ? parts.slice(1).join(' ') : undefined
     }
   }
-  return { customToken: json.custom_token, email, givenName, familyName }
+  return { idToken: json.id_token, customToken: json.custom_token, email, givenName, familyName }
 }
 
 // Minimal branded page shown in the browser tab after the loopback callback.
@@ -181,12 +188,12 @@ export async function exchangeCodeForCustomToken(
 function callbackHtml(title: string, body: string): string {
   return (
     '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">' +
-    '<title>Omi</title></head>' +
+    '<title>thothcraft</title></head>' +
     '<body style="margin:0;display:flex;align-items:center;justify-content:center;' +
     'min-height:100vh;background:#121212;color:#fff;' +
     "font-family:'Segoe UI',system-ui,sans-serif\">" +
     '<div style="text-align:center;max-width:420px;padding:2rem">' +
-    '<div style="font-size:28px;font-weight:600;letter-spacing:-0.02em;margin-bottom:16px">omi</div>' +
+    '<div style="font-size:28px;font-weight:600;letter-spacing:-0.02em;margin-bottom:16px">thothcraft</div>' +
     `<div style="font-size:17px;margin-bottom:8px">${title}</div>` +
     `<div style="font-size:14px;color:rgba(255,255,255,0.6)">${body}</div>` +
     '</div>' +
@@ -197,7 +204,7 @@ function callbackHtml(title: string, body: string): string {
 }
 
 export function successHtml(): string {
-  return callbackHtml('You&rsquo;re signed in', 'Return to Omi — you can close this tab.')
+  return callbackHtml('You&rsquo;re signed in', 'Return to thothcraft — you can close this tab.')
 }
 
 export function errorHtml(message: string): string {

@@ -86,6 +86,7 @@ export async function startSignIn(
     log('token exchange ok', { hasEmail: !!token.email })
     return {
       ok: true,
+      idToken: token.idToken,
       customToken: token.customToken,
       email: token.email,
       givenName: token.givenName,

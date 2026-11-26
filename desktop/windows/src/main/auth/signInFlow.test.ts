@@ -87,6 +87,7 @@ describe('startSignIn', () => {
     expect(result).toEqual({
       ok: true,
       customToken: 'CT-1',
+      idToken: expect.any(String),
       email: 'ada@omi.me',
       givenName: undefined,
       familyName: undefined
