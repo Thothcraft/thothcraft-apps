@@ -82,7 +82,10 @@ class WatchDfu {
     final dat = (await rootBundle.load(datAsset)).buffer.asUint8List();
     void stage(String s, [double p = 0]) => onProgress?.call(p, s);
 
-    final frames = StreamController<Uint8List>.broadcast();
+    // One persistent listener feeds a queue — notifications that arrive
+    // between waits would be lost on `.first`-style subscriptions.
+    final pending = <Uint8List>[];
+    Completer<Uint8List>? waiter;
     final ready = Completer<void>();
     final linkDead = Completer<Exception>();
 
@@ -93,25 +96,49 @@ class WatchDfu {
         if (!ready.isCompleted) ready.complete();
       },
       onCharacteristicValue: (svcUuid, charUuid, value) {
-        if (charUuid.toLowerCase() == chControl) {
-          frames.add(value);
+        if (charUuid.toLowerCase() != chControl) return;
+        final w = waiter;
+        if (w != null && !w.isCompleted) {
+          waiter = null;
+          w.complete(value);
+        } else {
+          pending.add(value);
         }
       },
       onConnectionState: (connected, error) {
         if (!connected) {
-          if (!ready.isCompleted) {
-            linkDead.complete(Exception(error ?? 'connect failed'));
-          } else if (!linkDead.isCompleted) {
-            linkDead.complete(Exception(error ?? 'link dropped mid-flash'));
+          final e = Exception(error ?? (ready.isCompleted
+              ? 'link dropped mid-flash'
+              : 'connect failed'));
+          if (!linkDead.isCompleted) linkDead.complete(e);
+          final w = waiter;
+          if (w != null && !w.isCompleted) {
+            waiter = null;
+            w.completeError(e);
           }
         }
       },
     );
 
     Future<Uint8List> nextFrame(Duration timeout) {
-      final sub = frames.stream.first;
-      return sub.timeout(timeout,
+      if (pending.isNotEmpty) {
+        final f = pending.removeAt(0);
+        return Future.value(f);
+      }
+      final w = Completer<Uint8List>();
+      waiter = w;
+      return w.future.timeout(timeout,
           onTimeout: () => throw TimeoutException('DFU notification timeout'));
+    }
+
+    Future<void> write(
+        String charUuid, List<int> bytes, {Duration? timeout}) async {
+      final fut = _api.writeCharacteristic(
+          uuid, svc, charUuid, Uint8List.fromList(bytes));
+      // Native write completions can wedge on a dropped link — never hang.
+      await fut.timeout(timeout ?? const Duration(seconds: 15),
+          onTimeout: () =>
+              throw TimeoutException('DFU write to $charUuid timed out'));
     }
 
     Future<void> waitResp(int op, Duration timeout) async {
@@ -139,10 +166,13 @@ class WatchDfu {
       await Future.any([ready.future, linkDead.future.then((e) => throw e)])
           .timeout(const Duration(seconds: 20),
               onTimeout: () => throw TimeoutException('watch connect timeout'));
-      await _api.subscribeCharacteristic(uuid, svc, chControl);
+      await _api
+          .subscribeCharacteristic(uuid, svc, chControl)
+          .timeout(const Duration(seconds: 15),
+              onTimeout: () =>
+                  throw TimeoutException('DFU subscribe timed out'));
 
-      Future<void> ctrl(List<int> bytes) =>
-          _api.writeCharacteristic(uuid, svc, chControl, Uint8List.fromList(bytes));
+      Future<void> ctrl(List<int> bytes) => write(chControl, bytes);
 
       stage('starting dfu');
       await ctrl([opPrn, prnEvery]);
@@ -151,12 +181,12 @@ class WatchDfu {
         ..setUint32(0, 0, Endian.little)
         ..setUint32(4, 0, Endian.little)
         ..setUint32(8, image.length, Endian.little);
-      await _api.writeCharacteristic(uuid, svc, chPacket, sz.buffer.asUint8List());
+      await write(chPacket, sz.buffer.asUint8List());
 
       stage('erasing flash');
       await waitResp(opStart, const Duration(seconds: 90));
       stage('init', 0.02);
-      await _api.writeCharacteristic(uuid, svc, chPacket, dat);
+      await write(chPacket, dat);
       await ctrl([opInit, 0x01]);
       await waitResp(opInit, const Duration(seconds: 15));
       await ctrl([opReceive]);
@@ -167,8 +197,8 @@ class WatchDfu {
       while (sent < image.length) {
         if (linkDead.isCompleted) throw await linkDead.future;
         final end = (sent + chunk).clamp(0, image.length);
-        await _api.writeCharacteristic(
-            uuid, svc, chPacket, image.sublist(sent, end));
+        await write(chPacket, image.sublist(sent, end),
+            timeout: const Duration(seconds: 10));
         sent = end;
         if (sent >= image.length) break;
         await Future.delayed(const Duration(milliseconds: 4));
@@ -202,7 +232,8 @@ class WatchDfu {
       Logger.debug('WatchDfu: flash failed: $e');
       rethrow;
     } finally {
-      await frames.close();
+      waiter = null;
+      pending.clear();
       await disconnect();
     }
   }

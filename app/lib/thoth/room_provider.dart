@@ -157,7 +157,27 @@ class RoomProvider extends ChangeNotifier {
       connected = false;
       bleDevices = const {};
     }
+    // Configured but unreachable — likely a stale host (.local doesn't
+    // resolve on Android, or DHCP moved the IP). Look for the node over
+    // BLE and re-point at its live address, like first-time onboarding.
+    if (!connected &&
+        isConfigured &&
+        (onboardStage == 'idle' || onboardStage == 'found')) {
+      unawaited(_healOverBle());
+    }
     notifyListeners();
+  }
+
+  /// Find the configured node over BLE and re-run the onboard flow, which
+  /// reads its live IP from node-info and re-links. A no-op while an
+  /// onboard attempt is already running.
+  Future<void> _healOverBle() async {
+    final found = onboardStage == 'found' && discoveredRooms.isNotEmpty
+        ? discoveredRooms
+        : await scanForRoom(timeoutSeconds: 6);
+    for (final p in found) {
+      if (await onboardBle(p)) return;
+    }
   }
 
   // --- BLE auto-onboarding -------------------------------------------------
