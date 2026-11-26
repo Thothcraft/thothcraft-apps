@@ -179,14 +179,15 @@ class _CandidateRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = '${row['name'] ?? row['subject'] ?? 'unknown'}';
+    final name = row['name'] as String?;
+    final addr = '${row['address'] ?? row['subject'] ?? 'unknown'}';
     final rssi = row['rssi_dbm'];
     return ListTile(
       dense: true,
       contentPadding: EdgeInsets.zero,
       leading: Icon(highlight ? Icons.watch : Icons.bluetooth, size: 18),
-      title: Text(name),
-      subtitle: Text('${row['subject'] ?? ''}${rssi != null ? '  ·  $rssi dBm' : ''}',
+      title: Text(name ?? 'Unnamed device'),
+      subtitle: Text('$addr${rssi != null ? '  ·  $rssi dBm' : ''}',
           style: OmiType.caption),
       trailing: const Icon(Icons.link, size: 18),
       onTap: onTap,
