@@ -107,6 +107,39 @@ export function health(cfg: Room1Config): Promise<Record<string, unknown>> {
   return req<Record<string, unknown>>(cfg, '/api/v1/health')
 }
 
+// Candidate hostnames for zero-config LAN discovery — the node advertises
+// 'room1' over BLE for the phone; on the LAN the hostname resolves by mDNS
+// on Windows/macOS. First responder with a thoth device_id wins.
+const DISCOVERY_HOSTS = ['room1.local', 'room1', 'raspberrypi.local', 'thoth.local']
+
+export async function findRoom1(
+  port = 5000,
+  candidates: string[] = DISCOVERY_HOSTS
+): Promise<string | undefined> {
+  const probe = async (host: string): Promise<string | undefined> => {
+    try {
+      const res = await fetch(`http://${host}:${port}/api/v1/health`, {
+        signal: AbortSignal.timeout(2500)
+      })
+      if (!res.ok) return undefined
+      const body = (await res.json().catch(() => ({}))) as { device_id?: string }
+      return body.device_id ? host : undefined
+    } catch {
+      return undefined
+    }
+  }
+  const results = await Promise.all(candidates.map(probe))
+  return results.find((h): h is string => h !== undefined)
+}
+
+// Zero-touch: probe the LAN for the node, then swap the Brain session for
+// the node token — same flow the phone's BLE onboarding ends at.
+export async function autoLinkRoom1(port = 5000): Promise<Room1Config | undefined> {
+  const host = await findRoom1(port)
+  if (!host) return undefined
+  return linkRoom1(host, port)
+}
+
 export function bleDevices(cfg: Room1Config): Promise<BleDevices> {
   return req<BleDevices>(cfg, '/api/v1/ble/devices')
 }

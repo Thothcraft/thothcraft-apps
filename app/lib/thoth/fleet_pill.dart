@@ -57,15 +57,12 @@ class _FleetPillState extends State<FleetPill> {
       if (!mounted) return;
       final room = context.read<RoomProvider>();
       unawaited(room.refreshFleet());
-      // Room1 not connected (never set up, or the saved host stopped
-      // answering) — a short BLE scan lets the pill show it as nearby so
-      // onboarding feels automatic, like the other devices.
-      if (!room.connected) unawaited(room.scanForRoom(timeoutSeconds: 6));
+      // Keep the shared BLE discovery running while room1 isn't
+      // connected — it auto-onboards when it advertises, like the pendant.
+      room.ensureDiscovery();
       _poll = Timer.periodic(const Duration(seconds: 30), (_) {
         unawaited(room.refreshFleet());
-        if (!room.connected && room.onboardStage == 'idle') {
-          unawaited(room.scanForRoom(timeoutSeconds: 6));
-        }
+        room.ensureDiscovery();
       });
     });
   }

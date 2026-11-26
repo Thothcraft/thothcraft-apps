@@ -10,13 +10,16 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import 'package:omi/backend/preferences.dart';
-import 'package:omi/gen/pigeon_communicator.g.dart';
+import 'package:omi/backend/schema/bt_device/bt_device.dart';
 import 'package:omi/services/auth_service.dart';
+import 'package:omi/services/devices.dart';
+import 'package:omi/services/devices/connectors/device_connection.dart';
+import 'package:omi/services/services.dart';
 import 'package:omi/thoth/room_ble.dart';
 import 'package:omi/thoth/room_client.dart';
 import 'package:omi/thoth/voice_turn_service.dart';
 
-class RoomProvider extends ChangeNotifier {
+class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
   static const _hostKey = 'thothRoomHost';
   static const _portKey = 'thothRoomPort';
   static const _tokenKey = 'thothRoomToken';
@@ -158,33 +161,73 @@ class RoomProvider extends ChangeNotifier {
       bleDevices = const {};
     }
     // Configured but unreachable — likely a stale host (.local doesn't
-    // resolve on Android, or DHCP moved the IP). Look for the node over
-    // BLE and re-point at its live address, like first-time onboarding.
-    if (!connected &&
-        isConfigured &&
-        (onboardStage == 'idle' || onboardStage == 'found')) {
-      unawaited(_healOverBle());
+    // resolve on Android, or DHCP moved the IP). A discovery re-finds the
+    // node over BLE and [onDevices] re-runs onboarding, which re-points
+    // the client at its live address.
+    if (!connected && isConfigured && onboardStage == 'idle') {
+      unawaited(ServiceManager.instance().device.discover(timeout: 6));
     }
     notifyListeners();
   }
 
-  /// Find the configured node over BLE and re-run the onboard flow, which
-  /// reads its live IP from node-info and re-links. A no-op while an
-  /// onboard attempt is already running.
-  Future<void> _healOverBle() async {
-    final found = onboardStage == 'found' && discoveredRooms.isNotEmpty
-        ? discoveredRooms
-        : await scanForRoom(timeoutSeconds: 6);
-    for (final p in found) {
-      if (await onboardBle(p)) return;
+  // --- BLE auto-onboarding -------------------------------------------------
+
+  /// Nearby room nodes seen by the shared device discovery — the same
+  /// scan stream that detects the pendant, so it never fights the radio.
+  List<BtDevice> discoveredRooms = const [];
+
+  bool _deviceSubscribed = false;
+  Timer? _roomDiscoveryTimer;
+  DateTime? _lastAutoAttempt;
+
+  /// Keep the shared BLE discovery running until the node is connected,
+  /// and wire [onDevices] so room1 auto-onboards when it advertises —
+  /// the same "powered on means connected" path the pendant uses.
+  void ensureDiscovery() {
+    if (!_deviceSubscribed) {
+      ServiceManager.instance().device.subscribe(this, this);
+      _deviceSubscribed = true;
+    }
+    _roomDiscoveryTimer ??=
+        Timer.periodic(const Duration(seconds: 15), (_) {
+      if (!connected && onboardStage == 'idle') {
+        unawaited(ServiceManager.instance().device.discover(timeout: 6));
+      }
+    });
+    if (!connected && onboardStage == 'idle') {
+      unawaited(ServiceManager.instance().device.discover(timeout: 6));
     }
   }
 
-  // --- BLE auto-onboarding -------------------------------------------------
+  @override
+  void onDevices(List<BtDevice> devices) {
+    final rooms = devices.where((d) => d.type == DeviceType.room1).toList()
+      ..sort((a, b) => b.rssi.compareTo(a.rssi));
+    final changed = rooms.length != discoveredRooms.length ||
+        rooms.any((r) => discoveredRooms.every((d) => d.id != r.id));
+    discoveredRooms = rooms;
+    // Auto-onboard the strongest nearby node — no taps, like the pendant.
+    if (rooms.isNotEmpty &&
+        !connected &&
+        (onboardStage == 'idle' ||
+            onboardStage == 'found' ||
+            onboardStage == 'done')) {
+      final last = _lastAutoAttempt;
+      if (last == null ||
+          DateTime.now().difference(last).inSeconds > 25) {
+        _lastAutoAttempt = DateTime.now();
+        unawaited(onboardBle(rooms.first));
+      }
+    }
+    if (changed) notifyListeners();
+  }
 
-  /// Nearby room nodes discovered over BLE (name "room*" or the
-  /// commissioning service UUID). Populated by [scanForRoom].
-  List<BlePeripheral> discoveredRooms = const [];
+  @override
+  void onStatusChanged(DeviceServiceStatus status) {}
+
+  @override
+  void onDeviceConnectionStateChanged(
+      String deviceId, DeviceConnectionState state) {}
 
   /// Where the onboarding flow currently is — drives the setup UI.
   /// idle → scanning → found → connecting → provisioning | linking → done.
@@ -208,24 +251,23 @@ class RoomProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Scan for nearby room nodes. Returns the discovered peripherals.
-  Future<List<BlePeripheral>> scanForRoom({int timeoutSeconds = 8}) async {
+  /// Run one shared discovery pass — results arrive via [onDevices].
+  Future<List<BtDevice>> scanForRoom({int timeoutSeconds = 8}) async {
     _setStage('scanning');
     try {
-      discoveredRooms = await RoomBle.instance.scan(timeoutSeconds: timeoutSeconds);
+      await ServiceManager.instance().device.discover(timeout: timeoutSeconds);
       _setStage(discoveredRooms.isEmpty ? 'idle' : 'found',
           discoveredRooms.isEmpty ? 'No room nodes found nearby' : null);
-      return discoveredRooms;
     } catch (e) {
       _setStage('idle', '$e');
-      return const [];
     }
+    return discoveredRooms;
   }
 
   /// Full auto-onboard for one discovered node:
   ///   connect → read status → already on Wi-Fi? link : wait for provision.
   /// On success `host`/`port`/`_token` are persisted and [connected] is true.
-  Future<bool> onboardBle(BlePeripheral peripheral) async {
+  Future<bool> onboardBle(BtDevice device) async {
     _setStage('connecting');
     _bleStatusSub?.cancel();
     _bleStatusSub = RoomBle.instance.statusStream.listen((s) {
@@ -233,7 +275,7 @@ class RoomProvider extends ChangeNotifier {
       notifyListeners();
     });
     try {
-      await RoomBle.instance.connect(peripheral.uuid);
+      await RoomBle.instance.connect(device.id);
       bleProvisionStatus = await RoomBle.instance.status();
       final wifi = bleProvisionStatus['wifi'];
       final onWifi = wifi is Map && wifi['connected'] == true;
@@ -391,6 +433,10 @@ class RoomProvider extends ChangeNotifier {
   @override
   void dispose() {
     _poller?.cancel();
+    _roomDiscoveryTimer?.cancel();
+    if (_deviceSubscribed) {
+      ServiceManager.instance().device.unsubscribe(this);
+    }
     _client?.dispose();
     final old = _voice;
     _voice = null;

@@ -5,6 +5,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:omi/backend/schema/bt_device/bt_device.dart';
 import 'package:omi/gen/pigeon_communicator.g.dart';
 import 'package:omi/thoth/pages/calibration_page.dart';
 import 'package:omi/thoth/room_provider.dart';
@@ -278,7 +279,7 @@ class _ProvisionStatus extends StatelessWidget {
 class _ScanResults extends StatelessWidget {
   const _ScanResults({required this.room, required this.onSelect});
   final RoomProvider room;
-  final void Function(BlePeripheral) onSelect;
+  final void Function(BtDevice) onSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -306,7 +307,7 @@ class _ScanResults extends StatelessWidget {
               dense: true,
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.router),
-              title: Text(p.name.isNotEmpty ? p.name : p.uuid),
+              title: Text(p.name.isNotEmpty ? p.name : p.id),
               subtitle: Text('${p.rssi} dBm', style: OmiType.caption),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => onSelect(p),

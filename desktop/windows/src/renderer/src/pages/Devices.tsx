@@ -6,6 +6,7 @@ import { Button } from '../components/ui/Button'
 import { EmptyState } from '../components/ui/EmptyState'
 import { toast } from '../lib/toast'
 import {
+  autoLinkRoom1,
   bleDevices,
   clearRoom1,
   enroll,
@@ -57,6 +58,38 @@ export function Devices(): React.JSX.Element {
     const t = setInterval(() => void refresh(cfg), POLL_MS)
     return () => clearInterval(t)
   }, [cfg, refresh])
+
+  // Seamless discovery: no config → probe the LAN for the node and link
+  // through the signed-in account; unreachable config → re-probe and heal
+  // (DHCP moved it, or the saved host was room1.local which only some
+  // resolvers answer).
+  useEffect(() => {
+    let cancelled = false
+    const attempt = async (): Promise<void> => {
+      if (cfg) {
+        if (linked !== false) return
+        const c = await autoLinkRoom1()
+        if (!cancelled && c) {
+          setCfg(c)
+          setLinked(true)
+          toast(`Re-linked to Room1 at ${c.host}`, { tone: 'success' })
+        }
+        return
+      }
+      const c = await autoLinkRoom1()
+      if (!cancelled && c) {
+        setCfg(c)
+        setLinked(true)
+        toast(`Room1 found at ${c.host} — linked`, { tone: 'success' })
+      }
+    }
+    void attempt()
+    const t = setInterval(() => void attempt(), 30000)
+    return () => {
+      cancelled = true
+      clearInterval(t)
+    }
+  }, [cfg, linked])
 
   const doLink = async (): Promise<void> => {
     setLinking(true)
