@@ -39,6 +39,8 @@ class _RoomLayoutPageState extends State<RoomLayoutPage> {
     for (final id in _zoneIds) id: TextEditingController(),
   };
   Map<String, dynamic> _doc = const {};
+  Map<String, dynamic>? _sensing;
+  String _wall = 'front';
   bool _loading = true;
   bool _saving = false;
   String? _message;
@@ -64,14 +66,32 @@ class _RoomLayoutPageState extends State<RoomLayoutPage> {
       for (final z in (doc['zones'] as List? ?? const [])) {
         if (z is Map && _zones.containsKey(z['id'])) _zones[z['id']]!.text = '${z['name'] ?? ''}';
       }
+      final devs = doc['devices'];
+      if (devs is List && devs.isNotEmpty && devs.first is Map) {
+        _wall = _wallFromRot((devs.first['rot_y'] as num?)?.toDouble() ?? 0);
+      }
     } catch (e) {
       _message = 'Could not reach Room1: $e';
     }
     if (!mounted) return;
     setState(() => _loading = false);
-    unawaited(room.refresh());
-    _live = Timer.periodic(const Duration(seconds: 3), (_) => unawaited(room.refresh()));
+    unawaited(_tick(room));
+    _live = Timer.periodic(const Duration(seconds: 3), (_) => unawaited(_tick(room)));
   }
+
+  Future<void> _tick(RoomProvider room) async {
+    await room.refresh();
+    try {
+      final s = await room.client.sensing();
+      if (mounted) setState(() => _sensing = s);
+    } catch (_) {}
+  }
+
+  /// Radar boresight yaw per wall (room coords: front wall faces the
+  /// room's interior = 0°; clockwise from above).
+  static const _wallRot = {'front': 0.0, 'right': 90.0, 'back': 180.0, 'left': 270.0};
+  static String _wallFromRot(double rot) =>
+      _wallRot.entries.fold('front', (best, e) => (e.value - rot).abs() < (_wallRot[best]! - rot).abs() ? e.key : best);
 
   @override
   void dispose() {
@@ -109,7 +129,20 @@ class _RoomLayoutPageState extends State<RoomLayoutPage> {
       final doc = Map<String, dynamic>.from(_doc)
         ..['name'] = _name.text.trim()
         ..['dims'] = {'w': w, 'd': d, 'h': (_doc['dims'] is Map ? _doc['dims']['h'] : null) ?? 2.6}
-        ..['zones'] = _zoneDocs(w, d);
+        ..['zones'] = _zoneDocs(w, d)
+        // Room1 sits centred on the chosen wall at ~1.5m height, radar
+        // looking into the room (boresight yaw = wallRot).
+        ..['devices'] = [
+          {
+            'device_id': 'room1',
+            'mount': 'wall',
+            'pos': [0.0, 0.0, 1.5],
+            'rot_y': _wallRot[_wall] ?? 0.0,
+            'sensors': [
+              {'type': 'radar', 'pos': [0.0, 0.0, 1.5], 'rot_y': _wallRot[_wall] ?? 0.0, 'fov_deg': 120.0, 'range_m': d},
+            ],
+          }
+        ];
       _doc = await context.read<RoomProvider>().client.putRoom(doc);
       _message = 'Layout saved to Room1';
     } catch (e) {
@@ -177,8 +210,22 @@ class _RoomLayoutPageState extends State<RoomLayoutPage> {
                   const SizedBox(width: OmiSpacing.sm),
                   Icon(Icons.sensors, size: 14, color: OmiColors.textSecondary),
                   const SizedBox(width: 4),
-                  Text('Room1 · front wall', style: OmiType.footnote.copyWith(color: OmiColors.textSecondary)),
+                  Text('Room1 is on the', style: OmiType.footnote.copyWith(color: OmiColors.textSecondary)),
+                  const SizedBox(width: OmiSpacing.sm),
+                  for (final w in _wallRot.keys)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 4),
+                      child: ChoiceChip(
+                        label: Text(w, style: OmiType.caption),
+                        selected: _wall == w,
+                        onSelected: (_) => setState(() => _wall = w),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ),
+                  Text('wall', style: OmiType.footnote.copyWith(color: OmiColors.textSecondary)),
                 ]),
+                const SizedBox(height: OmiSpacing.sm),
+                _RadarCompass(sensing: _sensing, wall: _wall),
                 const SizedBox(height: OmiSpacing.lg),
                 ExpansionTile(
                   tilePadding: EdgeInsets.zero,
@@ -340,5 +387,76 @@ class _ZoneGrid extends StatelessWidget {
       Row(children: [for (final id in _zoneIds.take(3)) cell(id)]),
       Row(children: [for (final id in _zoneIds.skip(3)) cell(id)]),
     ]);
+  }
+}
+
+/// Compass view from Room1's wall: three radar sectors (L/M/R) as a
+/// fan — each slice fills by live SNR relative to its threshold, the
+/// occupied direction lights up, values labelled in dB.
+class _RadarCompass extends StatelessWidget {
+  const _RadarCompass({required this.sensing, required this.wall});
+
+  final Map<String, dynamic>? sensing;
+  final String wall;
+
+  /// Compass bearing of each wall's inward normal (0°=right/E, cw).
+  static const _wallDeg = {'front': 90.0, 'right': 0.0, 'back': 270.0, 'left': 180.0};
+
+  @override
+  Widget build(BuildContext context) {
+    final sectors = sensing?['sectors'];
+    final rows = <Widget>[];
+    for (final s in ['L', 'M', 'R']) {
+      final sec = sectors is Map ? sectors[s] as Map? : null;
+      final snr = (sec?['snr_db'] as num?)?.toDouble();
+      final thr = (sec?['threshold_db'] as num?)?.toDouble();
+      final range = (sec?['range_m'] as num?)?.toDouble();
+      final occ = sec?['occupied'] == true;
+      final frac = (snr != null && thr != null && thr > 0) ? (snr / thr).clamp(0.0, 1.0) : 0.0;
+      rows.add(Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3),
+        child: Row(children: [
+          SizedBox(width: 18, child: Text(s, style: OmiType.caption.copyWith(fontWeight: FontWeight.w700))),
+          Expanded(
+            child: ClipRRect(
+              borderRadius: OmiRadius.smAll,
+              child: LinearProgressIndicator(
+                value: frac,
+                minHeight: 8,
+                backgroundColor: OmiColors.surface2,
+                valueColor: AlwaysStoppedAnimation(occ ? OmiColors.success : OmiColors.accent),
+              ),
+            ),
+          ),
+          const SizedBox(width: OmiSpacing.sm),
+          SizedBox(
+            width: 92,
+            child: Text(
+              snr == null ? '—' : '${snr.toStringAsFixed(1)} dB${range != null ? ' · ${range.toStringAsFixed(1)} m' : ''}',
+              style: OmiType.footnote.copyWith(color: occ ? OmiColors.success : OmiColors.textSecondary),
+            ),
+          ),
+        ]),
+      ));
+    }
+    final bearing = (_wallDeg[wall] ?? 90).round();
+    return Container(
+      padding: const EdgeInsets.all(OmiSpacing.md),
+      decoration: BoxDecoration(color: OmiColors.surface1, borderRadius: OmiRadius.lgAll),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(Icons.explore, size: 16, color: OmiColors.textSecondary),
+          const SizedBox(width: 6),
+          Text('Radar view', style: OmiType.body.copyWith(fontWeight: FontWeight.w600)),
+          const Spacer(),
+          Text('aims $bearing°', style: OmiType.footnote.copyWith(color: OmiColors.textSecondary)),
+        ]),
+        const SizedBox(height: OmiSpacing.sm),
+        ...rows,
+        const SizedBox(height: 4),
+        Text('Live signal per direction — a bar crossing the line means someone is there.',
+            style: OmiType.footnote.copyWith(color: OmiColors.textSecondary, fontSize: 10)),
+      ]),
+    );
   }
 }
