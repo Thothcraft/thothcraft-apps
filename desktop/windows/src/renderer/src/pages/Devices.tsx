@@ -66,21 +66,25 @@ export function Devices(): React.JSX.Element {
   useEffect(() => {
     let cancelled = false
     const attempt = async (): Promise<void> => {
-      if (cfg) {
-        if (linked !== false) return
+      try {
+        if (cfg) {
+          if (linked !== false) return
+          const c = await autoLinkRoom1()
+          if (!cancelled && c) {
+            setCfg(c)
+            setLinked(true)
+            toast(`Re-linked to Room1 at ${c.host}`, { tone: 'success' })
+          }
+          return
+        }
         const c = await autoLinkRoom1()
         if (!cancelled && c) {
           setCfg(c)
           setLinked(true)
-          toast(`Re-linked to Room1 at ${c.host}`, { tone: 'success' })
+          toast(`Room1 found at ${c.host} — linked`, { tone: 'success' })
         }
-        return
-      }
-      const c = await autoLinkRoom1()
-      if (!cancelled && c) {
-        setCfg(c)
-        setLinked(true)
-        toast(`Room1 found at ${c.host} — linked`, { tone: 'success' })
+      } catch {
+        // not signed in / probe raced — the interval retries
       }
     }
     void attempt()
