@@ -10,8 +10,10 @@ library;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:omi/gen/pigeon_communicator.g.dart';
 import 'package:omi/thoth/pages/calibration_page.dart';
 import 'package:omi/thoth/room_provider.dart';
+import 'package:omi/thoth/watch_dfu.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/other/temp.dart';
 
@@ -73,23 +75,119 @@ class _WatchPageState extends State<WatchPage> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Watch')),
-      body: !room.isConfigured
-          ? const Center(child: Text('Set up Room1 first'))
-          : ListView(
-              padding: const EdgeInsets.all(OmiSpacing.md),
-              children: [
-                _statusCard(link),
-                const SizedBox(height: OmiSpacing.md),
-                _calibrateCard(room, sessionActive, cal),
-                const SizedBox(height: OmiSpacing.md),
-                _activityCard(fused, subjects, room),
-                if (_error != null) ...[
-                  const SizedBox(height: OmiSpacing.sm),
-                  Text(_error!, style: OmiType.caption.copyWith(color: OmiColors.danger)),
-                ],
-              ],
-            ),
+      body: ListView(
+        padding: const EdgeInsets.all(OmiSpacing.md),
+        children: [
+          if (!room.isConfigured)
+            const Padding(
+              padding: EdgeInsets.only(bottom: OmiSpacing.md),
+              child: Text('Set up Room1 first'),
+            )
+          else ...[
+            _statusCard(link),
+            const SizedBox(height: OmiSpacing.md),
+            _calibrateCard(room, sessionActive, cal),
+            const SizedBox(height: OmiSpacing.md),
+            _activityCard(fused, subjects, room),
+            const SizedBox(height: OmiSpacing.md),
+          ],
+          _firmwareCard(),
+          if (_error != null) ...[
+            const SizedBox(height: OmiSpacing.sm),
+            Text(_error!, style: OmiType.caption.copyWith(color: OmiColors.danger)),
+          ],
+        ],
+      ),
     );
+  }
+
+  Widget _firmwareCard() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(OmiSpacing.md),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Firmware update', style: OmiType.title3),
+          const SizedBox(height: OmiSpacing.xs),
+          Text(
+            'Flashes thoth firmware 1.16.99 to a watch running InfiniTime, '
+            'directly over BLE — no Room1 needed. Keep the watch awake and '
+            'nearby; it reboots when done.',
+            style: OmiType.caption.copyWith(color: OmiColors.textSecondary),
+          ),
+          const SizedBox(height: OmiSpacing.md),
+          if (_dfuStage == null)
+            FilledButton.icon(
+              icon: const Icon(Icons.system_update_alt),
+              label: const Text('Scan & flash'),
+              onPressed: _busy ? null : _startDfu,
+            )
+          else ...[
+            LinearProgressIndicator(value: _dfuProgress > 0 ? _dfuProgress : null),
+            const SizedBox(height: OmiSpacing.sm),
+            Text('$_dfuStage  ${(_dfuProgress * 100).clamp(0, 100).toStringAsFixed(0)}%',
+                style: OmiType.caption),
+          ],
+        ]),
+      ),
+    );
+  }
+
+  double _dfuProgress = 0;
+  String? _dfuStage;
+
+  Future<void> _startDfu() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+      _dfuStage = 'scanning';
+      _dfuProgress = 0;
+    });
+    try {
+      final watches = await WatchDfu.instance.scan();
+      if (!mounted) return;
+      if (watches.isEmpty) throw StateError('no InfiniTime watch nearby');
+      BlePeripheral watch = watches.first;
+      if (watches.length > 1) {
+        final picked = await showModalBottomSheet<BlePeripheral>(
+          context: context,
+          builder: (ctx) => SafeArea(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              for (final w in watches)
+                ListTile(
+                  leading: const Icon(Icons.watch),
+                  title: Text(w.name.isEmpty ? 'watch' : w.name),
+                  subtitle: Text('${w.uuid}  ·  ${w.rssi} dBm'),
+                  onTap: () => Navigator.of(ctx).pop(w),
+                ),
+            ]),
+          ),
+        );
+        if (picked == null) return;
+        watch = picked;
+      }
+      if (!mounted) return;
+      setState(() => _dfuStage = 'connecting');
+      await WatchDfu.instance.flash(
+        watch.uuid,
+        onProgress: (p, stage) {
+          if (mounted) {
+            setState(() {
+              _dfuProgress = p;
+              _dfuStage = stage;
+            });
+          }
+        },
+      );
+    } catch (e) {
+      if (mounted) setState(() => _error = 'DFU failed: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          if (_dfuProgress < 1.0) _dfuStage = null;
+        });
+      }
+    }
   }
 
   Widget _statusCard(Map<String, dynamic>? link) {

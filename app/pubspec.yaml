@@ -226,6 +226,7 @@ flutter:
     - assets/test/tts_progressive_probe.mp3
     - assets/integration_app_logos/
     - assets/competitor-logos/
+    - assets/firmware/
     - shorebird.yaml
 
 flutter_gen:
