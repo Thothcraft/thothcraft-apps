@@ -1,0 +1,5 @@
+{
+  "changes": [
+    "The Devices page now finds Room1 on your network and links automatically — no hostname to type, no password. It keeps re-probing and re-links on its own if the node moves to a new address."
+  ]
+}

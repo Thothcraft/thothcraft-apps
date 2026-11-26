@@ -109,7 +109,8 @@ export function health(cfg: Room1Config): Promise<Record<string, unknown>> {
 
 // Candidate hostnames for zero-config LAN discovery — the node advertises
 // 'room1' over BLE for the phone; on the LAN the hostname resolves by mDNS
-// on Windows/macOS. First responder with a thoth device_id wins.
+// on Windows/macOS. First responder identifying as a thoth node wins
+// (whoami is the one endpoint that answers before a token exists).
 const DISCOVERY_HOSTS = ['room1.local', 'room1', 'raspberrypi.local', 'thoth.local']
 
 export async function findRoom1(
@@ -118,12 +119,15 @@ export async function findRoom1(
 ): Promise<string | undefined> {
   const probe = async (host: string): Promise<string | undefined> => {
     try {
-      const res = await fetch(`http://${host}:${port}/api/v1/health`, {
+      const res = await fetch(`http://${host}:${port}/api/v1/whoami`, {
         signal: AbortSignal.timeout(2500)
       })
       if (!res.ok) return undefined
-      const body = (await res.json().catch(() => ({}))) as { device_id?: string }
-      return body.device_id ? host : undefined
+      const body = (await res.json().catch(() => ({}))) as {
+        service?: string
+        device_id?: string
+      }
+      return body.service === 'thoth' && body.device_id ? host : undefined
     } catch {
       return undefined
     }

@@ -13,7 +13,6 @@ import 'package:omi/backend/preferences.dart';
 import 'package:omi/backend/schema/bt_device/bt_device.dart';
 import 'package:omi/services/auth_service.dart';
 import 'package:omi/services/devices.dart';
-import 'package:omi/services/devices/connectors/device_connection.dart';
 import 'package:omi/services/services.dart';
 import 'package:omi/thoth/room_ble.dart';
 import 'package:omi/thoth/room_client.dart';
