@@ -66,7 +66,7 @@ class _WearableSetupPageState extends State<WearableSetupPage> {
     try {
       final room = context.read<RoomProvider>();
       final out = await room.client.bleEnroll(
-        '${row['subject']}',
+        '${row['address'] ?? row['subject']}',
         kind: widget.kind,
         name: row['name'] as String?,
       );
