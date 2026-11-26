@@ -120,6 +120,33 @@ class _RoomLayoutPageState extends State<RoomLayoutPage> {
 
   String _zoneName(String id) => _zones[id]!.text.trim().isEmpty ? zoneDefaultName(id) : _zones[id]!.text.trim();
 
+  Future<void> _renameZone(String id) async {
+    final ctl = TextEditingController(text: _zones[id]!.text);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Name the ${zoneDefaultName(id).toLowerCase()} zone'),
+        content: TextField(
+          controller: ctl,
+          autofocus: true,
+          decoration: const InputDecoration(
+            labelText: 'Zone name',
+            hintText: 'Desk, Bed, Door…',
+          ),
+          onSubmitted: (_) => Navigator.pop(ctx, true),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Set')),
+        ],
+      ),
+    );
+    if (ok == true) {
+      _zones[id]!.text = ctl.text.trim();
+      setState(() {});
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final room = context.watch<RoomProvider>();
@@ -138,60 +165,78 @@ class _RoomLayoutPageState extends State<RoomLayoutPage> {
               padding: const EdgeInsets.all(OmiSpacing.md),
               children: [
                 _LivePresence(presence: presence, liveZoneName: liveZone.isEmpty ? null : _zoneName(liveZone)),
-                const SizedBox(height: OmiSpacing.md),
-                Text('Room', style: OmiType.title3),
-                const SizedBox(height: OmiSpacing.sm),
-                TextField(controller: _name, decoration: const InputDecoration(labelText: 'Room name')),
-                Row(children: [
-                  Expanded(
-                    child: TextField(
-                        controller: _w,
-                        keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(labelText: 'Width (m)')),
-                  ),
-                  const SizedBox(width: OmiSpacing.md),
-                  Expanded(
-                    child: TextField(
-                        controller: _d,
-                        keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(labelText: 'Depth (m)')),
-                  ),
-                ]),
                 const SizedBox(height: OmiSpacing.lg),
-                Text('Zones', style: OmiType.title3),
+                Text('Floor plan', style: OmiType.title3),
                 const SizedBox(height: 4),
-                Text('Room1 sits on the front wall. Name what is in each zone.',
+                Text('Tap a zone to name it. The lit zone is where Room1 sees someone now.',
                     style: OmiType.footnote.copyWith(color: OmiColors.textSecondary)),
                 const SizedBox(height: OmiSpacing.sm),
-                _ZoneGrid(zones: _zones, live: liveZone, onChanged: () => setState(() {})),
-                const SizedBox(height: OmiSpacing.sm),
-                Center(
-                  child: Text('▲ Room1', style: OmiType.footnote.copyWith(color: OmiColors.textSecondary)),
+                _ZoneGrid(zones: _zones, live: liveZone, nameFor: _zoneName, onTap: _renameZone),
+                const SizedBox(height: OmiSpacing.xs),
+                Row(children: [
+                  const SizedBox(width: OmiSpacing.sm),
+                  Icon(Icons.sensors, size: 14, color: OmiColors.textSecondary),
+                  const SizedBox(width: 4),
+                  Text('Room1 · front wall', style: OmiType.footnote.copyWith(color: OmiColors.textSecondary)),
+                ]),
+                const SizedBox(height: OmiSpacing.lg),
+                ExpansionTile(
+                  tilePadding: EdgeInsets.zero,
+                  title: Text('Room details & model', style: OmiType.body.copyWith(fontWeight: FontWeight.w600)),
+                  subtitle: Text('${_name.text.isEmpty ? 'Room1' : _name.text} · ${_w.text} × ${_d.text} m',
+                      style: OmiType.footnote.copyWith(color: OmiColors.textSecondary)),
+                  children: [
+                    TextField(controller: _name, decoration: const InputDecoration(labelText: 'Room name')),
+                    Row(children: [
+                      Expanded(
+                        child: TextField(
+                            controller: _w,
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(labelText: 'Width (m)')),
+                      ),
+                      const SizedBox(width: OmiSpacing.md),
+                      Expanded(
+                        child: TextField(
+                            controller: _d,
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(labelText: 'Depth (m)')),
+                      ),
+                    ]),
+                    if (presenceModels.isNotEmpty) ...[
+                      const SizedBox(height: OmiSpacing.md),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text('Presence model', style: OmiType.caption),
+                      ),
+                      const SizedBox(height: OmiSpacing.sm),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Wrap(spacing: OmiSpacing.sm, children: [
+                          for (final m in presenceModels)
+                            ChoiceChip(
+                              label: Text(_modelLabel(m)),
+                              selected: m == activePresence,
+                              onSelected: (_) => room.setModel('presence', m),
+                            ),
+                        ]),
+                      ),
+                    ],
+                    const SizedBox(height: OmiSpacing.md),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: OutlinedButton.icon(
+                        icon: const Icon(Icons.tune),
+                        label: const Text('Calibrate zones'),
+                        onPressed: () => routeToPage(context, const CalibrationPage()),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: OmiSpacing.lg),
-                if (presenceModels.isNotEmpty) ...[
-                  Text('Presence model', style: OmiType.title3),
-                  const SizedBox(height: OmiSpacing.sm),
-                  Wrap(spacing: OmiSpacing.sm, children: [
-                    for (final m in presenceModels)
-                      ChoiceChip(
-                        label: Text(_modelLabel(m)),
-                        selected: m == activePresence,
-                        onSelected: (_) => room.setModel('presence', m),
-                      ),
-                  ]),
-                  const SizedBox(height: OmiSpacing.lg),
-                ],
                 FilledButton(
                   key: const Key('room_layout_save'),
                   onPressed: _saving ? null : _save,
                   child: Text(_saving ? 'Saving…' : 'Save layout'),
-                ),
-                const SizedBox(height: OmiSpacing.sm),
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.tune),
-                  label: const Text('Calibrate zones'),
-                  onPressed: () => routeToPage(context, const CalibrationPage()),
                 ),
                 if (_message != null) ...[
                   const SizedBox(height: OmiSpacing.md),
@@ -244,42 +289,49 @@ class _LivePresence extends StatelessWidget {
   }
 }
 
+/// Floor-plan grid: FAR row on top (away from Room1), NEAR row below,
+/// Room1 marker on the front wall. Tap a cell to rename; the live zone
+/// glows.
 class _ZoneGrid extends StatelessWidget {
-  const _ZoneGrid({required this.zones, required this.live, required this.onChanged});
+  const _ZoneGrid({required this.zones, required this.live, required this.nameFor, required this.onTap});
 
   final Map<String, TextEditingController> zones;
   final String live;
-  final VoidCallback onChanged;
+  final String Function(String id) nameFor;
+  final void Function(String id) onTap;
 
   @override
   Widget build(BuildContext context) {
     Widget cell(String id) {
       final on = id == live;
+      final side = {'L': 'left', 'M': 'middle', 'R': 'right'}[id[0]]!;
+      final band = id.endsWith('NEAR') ? 'near' : 'far';
       return Expanded(
-        child: Container(
-          margin: const EdgeInsets.all(3),
-          padding: const EdgeInsets.all(OmiSpacing.sm),
-          height: 84,
-          decoration: BoxDecoration(
-            color: on ? OmiColors.success.withValues(alpha: 0.25) : OmiColors.surface1,
-            borderRadius: OmiRadius.mdAll,
-            border: Border.all(color: on ? OmiColors.success : OmiColors.border),
-          ),
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            TextField(
-              key: Key('zone_name_$id'),
-              controller: zones[id],
-              textAlign: TextAlign.center,
-              style: OmiType.footnote,
-              onChanged: (_) => onChanged(),
-              decoration: InputDecoration(
-                isDense: true,
-                border: InputBorder.none,
-                hintText: zoneDefaultName(id),
-              ),
+        child: GestureDetector(
+          onTap: () => onTap(id),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 250),
+            margin: const EdgeInsets.all(3),
+            padding: const EdgeInsets.symmetric(vertical: OmiSpacing.md, horizontal: 4),
+            height: 76,
+            decoration: BoxDecoration(
+              color: on ? OmiColors.success.withValues(alpha: 0.25) : OmiColors.surface1,
+              borderRadius: OmiRadius.mdAll,
+              border: Border.all(color: on ? OmiColors.success : OmiColors.border, width: on ? 2 : 1),
             ),
-            if (on) Icon(Icons.person, size: 16, color: OmiColors.success),
-          ]),
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              if (on) Icon(Icons.person, size: 16, color: OmiColors.success),
+              Text(
+                nameFor(id),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: OmiType.footnote.copyWith(fontWeight: FontWeight.w600),
+              ),
+              Text('$side · $band',
+                  style: OmiType.footnote.copyWith(color: OmiColors.textSecondary, fontSize: 10)),
+            ]),
+          ),
         ),
       );
     }

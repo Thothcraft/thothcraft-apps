@@ -262,6 +262,11 @@ class RoomClient {
   Future<Map<String, dynamic>> driveAuthorize(String tokenJson) =>
       _request('POST', '/api/v1/integrations/drive/token', body: {'token': tokenJson});
 
+  /// In-app consent flow: the app captures the auth code from Google's
+  /// loopback redirect; the node exchanges it for the full token blob.
+  Future<Map<String, dynamic>> driveAuthorizeCode(String code) =>
+      _request('POST', '/api/v1/integrations/drive/code', body: {'code': code});
+
   Future<Map<String, dynamic>> driveMount() => _request('POST', '/api/v1/integrations/drive/mount');
 
   Future<Map<String, dynamic>> driveUnmount() => _request('POST', '/api/v1/integrations/drive/unmount');

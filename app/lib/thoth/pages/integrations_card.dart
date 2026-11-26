@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import 'package:omi/thoth/pages/drive_connect_page.dart';
 import 'package:omi/thoth/pages/fs_browser.dart';
 import 'package:omi/thoth/room_provider.dart';
 import 'package:omi/ui/ui.dart';
@@ -38,12 +39,37 @@ class _IntegrationsCardState extends State<IntegrationsCard> {
   }
 
   Future<void> _connect() async {
-    final room = context.read<RoomProvider>();
+    // In-app consent — whichever Google account the user signs in here
+    // is the Drive that mounts. 'manual' → the paste-token fallback.
+    final result = await Navigator.of(context).push<String>(
+        MaterialPageRoute(builder: (_) => const DriveConnectPage()));
+    if (result == null || !mounted) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final room = context.read<RoomProvider>();
+      final out = result == DriveConnectPage.manualResult
+          ? await _pasteToken(room)
+          : await room.client.driveAuthorizeCode(result);
+      if (out?['ok'] != true) {
+        setState(() => _error = '${out?['error'] ?? 'link failed'}');
+      }
+      await _refresh();
+    } catch (e) {
+      setState(() => _error = '$e');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<Map<String, dynamic>?> _pasteToken(room) async {
     final tokenCtl = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Connect Google Drive'),
+        title: const Text('Paste rclone token'),
         content: SizedBox(
           width: 460,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -70,20 +96,8 @@ class _IntegrationsCardState extends State<IntegrationsCard> {
         ],
       ),
     );
-    if (ok != true || tokenCtl.text.trim().isEmpty) return;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      final out = await room.client.driveAuthorize(tokenCtl.text.trim());
-      if (out['ok'] != true) setState(() => _error = '${out['error'] ?? 'link failed'}');
-      await _refresh();
-    } catch (e) {
-      setState(() => _error = '$e');
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+    if (ok != true || tokenCtl.text.trim().isEmpty) return null;
+    return room.client.driveAuthorize(tokenCtl.text.trim());
   }
 
   Future<void> _setTasksRootToDrive() async {
@@ -93,7 +107,8 @@ class _IntegrationsCardState extends State<IntegrationsCard> {
     final path = await FsBrowserDialog.show(context, room.client, startPath: mount);
     if (path == null || !mounted) return;
     try {
-      await room.client.setTasksRoot('$path');
+      await room.client.setTasksRoot(path);
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Task workspace → $path')));
     } catch (e) {
