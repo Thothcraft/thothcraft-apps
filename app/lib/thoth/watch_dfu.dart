@@ -63,7 +63,9 @@ class WatchDfu {
       }
     };
     try {
-      _api.startScan(timeoutSeconds, [svc]);
+      // Unfiltered: match on the advertised name — the DFU service UUID
+      // isn't always in the advert record.
+      _api.startScan(timeoutSeconds, const []);
       await Future.delayed(Duration(seconds: timeoutSeconds));
       _api.stopScan();
     } finally {

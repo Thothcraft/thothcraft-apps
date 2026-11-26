@@ -50,7 +50,11 @@ class RoomBle {
       if (isRoom) found[p.uuid] = p;
     };
     try {
-      _api.startScan(timeoutSeconds, [svc]);
+      // Unfiltered scan: the node's 128-bit service UUID doesn't always
+      // make it into the on-air advert (BlueZ can drop it for space), so
+      // a UUID ScanFilter misses the node. The name check above is the
+      // reliable match.
+      _api.startScan(timeoutSeconds, const []);
       await Future.delayed(Duration(seconds: timeoutSeconds));
       _api.stopScan();
     } finally {
