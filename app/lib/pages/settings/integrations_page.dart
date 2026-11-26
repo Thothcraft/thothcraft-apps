@@ -194,7 +194,12 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
           padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.lg),
           children: [
             const SizedBox(height: OmiSpacing.sm),
-            for (final app in IntegrationApp.values) _tile(app),
+            for (final app in IntegrationApp.values)
+              // appleHealth is iOS/macOS-only — hide the dead tile on
+              // Android instead of erroring on tap.
+              if (app != IntegrationApp.appleHealth ||
+                  AppleHealthService().isAvailable)
+                _tile(app),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: OmiSpacing.xs),
               child: Divider(color: OmiColors.border, thickness: 1),
