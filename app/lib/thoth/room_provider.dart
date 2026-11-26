@@ -6,11 +6,14 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import 'package:omi/backend/http/shared.dart';
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/backend/schema/bt_device/bt_device.dart';
+import 'package:omi/env/env.dart';
 import 'package:omi/services/auth_service.dart';
 import 'package:omi/services/devices.dart';
 import 'package:omi/services/services.dart';
@@ -76,9 +79,14 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
     lastError = null;
     notifyListeners();
     try {
+      // Anonymous liveness probe — /api/v1/health is token-gated, so a
+      // tokenless client must use probe() (tolerates 401), not health().
       final probe = RoomClient(baseUrl: 'http://$newHost:$newPort');
-      await probe.health();
+      final up = await probe.probe();
       probe.dispose();
+      if (!up) {
+        throw RoomApiException(502, 'node unreachable at $newHost:$newPort');
+      }
       host = newHost.trim();
       port = newPort;
       await SharedPreferencesUtil().saveString(_hostKey, host);
@@ -160,13 +168,67 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
       bleDevices = const {};
     }
     // Configured but unreachable — likely a stale host (.local doesn't
-    // resolve on Android, or DHCP moved the IP). A discovery re-finds the
-    // node over BLE and [onDevices] re-runs onboarding, which re-points
-    // the client at its live address.
+    // resolve on Android, or DHCP moved the IP). Try the cloud-announced
+    // LAN endpoint first; BLE discovery stays as the provisioning path.
     if (!connected && isConfigured && onboardStage == 'idle') {
-      unawaited(ServiceManager.instance().device.discover(timeout: 6));
+      unawaited(_tryCloudDiscovery().then((ok) {
+        if (!ok) {
+          unawaited(ServiceManager.instance().device.discover(timeout: 6));
+        }
+      }));
     }
     notifyListeners();
+  }
+
+  /// Cloud-announced path: the node heartbeats its LAN endpoint to Brain
+  /// (`hardware_info.local_api` = {host, port, token}) — fetch the device
+  /// list and connect directly. This is the primary route when the node
+  /// is already online; BLE only matters for a node that never got Wi-Fi.
+  Future<bool> _tryCloudDiscovery() async {
+    try {
+      final base = (Env.apiBaseUrl ?? '').replaceFirst(RegExp(r'/$'), '');
+      if (base.isEmpty) return false;
+      final res = await makeApiCall(
+        url: '$base/v1/devices',
+        headers: {'Authorization': await getAuthHeader()},
+        body: '',
+        method: 'GET',
+        signOutOn401: false,
+      );
+      if (res == null || res.statusCode != 200) return false;
+      final body = jsonDecode(res.body);
+      final devices = body is Map ? body['devices'] : null;
+      if (devices is! List) return false;
+      // Prefer a room-named node; any device publishing local_api qualifies.
+      Map<dynamic, dynamic>? node;
+      for (final d in devices) {
+        if (d is! Map) continue;
+        final api = d['local_api'];
+        if (api is Map && (api['host'] as String? ?? '').isNotEmpty) {
+          node ??= d;
+          final name = (d['name'] as String? ?? '').toLowerCase();
+          if (name.contains('room')) {
+            node = d;
+            break;
+          }
+        }
+      }
+      if (node == null) return false;
+      final api = node['local_api'] as Map;
+      final host = api['host'] as String;
+      final port = (api['port'] as num?)?.toInt() ?? 5000;
+      final token = (api['token'] as String? ?? '').trim();
+      if (connected && host == this.host && port == this.port) return true;
+      if (token.isNotEmpty) {
+        _token = token;
+        await SharedPreferencesUtil().saveString(_tokenKey, _token);
+      }
+      await configure(host, port);
+      await refresh();
+      return connected;
+    } catch (_) {
+      return false;
+    }
   }
 
   // --- BLE auto-onboarding -------------------------------------------------
@@ -190,12 +252,20 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
     _roomDiscoveryTimer ??=
         Timer.periodic(const Duration(seconds: 15), (_) {
       if (!connected && onboardStage == 'idle') {
-        unawaited(ServiceManager.instance().device.discover(timeout: 6));
+        unawaited(_rediscover());
       }
     });
     if (!connected && onboardStage == 'idle') {
-      unawaited(ServiceManager.instance().device.discover(timeout: 6));
+      unawaited(_rediscover());
     }
+  }
+
+  /// One rediscovery pass: the Brain-announced LAN endpoint first (works
+  /// from anywhere, no BLE needed), then a BLE scan for a node that has
+  /// never been on Wi-Fi.
+  Future<void> _rediscover() async {
+    if (await _tryCloudDiscovery()) return;
+    await ServiceManager.instance().device.discover(timeout: 6);
   }
 
   @override
