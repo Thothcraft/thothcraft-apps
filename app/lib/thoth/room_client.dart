@@ -14,6 +14,29 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+/// How to reach the node through Brain when the LAN endpoint is unreachable
+/// (phone and node on different networks). Brain forwards `{method, path,
+/// body}` over the node's persistent `/v1/node/ws` tunnel and returns the
+/// node's response verbatim; the node injects its own token, so only the
+/// user's Brain JWT is needed here.
+class RoomRelay {
+  const RoomRelay({
+    required this.brainBase,
+    required this.deviceId,
+    required this.authHeader,
+  });
+
+  /// e.g. `https://api.thothcraft.com` — no trailing slash.
+  final String brainBase;
+
+  /// Device UUID from Brain `/v1/devices` (`id` field).
+  final String deviceId;
+
+  /// Mints a fresh `Authorization: Bearer ...` header per request (Brain
+  /// JWTs expire ~hourly; a stored token would silently die mid-session).
+  final Future<String> Function() authHeader;
+}
+
 class RoomApiException implements Exception {
   RoomApiException(this.statusCode, this.message);
 
@@ -25,11 +48,16 @@ class RoomApiException implements Exception {
 }
 
 class RoomClient {
-  RoomClient({required this.baseUrl, this.token, http.Client? httpClient}) : _http = httpClient ?? http.Client();
+  RoomClient({required this.baseUrl, this.token, this.relay, http.Client? httpClient})
+      : _http = httpClient ?? http.Client();
 
   /// e.g. `http://10.0.0.24:5000` — no trailing slash.
   final String baseUrl;
   final String? token;
+
+  /// Non-null → every request goes through Brain's WS relay instead of the
+  /// LAN socket. Used when the node is online but on a different network.
+  final RoomRelay? relay;
   final http.Client _http;
 
   static const Duration _timeout = Duration(seconds: 15);
@@ -47,20 +75,40 @@ class RoomClient {
     Map<String, dynamic>? body,
     Map<String, String>? query,
   }) async {
-    final uri = _uri(path, query);
     late http.Response resp;
     try {
-      switch (method) {
-        case 'GET':
-          resp = await _http.get(uri, headers: _headers).timeout(_timeout);
-        case 'POST':
-          resp = await _http.post(uri, headers: _headers, body: jsonEncode(body ?? {})).timeout(_timeout);
-        case 'PUT':
-          resp = await _http.put(uri, headers: _headers, body: jsonEncode(body ?? {})).timeout(_timeout);
-        case 'DELETE':
-          resp = await _http.delete(uri, headers: _headers).timeout(_timeout);
-        default:
-          throw ArgumentError('unsupported method $method');
+      final r = relay;
+      if (r != null) {
+        // Brain relay: one POST carries the original verb/path/body over the
+        // node's WS tunnel; Brain returns the node's status + body verbatim.
+        var fullPath = path;
+        if (query != null && query.isNotEmpty) {
+          fullPath = '$path?${Uri(queryParameters: query).query}';
+        }
+        resp = await _http
+            .post(
+              Uri.parse('${r.brainBase}/v1/nodes/${r.deviceId}/api'),
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': await r.authHeader(),
+              },
+              body: jsonEncode({'method': method, 'path': fullPath, 'body': body}),
+            )
+            .timeout(_timeout);
+      } else {
+        final uri = _uri(path, query);
+        switch (method) {
+          case 'GET':
+            resp = await _http.get(uri, headers: _headers).timeout(_timeout);
+          case 'POST':
+            resp = await _http.post(uri, headers: _headers, body: jsonEncode(body ?? {})).timeout(_timeout);
+          case 'PUT':
+            resp = await _http.put(uri, headers: _headers, body: jsonEncode(body ?? {})).timeout(_timeout);
+          case 'DELETE':
+            resp = await _http.delete(uri, headers: _headers).timeout(_timeout);
+          default:
+            throw ArgumentError('unsupported method $method');
+        }
       }
     } on TimeoutException {
       throw RoomApiException(0, 'timed out reaching $baseUrl');
@@ -93,8 +141,23 @@ class RoomClient {
   }
 
   /// Anonymous liveness probe for the onboarding flow — no token required.
+  /// In relay mode, probes the tunnel instead (200 = node answered).
   Future<bool> probe() async {
     try {
+      final r = relay;
+      if (r != null) {
+        final resp = await _http
+            .post(
+              Uri.parse('${r.brainBase}/v1/nodes/${r.deviceId}/api'),
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': await r.authHeader(),
+              },
+              body: jsonEncode({'method': 'GET', 'path': '/api/v1/health'}),
+            )
+            .timeout(const Duration(seconds: 8));
+        return resp.statusCode == 200;
+      }
       final resp = await _http
           .get(_uri('/api/v1/health'), headers: _headers)
           .timeout(const Duration(seconds: 4));
@@ -291,6 +354,9 @@ class RoomClient {
   /// The caller owns cancellation (`subscription.cancel()`); the stream
   /// reconnects are the caller's choice — this is a single attempt.
   Stream<RoomEvent> events({String kinds = ''}) async* {
+    if (relay != null) {
+      throw RoomApiException(0, 'event stream unavailable over Brain relay');
+    }
     final req = http.Request('GET', _uri('/api/v1/stream', {
       if (kinds.isNotEmpty) 'kind': kinds,
       if (token != null && token!.isNotEmpty) 'token': token!,

@@ -108,7 +108,10 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
           const SizedBox(width: OmiSpacing.sm),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(room.baseUrl, style: OmiType.title3),
+              Text(
+                room.usingRelay ? 'via Brain relay' : room.baseUrl,
+                style: OmiType.title3,
+              ),
               Text(
                 'presence: ${presence ?? '—'}   zone: ${zone ?? '—'}   near/far: ${_sensing['r_th_m'] ?? '—'} m',
                 style: OmiType.caption.copyWith(color: OmiColors.textSecondary),

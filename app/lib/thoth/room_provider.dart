@@ -35,6 +35,14 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
   VoiceTurnService? _voice;
   Timer? _poller;
 
+  /// When set, all node traffic rides Brain's WS tunnel — the node is online
+  /// but unreachable on the phone's LAN (different network). Cleared the
+  /// moment a LAN endpoint answers again.
+  RoomRelay? _relay;
+
+  /// True while requests are going through Brain's WS relay, not the LAN.
+  bool get usingRelay => _relay != null;
+
   String host = SharedPreferencesUtil().getString(_hostKey);
   int port = SharedPreferencesUtil().getInt(_portKey, defaultValue: 5000);
   String _token = SharedPreferencesUtil().getString(_tokenKey);
@@ -52,7 +60,7 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
   bool get isConfigured => host.isNotEmpty;
   String get baseUrl => 'http://$host:$port';
   String get token => _token;
-  RoomClient get client => _client ??= RoomClient(baseUrl: baseUrl, token: _token);
+  RoomClient get client => _client ??= RoomClient(baseUrl: baseUrl, token: _token, relay: _relay);
 
   /// Earbud voice-chat loop (SSE → mic → /voice/turn → TTS). Starts when the
   /// node is reachable; owned here so its lifetime matches the connection.
@@ -96,6 +104,7 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
       port = newPort;
       await SharedPreferencesUtil().saveString(_hostKey, host);
       await SharedPreferencesUtil().saveString(_portKey, port.toString());
+      _relay = null;
       _resetClient();
       connected = true;
     } on RoomApiException {
@@ -163,8 +172,10 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
     try {
       bleDevices = await client.bleDevices();
       connected = true;
-      // Reachable — keep the earbud voice-chat loop subscribed to node events.
-      voice;
+      // Reachable — keep the earbud voice-chat loop subscribed to node
+      // events. Skipped under relay: SSE can't ride the request/response
+      // tunnel, so the stream would just reconnect-spam.
+      if (_relay == null) voice;
     } on RoomApiException {
       connected = false;
       bleDevices = const {};
@@ -187,9 +198,10 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
 
   /// Cloud-announced path: the node heartbeats its LAN endpoint to Brain;
   /// /v1/devices flattens it to a top-level `local_api` = {host, port,
-  /// token} on each device — connect directly. This is the primary route
-  /// when the node is online; BLE only matters for a node that never got
-  /// Wi-Fi.
+  /// token} on each device — connect directly. When the LAN endpoint is
+  /// unreachable but the node reports `online`, its Brain WS tunnel still
+  /// is — fall back to the relay so the room tab keeps working cross-LAN.
+  /// BLE only matters for a node that never got Wi-Fi.
   Future<bool> _tryCloudDiscovery() async {
     try {
       final base = (Env.apiBaseUrl ?? '').replaceFirst(RegExp(r'/$'), '');
@@ -229,8 +241,28 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
         _token = token;
         await SharedPreferencesUtil().saveString(_tokenKey, _token);
       }
-      await configure(host, port);
-      await refresh();
+      try {
+        await configure(host, port);
+        await refresh();
+      } catch (_) {}
+      if (connected) return true;
+      // LAN route dead (node on a different network) but its Brain tunnel
+      // is up — fall back to the WS relay so the room tab still works.
+      if (node['online'] == true) {
+        final deviceId = node['id'] as String?;
+        if (deviceId != null && deviceId.isNotEmpty) {
+          _relay = RoomRelay(
+            brainBase: base,
+            deviceId: deviceId,
+            authHeader: getAuthHeader,
+          );
+          _resetClient();
+          await refresh();
+          if (connected) return true;
+          _relay = null;
+          _resetClient();
+        }
+      }
       return connected;
     } catch (e) {
       Logger.debug('room cloud discovery failed: $e');
@@ -337,9 +369,9 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
     }
   }
 
-  /// One rediscovery pass: Brain-announced LAN endpoint → /24 whoami
-  /// sweep → BLE scan. Cloud works off-LAN, subnet needs no Brain at
-  /// all, BLE stays for a node that never got Wi-Fi.
+  /// One rediscovery pass: Brain-announced LAN endpoint (→ Brain relay if
+  /// off-LAN) → /24 whoami sweep → BLE scan. Cloud works off-LAN, subnet
+  /// needs no Brain at all, BLE stays for a node that never got Wi-Fi.
   bool _rediscovering = false;
 
   Future<void> _rediscover() async {
