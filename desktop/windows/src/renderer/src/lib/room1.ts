@@ -137,10 +137,11 @@ export async function findRoom1(
   return results.find((h): h is string => h !== undefined)
 }
 
-// Cloud-announced path: the node heartbeats its LAN endpoint to Brain
-// (hardware_info.local_api = {host, port, token}). Any signed-in client
-// reads it back — works off-LAN too, and beats hostname probing since it
-// needs no mDNS resolver. Same approach the phone uses.
+// Cloud-announced path: the node heartbeats its LAN endpoint to Brain;
+// /v1/devices flattens it to a top-level local_api = {host, port, token}
+// per device. Any signed-in client reads it back — works off-LAN too, and
+// beats hostname probing since it needs no mDNS resolver. Same approach
+// the phone uses.
 export async function findRoom1ViaBrain(): Promise<Room1Config | undefined> {
   try {
     const res = await omiApi.get<{ devices?: Array<{ name?: string; local_api?: { host?: string; port?: number; token?: string } }> }>(

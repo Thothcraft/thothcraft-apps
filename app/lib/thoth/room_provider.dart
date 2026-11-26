@@ -7,8 +7,12 @@ library;
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show NetworkInterface, InternetAddressType;
 
 import 'package:flutter/foundation.dart';
+
+import 'package:collection/collection.dart';
+import 'package:http/http.dart' as http;
 
 import 'package:omi/backend/http/shared.dart';
 import 'package:omi/backend/preferences.dart';
@@ -20,6 +24,7 @@ import 'package:omi/services/services.dart';
 import 'package:omi/thoth/room_ble.dart';
 import 'package:omi/thoth/room_client.dart';
 import 'package:omi/thoth/voice_turn_service.dart';
+import 'package:omi/utils/logger.dart';
 
 class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
   static const _hostKey = 'thothRoomHost';
@@ -180,10 +185,11 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
     notifyListeners();
   }
 
-  /// Cloud-announced path: the node heartbeats its LAN endpoint to Brain
-  /// (`hardware_info.local_api` = {host, port, token}) — fetch the device
-  /// list and connect directly. This is the primary route when the node
-  /// is already online; BLE only matters for a node that never got Wi-Fi.
+  /// Cloud-announced path: the node heartbeats its LAN endpoint to Brain;
+  /// /v1/devices flattens it to a top-level `local_api` = {host, port,
+  /// token} on each device — connect directly. This is the primary route
+  /// when the node is online; BLE only matters for a node that never got
+  /// Wi-Fi.
   Future<bool> _tryCloudDiscovery() async {
     try {
       final base = (Env.apiBaseUrl ?? '').replaceFirst(RegExp(r'/$'), '');
@@ -226,9 +232,80 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
       await configure(host, port);
       await refresh();
       return connected;
-    } catch (_) {
+    } catch (e) {
+      Logger.debug('room cloud discovery failed: $e');
       return false;
     }
+  }
+
+  /// LAN fallback when the cloud path can't identify the node: sweep the
+  /// phone's own /24 for the unauthenticated /api/v1/whoami endpoint —
+  /// no mDNS, no BLE, works even on a stale Brain deploy. Batched and
+  /// short-timeout so a cold sweep costs ~6s worst case.
+  Future<bool> _trySubnetDiscovery() async {
+    try {
+      final addrs = <String>{};
+      for (final iface in await NetworkInterface.list()) {
+        for (final a in iface.addresses) {
+          if (a.type == InternetAddressType.IPv4 && !a.isLoopback) {
+            final parts = a.address.split('.');
+            if (parts.length == 4) addrs.add(parts.sublist(0, 3).join('.'));
+          }
+        }
+      }
+      if (addrs.isEmpty) return false;
+      for (final prefix in addrs) {
+        final found = await _sweepPrefix(prefix);
+        if (found == null) continue;
+        final host = found['host'] as String;
+        final port = (found['port'] as num?)?.toInt() ?? 5000;
+        if (connected && host == this.host && port == this.port) return true;
+        await configure(host, port);
+        // whoami is unauthenticated — it carries no token, so finish with
+        // the Brain-session link swap (the same token /api/v1/link mints).
+        await linkBrain();
+        return connected;
+      }
+      return false;
+    } catch (e) {
+      Logger.debug('room subnet discovery failed: $e');
+      return false;
+    }
+  }
+
+  /// Sweep one /24 prefix for whoami; returns the first responder's
+  /// announced endpoint ({host, port, token}) or null.
+  Future<Map<String, dynamic>?> _sweepPrefix(String prefix) async {
+    const batch = 48;
+    final client = http.Client();
+    try {
+      for (var i = 1; i < 255; i += batch) {
+        final futures = <Future<Map<String, dynamic>?>>[
+          for (var j = i; j < i + batch && j < 255; j++)
+            _probeWhoami(client, '$prefix.$j')
+        ];
+        final results = await Future.wait(futures);
+        final hit = results.firstWhereOrNull((r) => r != null);
+        if (hit != null) return hit;
+      }
+      return null;
+    } finally {
+      client.close();
+    }
+  }
+
+  Future<Map<String, dynamic>?> _probeWhoami(http.Client client, String host) async {
+    try {
+      final res = await client
+          .get(Uri.parse('http://$host:5000/api/v1/whoami'))
+          .timeout(const Duration(milliseconds: 1500));
+      if (res.statusCode != 200) return null;
+      final body = jsonDecode(res.body);
+      if (body is Map && body['service'] == 'thoth' && body['device_id'] != null) {
+        return <String, dynamic>{'host': host, 'port': 5000};
+      }
+    } catch (_) {}
+    return null;
   }
 
   // --- BLE auto-onboarding -------------------------------------------------
@@ -260,12 +337,21 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
     }
   }
 
-  /// One rediscovery pass: the Brain-announced LAN endpoint first (works
-  /// from anywhere, no BLE needed), then a BLE scan for a node that has
-  /// never been on Wi-Fi.
+  /// One rediscovery pass: Brain-announced LAN endpoint → /24 whoami
+  /// sweep → BLE scan. Cloud works off-LAN, subnet needs no Brain at
+  /// all, BLE stays for a node that never got Wi-Fi.
+  bool _rediscovering = false;
+
   Future<void> _rediscover() async {
-    if (await _tryCloudDiscovery()) return;
-    await ServiceManager.instance().device.discover(timeout: 6);
+    if (_rediscovering) return;
+    _rediscovering = true;
+    try {
+      if (await _tryCloudDiscovery()) return;
+      if (await _trySubnetDiscovery()) return;
+      await ServiceManager.instance().device.discover(timeout: 6);
+    } finally {
+      _rediscovering = false;
+    }
   }
 
   @override
