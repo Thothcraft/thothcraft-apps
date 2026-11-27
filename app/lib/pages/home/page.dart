@@ -683,7 +683,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
       deviceProvider.onOfflineDataDetected = (device, fileCount, totalBytes) {
         // Custom STT users sync manually (with confirmation) — never auto-sync,
         // since offline files are transcribed on Omi and count toward the limit.
-        if (SharedPreferencesUtil().useCustomStt) {
+        // thoth-managed configs (identity 'thoth:*') point at thothcraft's own
+        // stack where /v2/sync-local-files IS the transcription path, so they
+        // must not block auto-sync.
+        final stt = SharedPreferencesUtil().customSttConfig;
+        if (stt.isEnabled && !(stt.identity ?? '').startsWith('thoth:')) {
           Logger.debug('HomePage: Auto-sync skipped, custom STT provider enabled');
           return;
         }
