@@ -13,6 +13,7 @@ import 'package:omi/pages/capture/connect.dart';
 import 'package:omi/providers/device_provider.dart';
 import 'package:omi/thoth/fleet.dart';
 import 'package:omi/thoth/pages/activity_timeline_page.dart';
+import 'package:omi/thoth/buds_link.dart';
 import 'package:omi/thoth/pages/earbuds_page.dart';
 import 'package:omi/thoth/pages/necklace_page.dart';
 import 'package:omi/thoth/pages/room1_device_page.dart';
@@ -20,9 +21,9 @@ import 'package:omi/thoth/pages/room_layout_page.dart';
 import 'package:omi/thoth/pages/room_page.dart';
 import 'package:omi/thoth/pages/tasks_page.dart';
 import 'package:omi/thoth/pages/watch_page.dart';
-import 'package:omi/thoth/pages/wearable_setup_page.dart';
 import 'package:omi/thoth/pages/wearables_page.dart';
 import 'package:omi/thoth/room_provider.dart';
+import 'package:omi/thoth/watch_link.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/other/temp.dart';
 import 'package:omi/widgets/header_circle_button.dart';
@@ -37,6 +38,8 @@ List<FleetMember> _watchFleet(BuildContext context) {
     roomConnected: room.connected,
     roomBle: room.bleDevices,
     roomBleNearby: room.discoveredRooms.isNotEmpty,
+    watchPhoneLinked: WatchImuLink.instance.connected,
+    budsPhoneLinked: BudsLink.instance.connected,
   );
 }
 
@@ -180,11 +183,12 @@ class _FleetSheet extends StatelessWidget {
         // configured → the device screen.
         routeToPage(context, room.connected ? const Room1DevicePage() : const _RoomScreen());
       case FleetRole.watch:
-        routeToPage(context,
-            m.isConnected ? const WatchPage() : const WearableSetupPage(kind: 'watch', label: 'Watch'));
+        // The device page covers both paths: the phone-side link works
+        // without Room1, and it links to Room1-side enrollment when the
+        // node is reachable. The old setup page was a dead end without it.
+        routeToPage(context, const WatchPage());
       case FleetRole.earbuds:
-        routeToPage(context,
-            m.isConnected ? const EarbudsPage() : const WearableSetupPage(kind: 'earbuds', label: 'Earbuds'));
+        routeToPage(context, const EarbudsPage());
     }
   }
 

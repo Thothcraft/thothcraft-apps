@@ -187,6 +187,18 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
     }
   }
 
+  /// Forget the saved host — sends the Room tab back to BLE-first setup.
+  /// Keeps the node token so a re-onboard to the same node just works.
+  Future<void> resetSetup() async {
+    host = '';
+    connected = false;
+    _relay = null;
+    await SharedPreferencesUtil().saveString(_hostKey, '');
+    _resetClient();
+    notifyListeners();
+    await scanForRoom();
+  }
+
   /// Direct token entry (user copies the node token from the dashboard).
   Future<void> setToken(String token) async {
     _token = token.trim();

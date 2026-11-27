@@ -43,6 +43,10 @@ class _RoomPageState extends State<RoomPage> {
         padding: const EdgeInsets.all(OmiSpacing.md),
         children: [
           _StatusCard(room: room),
+          if (!room.connected) ...[
+            const SizedBox(height: OmiSpacing.md),
+            _ReconnectCard(room: room),
+          ],
           const SizedBox(height: OmiSpacing.md),
           _AiCard(room: room),
           const SizedBox(height: OmiSpacing.md),
@@ -190,30 +194,26 @@ class _BleOnboardState extends State<_BleOnboard> {
         return const _StageCard(
           icon: Icons.bluetooth_searching,
           title: 'Looking for room1…',
-          trailing: SizedBox(
-            width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+          trailing: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
         );
       case 'connecting':
         return const _StageCard(
           icon: Icons.bluetooth_connected,
           title: 'Connecting…',
-          trailing: SizedBox(
-            width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+          trailing: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
         );
       case 'provisioning':
         return _StageCard(
           icon: Icons.wifi,
           title: 'Joining Wi-Fi…',
-          trailing: const SizedBox(
-            width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+          trailing: const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
           child: _ProvisionStatus(status: room.bleProvisionStatus),
         );
       case 'linking':
         return const _StageCard(
           icon: Icons.link,
           title: 'Linking your account…',
-          trailing: SizedBox(
-            width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+          trailing: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
         );
       case 'provision':
         return _ProvisionForm(
@@ -416,6 +416,47 @@ class _StatusCard extends StatelessWidget {
           const SizedBox(height: OmiSpacing.sm),
           if (latest is Map)
             for (final task in ['presence', 'zone', 'activity']) _LiveRow(task: task, latest: latest[task]),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Shown when the saved host is dead — a changed LAN IP is re-resolved by
+/// the provider's fallback chain; if the node moved networks the user
+/// re-onboards over BLE from here.
+class _ReconnectCard extends StatelessWidget {
+  const _ReconnectCard({required this.room});
+  final RoomProvider room;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(OmiSpacing.md),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Room1 unreachable', style: OmiType.title3),
+          const SizedBox(height: OmiSpacing.xs),
+          Text(
+            'The node isn\'t answering at ${room.baseUrl}. If it moved to a '
+            'different network, re-onboard it over BLE — power it on near this '
+            'phone and it shows up in the scan.',
+            style: OmiType.caption.copyWith(color: OmiColors.textSecondary),
+          ),
+          const SizedBox(height: OmiSpacing.md),
+          Row(children: [
+            OutlinedButton.icon(
+              icon: const Icon(Icons.refresh),
+              label: const Text('Retry'),
+              onPressed: () => room.refreshFleet(),
+            ),
+            const SizedBox(width: OmiSpacing.sm),
+            FilledButton.icon(
+              icon: const Icon(Icons.bluetooth_searching),
+              label: const Text('Re-onboard over BLE'),
+              onPressed: () => room.resetSetup(),
+            ),
+          ]),
         ]),
       ),
     );

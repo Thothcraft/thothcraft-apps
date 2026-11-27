@@ -12,6 +12,7 @@ import 'package:provider/provider.dart';
 
 import 'package:omi/gen/pigeon_communicator.g.dart';
 import 'package:omi/thoth/pages/calibration_page.dart';
+import 'package:omi/thoth/pages/wearable_setup_page.dart';
 import 'package:omi/thoth/room_provider.dart';
 import 'package:omi/thoth/watch_dfu.dart';
 import 'package:omi/thoth/watch_link.dart';
@@ -89,7 +90,7 @@ class _WatchPageState extends State<WatchPage> {
               ),
             )
           else ...[
-            _statusCard(link),
+            _statusCard(link, room.connected),
             const SizedBox(height: OmiSpacing.md),
             _calibrateCard(room, sessionActive, cal),
             const SizedBox(height: OmiSpacing.md),
@@ -278,7 +279,7 @@ class _WatchPageState extends State<WatchPage> {
     }
   }
 
-  Widget _statusCard(Map<String, dynamic>? link) {
+  Widget _statusCard(Map<String, dynamic>? link, bool roomConnected) {
     final st = _map(link?['last_status']);
     final info = _map(link?['info']);
     return Card(
@@ -302,15 +303,24 @@ class _WatchPageState extends State<WatchPage> {
             'hr ${st['heart_rate'] ?? '—'} bpm',
             style: OmiType.caption.copyWith(color: OmiColors.textSecondary),
           ),
-          if (link?['connected'] != true)
-            Padding(
-              padding: const EdgeInsets.only(top: OmiSpacing.xs),
-              child: Text(
-                'Enroll the watch on Room1 (BLE) — it streams IMU windows the '
-                'activity model learns from.',
-                style: OmiType.caption.copyWith(color: OmiColors.textSecondary),
-              ),
+          if (link?['connected'] != true) ...[
+            const SizedBox(height: OmiSpacing.xs),
+            Text(
+              roomConnected
+                  ? 'Enroll the watch on Room1 (BLE) — it streams IMU windows the '
+                      'activity model learns from.'
+                  : 'Room1 is unreachable — use the phone link below for now.',
+              style: OmiType.caption.copyWith(color: OmiColors.textSecondary),
             ),
+            if (roomConnected) ...[
+              const SizedBox(height: OmiSpacing.sm),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.link),
+                label: const Text('Enroll on Room1'),
+                onPressed: () => routeToPage(context, const WearableSetupPage(kind: 'watch', label: 'Watch')),
+              ),
+            ],
+          ],
         ]),
       ),
     );

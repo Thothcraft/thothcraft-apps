@@ -65,6 +65,8 @@ List<FleetMember> computeFleet({
   required bool roomConnected,
   required Map<String, dynamic> roomBle,
   bool roomBleNearby = false,
+  bool watchPhoneLinked = false,
+  bool budsPhoneLinked = false,
 }) {
   // Necklace — the phone's own BLE link.
   final necklaceLink = connectedDevice != null && connectedDevice.type != DeviceType.room1
@@ -76,6 +78,14 @@ List<FleetMember> computeFleet({
       : (roomConnected ? FleetLink.connected : (roomBleNearby ? FleetLink.nearby : FleetLink.offline));
 
   FleetLink wearable(String kind, List<String> nameHints) {
+    // The phone-side link counts as connected even with Room1 offline —
+    // the device pages relay its data to the node (LAN or Brain relay).
+    final phoneLinked = kind == 'watch'
+        ? watchPhoneLinked
+        : kind == 'earbuds'
+            ? budsPhoneLinked
+            : false;
+    if (phoneLinked) return FleetLink.connected;
     if (!roomConnected) return roomConfigured ? FleetLink.offline : FleetLink.notSetUp;
     final links = roomBle['links'];
     if (links is List) {
