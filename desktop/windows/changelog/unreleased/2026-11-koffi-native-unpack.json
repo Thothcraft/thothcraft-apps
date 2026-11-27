@@ -1,0 +1,5 @@
+{
+  "changes": [
+    "Fixed the app failing to launch with a \"Cannot find the native Koffi module\" error — the koffi native binary (@koromix/koffi-win32-x64) is now unpacked alongside koffi in the packaged build."
+  ]
+}

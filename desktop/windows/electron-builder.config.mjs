@@ -51,6 +51,10 @@ export default {
     // koffi loads its native .node at runtime, resolved relative to its own package
     // dir — it must live outside the asar archive or the foreground monitor fails.
     'node_modules/koffi/**',
+    // koffi's native binary ships in a separate platform optional-dep package
+    // (@koromix/koffi-<platform>-<arch>), resolved as a sibling of node_modules/
+    // koffi — unpack it too or koffi throws "Cannot find the native Koffi module".
+    'node_modules/@koromix/**',
     // kgWorker.js is loaded via new Worker(path) which bypasses Electron's asar
     // virtual-fs patch — it must be a real file on disk.
     'out/main/kgWorker.js',
