@@ -52,8 +52,7 @@ class WatchDfu {
   /// Watches advertising InfiniTime + the DFU service nearby.
   Future<List<BlePeripheral>> scan({int timeoutSeconds = 8}) async {
     final found = <String, BlePeripheral>{};
-    final previous = BleBridge.instance.peripheralDiscoveredCallback;
-    BleBridge.instance.peripheralDiscoveredCallback = (p) {
+    final removeListener = BleBridge.instance.addPeripheralDiscoveredListener((p) {
       final n = p.name.toLowerCase();
       if (n.contains('infin') ||
           n.contains('thothwatch') ||
@@ -62,7 +61,7 @@ class WatchDfu {
           p.serviceUuids.any((u) => u.toLowerCase() == svc)) {
         found[p.uuid] = p;
       }
-    };
+    });
     try {
       // Unfiltered: match on the advertised name — the DFU service UUID
       // isn't always in the advert record.
@@ -70,7 +69,7 @@ class WatchDfu {
       await Future.delayed(Duration(seconds: timeoutSeconds));
       _api.stopScan();
     } finally {
-      BleBridge.instance.peripheralDiscoveredCallback = previous;
+      removeListener();
     }
     return found.values.toList()..sort((a, b) => b.rssi.compareTo(a.rssi));
   }

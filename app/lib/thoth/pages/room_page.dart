@@ -408,7 +408,7 @@ class _StatusCard extends StatelessWidget {
           Row(children: [
             Icon(Icons.circle, size: 10, color: room.connected ? OmiColors.success : OmiColors.danger),
             const SizedBox(width: OmiSpacing.xs),
-            Text(room.baseUrl, style: OmiType.title3),
+            Text(room.usingRelay ? 'via Brain relay' : room.baseUrl, style: OmiType.title3),
             const Spacer(),
             if (room.lastError != null)
               Flexible(child: Text(room.lastError!, style: OmiType.caption.copyWith(color: OmiColors.danger))),

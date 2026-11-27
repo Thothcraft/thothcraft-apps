@@ -32,15 +32,13 @@ class NativeBluetoothDiscoverer extends DeviceDiscoverer {
     final completer = Completer<void>();
     _scanCompleter = completer;
 
-    final previousCallback = BleBridge.instance.peripheralDiscoveredCallback;
-
-    BleBridge.instance.peripheralDiscoveredCallback = (BlePeripheral peripheral) {
+    final removeListener = BleBridge.instance.addPeripheralDiscoveredListener((BlePeripheral peripheral) {
       if (peripheral.name.isNotEmpty) {
         // Deduplicate by UUID
         results.removeWhere((p) => p.uuid == peripheral.uuid);
         results.add(peripheral);
       }
-    };
+    });
 
     try {
       _hostApi.startScan(timeout, []);
@@ -63,7 +61,7 @@ class NativeBluetoothDiscoverer extends DeviceDiscoverer {
       if (identical(_scanCompleter, completer)) {
         _scanCompleter = null;
       }
-      BleBridge.instance.peripheralDiscoveredCallback = previousCallback;
+      removeListener();
     }
   }
 

@@ -121,7 +121,21 @@ class BleBridge implements BleFlutterApi {
 
   final Set<void Function(String state)> _bluetoothStateListeners = {};
   final Set<void Function(String reason)> _scanBlockedListeners = {};
+  final Set<void Function(BlePeripheral peripheral)> _peripheralDiscoveredListeners = {};
+
+  /// Legacy single-slot discovery callback. Prefer
+  /// [addPeripheralDiscoveredListener] — concurrent scans (device
+  /// discovery, room onboard, watch DFU, buds link) overwrite each
+  /// other through this slot and starve silently.
   void Function(BlePeripheral peripheral)? peripheralDiscoveredCallback;
+
+  /// Registers a discovery listener that coexists with other consumers.
+  /// Returns a disposer so a finished scan cannot leave a stale listener.
+  VoidCallback addPeripheralDiscoveredListener(void Function(BlePeripheral peripheral) listener) {
+    _peripheralDiscoveredListeners.add(listener);
+    return () => _peripheralDiscoveredListeners.remove(listener);
+  }
+
   void Function(List<String> peripheralUuids)? stateRestoredCallback;
   VoidCallback? pairingLostCallback;
 
@@ -211,6 +225,9 @@ class BleBridge implements BleFlutterApi {
   @override
   void onPeripheralDiscovered(BlePeripheral peripheral) {
     peripheralDiscoveredCallback?.call(peripheral);
+    for (final listener in List.of(_peripheralDiscoveredListeners)) {
+      listener(peripheral);
+    }
   }
 
   @override

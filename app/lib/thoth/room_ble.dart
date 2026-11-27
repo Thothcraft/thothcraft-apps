@@ -43,13 +43,12 @@ class RoomBle {
   /// carrying the commissioning service UUID.
   Future<List<BlePeripheral>> scan({int timeoutSeconds = 8}) async {
     final found = <String, BlePeripheral>{};
-    final previous = BleBridge.instance.peripheralDiscoveredCallback;
-    BleBridge.instance.peripheralDiscoveredCallback = (p) {
+    final removeListener = BleBridge.instance.addPeripheralDiscoveredListener((p) {
       final n = p.name.toLowerCase();
-      final isRoom = n.startsWith('room') || n.startsWith('thoth-room') ||
-          p.serviceUuids.any((u) => u.toLowerCase() == svc);
+      final isRoom =
+          n.startsWith('room') || n.startsWith('thoth-room') || p.serviceUuids.any((u) => u.toLowerCase() == svc);
       if (isRoom) found[p.uuid] = p;
-    };
+    });
     try {
       // Unfiltered scan: the node's 128-bit service UUID doesn't always
       // make it into the on-air advert (BlueZ can drop it for space), so
@@ -59,7 +58,7 @@ class RoomBle {
       await Future.delayed(Duration(seconds: timeoutSeconds));
       _api.stopScan();
     } finally {
-      BleBridge.instance.peripheralDiscoveredCallback = previous;
+      removeListener();
     }
     final out = found.values.toList()..sort((a, b) => b.rssi.compareTo(a.rssi));
     return out;
@@ -79,8 +78,7 @@ class RoomBle {
       onCharacteristicValue: (svcUuid, charUuid, value) {
         if (charUuid.toLowerCase() == chStatus) {
           try {
-            _statusCtl.add(Map<String, dynamic>.from(
-                jsonDecode(utf8.decode(value)) as Map));
+            _statusCtl.add(Map<String, dynamic>.from(jsonDecode(utf8.decode(value)) as Map));
           } catch (_) {}
         }
       },
@@ -92,8 +90,8 @@ class RoomBle {
     );
     try {
       await _api.manageDevice(uuid, false);
-      final services = await ready.future
-          .timeout(timeout, onTimeout: () => throw TimeoutException('room1 connect timed out'));
+      final services =
+          await ready.future.timeout(timeout, onTimeout: () => throw TimeoutException('room1 connect timed out'));
       final hasSvc = services.any((s) => s.uuid.toLowerCase() == svc);
       if (!hasSvc) {
         throw StateError('room1 commissioning service not found');
@@ -114,8 +112,7 @@ class RoomBle {
     final uuid = _uuid;
     if (uuid == null) throw StateError('not connected');
     final data = await _api.readCharacteristic(uuid, svc, charUuid);
-    return Map<String, dynamic>.from(
-        jsonDecode(utf8.decode(data)) as Map? ?? const {});
+    return Map<String, dynamic>.from(jsonDecode(utf8.decode(data)) as Map? ?? const {});
   }
 
   /// {device_id, name, hostname, ip, port, version} — where the HTTP API is.
@@ -137,8 +134,7 @@ class RoomBle {
   Future<void> provision(String ssid, String psk, {bool hidden = false}) async {
     final uuid = _uuid;
     if (uuid == null) throw StateError('not connected');
-    final payload = utf8.encode(jsonEncode(
-        {'ssid': ssid, 'psk': psk, if (hidden) 'hidden': true}));
+    final payload = utf8.encode(jsonEncode({'ssid': ssid, 'psk': psk, if (hidden) 'hidden': true}));
     await _api.writeCharacteristic(uuid, svc, chConfigure, payload);
   }
 

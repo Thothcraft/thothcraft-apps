@@ -53,19 +53,18 @@ class BudsLink {
   /// Buds advertising the thoth.wear service or a buds-like name.
   Future<List<BlePeripheral>> scan({int timeoutSeconds = 8}) async {
     final found = <String, BlePeripheral>{};
-    final previous = BleBridge.instance.peripheralDiscoveredCallback;
-    BleBridge.instance.peripheralDiscoveredCallback = (p) {
+    final removeListener = BleBridge.instance.addPeripheralDiscoveredListener((p) {
       final name = p.name.toLowerCase();
       if (name.contains('buds') || p.serviceUuids.any((u) => u.toLowerCase() == service)) {
         found[p.uuid] = p;
       }
-    };
+    });
     try {
       _api.startScan(timeoutSeconds, const []);
       await Future.delayed(Duration(seconds: timeoutSeconds));
       _api.stopScan();
     } finally {
-      BleBridge.instance.peripheralDiscoveredCallback = previous;
+      removeListener();
     }
     return found.values.toList()..sort((a, b) => b.rssi.compareTo(a.rssi));
   }
