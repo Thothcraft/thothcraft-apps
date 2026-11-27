@@ -104,10 +104,13 @@ class NativeBluetoothDiscoverer extends DeviceDiscoverer {
   }
 
   /// Room nodes (Room1) advertise a presence UUID + name. They are not BLE
-  /// pairing targets — detection feeds the room-setup flow.
+  /// pairing targets — detection feeds the room-setup flow. Scoped to
+  /// room names: the other fleet devices (thothBuds, thothWatch, the
+  /// thoth pendant) share the `thoth` prefix but must NOT land in the
+  /// room list — the auto-onboarder would try to BLE-provision them.
   static bool _isThothRoom(BlePeripheral p) {
     final name = p.name.toLowerCase();
-    return name.startsWith('room') || name.startsWith('thoth') || _hasService(p, thothRoomServiceUuid);
+    return name.startsWith('room') || name.startsWith('thoth-room') || _hasService(p, thothRoomServiceUuid);
   }
 
   static bool _isBee(BlePeripheral p) {

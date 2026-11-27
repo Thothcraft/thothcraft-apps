@@ -39,13 +39,14 @@ class RoomBle {
   final _statusCtl = StreamController<Map<String, dynamic>>.broadcast();
   Stream<Map<String, dynamic>> get statusStream => _statusCtl.stream;
 
-  /// Room nodes nearby — peripherals named "room*" or carrying the
-  /// commissioning service UUID.
+  /// Room nodes nearby — peripherals named "room*"/"thoth-room*" or
+  /// carrying the commissioning service UUID.
   Future<List<BlePeripheral>> scan({int timeoutSeconds = 8}) async {
     final found = <String, BlePeripheral>{};
     final previous = BleBridge.instance.peripheralDiscoveredCallback;
     BleBridge.instance.peripheralDiscoveredCallback = (p) {
-      final isRoom = p.name.toLowerCase().startsWith('room') ||
+      final n = p.name.toLowerCase();
+      final isRoom = n.startsWith('room') || n.startsWith('thoth-room') ||
           p.serviceUuids.any((u) => u.toLowerCase() == svc);
       if (isRoom) found[p.uuid] = p;
     };

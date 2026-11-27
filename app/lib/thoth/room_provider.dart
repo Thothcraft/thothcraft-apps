@@ -240,10 +240,12 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
       bleDevices = const {};
     }
     // Configured but unreachable — likely a stale host (.local doesn't
-    // resolve on Android, or DHCP moved the IP). Try the cloud-announced
-    // LAN endpoint first; BLE discovery stays as the provisioning path.
+    // resolve on Android, or DHCP moved the IP). Cloud-announced LAN
+    // endpoint first, then the /24 whoami sweep (works signed-out and
+    // with no Brain), and BLE stays as the provisioning path.
     if (!connected && isConfigured && onboardStage == 'idle') {
-      unawaited(_tryCloudDiscovery().then((ok) {
+      unawaited(_tryCloudDiscovery().then((ok) async {
+        if (!ok) ok = await _trySubnetDiscovery();
         if (!ok) {
           unawaited(ServiceManager.instance().device.discover(timeout: 6));
         }

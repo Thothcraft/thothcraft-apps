@@ -55,7 +55,11 @@ class WatchDfu {
     final previous = BleBridge.instance.peripheralDiscoveredCallback;
     BleBridge.instance.peripheralDiscoveredCallback = (p) {
       final n = p.name.toLowerCase();
-      if (n.contains('infin') || n.contains('thothwatch') || p.serviceUuids.any((u) => u.toLowerCase() == svc)) {
+      if (n.contains('infin') ||
+          n.contains('thothwatch') ||
+          n.contains('pinetime') ||
+          n.contains('dfu') ||
+          p.serviceUuids.any((u) => u.toLowerCase() == svc)) {
         found[p.uuid] = p;
       }
     };

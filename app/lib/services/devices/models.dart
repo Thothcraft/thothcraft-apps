@@ -39,9 +39,9 @@ const String speakerDataStreamCharacteristicUuid = 'cab1ab96-2ea5-4f4d-bb56-874b
 
 const String deviceInformationServiceUuid = '0000180a-0000-1000-8000-00805f9b34fb';
 
-/// Advertised by Room1 nodes (Pi 5 room hub) for BLE presence detection.
-/// Presence-only — the node links to Brain over WiFi, not BLE GATT.
-const String thothRoomServiceUuid = '7a68c2d0-5f3b-4e7a-9d2c-1b3a5f7e9d01';
+/// Advertised by Room1 nodes (Pi 5 room hub) — the thoth.prov/v1
+/// commissioning service from thothNode's bluetooth/gatt.py (SVC_UUID).
+const String thothRoomServiceUuid = 'a0630100-01c4-4d1e-9b2f-0011778899aa';
 const String modelNumberCharacteristicUuid = '00002a24-0000-1000-8000-00805f9b34fb';
 const String firmwareRevisionCharacteristicUuid = '00002a26-0000-1000-8000-00805f9b34fb';
 const String hardwareRevisionCharacteristicUuid = '00002a27-0000-1000-8000-00805f9b34fb';
