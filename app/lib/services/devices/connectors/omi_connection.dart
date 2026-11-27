@@ -24,6 +24,7 @@ class OmiDeviceConnection extends DeviceConnection {
   static const String settingsMicGainCharacteristicUuid = '19b10012-e8f2-537e-4f6c-d104768a1214';
   static const String settingsChargingStatusCharacteristicUuid = '19b10013-e8f2-537e-4f6c-d104768a1214';
   static const String settingsMuteCharacteristicUuid = '19b10015-e8f2-537e-4f6c-d104768a1214';
+  static const String settingsDeviceNameCharacteristicUuid = '19b10014-e8f2-537e-4f6c-d104768a1214';
   static const String featuresServiceUuid = '19b10020-e8f2-537e-4f6c-d104768a1214';
   static const String featuresCharacteristicUuid = '19b10021-e8f2-537e-4f6c-d104768a1214';
 
@@ -1236,6 +1237,13 @@ class OmiDeviceConnection extends DeviceConnection {
     return bleBytesStream;
   }
 
+  final StreamController<List<double>> _imuSamples = StreamController<List<double>>.broadcast();
+
+  /// Parsed [ax, ay, az, gx, gy, gz] samples — thothcraft's IMU forwarder
+  /// windows these into imu.window.v1 observations for room1.
+  @override
+  Stream<List<double>> get imuSampleStream => _imuSamples.stream;
+
   @override
   Future<StreamSubscription<List<int>>?> performGetAccelListener({void Function(int)? onAccelChange}) async {
     try {
@@ -1266,6 +1274,7 @@ class OmiDeviceConnection extends DeviceConnection {
               double axisValue = result + (temp / 1000000);
               accelerometerData.add(axisValue);
             }
+            if (_imuSamples.hasListener) _imuSamples.add(accelerometerData);
             Logger.debug('Accelerometer x direction: ${accelerometerData[0]}');
             Logger.debug('Gyroscope x direction: ${accelerometerData[3]}\n');
 
@@ -1289,6 +1298,18 @@ class OmiDeviceConnection extends DeviceConnection {
     } catch (e) {
       Logger.debug('OmiDeviceConnection: Error setting up accelerometer listener: $e');
       return null;
+    }
+  }
+
+  /// thothcraft: persist a new BLE advert name on the pendant (the
+  /// firmware's settings-name char stores it in NV — the next advert
+  /// carries it, so scans find "thoth" devices).
+  Future<void> renameDevice(String name) async {
+    if (name.isEmpty || name.length > 25 || !await isConnected()) return;
+    try {
+      await transport.writeCharacteristic(settingsServiceUuid, settingsDeviceNameCharacteristicUuid, name.codeUnits);
+    } catch (e) {
+      Logger.debug('OmiDeviceConnection: rename failed: $e');
     }
   }
 

@@ -209,6 +209,8 @@ class _DeviceSettingsState extends State<DeviceSettings> {
         return context.l10n.deviceOnboardingMuteUnmute;
       case 2:
         return context.l10n.starConversation;
+      case 3:
+        return '${context.l10n.startRecording} / ${context.l10n.stopRecording}';
       default:
         return context.l10n.endConversation;
     }

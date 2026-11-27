@@ -10,6 +10,8 @@ library;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:omi/gen/pigeon_communicator.g.dart';
+import 'package:omi/thoth/buds_link.dart';
 import 'package:omi/thoth/room_provider.dart';
 import 'package:omi/thoth/voice_turn_service.dart';
 import 'package:omi/ui/ui.dart';
@@ -114,30 +116,124 @@ class _EarbudsPageState extends State<EarbudsPage> {
       appBar: AppBar(title: const Text('Earbuds'), actions: [
         IconButton(icon: const Icon(Icons.refresh), onPressed: _refresh),
       ]),
-      body: !room.isConfigured
-          ? const Center(child: Text('Set up Room1 first'))
-          : ListView(
-              padding: const EdgeInsets.all(OmiSpacing.md),
-              children: [
-                _statusCard(link),
-                const SizedBox(height: OmiSpacing.md),
-                ListenableBuilder(
-                  listenable: room.voice,
-                  builder: (ctx, _) => _voiceCard(session, room.voice),
-                ),
-                const SizedBox(height: OmiSpacing.md),
-                _llmSettingsCard(settings),
-                const SizedBox(height: OmiSpacing.md),
-                _memoryCard(),
-                const SizedBox(height: OmiSpacing.md),
-                _chatCard(),
-                if (_error != null) ...[
-                  const SizedBox(height: OmiSpacing.sm),
-                  Text(_error!, style: OmiType.caption.copyWith(color: OmiColors.danger)),
-                ],
-              ],
+      body: ListView(
+        padding: const EdgeInsets.all(OmiSpacing.md),
+        children: [
+          if (!room.isConfigured)
+            Padding(
+              padding: const EdgeInsets.only(bottom: OmiSpacing.md),
+              child: Text(
+                'No Room1 configured — the phone link still works; voice '
+                'chat and assistant memory need the node.',
+                style: OmiType.caption.copyWith(color: OmiColors.textSecondary),
+              ),
+            )
+          else ...[
+            _statusCard(link),
+            const SizedBox(height: OmiSpacing.md),
+            ListenableBuilder(
+              listenable: room.voice,
+              builder: (ctx, _) => _voiceCard(session, room.voice),
             ),
+            const SizedBox(height: OmiSpacing.md),
+            _llmSettingsCard(settings),
+            const SizedBox(height: OmiSpacing.md),
+            _memoryCard(),
+            const SizedBox(height: OmiSpacing.md),
+            _chatCard(),
+            const SizedBox(height: OmiSpacing.md),
+          ],
+          _phoneLinkCard(),
+          if (_error != null) ...[
+            const SizedBox(height: OmiSpacing.sm),
+            Text(_error!, style: OmiType.caption.copyWith(color: OmiColors.danger)),
+          ],
+        ],
+      ),
     );
+  }
+
+  // Phone-side buds link — the phone subscribes to the thoth.wear status/
+  // gesture chars and relays observations to room1 (LAN or Brain relay),
+  // so the buds stay linked when the node's BLE can't reach them.
+  bool get _phoneLinked => BudsLink.instance.connected;
+
+  Widget _phoneLinkCard() {
+    final st = BudsLink.instance.lastStatus;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(OmiSpacing.md),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Icon(Icons.circle, size: 10, color: _phoneLinked ? OmiColors.success : OmiColors.textSecondary),
+            const SizedBox(width: OmiSpacing.sm),
+            Expanded(child: Text('Phone link', style: OmiType.title3)),
+          ]),
+          const SizedBox(height: OmiSpacing.xs),
+          Text(
+            _phoneLinked
+                ? 'Linked through this phone — battery ${st?['battery_pct'] ?? '—'}%   '
+                    'peer ${st?['peer_battery_pct'] ?? '—'}%   anc ${st?['anc_on'] == true ? 'on' : 'off'}'
+                : 'Connect the buds to this phone over BLE — status and '
+                    'gestures relay to the node without Room1 nearby.',
+            style: OmiType.caption.copyWith(color: OmiColors.textSecondary),
+          ),
+          const SizedBox(height: OmiSpacing.md),
+          if (!_phoneLinked)
+            FilledButton.icon(
+              icon: const Icon(Icons.link),
+              label: const Text('Scan & connect'),
+              onPressed: _busy ? null : _startPhoneLink,
+            )
+          else
+            FilledButton.tonalIcon(
+              icon: const Icon(Icons.link_off),
+              label: const Text('Disconnect'),
+              onPressed: () async {
+                await BudsLink.instance.disconnect();
+                if (mounted) setState(() {});
+              },
+            ),
+        ]),
+      ),
+    );
+  }
+
+  Future<void> _startPhoneLink() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final buds = await BudsLink.instance.scan();
+      if (!mounted) return;
+      if (buds.isEmpty) throw StateError('no thothBuds nearby');
+      BlePeripheral bud = buds.first;
+      if (buds.length > 1) {
+        final picked = await showModalBottomSheet<BlePeripheral>(
+          context: context,
+          builder: (ctx) => SafeArea(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              for (final b in buds)
+                ListTile(
+                  leading: const Icon(Icons.earbuds),
+                  title: Text(b.name.isEmpty ? 'buds' : b.name),
+                  subtitle: Text('${b.uuid}  ·  ${b.rssi} dBm'),
+                  onTap: () => Navigator.of(ctx).pop(b),
+                ),
+            ]),
+          ),
+        );
+        if (picked == null) return;
+        bud = picked;
+      }
+      if (!mounted) return;
+      await BudsLink.instance.connect(bud.uuid);
+    } catch (e) {
+      if (mounted) setState(() => _error = 'Link failed: $e');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Widget _statusCard(Map<String, dynamic>? link) {
@@ -151,8 +247,7 @@ class _EarbudsPageState extends State<EarbudsPage> {
             Icon(Icons.circle,
                 size: 10, color: link?['connected'] == true ? OmiColors.success : OmiColors.textSecondary),
             const SizedBox(width: OmiSpacing.sm),
-            Text(link?['connected'] == true ? 'Linked through Room1' : 'Not linked',
-                style: OmiType.title3),
+            Text(link?['connected'] == true ? 'Linked through Room1' : 'Not linked', style: OmiType.title3),
           ]),
           if (st.isNotEmpty || info.isNotEmpty) ...[
             const SizedBox(height: OmiSpacing.sm),
@@ -238,8 +333,8 @@ class _EarbudsPageState extends State<EarbudsPage> {
             if (live.lastReply.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 2),
-                child: Text('thoth: ${live.lastReply}',
-                    style: OmiType.footnote.copyWith(color: OmiColors.textSecondary)),
+                child:
+                    Text('thoth: ${live.lastReply}', style: OmiType.footnote.copyWith(color: OmiColors.textSecondary)),
               ),
             if (live.lastError != null)
               Padding(

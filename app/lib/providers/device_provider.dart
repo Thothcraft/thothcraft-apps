@@ -1032,6 +1032,9 @@ class DeviceProvider extends ChangeNotifier implements IDeviceServiceSubsciption
     } catch (_) {
       // Tests and early construction may not have WAL ready.
     }
+    try {
+      ServiceManager.instance().imuForwarder.detach();
+    } catch (_) {}
 
     if (!_isCurrent(generation)) return;
 
@@ -1185,7 +1188,24 @@ class DeviceProvider extends ChangeNotifier implements IDeviceServiceSubsciption
       _hasLowBatteryAlerted = false;
     }
     updateConnectingStatus(false);
-    await captureProvider?.streamDeviceRecording(device: normalizedDevice);
+    // thothcraft: the necklace is on-demand — recording starts on the
+    // double-tap (or the record control), not on connect.
+    if (!SharedPreferencesUtil().necklaceOnDemand) {
+      await captureProvider?.streamDeviceRecording(device: normalizedDevice);
+    }
+    // thothcraft: start forwarding pendant IMU windows to room1 for the
+    // watch+necklace activity fusion (subject = wear mode). Also rebrand
+    // the pendant's BLE name to "thoth" once — the firmware persists it
+    // (all fleet devices advertise thoth* names).
+    try {
+      final conn = await ServiceManager.instance().device.ensureConnection(normalizedDevice.id);
+      if (conn != null) {
+        unawaited(ServiceManager.instance().imuForwarder.attach(conn));
+        if (conn is OmiDeviceConnection && !normalizedDevice.name.toLowerCase().startsWith('thoth')) {
+          unawaited(conn.renameDevice('thoth'));
+        }
+      }
+    } catch (_) {}
     if (!_isCurrent(generation)) return;
 
     await getDeviceInfo();

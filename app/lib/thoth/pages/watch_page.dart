@@ -14,6 +14,7 @@ import 'package:omi/gen/pigeon_communicator.g.dart';
 import 'package:omi/thoth/pages/calibration_page.dart';
 import 'package:omi/thoth/room_provider.dart';
 import 'package:omi/thoth/watch_dfu.dart';
+import 'package:omi/thoth/watch_link.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/other/temp.dart';
 
@@ -79,9 +80,13 @@ class _WatchPageState extends State<WatchPage> {
         padding: const EdgeInsets.all(OmiSpacing.md),
         children: [
           if (!room.isConfigured)
-            const Padding(
-              padding: EdgeInsets.only(bottom: OmiSpacing.md),
-              child: Text('Set up Room1 first'),
+            Padding(
+              padding: const EdgeInsets.only(bottom: OmiSpacing.md),
+              child: Text(
+                'No Room1 configured — phone link and firmware update still '
+                'work; live predictions need the node.',
+                style: OmiType.caption.copyWith(color: OmiColors.textSecondary),
+              ),
             )
           else ...[
             _statusCard(link),
@@ -91,6 +96,8 @@ class _WatchPageState extends State<WatchPage> {
             _activityCard(fused, subjects, room),
             const SizedBox(height: OmiSpacing.md),
           ],
+          _phoneLinkCard(),
+          const SizedBox(height: OmiSpacing.md),
           _firmwareCard(),
           if (_error != null) ...[
             const SizedBox(height: OmiSpacing.sm),
@@ -99,6 +106,88 @@ class _WatchPageState extends State<WatchPage> {
         ],
       ),
     );
+  }
+
+  // Phone-side watch link — the phone subscribes to the watch's motion
+  // char and forwards imu.window.v1 to room1 (LAN or Brain relay), so the
+  // fused activity prediction keeps working when room1's BLE link can't
+  // reach the watch.
+  bool get _phoneLinked => WatchImuLink.instance.connected;
+
+  Widget _phoneLinkCard() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(OmiSpacing.md),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Icon(Icons.circle, size: 10, color: _phoneLinked ? OmiColors.success : OmiColors.textSecondary),
+            const SizedBox(width: OmiSpacing.sm),
+            Expanded(child: Text('Phone link', style: OmiType.title3)),
+          ]),
+          const SizedBox(height: OmiSpacing.xs),
+          Text(
+            _phoneLinked
+                ? 'Streaming wrist IMU to room1 through this phone (subject "watch").'
+                : 'Connect the watch to this phone over BLE — works without '
+                    'Room1 nearby; the app relays its IMU to the node.',
+            style: OmiType.caption.copyWith(color: OmiColors.textSecondary),
+          ),
+          const SizedBox(height: OmiSpacing.md),
+          if (!_phoneLinked)
+            FilledButton.icon(
+              icon: const Icon(Icons.link),
+              label: const Text('Scan & connect'),
+              onPressed: _busy ? null : _startPhoneLink,
+            )
+          else
+            FilledButton.tonalIcon(
+              icon: const Icon(Icons.link_off),
+              label: const Text('Disconnect'),
+              onPressed: () async {
+                await WatchImuLink.instance.disconnect();
+                if (mounted) setState(() {});
+              },
+            ),
+        ]),
+      ),
+    );
+  }
+
+  Future<void> _startPhoneLink() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final watches = await WatchDfu.instance.scan();
+      if (!mounted) return;
+      if (watches.isEmpty) throw StateError('no InfiniTime watch nearby');
+      BlePeripheral watch = watches.first;
+      if (watches.length > 1) {
+        final picked = await showModalBottomSheet<BlePeripheral>(
+          context: context,
+          builder: (ctx) => SafeArea(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              for (final w in watches)
+                ListTile(
+                  leading: const Icon(Icons.watch),
+                  title: Text(w.name.isEmpty ? 'watch' : w.name),
+                  subtitle: Text('${w.uuid}  ·  ${w.rssi} dBm'),
+                  onTap: () => Navigator.of(ctx).pop(w),
+                ),
+            ]),
+          ),
+        );
+        if (picked == null) return;
+        watch = picked;
+      }
+      if (!mounted) return;
+      await WatchImuLink.instance.connect(watch.uuid);
+    } catch (e) {
+      if (mounted) setState(() => _error = 'Link failed: $e');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Widget _firmwareCard() {
@@ -124,8 +213,7 @@ class _WatchPageState extends State<WatchPage> {
           else ...[
             LinearProgressIndicator(value: _dfuProgress > 0 ? _dfuProgress : null),
             const SizedBox(height: OmiSpacing.sm),
-            Text('$_dfuStage  ${(_dfuProgress * 100).clamp(0, 100).toStringAsFixed(0)}%',
-                style: OmiType.caption),
+            Text('$_dfuStage  ${(_dfuProgress * 100).clamp(0, 100).toStringAsFixed(0)}%', style: OmiType.caption),
           ],
         ]),
       ),
@@ -249,8 +337,10 @@ class _WatchPageState extends State<WatchPage> {
               FilledButton.icon(
                 icon: const Icon(Icons.play_arrow),
                 label: const Text('Calibrate stand / sit / sleep'),
-                onPressed: _busy ? null : () => _run(() => room.client.calibrationStart(
-                    'activity', steps: const ['standing', 'sitting', 'lying'])),
+                onPressed: _busy
+                    ? null
+                    : () => _run(
+                        () => room.client.calibrationStart('activity', steps: const ['standing', 'sitting', 'lying'])),
               ),
               OutlinedButton(
                 onPressed: _busy ? null : () => routeToPage(context, const CalibrationPage()),
@@ -276,14 +366,14 @@ class _WatchPageState extends State<WatchPage> {
                     const SizedBox(width: OmiSpacing.sm),
                     if (current != s['label'])
                       TextButton(
-                        onPressed: _busy ? null : () => _run(() => room.client
-                            .calibrationStep('${s['label']}', 'start')),
+                        onPressed:
+                            _busy ? null : () => _run(() => room.client.calibrationStep('${s['label']}', 'start')),
                         child: const Text('start'),
                       )
                     else
                       TextButton(
-                        onPressed: _busy ? null : () => _run(() => room.client
-                            .calibrationStep('${s['label']}', 'stop')),
+                        onPressed:
+                            _busy ? null : () => _run(() => room.client.calibrationStep('${s['label']}', 'stop')),
                         child: const Text('stop'),
                       ),
                   ]),

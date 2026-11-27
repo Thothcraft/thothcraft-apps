@@ -18,6 +18,8 @@ import 'package:omi/backend/http/shared.dart';
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/backend/schema/bt_device/bt_device.dart';
 import 'package:omi/env/env.dart';
+import 'package:omi/models/custom_stt_config.dart';
+import 'package:omi/models/stt_provider.dart';
 import 'package:omi/services/auth_service.dart';
 import 'package:omi/services/devices.dart';
 import 'package:omi/services/services.dart';
@@ -46,6 +48,16 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
   String host = SharedPreferencesUtil().getString(_hostKey);
   int port = SharedPreferencesUtil().getInt(_portKey, defaultValue: 5000);
   String _token = SharedPreferencesUtil().getString(_tokenKey);
+
+  RoomProvider() {
+    try {
+      // The pendant IMU forwarder posts through whichever client is live —
+      // LAN-direct or Brain-relayed — and drops windows when unconfigured.
+      ServiceManager.instance().imuForwarder.clientResolver = () => isConfigured ? client : null;
+    } catch (_) {
+      // ServiceManager uninitialized (unit tests) — forwarder stays clientless.
+    }
+  }
 
   bool connecting = false;
   bool connected = false;
@@ -107,12 +119,56 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
       _relay = null;
       _resetClient();
       connected = true;
+      unawaited(_syncThothStt());
     } on RoomApiException {
       connected = false;
       rethrow;
     } finally {
       connecting = false;
       notifyListeners();
+    }
+  }
+
+  /// thothcraft: route pendant transcription to the best available backend.
+  /// Brain has no /v4/listen socket, so the managed STT path is dead — the
+  /// necklace instead rides room1's POST /inference when the node is on the
+  /// LAN, or Brain's multipart POST /v1/chat/transcribe otherwise (relay or
+  /// offline). A user-defined (non-thoth:) custom STT config is never
+  /// overwritten.
+  Future<void> _syncThothStt() async {
+    try {
+      final prefs = SharedPreferencesUtil();
+      final existing = prefs.customSttConfig;
+      if (existing.isEnabled && !(existing.identity ?? '').startsWith('thoth:')) {
+        return;
+      }
+      final CustomSttConfig next;
+      if (connected && !usingRelay && isConfigured) {
+        next = CustomSttConfig(
+          provider: SttProvider.localWhisper,
+          host: host,
+          port: port,
+          headers: _token.isNotEmpty ? {'Authorization': 'Bearer $_token'} : null,
+          audioFieldName: 'file',
+          identity: 'thoth:room1',
+        );
+      } else {
+        final base = (Env.apiBaseUrl ?? '').replaceFirst(RegExp(r'/$'), '');
+        final jwt = await getAuthHeader();
+        if (base.isEmpty || jwt.isEmpty) return;
+        next = CustomSttConfig(
+          provider: SttProvider.custom,
+          url: '$base/v1/chat/transcribe',
+          headers: {'Authorization': jwt},
+          audioFieldName: 'file',
+          identity: 'thoth:brain',
+        );
+      }
+      if (existing.sttConfigId != next.sttConfigId) {
+        await prefs.saveCustomSttConfig(next);
+      }
+    } catch (e) {
+      Logger.debug('thoth stt sync failed: $e');
     }
   }
 
@@ -193,6 +249,8 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
         }
       }));
     }
+    // Room unreachable → transcription falls back to Brain's cloud route.
+    unawaited(_syncThothStt());
     notifyListeners();
   }
 
@@ -258,7 +316,10 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
           );
           _resetClient();
           await refresh();
-          if (connected) return true;
+          if (connected) {
+            unawaited(_syncThothStt());
+            return true;
+          }
           _relay = null;
           _resetClient();
         }
@@ -313,8 +374,7 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
     try {
       for (var i = 1; i < 255; i += batch) {
         final futures = <Future<Map<String, dynamic>?>>[
-          for (var j = i; j < i + batch && j < 255; j++)
-            _probeWhoami(client, '$prefix.$j')
+          for (var j = i; j < i + batch && j < 255; j++) _probeWhoami(client, '$prefix.$j')
         ];
         final results = await Future.wait(futures);
         final hit = results.firstWhereOrNull((r) => r != null);
@@ -328,9 +388,8 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
 
   Future<Map<String, dynamic>?> _probeWhoami(http.Client client, String host) async {
     try {
-      final res = await client
-          .get(Uri.parse('http://$host:5000/api/v1/whoami'))
-          .timeout(const Duration(milliseconds: 1500));
+      final res =
+          await client.get(Uri.parse('http://$host:5000/api/v1/whoami')).timeout(const Duration(milliseconds: 1500));
       if (res.statusCode != 200) return null;
       final body = jsonDecode(res.body);
       if (body is Map && body['service'] == 'thoth' && body['device_id'] != null) {
@@ -358,8 +417,7 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
       ServiceManager.instance().device.subscribe(this, this);
       _deviceSubscribed = true;
     }
-    _roomDiscoveryTimer ??=
-        Timer.periodic(const Duration(seconds: 15), (_) {
+    _roomDiscoveryTimer ??= Timer.periodic(const Duration(seconds: 15), (_) {
       if (!connected && onboardStage == 'idle') {
         unawaited(_rediscover());
       }
@@ -388,20 +446,16 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
 
   @override
   void onDevices(List<BtDevice> devices) {
-    final rooms = devices.where((d) => d.type == DeviceType.room1).toList()
-      ..sort((a, b) => b.rssi.compareTo(a.rssi));
-    final changed = rooms.length != discoveredRooms.length ||
-        rooms.any((r) => discoveredRooms.every((d) => d.id != r.id));
+    final rooms = devices.where((d) => d.type == DeviceType.room1).toList()..sort((a, b) => b.rssi.compareTo(a.rssi));
+    final changed =
+        rooms.length != discoveredRooms.length || rooms.any((r) => discoveredRooms.every((d) => d.id != r.id));
     discoveredRooms = rooms;
     // Auto-onboard the strongest nearby node — no taps, like the pendant.
     if (rooms.isNotEmpty &&
         !connected &&
-        (onboardStage == 'idle' ||
-            onboardStage == 'found' ||
-            onboardStage == 'done')) {
+        (onboardStage == 'idle' || onboardStage == 'found' || onboardStage == 'done')) {
       final last = _lastAutoAttempt;
-      if (last == null ||
-          DateTime.now().difference(last).inSeconds > 25) {
+      if (last == null || DateTime.now().difference(last).inSeconds > 25) {
         _lastAutoAttempt = DateTime.now();
         unawaited(onboardBle(rooms.first));
       }
@@ -413,8 +467,7 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
   void onStatusChanged(DeviceServiceStatus status) {}
 
   @override
-  void onDeviceConnectionStateChanged(
-      String deviceId, DeviceConnectionState state) {}
+  void onDeviceConnectionStateChanged(String deviceId, DeviceConnectionState state) {}
 
   /// Where the onboarding flow currently is — drives the setup UI.
   /// idle → scanning → found → connecting → provisioning | linking → done.
@@ -443,8 +496,8 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
     _setStage('scanning');
     try {
       await ServiceManager.instance().device.discover(timeout: timeoutSeconds);
-      _setStage(discoveredRooms.isEmpty ? 'idle' : 'found',
-          discoveredRooms.isEmpty ? 'No room nodes found nearby' : null);
+      _setStage(
+          discoveredRooms.isEmpty ? 'idle' : 'found', discoveredRooms.isEmpty ? 'No room nodes found nearby' : null);
     } catch (e) {
       _setStage('idle', '$e');
     }
@@ -513,9 +566,7 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
     _setStage('linking');
     try {
       bleNodeInfo = await RoomBle.instance.nodeInfo();
-      final ip = (bleNodeInfo['wifi'] is Map
-              ? bleNodeInfo['wifi']['ip']
-              : bleNodeInfo['ip']) as String?;
+      final ip = (bleNodeInfo['wifi'] is Map ? bleNodeInfo['wifi']['ip'] : bleNodeInfo['ip']) as String?;
       final nodePort = (bleNodeInfo['port'] as num?)?.toInt() ?? 5000;
       if (ip == null || ip.isEmpty) {
         _setStage('idle', 'Node is online but did not report an IP');

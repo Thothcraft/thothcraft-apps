@@ -13,6 +13,7 @@ import 'package:omi/services/mic/mic_arbiter.dart';
 import 'package:omi/services/mic/native_mic_recorder_service.dart';
 import 'package:omi/services/sockets.dart';
 import 'package:omi/services/wals.dart';
+import 'package:omi/thoth/imu_forwarder.dart';
 import 'package:omi/utils/logger.dart';
 
 class ServiceManager {
@@ -21,6 +22,7 @@ class ServiceManager {
   late DeviceService _device;
   late ISocketService _socket;
   late IWalService _wal;
+  late PendantImuForwarder _imuForwarder;
   static ServiceManager? _instance;
 
   static ServiceManager _create() {
@@ -48,6 +50,7 @@ class ServiceManager {
     sm._device = DeviceService();
     sm._socket = SocketServicePool();
     sm._wal = WalService();
+    sm._imuForwarder = PendantImuForwarder();
 
     return sm;
   }
@@ -71,6 +74,10 @@ class ServiceManager {
   ISocketService get socket => _socket;
 
   IWalService get wal => _wal;
+
+  /// thothcraft: pendant IMU → imu.window.v1 → room1 (activity fusion
+  /// with the watch). RoomProvider injects the client resolver.
+  PendantImuForwarder get imuForwarder => _imuForwarder;
 
   static Future<void> init() async {
     if (_instance != null) {

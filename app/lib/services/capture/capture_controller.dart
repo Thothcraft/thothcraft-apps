@@ -2241,7 +2241,41 @@ class CaptureController extends ChangeNotifier
 
       int doubleTapAction = SharedPreferencesUtil().doubleTapAction;
 
-      if (doubleTapAction == 1) {
+      if (doubleTapAction == 3) {
+        // thothcraft: double-tap toggles recording — start when idle,
+        // end + process when recording. The pendant is not always-listening.
+        Logger.debug("Double tap: toggling recording");
+        _isProcessingButtonEvent = true;
+        if (recordingState == RecordingState.deviceRecord ||
+            recordingState == RecordingState.record ||
+            recordingState == RecordingState.pause) {
+          PlatformManager.instance.analytics.omiDoubleTap(feature: 'stop_recording');
+          HapticFeedback.mediumImpact();
+          () async {
+            try {
+              await forceProcessingCurrentConversation();
+            } catch (e) {
+              Logger.debug("Error processing conversation on stop: $e");
+            }
+            try {
+              await stopStreamDeviceRecording();
+            } catch (e) {
+              Logger.debug("Error stopping device recording: $e");
+            } finally {
+              _isProcessingButtonEvent = false;
+            }
+          }();
+        } else {
+          PlatformManager.instance.analytics.omiDoubleTap(feature: 'start_recording');
+          HapticFeedback.lightImpact();
+          streamDeviceRecording().then((_) {
+            _isProcessingButtonEvent = false;
+          }).catchError((e) {
+            Logger.debug("Error starting device recording: $e");
+            _isProcessingButtonEvent = false;
+          });
+        }
+      } else if (doubleTapAction == 1) {
         // Pause/resume recording
         Logger.debug("Double tap: toggling pause/mute");
         _isProcessingButtonEvent = true;

@@ -42,10 +42,8 @@ class WatchDfu {
   static const int chunk = 20;
   static const int prnEvery = 25;
 
-  static const String binAsset =
-      'assets/firmware/pinetime-mcuboot-app-image-1.16.99.bin';
-  static const String datAsset =
-      'assets/firmware/pinetime-mcuboot-app-image-1.16.99.dat';
+  static const String binAsset = 'assets/firmware/pinetime-mcuboot-app-image-1.16.99.bin';
+  static const String datAsset = 'assets/firmware/pinetime-mcuboot-app-image-1.16.99.dat';
 
   final BleHostApi _api = BleHostApi();
   String? _uuid;
@@ -56,8 +54,8 @@ class WatchDfu {
     final found = <String, BlePeripheral>{};
     final previous = BleBridge.instance.peripheralDiscoveredCallback;
     BleBridge.instance.peripheralDiscoveredCallback = (p) {
-      if (p.name.toLowerCase().contains('infin') ||
-          p.serviceUuids.any((u) => u.toLowerCase() == svc)) {
+      final n = p.name.toLowerCase();
+      if (n.contains('infin') || n.contains('thothwatch') || p.serviceUuids.any((u) => u.toLowerCase() == svc)) {
         found[p.uuid] = p;
       }
     };
@@ -108,9 +106,7 @@ class WatchDfu {
       },
       onConnectionState: (connected, error) {
         if (!connected) {
-          final e = Exception(error ?? (ready.isCompleted
-              ? 'link dropped mid-flash'
-              : 'connect failed'));
+          final e = Exception(error ?? (ready.isCompleted ? 'link dropped mid-flash' : 'connect failed'));
           if (!linkDead.isCompleted) linkDead.complete(e);
           final w = waiter;
           if (w != null && !w.isCompleted) {
@@ -128,18 +124,14 @@ class WatchDfu {
       }
       final w = Completer<Uint8List>();
       waiter = w;
-      return w.future.timeout(timeout,
-          onTimeout: () => throw TimeoutException('DFU notification timeout'));
+      return w.future.timeout(timeout, onTimeout: () => throw TimeoutException('DFU notification timeout'));
     }
 
-    Future<void> write(
-        String charUuid, List<int> bytes, {Duration? timeout}) async {
-      final fut = _api.writeCharacteristic(
-          uuid, svc, charUuid, Uint8List.fromList(bytes));
+    Future<void> write(String charUuid, List<int> bytes, {Duration? timeout}) async {
+      final fut = _api.writeCharacteristic(uuid, svc, charUuid, Uint8List.fromList(bytes));
       // Native write completions can wedge on a dropped link — never hang.
       await fut.timeout(timeout ?? const Duration(seconds: 15),
-          onTimeout: () =>
-              throw TimeoutException('DFU write to $charUuid timed out'));
+          onTimeout: () => throw TimeoutException('DFU write to $charUuid timed out'));
     }
 
     Future<void> waitResp(int op, Duration timeout) async {
@@ -150,8 +142,7 @@ class WatchDfu {
           throw TimeoutException('DFU response timeout for op $op');
         }
         final f = await nextFrame(left).timeout(left + const Duration(seconds: 1),
-            onTimeout: () =>
-                throw TimeoutException('DFU response timeout for op $op'));
+            onTimeout: () => throw TimeoutException('DFU response timeout for op $op'));
         if (f.length >= 3 && f[0] == opResponse && f[1] == op) {
           if (f[2] != 0x01) {
             throw StateError('DFU op $op failed: 0x${f[2].toRadixString(16)}');
@@ -165,13 +156,10 @@ class WatchDfu {
       stage('connecting');
       await _api.manageDevice(uuid, false);
       await Future.any([ready.future, linkDead.future.then((e) => throw e)])
-          .timeout(const Duration(seconds: 20),
-              onTimeout: () => throw TimeoutException('watch connect timeout'));
+          .timeout(const Duration(seconds: 20), onTimeout: () => throw TimeoutException('watch connect timeout'));
       await _api
           .subscribeCharacteristic(uuid, svc, chControl)
-          .timeout(const Duration(seconds: 15),
-              onTimeout: () =>
-                  throw TimeoutException('DFU subscribe timed out'));
+          .timeout(const Duration(seconds: 15), onTimeout: () => throw TimeoutException('DFU subscribe timed out'));
 
       Future<void> ctrl(List<int> bytes) => write(chControl, bytes);
 
@@ -198,8 +186,7 @@ class WatchDfu {
       while (sent < image.length) {
         if (linkDead.isCompleted) throw await linkDead.future;
         final end = (sent + chunk).clamp(0, image.length);
-        await write(chPacket, image.sublist(sent, end),
-            timeout: const Duration(seconds: 10));
+        await write(chPacket, image.sublist(sent, end), timeout: const Duration(seconds: 10));
         sent = end;
         if (sent >= image.length) break;
         await Future.delayed(const Duration(milliseconds: 4));

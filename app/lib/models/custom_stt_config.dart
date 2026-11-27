@@ -148,6 +148,7 @@ class CustomSttConfig {
         'audio_field_name': audioFieldName,
         'schema': schemaJson,
         'send_raw_audio_to_omi': sendRawAudioToOmi,
+        'identity': identity,
       };
 
   factory CustomSttConfig.fromJson(Map<String, dynamic> json) {
@@ -174,6 +175,7 @@ class CustomSttConfig {
       audioFieldName: json['audio_field_name'],
       schemaJson: json['schema'] != null ? Map<String, dynamic>.from(json['schema']) : null,
       sendRawAudioToOmi: json['send_raw_audio_to_omi'] != false,
+      identity: json['identity'],
     );
   }
 

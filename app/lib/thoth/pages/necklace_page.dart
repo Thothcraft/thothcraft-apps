@@ -12,8 +12,10 @@ library;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:omi/backend/http/shared.dart';
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/backend/schema/bt_device/bt_device.dart';
+import 'package:omi/env/env.dart';
 import 'package:omi/models/custom_stt_config.dart';
 import 'package:omi/models/stt_provider.dart';
 import 'package:omi/providers/capture_provider.dart';
@@ -49,15 +51,31 @@ class _NecklacePageState extends State<NecklacePage> {
     final prefs = SharedPreferencesUtil();
     if (on) {
       final room = context.read<RoomProvider>();
-      final uri = Uri.parse(room.baseUrl);
+      // thoth-owned identity → RoomProvider._syncThothStt keeps refreshing
+      // host/token, and falls back to the cloud route when room1 is away.
       await prefs.saveCustomSttConfig(CustomSttConfig(
         provider: SttProvider.localWhisper,
-        url: 'http://${uri.host}:${uri.port}/inference?token=${room.token}',
-        language: 'en',
+        host: room.host,
+        port: room.port,
+        headers: room.token.isNotEmpty ? {'Authorization': 'Bearer ${room.token}'} : null,
+        audioFieldName: 'file',
+        identity: 'thoth:room1',
       ));
       setState(() => _message = 'Conversations now transcribe on Room1 whisper');
     } else {
-      await prefs.saveCustomSttConfig(CustomSttConfig.defaultConfig);
+      final base = (Env.apiBaseUrl ?? '').replaceFirst(RegExp(r'/$'), '');
+      final jwt = await getAuthHeader();
+      if (base.isEmpty || jwt.isEmpty) {
+        await prefs.saveCustomSttConfig(CustomSttConfig.defaultConfig);
+      } else {
+        await prefs.saveCustomSttConfig(CustomSttConfig(
+          provider: SttProvider.custom,
+          url: '$base/v1/chat/transcribe',
+          headers: {'Authorization': jwt},
+          audioFieldName: 'file',
+          identity: 'thoth:brain',
+        ));
+      }
       setState(() => _message = 'Back to Thothcraft cloud transcription');
     }
     setState(() {});
@@ -70,8 +88,8 @@ class _NecklacePageState extends State<NecklacePage> {
     final room = context.watch<RoomProvider>();
     final necklace = device.connectedDevice;
     final connected = necklace != null && necklace.type != DeviceType.room1;
-    final recording = capture.recordingState == RecordingState.deviceRecord ||
-        capture.recordingState == RecordingState.record;
+    final recording =
+        capture.recordingState == RecordingState.deviceRecord || capture.recordingState == RecordingState.record;
     final paused = capture.isPaused;
 
     return Scaffold(
@@ -86,6 +104,8 @@ class _NecklacePageState extends State<NecklacePage> {
           _sttCard(room),
           const SizedBox(height: OmiSpacing.md),
           _gestureCard(),
+          const SizedBox(height: OmiSpacing.md),
+          _wearModeCard(),
           const SizedBox(height: OmiSpacing.md),
           _fusionCard(),
           if (_message != null) ...[
@@ -108,8 +128,7 @@ class _NecklacePageState extends State<NecklacePage> {
             Expanded(
               child: Text(connected ? 'Connected' : 'Not connected', style: OmiType.title3),
             ),
-            if (device.batteryLevel >= 0)
-              Text('${device.batteryLevel}%', style: OmiType.caption),
+            if (device.batteryLevel >= 0) Text('${device.batteryLevel}%', style: OmiType.caption),
           ]),
           if (device.pairedDevice != null)
             Padding(
@@ -147,8 +166,7 @@ class _NecklacePageState extends State<NecklacePage> {
                     ? null
                     : () async {
                         try {
-                          await capture.streamDeviceRecording(
-                              device: context.read<DeviceProvider>().connectedDevice);
+                          await capture.streamDeviceRecording(device: context.read<DeviceProvider>().connectedDevice);
                         } catch (e) {
                           setState(() => _message = 'Start failed: $e');
                         }
@@ -235,6 +253,50 @@ class _NecklacePageState extends State<NecklacePage> {
             'transcription target above. Configure under Settings → device '
             'actions.',
             style: OmiType.caption.copyWith(color: OmiColors.textSecondary),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  // The pendant can strap to the wrist like a watch — wear mode changes
+  // the imu.window.v1 subject so room1 calibrates each orientation
+  // separately ('necklace' vs 'wrist').
+  Widget _wearModeCard() {
+    final mode = SharedPreferencesUtil().necklaceWearMode;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(OmiSpacing.md),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Wear mode', style: OmiType.title3),
+          const SizedBox(height: OmiSpacing.xs),
+          Text(
+            'How the pendant is worn — room1 learns a separate activity '
+            'signature per position and fuses it with the watch on the '
+            'other wrist.',
+            style: OmiType.caption.copyWith(color: OmiColors.textSecondary),
+          ),
+          RadioGroup<String>(
+            groupValue: mode,
+            onChanged: (v) {
+              if (v == null) return;
+              SharedPreferencesUtil().necklaceWearMode = v;
+              setState(() {});
+            },
+            child: const Column(children: [
+              RadioListTile<String>(
+                value: 'necklace',
+                title: Text('Necklace'),
+                subtitle: Text('on the lanyard, chest height'),
+                contentPadding: EdgeInsets.zero,
+              ),
+              RadioListTile<String>(
+                value: 'wrist',
+                title: Text('Wrist'),
+                subtitle: Text('strapped like a watch, opposite the PineTime'),
+                contentPadding: EdgeInsets.zero,
+              ),
+            ]),
           ),
         ]),
       ),

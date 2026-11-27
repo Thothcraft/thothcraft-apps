@@ -158,9 +158,7 @@ class RoomClient {
             .timeout(const Duration(seconds: 8));
         return resp.statusCode == 200;
       }
-      final resp = await _http
-          .get(_uri('/api/v1/health'), headers: _headers)
-          .timeout(const Duration(seconds: 4));
+      final resp = await _http.get(_uri('/api/v1/health'), headers: _headers).timeout(const Duration(seconds: 4));
       return resp.statusCode == 200 || resp.statusCode == 401;
     } catch (_) {
       return false;
@@ -193,6 +191,12 @@ class RoomClient {
 
   /// `{known, seen_now, links}` — wearables Room1 sees/links over BLE.
   Future<Map<String, dynamic>> bleDevices() => _request('GET', '/api/v1/ble/devices');
+
+  /// Ingest one observation envelope (observation/v1) into the node's
+  /// pipeline — the phone forwards pendant IMU windows this way; the node
+  /// feeds `imu.window.v1` into the activity models and uplinks the rest.
+  Future<Map<String, dynamic>> postObservation(Map<String, dynamic> obs) =>
+      _request('POST', '/api/v1/observations', body: obs);
 
   Future<List<dynamic>> predictions({int limit = 50}) async {
     final resp = await _request('GET', '/api/v1/predictions', query: {'limit': '$limit'});
@@ -243,9 +247,9 @@ class RoomClient {
   // --- assistant (local LLM + JSON memory + timeline context) --------------
 
   /// Chat with the node's memory-backed assistant.
-  Future<Map<String, dynamic>> assistantChat(String text, {int? maxTokens, bool? reflect}) =>
-      _request('POST', '/api/v1/ai/assistant/chat',
-          body: {'text': text, if (maxTokens != null) 'max_tokens': maxTokens, if (reflect != null) 'reflect': reflect});
+  Future<Map<String, dynamic>> assistantChat(String text, {int? maxTokens, bool? reflect}) => _request(
+      'POST', '/api/v1/ai/assistant/chat',
+      body: {'text': text, if (maxTokens != null) 'max_tokens': maxTokens, if (reflect != null) 'reflect': reflect});
 
   /// JSON memory doc (facts/people/preferences/summary/history/settings).
   Future<Map<String, dynamic>> assistantMemory() => _request('GET', '/api/v1/ai/assistant');
@@ -264,10 +268,13 @@ class RoomClient {
   Future<Map<String, dynamic>> voiceClose() => _request('POST', '/api/v1/voice/close');
 
   /// One voice turn: wav → transcript → reply → TTS audio.
-  Future<Map<String, dynamic>> voiceTurn(String wavB64,
-          {String? language, bool speak = true, String deviceId = ''}) =>
-      _request('POST', '/api/v1/voice/turn',
-          body: {'audio_b64': wavB64, 'speak': speak, 'device_id': deviceId, if (language != null) 'language': language});
+  Future<Map<String, dynamic>> voiceTurn(String wavB64, {String? language, bool speak = true, String deviceId = ''}) =>
+      _request('POST', '/api/v1/voice/turn', body: {
+        'audio_b64': wavB64,
+        'speak': speak,
+        'device_id': deviceId,
+        if (language != null) 'language': language
+      });
 
   // --- tasks (drive-synced folders, Codex/local execution) ----------------
 
@@ -282,8 +289,7 @@ class RoomClient {
 
   /// Relocate the task root (e.g. onto a mounted drive). The node creates
   /// + write-probes the directory before persisting it.
-  Future<Map<String, dynamic>> setTasksRoot(String path) =>
-      _request('PUT', '/api/v1/tasks/root', body: {'root': path});
+  Future<Map<String, dynamic>> setTasksRoot(String path) => _request('PUT', '/api/v1/tasks/root', body: {'root': path});
 
   Future<Map<String, dynamic>> getTask(String id) => _request('GET', '/api/v1/tasks/$id');
 
@@ -342,8 +348,12 @@ class RoomClient {
   /// Enroll a wearable the node's radio sees — address from `seen_now` in
   /// [bleDevices]; `kind` is `watch` or `earbuds`.
   Future<Map<String, dynamic>> bleEnroll(String address, {String? kind, String? name, String? person}) =>
-      _request('POST', '/api/v1/ble/enroll',
-          body: {'address': address, if (kind != null) 'kind': kind, if (name != null) 'name': name, if (person != null) 'person': person});
+      _request('POST', '/api/v1/ble/enroll', body: {
+        'address': address,
+        if (kind != null) 'kind': kind,
+        if (name != null) 'name': name,
+        if (person != null) 'person': person
+      });
 
   // --- live node events (SSE /api/v1/stream) -------------------------------
 
@@ -357,10 +367,12 @@ class RoomClient {
     if (relay != null) {
       throw RoomApiException(0, 'event stream unavailable over Brain relay');
     }
-    final req = http.Request('GET', _uri('/api/v1/stream', {
-      if (kinds.isNotEmpty) 'kind': kinds,
-      if (token != null && token!.isNotEmpty) 'token': token!,
-    }));
+    final req = http.Request(
+        'GET',
+        _uri('/api/v1/stream', {
+          if (kinds.isNotEmpty) 'kind': kinds,
+          if (token != null && token!.isNotEmpty) 'token': token!,
+        }));
     req.headers.addAll({if (token != null && token!.isNotEmpty) 'Authorization': 'Bearer $token'});
     final resp = await _http.send(req);
     if (resp.statusCode != 200) {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'package:provider/provider.dart';
@@ -6,6 +8,7 @@ import 'package:omi/services/onboarding_sync_runtime.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/providers/capture_provider.dart';
+import 'package:omi/utils/enums.dart';
 import 'package:omi/providers/device_onboarding_provider.dart';
 import 'package:omi/pages/onboarding/interactive_device_onboarding/steps/transcription_demo_step.dart';
 import 'package:omi/pages/onboarding/interactive_device_onboarding/steps/single_press_step.dart';
@@ -48,6 +51,7 @@ class _InteractiveDeviceOnboardingWrapperState extends State<InteractiveDeviceOn
       if (!mounted) return;
       _captureProvider = context.read<CaptureProvider>();
       _captureProvider!.deviceOnboardingProvider = _onboardingProvider;
+      _onboardingProvider.addListener(_syncDemoRecording);
       await _captureProvider!.suspendBatchModeForOnboarding();
       if (!mounted) return;
       _started = true;
@@ -55,9 +59,48 @@ class _InteractiveDeviceOnboardingWrapperState extends State<InteractiveDeviceOn
     });
   }
 
+  // thothcraft: the pendant only records on demand, so the live-transcription
+  // demo starts its own capture session when the user taps Start — and stops
+  // it when the demo step ends or the tutorial is left. A recording the user
+  // already had running is never touched.
+  bool _demoRecordingStarted = false;
+
   void _startTutorial() {
     setState(() => _showIntro = false);
     _onboardingProvider.startOnboarding();
+    _startDemoRecordingIfNeeded();
+  }
+
+  void _startDemoRecordingIfNeeded() {
+    final capture = _captureProvider;
+    if (capture == null || !SharedPreferencesUtil().necklaceOnDemand) return;
+    final state = capture.recordingState;
+    if (state == RecordingState.deviceRecord || state == RecordingState.pause || state == RecordingState.initialising) {
+      return;
+    }
+    _demoRecordingStarted = true;
+    unawaited(capture.streamDeviceRecording());
+  }
+
+  // Step transitions (advance, summary re-entry) keep the demo capture alive
+  // only while the transcription step is on screen.
+  void _syncDemoRecording() {
+    if (_onboardingProvider.isOnboardingActive &&
+        _onboardingProvider.currentStep == DeviceOnboardingProvider.transcriptionStep) {
+      _startDemoRecordingIfNeeded();
+    } else {
+      _stopDemoRecordingIfOwned();
+    }
+  }
+
+  void _stopDemoRecordingIfOwned() {
+    if (!_demoRecordingStarted) return;
+    _demoRecordingStarted = false;
+    final capture = _captureProvider;
+    if (capture == null) return;
+    if (capture.recordingState == RecordingState.deviceRecord || capture.recordingState == RecordingState.pause) {
+      unawaited(capture.stopStreamDeviceRecording());
+    }
   }
 
   @override
@@ -72,8 +115,10 @@ class _InteractiveDeviceOnboardingWrapperState extends State<InteractiveDeviceOn
     if (!_showIntro) {
       _captureProvider?.cancelTutorialOwnedVoiceSession();
     }
+    _stopDemoRecordingIfOwned();
     _captureProvider?.restoreBatchModeAfterOnboarding();
     _captureProvider?.deviceOnboardingProvider = null;
+    _onboardingProvider.removeListener(_syncDemoRecording);
     _onboardingProvider.dispose();
     super.dispose();
   }

@@ -28,7 +28,7 @@ const { globs: pimonoUnpackGlobs } = computeUnpackGlobs()
 
 export default {
   appId: 'com.omiwindows.app',
-  productName: 'Omi for Windows',
+  productName: 'thothcraft',
   directories: {
     buildResources: 'build'
   },

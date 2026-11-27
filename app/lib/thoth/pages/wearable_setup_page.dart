@@ -31,8 +31,8 @@ class _WearableSetupPageState extends State<WearableSetupPage> {
   /// Name hints per kind — the node's `seen_now.kind` is best-effort, so
   /// we also fuzzy-match advertised names.
   static const _hints = {
-    'watch': ['infinitime', 'pinetime', 'watch'],
-    'earbuds': ['pinebuds', 'gadpods', 'buds'],
+    'watch': ['thothwatch', 'infinitime', 'pinetime', 'watch'],
+    'earbuds': ['thothbuds', 'pinebuds', 'gadpods', 'buds'],
   };
 
   @override
@@ -40,8 +40,7 @@ class _WearableSetupPageState extends State<WearableSetupPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<RoomProvider>().refreshFleet();
-      _poll = Timer.periodic(const Duration(seconds: 4),
-          (_) => context.read<RoomProvider>().refreshFleet());
+      _poll = Timer.periodic(const Duration(seconds: 4), (_) => context.read<RoomProvider>().refreshFleet());
     });
   }
 
@@ -99,8 +98,7 @@ class _WearableSetupPageState extends State<WearableSetupPage> {
           if (r is Map && r['enrolled'] != true && !_matches(r)) r,
     ];
     final links = ble['links'];
-    final linked = links is List &&
-        links.any((l) => l is Map && l['kind'] == widget.kind && l['connected'] == true);
+    final linked = links is List && links.any((l) => l is Map && l['kind'] == widget.kind && l['connected'] == true);
 
     return Scaffold(
       appBar: AppBar(title: Text('Set up ${widget.label}')),
@@ -118,8 +116,7 @@ class _WearableSetupPageState extends State<WearableSetupPage> {
               child: ListTile(
                 leading: const Icon(Icons.router),
                 title: const Text('Set up Room1 first'),
-                subtitle: Text('${widget.label} onboard through the room node.',
-                    style: OmiType.caption),
+                subtitle: Text('${widget.label} onboard through the room node.', style: OmiType.caption),
               ),
             )
           else ...[
@@ -138,19 +135,18 @@ class _WearableSetupPageState extends State<WearableSetupPage> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
                     Expanded(child: Text('Nearby', style: OmiType.title3)),
-                    const SizedBox(
-                        width: 16, height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2)),
+                    const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
                   ]),
                   const SizedBox(height: OmiSpacing.sm),
                   if (candidates.isEmpty && others.isEmpty)
-                    Text('Nothing seen yet — Room1 scans continuously.',
-                        style: OmiType.caption),
-                  for (final r in candidates) _CandidateRow(row: r, onTap: _enrolling ? null : () => _enroll(r), highlight: true),
+                    Text('Nothing seen yet — Room1 scans continuously.', style: OmiType.caption),
+                  for (final r in candidates)
+                    _CandidateRow(row: r, onTap: _enrolling ? null : () => _enroll(r), highlight: true),
                   if (others.isNotEmpty) ...[
                     const SizedBox(height: OmiSpacing.sm),
                     Text('Other devices', style: OmiType.caption),
-                    for (final r in others) _CandidateRow(row: r, onTap: _enrolling ? null : () => _enroll(r), highlight: false),
+                    for (final r in others)
+                      _CandidateRow(row: r, onTap: _enrolling ? null : () => _enroll(r), highlight: false),
                   ],
                   if (_enrolling)
                     const Padding(
@@ -187,8 +183,7 @@ class _CandidateRow extends StatelessWidget {
       contentPadding: EdgeInsets.zero,
       leading: Icon(highlight ? Icons.watch : Icons.bluetooth, size: 18),
       title: Text(name ?? 'Unnamed device'),
-      subtitle: Text('$addr${rssi != null ? '  ·  $rssi dBm' : ''}',
-          style: OmiType.caption),
+      subtitle: Text('$addr${rssi != null ? '  ·  $rssi dBm' : ''}', style: OmiType.caption),
       trailing: const Icon(Icons.link, size: 18),
       onTap: onTap,
     );

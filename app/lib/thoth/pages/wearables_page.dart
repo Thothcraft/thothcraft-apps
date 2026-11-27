@@ -12,10 +12,12 @@ import 'package:provider/provider.dart';
 
 import 'package:omi/backend/schema/bt_device/bt_device.dart';
 import 'package:omi/providers/device_provider.dart';
+import 'package:omi/thoth/buds_link.dart';
 import 'package:omi/thoth/fleet.dart';
 import 'package:omi/thoth/pages/activity_timeline_page.dart';
 import 'package:omi/thoth/pages/calibration_page.dart';
 import 'package:omi/thoth/room_provider.dart';
+import 'package:omi/thoth/watch_link.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/other/temp.dart';
 
@@ -64,6 +66,10 @@ class _WearablesPageState extends State<WearablesPage> {
     final necklaceOn = necklace != null && necklace.type != DeviceType.room1;
     final watch = _link(room, 'watch');
     final buds = _link(room, 'earbuds');
+    // Phone-side BLE links stand in when Room1's central can't reach the
+    // wearable — the phone relays its IMU/status through the node API.
+    final watchOn = watch?['connected'] == true || WatchImuLink.instance.connected;
+    final budsOn = buds?['connected'] == true || BudsLink.instance.connected;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Wearable sensors')),
@@ -84,9 +90,12 @@ class _WearablesPageState extends State<WearablesPage> {
             ),
             _SensorCard(
               role: FleetRole.watch,
-              connected: watch?['connected'] == true,
+              connected: watchOn,
               rows: [
-                ('Motion (IMU)', watch?['connected'] == true ? 'Wrist accelerometer → stand / sit / sleep' : 'Link through Room1'),
+                (
+                  'Motion (IMU)',
+                  watchOn ? 'Wrist accelerometer → stand / sit / sleep' : 'Link via Room1 or the Watch page'
+                ),
                 ('Heart rate', watch?['connected'] == true ? 'Available on demand' : '—'),
                 if (watch?['battery'] != null) ('Battery', '${watch!['battery']}%'),
               ],
@@ -99,10 +108,10 @@ class _WearablesPageState extends State<WearablesPage> {
             ),
             _SensorCard(
               role: FleetRole.earbuds,
-              connected: buds?['connected'] == true,
+              connected: budsOn,
               rows: [
-                ('Head motion (IMU)', buds?['connected'] == true ? 'Nod / turn / still' : 'Link through Room1'),
-                ('Audio', buds?['connected'] == true ? 'Private voice replies + listening cues' : '—'),
+                ('Head motion (IMU)', budsOn ? 'Nod / turn / still' : 'Link via Room1 or the Earbuds page'),
+                ('Audio', budsOn ? 'Private voice replies + listening cues' : '—'),
               ],
               actions: [
                 if (buds?['connected'] == true)

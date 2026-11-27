@@ -22,6 +22,7 @@ import 'package:omi/backend/schema/conversation.dart';
 import 'package:omi/backend/schema/memory.dart';
 import 'package:omi/backend/schema/message.dart';
 import 'package:omi/backend/schema/person.dart';
+import 'package:omi/env/environment_profile.dart';
 import 'package:omi/models/custom_stt_config.dart';
 import 'package:omi/models/stt_provider.dart';
 import 'package:omi/services/capture/capture_policy.dart';
@@ -702,9 +703,28 @@ class SharedPreferencesUtil {
   set batchModeSuspendedForOnboarding(bool value) => saveBool('batchModeSuspendedForOnboarding', value);
 
   // Double tap behavior: 0 = end conversation (default), 1 = pause/mute, 2 = star ongoing conversation
-  int get doubleTapAction => getInt('doubleTapAction');
+  static bool get _isThoth => AppEnvironmentProfile.forFlavor(productionFlavor: false) == AppEnvironmentProfile.thoth;
+
+  /// 0 = end & process conversation, 1 = mute/unmute, 2 = star, 3 = start/stop
+  /// recording (thothcraft default — the pendant is not always-listening).
+  int get doubleTapAction => getInt('doubleTapAction', defaultValue: _isThoth ? 3 : 0);
 
   set doubleTapAction(int value) => saveInt('doubleTapAction', value);
+
+  /// thothcraft: the pendant only records when the user starts it (double-tap
+  /// or the record control). Other profiles keep omi's always-listening
+  /// default. A persisted value wins over the profile default.
+  bool get necklaceOnDemand => getBool('necklaceOnDemand', defaultValue: _isThoth);
+
+  set necklaceOnDemand(bool value) => saveBool('necklaceOnDemand', value);
+
+  /// thothcraft: how the pendant is worn — 'necklace' or 'wrist'. Sent as
+  /// the imu.window.v1 subject so room1 keeps a separate activity
+  /// calibration per orientation (it can strap to the other wrist from
+  /// the PineTime).
+  String get necklaceWearMode => getString('necklaceWearMode').isEmpty ? 'necklace' : getString('necklaceWearMode');
+
+  set necklaceWearMode(String value) => saveString('necklaceWearMode', value == 'wrist' ? 'wrist' : 'necklace');
 
   // Keep backward compatibility
   bool get doubleTapPausesMuting => doubleTapAction == 1;

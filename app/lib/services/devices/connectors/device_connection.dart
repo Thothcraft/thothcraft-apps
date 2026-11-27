@@ -191,8 +191,7 @@ class DeviceConnectionFactory {
         // Room nodes link to Brain over WiFi — BLE advert is presence-only,
         // never a pairing target. The found-devices UI treats them as
         // informational entries, so reaching the factory is a bug.
-        throw DeviceConnectionException(
-            'Room1 links over WiFi/Brain, not Bluetooth pairing');
+        throw DeviceConnectionException('Room1 links over WiFi/Brain, not Bluetooth pairing');
     }
   }
 }
@@ -726,6 +725,11 @@ abstract class DeviceConnection {
   }
 
   Future<StreamSubscription<List<int>>?> performGetAccelListener({void Function(int)? onAccelChange});
+
+  /// Parsed 6-axis IMU samples ([ax, ay, az, gx, gy, gz] in g / dps) emitted
+  /// while the accel notify is subscribed. Empty on transports without an
+  /// IMU feed — thothcraft forwards these to room1 as imu.window.v1.
+  Stream<List<double>> get imuSampleStream => const Stream.empty();
 
   Future<int> getFeatures() async {
     if (_features != null) return _features!;
