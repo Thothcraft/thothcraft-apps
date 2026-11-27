@@ -26,7 +26,7 @@
 // This only affects pi-coding-agent's own plain-Node child process — chalk is not
 // imported anywhere in src/ (grepped), so nothing else in the packaged app reads
 // from this path.
-import { existsSync, readFileSync, rmSync, cpSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, rmSync, cpSync, readdirSync, realpathSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -34,15 +34,17 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 const WIN_ROOT = join(HERE, '..')
 
 // pi-coding-agent's own nested copy is the source of truth for what gets shipped —
-// never hardcode a version here; whatever pnpm actually resolved for pi wins.
-const SOURCE_CHALK = join(
-  WIN_ROOT,
-  'node_modules',
-  '@earendil-works',
-  'pi-coding-agent',
-  'node_modules',
-  'chalk'
-)
+// never hardcode a version or path here; whatever pnpm actually resolved for pi
+// wins. Two layouts are handled: the classic nested dir, and pnpm's virtual
+// store where pi-coding-agent (and each dep) is a symlink — realpath() reaches
+// the dep through the package's sibling node_modules in .pnpm.
+const PI_PKG = join(WIN_ROOT, 'node_modules', '@earendil-works', 'pi-coding-agent')
+let SOURCE_CHALK = join(PI_PKG, 'node_modules', 'chalk')
+if (!existsSync(join(SOURCE_CHALK, 'package.json'))) {
+  SOURCE_CHALK = realpathSync(
+    join(dirname(dirname(realpathSync(PI_PKG))), 'chalk')
+  )
+}
 
 // electron-builder's output layout differs by platform (Windows/Linux: flat
 // resources/app.asar.unpacked; macOS: nested under <Product>.app/Contents/
