@@ -20,6 +20,8 @@ import 'package:omi/ui/ui.dart';
 
 enum TimelineFilter { all, physical, digital }
 
+Color _kindColor(String kind) => kind == 'physical' ? OmiColors.success : OmiColors.accent;
+
 class TimelineEvent {
   TimelineEvent({required this.ts, required this.device, required this.kind, required this.label, this.detail});
 
@@ -183,6 +185,12 @@ class _ActivityTimelinePageState extends State<ActivityTimelinePage> {
               const SizedBox(height: OmiSpacing.sm),
               Text(_note!, style: OmiType.footnote.copyWith(color: OmiColors.textSecondary)),
             ],
+            const SizedBox(height: OmiSpacing.sm),
+            Row(children: [
+              _LegendDot(color: _kindColor('physical'), label: 'Physical — room, body'),
+              const SizedBox(width: OmiSpacing.md),
+              _LegendDot(color: _kindColor('digital'), label: 'Digital — apps, screens'),
+            ]),
             const SizedBox(height: OmiSpacing.md),
             if (_loading)
               const Center(child: Padding(padding: EdgeInsets.all(32), child: CircularProgressIndicator()))
@@ -225,6 +233,23 @@ String _deviceIcon(String device) => switch (device) {
       _ => '',
     };
 
+class _LegendDot extends StatelessWidget {
+  const _LegendDot({required this.color, required this.label});
+
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Container(
+          width: 10, height: 10, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3))),
+      const SizedBox(width: 6),
+      Text(label, style: OmiType.footnote.copyWith(color: OmiColors.textSecondary)),
+    ]);
+  }
+}
+
 class _EventRow extends StatelessWidget {
   const _EventRow({required this.event});
 
@@ -239,10 +264,10 @@ class _EventRow extends StatelessWidget {
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         SizedBox(width: 44, child: Text(t, style: OmiType.footnote.copyWith(color: OmiColors.textSecondary))),
         Container(
-          width: 3,
+          width: 5,
           height: 36,
           margin: const EdgeInsets.only(right: OmiSpacing.sm),
-          color: event.kind == 'physical' ? OmiColors.success : OmiColors.textSecondary,
+          decoration: BoxDecoration(color: _kindColor(event.kind), borderRadius: BorderRadius.circular(3)),
         ),
         SizedBox(
           width: 22,
