@@ -618,6 +618,24 @@ class TranscriptSocketServiceFactory {
         ? _createStreamingSocket(sampleRate, codec, config)
         : _createPollingSocket(sampleRate, codec, config);
 
+    // thothcraft-managed configs run against Brain/room1, which have no
+    // /v4/listen socket — attaching the Omi secondary just 403s in a retry
+    // loop. Primary-only is the complete path here: segments land locally,
+    // recordings sync as conversations via /v2/sync-local-files.
+    if ((config.identity ?? '').startsWith('thoth:')) {
+      return TranscriptSegmentSocketService.withSocket(
+        sampleRate,
+        codec,
+        effectiveLang,
+        primarySocket,
+        source: source,
+        customSttMode: true,
+        sttConfigId: sttConfigId,
+        geolocation: geolocation,
+        clientConversationId: clientConversationId,
+      );
+    }
+
     // Wrap with composite service (primary STT + Omi backend)
     return _createCompositeService(
       sampleRate,

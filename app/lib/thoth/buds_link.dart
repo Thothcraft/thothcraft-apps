@@ -99,8 +99,20 @@ class BudsLink {
       await _api.manageDevice(uuid, false);
       await ready.future
           .timeout(const Duration(seconds: 20), onTimeout: () => throw TimeoutException('buds connect timeout'));
-      await _api.subscribeCharacteristic(uuid, service, charStatus);
-      await _api.subscribeCharacteristic(uuid, service, charEvent);
+      try {
+        await _api.subscribeCharacteristic(uuid, service, charStatus);
+        await _api.subscribeCharacteristic(uuid, service, charEvent);
+      } on Exception catch (e) {
+        // A bud without the thoth.wear service (stock firmware, or the
+        // unflashed TWS peer — its name syncs over TWS) still matches the
+        // scan and connects; subscribing is where the missing service shows.
+        if ('$e'.contains('CCCD')) {
+          throw Exception('thoth.wear service not found — this bud is not '
+              'running thothBuds firmware (its name may have TWS-synced '
+              'from the flashed bud).');
+        }
+        rethrow;
+      }
       // Same first-attach writes as the node: gateway epoch + the live
       // thothBuds rename (nv-persisted, TWS-syncs to the peer bud).
       await _writeControl(_epochBytes());

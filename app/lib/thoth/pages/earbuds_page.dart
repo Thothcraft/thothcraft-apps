@@ -12,11 +12,9 @@ import 'package:provider/provider.dart';
 
 import 'package:omi/gen/pigeon_communicator.g.dart';
 import 'package:omi/thoth/buds_link.dart';
-import 'package:omi/thoth/pages/wearable_setup_page.dart';
 import 'package:omi/thoth/room_provider.dart';
 import 'package:omi/thoth/voice_turn_service.dart';
 import 'package:omi/ui/ui.dart';
-import 'package:omi/utils/other/temp.dart';
 
 class EarbudsPage extends StatefulWidget {
   const EarbudsPage({super.key});
@@ -261,20 +259,10 @@ class _EarbudsPageState extends State<EarbudsPage> {
           ] else ...[
             const SizedBox(height: OmiSpacing.sm),
             Text(
-              roomConnected
-                  ? 'Enroll the buds on Room1 (BLE) — status, gestures, and session '
-                      'feedback then flow through the node.'
-                  : 'Room1 is unreachable — use the phone link below for now.',
+              'Not linked — use the phone link below; status and gestures '
+              'relay onward automatically.',
               style: OmiType.caption.copyWith(color: OmiColors.textSecondary),
             ),
-            if (roomConnected) ...[
-              const SizedBox(height: OmiSpacing.sm),
-              OutlinedButton.icon(
-                icon: const Icon(Icons.link),
-                label: const Text('Enroll on Room1'),
-                onPressed: () => routeToPage(context, const WearableSetupPage(kind: 'earbuds', label: 'Earbuds')),
-              ),
-            ],
           ],
         ]),
       ),
