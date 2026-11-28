@@ -41,6 +41,10 @@ class _RoomLayoutPageState extends State<RoomLayoutPage> {
   Map<String, dynamic> _doc = const {};
   Map<String, dynamic>? _sensing;
   String _wall = 'front';
+  // Mount position: metres along the wall from its centre (sign follows the
+  // room's +x for front/back walls, +y for side walls) and metres up.
+  double _along = 0.0;
+  double _height = 1.5;
   bool _loading = true;
   bool _saving = false;
   String? _message;
@@ -68,7 +72,17 @@ class _RoomLayoutPageState extends State<RoomLayoutPage> {
       }
       final devs = doc['devices'];
       if (devs is List && devs.isNotEmpty && devs.first is Map) {
-        _wall = _wallFromRot((devs.first['rot_y'] as num?)?.toDouble() ?? 0);
+        final dev = devs.first as Map;
+        _wall = _wallFromRot((dev['rot_y'] as num?)?.toDouble() ?? 0);
+        final pos = dev['pos'];
+        if (pos is List && pos.length >= 3) {
+          final px = (pos[0] as num?)?.toDouble() ?? 0;
+          final py = (pos[1] as num?)?.toDouble() ?? 0;
+          _height = ((pos[2] as num?)?.toDouble() ?? 1.5).clamp(0.3, 2.5);
+          _along = (_wall == 'left' || _wall == 'right')
+              ? py - (double.tryParse(_d.text) ?? 4.0) / 2
+              : px;
+        }
       }
     } catch (e) {
       _message = 'Could not reach Room1: $e';
@@ -126,20 +140,27 @@ class _RoomLayoutPageState extends State<RoomLayoutPage> {
       _message = null;
     });
     try {
+      // Room coords: front wall is y = 0, room spans x ∈ [-w/2, w/2],
+      // y ∈ [0, d]. The marker's along-wall offset becomes the in-wall
+      // coordinate; height is z. Radar looks into the room (rot_y = wall yaw).
+      final pos = switch (_wall) {
+        'back' => [_along, d, _height],
+        'left' => [-w / 2, d / 2 + _along, _height],
+        'right' => [w / 2, d / 2 + _along, _height],
+        _ => [_along, 0.0, _height],
+      };
       final doc = Map<String, dynamic>.from(_doc)
         ..['name'] = _name.text.trim()
         ..['dims'] = {'w': w, 'd': d, 'h': (_doc['dims'] is Map ? _doc['dims']['h'] : null) ?? 2.6}
         ..['zones'] = _zoneDocs(w, d)
-        // Room1 sits centred on the chosen wall at ~1.5m height, radar
-        // looking into the room (boresight yaw = wallRot).
         ..['devices'] = [
           {
             'device_id': 'room1',
             'mount': 'wall',
-            'pos': [0.0, 0.0, 1.5],
+            'pos': pos,
             'rot_y': _wallRot[_wall] ?? 0.0,
             'sensors': [
-              {'type': 'radar', 'pos': [0.0, 0.0, 1.5], 'rot_y': _wallRot[_wall] ?? 0.0, 'fov_deg': 120.0, 'range_m': d},
+              {'type': 'radar', 'pos': pos, 'rot_y': _wallRot[_wall] ?? 0.0, 'fov_deg': 120.0, 'range_m': d},
             ],
           }
         ];
@@ -201,28 +222,58 @@ class _RoomLayoutPageState extends State<RoomLayoutPage> {
                 const SizedBox(height: OmiSpacing.lg),
                 Text('Floor plan', style: OmiType.title3),
                 const SizedBox(height: 4),
-                Text('Tap a zone to name it. The lit zone is where Room1 sees someone now.',
+                Text('Tap a zone to name it. Drag the Room1 marker to set where it sits — '
+                    'the lit zone is where Room1 sees someone now.',
                     style: OmiType.footnote.copyWith(color: OmiColors.textSecondary)),
                 const SizedBox(height: OmiSpacing.sm),
-                _ZoneGrid(zones: _zones, live: liveZone, nameFor: _zoneName, onTap: _renameZone),
+                _RoomPlan(
+                  widthM: double.tryParse(_w.text) ?? 6.0,
+                  depthM: double.tryParse(_d.text) ?? 4.0,
+                  zones: _zones,
+                  live: liveZone,
+                  nameFor: _zoneName,
+                  onZoneTap: _renameZone,
+                  wall: _wall,
+                  along: _along,
+                  onDrag: (wall, along) => setState(() {
+                    _wall = wall;
+                    _along = along;
+                  }),
+                ),
                 const SizedBox(height: OmiSpacing.xs),
                 Row(children: [
-                  const SizedBox(width: OmiSpacing.sm),
                   Icon(Icons.sensors, size: 14, color: OmiColors.textSecondary),
                   const SizedBox(width: 4),
-                  Text('Room1 is on the', style: OmiType.footnote.copyWith(color: OmiColors.textSecondary)),
-                  const SizedBox(width: OmiSpacing.sm),
-                  for (final w in _wallRot.keys)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 4),
-                      child: ChoiceChip(
-                        label: Text(w, style: OmiType.caption),
-                        selected: _wall == w,
-                        onSelected: (_) => setState(() => _wall = w),
-                        visualDensity: VisualDensity.compact,
-                      ),
+                  Expanded(
+                    child: Text(
+                      () {
+                        if (_along == 0) return 'On the $_wall wall, centred';
+                        final dir = (_wall == 'left' || _wall == 'right')
+                            ? (_along > 0 ? 'toward the back wall' : 'toward the front wall')
+                            : (_along > 0 ? 'right' : 'left');
+                        return 'On the $_wall wall, ${_along.abs().toStringAsFixed(1)} m $dir of centre';
+                      }(),
+                      style: OmiType.footnote.copyWith(color: OmiColors.textSecondary),
                     ),
-                  Text('wall', style: OmiType.footnote.copyWith(color: OmiColors.textSecondary)),
+                  ),
+                ]),
+                Row(children: [
+                  Text('Height', style: OmiType.footnote.copyWith(color: OmiColors.textSecondary)),
+                  Expanded(
+                    child: Slider(
+                      value: _height,
+                      min: 0.3,
+                      max: 2.5,
+                      divisions: 22,
+                      label: '${_height.toStringAsFixed(1)} m',
+                      onChanged: (v) => setState(() => _height = v),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 44,
+                    child: Text('${_height.toStringAsFixed(1)} m',
+                        style: OmiType.footnote.copyWith(color: OmiColors.textSecondary)),
+                  ),
                 ]),
                 const SizedBox(height: OmiSpacing.sm),
                 _RadarCompass(sensing: _sensing, wall: _wall),
@@ -336,57 +387,145 @@ class _LivePresence extends StatelessWidget {
   }
 }
 
-/// Floor-plan grid: FAR row on top (away from Room1), NEAR row below,
-/// Room1 marker on the front wall. Tap a cell to rename; the live zone
-/// glows.
-class _ZoneGrid extends StatelessWidget {
-  const _ZoneGrid({required this.zones, required this.live, required this.nameFor, required this.onTap});
+/// Interactive floor plan: the room outline with its 3×2 zones (FAR on
+/// top, NEAR at the front wall) and a draggable Room1 marker that snaps
+/// to the nearest wall. Tap a cell to rename; the live zone glows.
+class _RoomPlan extends StatelessWidget {
+  const _RoomPlan({
+    required this.widthM,
+    required this.depthM,
+    required this.zones,
+    required this.live,
+    required this.nameFor,
+    required this.onZoneTap,
+    required this.wall,
+    required this.along,
+    required this.onDrag,
+  });
 
+  final double widthM;
+  final double depthM;
   final Map<String, TextEditingController> zones;
   final String live;
   final String Function(String id) nameFor;
-  final void Function(String id) onTap;
+  final void Function(String id) onZoneTap;
+  final String wall;
+  final double along;
+  final void Function(String wall, double along) onDrag;
+
+  static const _marker = 30.0;
+
+  /// The marker's in-wall coordinate for a wall ('front'/'back' run along
+  /// room x, sides along room y). Returned so a drag can clamp the offset.
+  double _alongLimit(String w) => (w == 'left' || w == 'right' ? depthM : widthM) / 2 - 0.25;
+
+  void _handleDrag(Offset local, Size size) {
+    // Distance to each wall edge decides which wall the marker snaps to.
+    final dTop = local.dy;
+    final dBottom = size.height - local.dy;
+    final dLeft = local.dx;
+    final dRight = size.width - local.dx;
+    final min = [dBottom, dTop, dLeft, dRight].reduce((a, b) => a < b ? a : b);
+    final w = min == dBottom ? 'front' : min == dTop ? 'back' : min == dLeft ? 'left' : 'right';
+    final sx = size.width / widthM;
+    final sy = size.height / depthM;
+    final along = (w == 'front' || w == 'back')
+        ? (local.dx - size.width / 2) / sx
+        : (local.dy - size.height / 2) / sy;
+    final limit = _alongLimit(w);
+    onDrag(w, along.clamp(-limit, limit));
+  }
 
   @override
   Widget build(BuildContext context) {
-    Widget cell(String id) {
-      final on = id == live;
-      final side = {'L': 'left', 'M': 'middle', 'R': 'right'}[id[0]]!;
-      final band = id.endsWith('NEAR') ? 'near' : 'far';
-      return Expanded(
-        child: GestureDetector(
-          onTap: () => onTap(id),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 250),
-            margin: const EdgeInsets.all(3),
-            padding: const EdgeInsets.symmetric(vertical: OmiSpacing.md, horizontal: 4),
-            height: 76,
-            decoration: BoxDecoration(
-              color: on ? OmiColors.success.withValues(alpha: 0.25) : OmiColors.surface1,
-              borderRadius: OmiRadius.mdAll,
-              border: Border.all(color: on ? OmiColors.success : OmiColors.border, width: on ? 2 : 1),
-            ),
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              if (on) Icon(Icons.person, size: 16, color: OmiColors.success),
-              Text(
-                nameFor(id),
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: OmiType.footnote.copyWith(fontWeight: FontWeight.w600),
+    final aspect = (widthM / depthM).clamp(0.6, 1.8);
+    return AspectRatio(
+      aspectRatio: aspect,
+      child: LayoutBuilder(builder: (context, c) {
+        final size = Size(c.maxWidth, c.maxWidth / aspect);
+        final sx = size.width / widthM;
+        final sy = size.height / depthM;
+        // Marker centre in px for the current wall + offset.
+        final Offset centre = switch (wall) {
+          'back' => Offset(size.width / 2 + along * sx, 0),
+          'left' => Offset(0, size.height / 2 + along * sy),
+          'right' => Offset(size.width, size.height / 2 + along * sy),
+          _ => Offset(size.width / 2 + along * sx, size.height),
+        };
+        Widget cell(String id) {
+          final on = id == live;
+          final side = {'L': 'left', 'M': 'middle', 'R': 'right'}[id[0]]!;
+          final band = id.endsWith('NEAR') ? 'near' : 'far';
+          return Expanded(
+            child: GestureDetector(
+              onTap: () => onZoneTap(id),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                margin: const EdgeInsets.all(3),
+                padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+                decoration: BoxDecoration(
+                  color: on ? OmiColors.success.withValues(alpha: 0.25) : OmiColors.surface1,
+                  borderRadius: OmiRadius.mdAll,
+                  border: Border.all(color: on ? OmiColors.success : OmiColors.border, width: on ? 2 : 1),
+                ),
+                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  if (on) Icon(Icons.person, size: 14, color: OmiColors.success),
+                  Text(
+                    nameFor(id),
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: OmiType.footnote.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                  Text('$side · $band',
+                      style: OmiType.footnote.copyWith(color: OmiColors.textSecondary, fontSize: 10)),
+                ]),
               ),
-              Text('$side · $band',
-                  style: OmiType.footnote.copyWith(color: OmiColors.textSecondary, fontSize: 10)),
+            ),
+          );
+        }
+
+        return GestureDetector(
+          onPanDown: (d) => _handleDrag(d.localPosition, size),
+          onPanUpdate: (d) => _handleDrag(d.localPosition, size),
+          child: Container(
+            decoration: BoxDecoration(
+              color: OmiColors.surface2.withValues(alpha: 0.3),
+              border: Border.all(color: OmiColors.border, width: 2),
+              borderRadius: OmiRadius.mdAll,
+            ),
+            child: Stack(clipBehavior: Clip.none, children: [
+              Positioned.fill(
+                child: Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Column(children: [
+                    Expanded(child: Row(children: [for (final id in _zoneIds.take(3)) cell(id)])),
+                    Expanded(child: Row(children: [for (final id in _zoneIds.skip(3)) cell(id)])),
+                  ]),
+                ),
+              ),
+              Positioned(
+                left: centre.dx - _marker / 2,
+                top: centre.dy - _marker / 2,
+                width: _marker,
+                height: _marker,
+                child: IgnorePointer(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: OmiColors.accent,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: OmiColors.surface0, width: 2),
+                      boxShadow: [BoxShadow(color: OmiColors.accent.withValues(alpha: 0.4), blurRadius: 8)],
+                    ),
+                    child: Icon(Icons.sensors, size: 16, color: OmiColors.onAccent),
+                  ),
+                ),
+              ),
             ]),
           ),
-        ),
-      );
-    }
-
-    return Column(children: [
-      Row(children: [for (final id in _zoneIds.take(3)) cell(id)]),
-      Row(children: [for (final id in _zoneIds.skip(3)) cell(id)]),
-    ]);
+        );
+      }),
+    );
   }
 }
 
