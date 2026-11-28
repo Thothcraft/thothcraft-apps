@@ -13,6 +13,7 @@ import 'package:omi/pages/capture/connect.dart';
 import 'package:omi/providers/device_provider.dart';
 import 'package:omi/thoth/fleet.dart';
 import 'package:omi/thoth/pages/activity_timeline_page.dart';
+import 'package:omi/thoth/pages/digital_context_page.dart';
 import 'package:omi/thoth/buds_link.dart';
 import 'package:omi/thoth/pages/earbuds_page.dart';
 import 'package:omi/thoth/pages/necklace_page.dart';
@@ -248,6 +249,7 @@ class _FleetSheet extends StatelessWidget {
         const SizedBox(height: OmiSpacing.sm),
         for (final (key, icon, label, page) in <(String, IconData, String, Widget)>[
           ('fleet_room_layout', Icons.grid_view, 'Room layout & indoor detection', const RoomLayoutPage()),
+          ('fleet_context', Icons.hub, 'Digital context', const DigitalContextPage()),
           ('fleet_timeline', Icons.timeline, 'Activity timeline', const ActivityTimelinePage()),
           ('fleet_wearables', Icons.sensors, 'Wearable sensors', const WearablesPage()),
           ('fleet_tasks', Icons.task_alt, 'Tasks (codex on Room1)', const TasksPage()),
