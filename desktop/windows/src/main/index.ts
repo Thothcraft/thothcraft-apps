@@ -42,6 +42,7 @@ import { registerUsageHandlers } from './ipc/usage'
 import { registerMemoryCleanupHandlers } from './ipc/memoryCleanup'
 import { startForegroundMonitor } from './usage/foregroundMonitor'
 import { startActivityReporter } from './usage/activityReporter'
+import { startFileServer } from './files/fileServer'
 import {
   registerBarIpc,
   destroyBar,
@@ -1177,6 +1178,9 @@ app.whenReady().then(async () => {
         { name: 'foregroundMonitor', run: () => startForegroundMonitor() },
         // Timeline uplink: fg-app switches + clipboard changes → Brain /v1/activity.
         { name: 'activityReporter', run: () => startActivityReporter() },
+        // LAN file server for the phone's browse-all Files page; registers
+        // its URL + token with Brain /v2/files/endpoints.
+        { name: 'fileServer', run: () => startFileServer() },
         // Track the last non-Omi foreground window so the automation planner snapshots
         // the app the user was actually using (Omi is foreground once they click chat).
         {

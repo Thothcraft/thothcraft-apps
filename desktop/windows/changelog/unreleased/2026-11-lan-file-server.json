@@ -1,0 +1,5 @@
+{
+  "changes": [
+    "The desktop now hosts a shared folder (~/Thothcraft) over a token-gated local file server — the phone's Files page can browse, download, upload, move and delete files on this PC without any setup, discovered automatically through the cloud."
+  ]
+}
