@@ -225,9 +225,9 @@ class RoomClient {
 
   Future<Map<String, dynamic>> calibrationStatus() => _request('GET', '/api/v1/task-models/calibration');
 
-  Future<Map<String, dynamic>> calibrationStart(String kind, {List<String>? steps}) =>
+  Future<Map<String, dynamic>> calibrationStart(String kind, {List<String>? steps, List<String>? sources}) =>
       _request('POST', '/api/v1/task-models/calibration/start',
-          body: {'kind': kind, if (steps != null) 'steps': steps});
+          body: {'kind': kind, if (steps != null) 'steps': steps, if (sources != null) 'sources': sources});
 
   Future<Map<String, dynamic>> calibrationStep(String label, String action) =>
       _request('POST', '/api/v1/task-models/calibration/step', body: {'label': label, 'action': action});

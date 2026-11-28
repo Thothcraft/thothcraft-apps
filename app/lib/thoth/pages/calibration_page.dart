@@ -58,37 +58,61 @@ class _CalibrationPageState extends State<CalibrationPage> {
         padding: const EdgeInsets.all(OmiSpacing.md),
         children: [
           if (!active) ...[
-            Text('Choose a calibration', style: OmiType.title2),
-            const SizedBox(height: OmiSpacing.sm),
-            const Text(
-              'Room: leave the room empty for ~1 min (learns background + '
-              'presence thresholds), then stand in each of the 6 zones for '
-              '30 s. Activity: hold each labelled pose with the watch/necklace '
-              'IMU streaming.',
+            Text('Room1 (this room)', style: OmiType.title3),
+            const SizedBox(height: OmiSpacing.xs),
+            Text(
+              'Calibrates this room1 unit against this room: leave the room '
+              'empty ~1 min (background + presence thresholds), then stand in '
+              'each of the 6 zones for 30 s. Repeat on the other unit if you '
+              'add a second room.',
+              style: OmiType.footnote.copyWith(color: OmiColors.textSecondary),
             ),
-            const SizedBox(height: OmiSpacing.md),
+            const SizedBox(height: OmiSpacing.sm),
             FilledButton.icon(
               icon: const Icon(Icons.meeting_room),
               label: const Text('Room (zones + presence)'),
               onPressed: _busy ? null : () => _run(() => room.client.calibrationStart('room')),
             ),
+            const SizedBox(height: OmiSpacing.lg),
+            Text('Wearable IMU', style: OmiType.title3),
+            const SizedBox(height: OmiSpacing.xs),
+            Text(
+              'Hold each labelled pose while the chosen device streams. '
+              'Separate sessions train that device alone; combined pools both '
+              'for a model that works whichever you wear.',
+              style: OmiType.footnote.copyWith(color: OmiColors.textSecondary),
+            ),
+            const SizedBox(height: OmiSpacing.sm),
+            FilledButton.tonalIcon(
+              icon: const Icon(Icons.nightlight),
+              label: const Text('Necklace only'),
+              onPressed: _busy
+                  ? null
+                  : () => _run(() => room.client
+                      .calibrationStart('activity', sources: const ['necklace', 'wrist'])),
+            ),
             const SizedBox(height: OmiSpacing.sm),
             FilledButton.tonalIcon(
               key: const Key('calibrate_watch_posture'),
               icon: const Icon(Icons.watch),
-              label: const Text('Watch: stand · sit · sleep'),
+              label: const Text('Watch only'),
               onPressed: _busy
                   ? null
-                  : () => _run(() => room.client.calibrationStart('activity', steps: const ['standing', 'sitting', 'lying'])),
+                  : () => _run(() => room.client
+                      .calibrationStart('activity', sources: const ['watch'])),
             ),
             const SizedBox(height: OmiSpacing.sm),
             OutlinedButton.icon(
               icon: const Icon(Icons.directions_walk),
-              label: const Text('Activity (posture + movement)'),
+              label: const Text('Combined (necklace + watch)'),
               onPressed: _busy ? null : () => _run(() => room.client.calibrationStart('activity')),
             ),
           ] else ...[
-            Text('${status['kind']} session', style: OmiType.title2),
+            Text(
+              '${status['kind']} session'
+              '${status['sources'] is List ? ' — ${(status['sources'] as List).join(' + ')}' : ''}',
+              style: OmiType.title2,
+            ),
             const SizedBox(height: OmiSpacing.sm),
             for (final step in steps)
               if (step is Map)
