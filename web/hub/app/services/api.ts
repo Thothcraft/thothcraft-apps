@@ -99,47 +99,6 @@ export interface DeviceInfo {
 class ApiService {
   private socket: Socket | null = null;
 
-  // Authentication
-  async login(username: string, password: string) {
-    try {
-      const response = await api.post('/token', {
-        username,
-        password,
-        grant_type: 'password'
-      });
-    
-      if (response.data.access_token) {
-        localStorage.setItem('auth_token', response.data.access_token);
-        // Set default auth header for subsequent requests
-        api.defaults.headers.common['Authorization'] = `Bearer ${response.data.access_token}`;
-      }
-      return response.data;
-    } catch (error: any) {
-      console.error('Login error:', error);
-      if (error.response) {
-        // The request was made and the server responded with a status code
-        // that falls out of the range of 2xx
-        throw new Error(error.response.data.detail || 'Login failed');
-      } else if (error.request) {
-        // The request was made but no response was received
-        throw new Error('No response from server. Please check your connection.');
-      } else {
-        // Something happened in setting up the request that triggered an Error
-        throw new Error('Error setting up login request');
-      }
-    }
-  }
-
-  async register(username: string, password: string, phone: string, role: string = 'researcher') {
-    const response = await api.post('/register', { 
-      username, 
-      password, 
-      phone_number: phone,
-      role 
-    });
-    return response.data;
-  }
-
   async getProfile() {
     const response = await api.get('/profile');
     return response.data;
