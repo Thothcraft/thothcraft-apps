@@ -1193,17 +1193,14 @@ class DeviceProvider extends ChangeNotifier implements IDeviceServiceSubsciption
     if (!SharedPreferencesUtil().necklaceOnDemand) {
       await captureProvider?.streamDeviceRecording(device: normalizedDevice);
     }
-    // thothcraft: start forwarding pendant IMU windows to room1 for the
-    // watch+necklace activity fusion (subject = wear mode). Also rebrand
-    // the pendant's BLE name to "thoth" once — the firmware persists it
-    // (all fleet devices advertise thoth* names).
+    // thothcraft: the necklace is recording-only — IMU comes from the
+    // watch (WatchImuLink). Rebrand the pendant's BLE name once — the
+    // firmware persists it (all fleet devices advertise thoth* names:
+    // thothNecklace, thothWatch, thothBuds, thoth-<id> room nodes).
     try {
       final conn = await ServiceManager.instance().device.ensureConnection(normalizedDevice.id);
-      if (conn != null) {
-        unawaited(ServiceManager.instance().imuForwarder.attach(conn));
-        if (conn is OmiDeviceConnection && !normalizedDevice.name.toLowerCase().startsWith('thoth')) {
-          unawaited(conn.renameDevice('thoth'));
-        }
+      if (conn is OmiDeviceConnection && normalizedDevice.name.toLowerCase() != 'thothnecklace') {
+        unawaited(conn.renameDevice('thothNecklace'));
       }
     } catch (_) {}
     if (!_isCurrent(generation)) return;
