@@ -211,6 +211,10 @@ class RoomClient {
   /// Live per-direction signal + 6-zone occupancy snapshot.
   Future<Map<String, dynamic>> sensing() => _request('GET', '/api/v1/task-models/sensing');
 
+  /// Decimated per-sector SNR series for the home timeline graph.
+  Future<Map<String, dynamic>> sensingHistory({double windowS = 3600}) =>
+      _request('GET', '/api/v1/task-models/sensing/history', query: {'window_s': windowS.toStringAsFixed(0)});
+
   /// Per-sector/per-zone occupied thresholds + near/far boundary.
   Future<Map<String, dynamic>> setThresholds(
           {Map<String, double>? sectors, Map<String, double?>? zones, double? rThM}) =>

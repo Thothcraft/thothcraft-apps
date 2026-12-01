@@ -39,7 +39,7 @@ import 'package:omi/pages/action_items/widgets/task_selection_action_bar.dart';
 import 'package:omi/pages/conversations/widgets/merge_action_bar.dart';
 import 'package:omi/pages/home/home_content.dart';
 import 'package:omi/pages/home/widgets/home_tab_switcher.dart';
-import 'package:omi/thoth/pages/activity_timeline_page.dart';
+import 'package:omi/thoth/activity_log.dart';
 import 'package:omi/thoth/pages/room_page.dart';
 import 'package:omi/pages/home/home_widgets_publisher.dart';
 import 'package:omi/pages/phone_calls/active_call_banner.dart';

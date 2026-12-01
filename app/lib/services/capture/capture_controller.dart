@@ -35,6 +35,7 @@ import 'package:omi/backend/http/api/conversations.dart';
 import 'package:omi/backend/http/api_result.dart';
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/backend/schema/bt_device/bt_device.dart';
+import 'package:omi/thoth/activity_log.dart';
 import 'package:omi/backend/schema/conversation.dart';
 import 'package:omi/backend/schema/geolocation.dart';
 import 'package:omi/backend/schema/message.dart';
@@ -3180,9 +3181,20 @@ class CaptureController extends ChangeNotifier
   void _publishCaptureChange() => notifyListeners();
 
   void updateRecordingState(RecordingState state) {
+    final wasRecording = recordingState == RecordingState.record ||
+        recordingState == RecordingState.deviceRecord ||
+        recordingState == RecordingState.systemAudioRecord;
     recordingState = state;
     if (state == RecordingState.stop) _localPreview.end(send: _openSocketSender);
     if (state == RecordingState.deviceRecord) _reconcileTranscriptionKeepAlive();
+    // Feed the timeline's audio lane: one event per recording start/stop.
+    final isRecording = state == RecordingState.record ||
+        state == RecordingState.deviceRecord ||
+        state == RecordingState.systemAudioRecord;
+    if (isRecording != wasRecording) {
+      final src = _recordingDevice?.type == DeviceType.omi ? 'necklace' : 'phone';
+      unawaited(logDeviceActivity(src, isRecording ? 'Recording started' : 'Recording stopped', kind: 'audio'));
+    }
     notifyListeners();
   }
 
