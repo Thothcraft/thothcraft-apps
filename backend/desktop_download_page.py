@@ -24,8 +24,8 @@ def install_steps_html(platform: str) -> str:
         panels = [
             (
                 '<div class="win-file"><div class="win-file-glyph">EXE</div>'
-                '<div class="win-file-name">omi-setup.exe</div></div>' + _CURSOR_SVG,
-                'Open <b>omi-setup.exe</b> from<br>your <b>Downloads</b> folder',
+                '<div class="win-file-name">thothcraft-setup.exe</div></div>' + _CURSOR_SVG,
+                'Open <b>thothcraft-setup.exe</b> from<br>your <b>Downloads</b> folder',
             ),
             (
                 '<div class="win-dialog"><div class="win-dialog-title">Windows protected your PC</div>'

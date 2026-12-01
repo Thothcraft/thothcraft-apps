@@ -434,7 +434,7 @@ async def _resolve_beta_identity_dmg(entry: Dict) -> Optional[str]:
 
 
 def _get_windows_installer_download_url(release: Dict) -> Optional[str]:
-    """Get only the canonical lowercase ``omi-setup.exe`` installer URL.
+    """Get only the canonical lowercase ``thothcraft-setup.exe`` installer URL.
 
     Mirrors the case-sensitive macOS ``omi.dmg`` contract: versioned or
     otherwise-named ``*.exe`` assets are deliberately ignored.
@@ -442,7 +442,7 @@ def _get_windows_installer_download_url(release: Dict) -> Optional[str]:
     versioned installer.
     """
     for asset in release.get("assets", []):
-        if asset.get("name") == "omi-setup.exe":
+        if asset.get("name") == "thothcraft-setup.exe":
             return asset.get("browser_download_url")
     return None
 

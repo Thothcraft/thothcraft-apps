@@ -295,8 +295,8 @@ class TestAssetHelpers:
         assert _get_windows_installer_download_url({}) is None
 
     def test_windows_installer_found(self):
-        release = {"assets": [{"name": "omi-setup.exe", "browser_download_url": "https://example.com/omi-setup.exe"}]}
-        assert _get_windows_installer_download_url(release) == "https://example.com/omi-setup.exe"
+        release = {"assets": [{"name": "thothcraft-setup.exe", "browser_download_url": "https://example.com/thothcraft-setup.exe"}]}
+        assert _get_windows_installer_download_url(release) == "https://example.com/thothcraft-setup.exe"
 
     def test_windows_installer_ignores_versioned_and_cased_names(self):
         release = {
@@ -328,11 +328,11 @@ class TestAssetHelpers:
         release = {
             "assets": [
                 {"name": "omi.dmg", "browser_download_url": "https://example.com/omi.dmg"},
-                {"name": "omi-setup.exe", "browser_download_url": "https://example.com/omi-setup.exe"},
+                {"name": "thothcraft-setup.exe", "browser_download_url": "https://example.com/thothcraft-setup.exe"},
             ]
         }
         assert _get_installer_download_url(release, "macos") == "https://example.com/omi.dmg"
-        assert _get_installer_download_url(release, "windows") == "https://example.com/omi-setup.exe"
+        assert _get_installer_download_url(release, "windows") == "https://example.com/thothcraft-setup.exe"
 
 
 # --- Channel validation ---
@@ -396,8 +396,8 @@ def _dmg_asset(url="https://example.com/omi.dmg"):
     return {"name": "omi.dmg", "browser_download_url": url}
 
 
-def _exe_asset(url="https://example.com/omi-setup.exe"):
-    return {"name": "omi-setup.exe", "browser_download_url": url}
+def _exe_asset(url="https://example.com/thothcraft-setup.exe"):
+    return {"name": "thothcraft-setup.exe", "browser_download_url": url}
 
 
 def _update_feed_asset(url="https://example.com/latest.yml"):
@@ -999,14 +999,14 @@ class TestDownloadEndpoint:
             {
                 "channel": "stable",
                 "version_info": {"version": "1.0.1", "build": "0"},
-                "release": {"assets": [_exe_asset("https://example.com/omi-setup.exe")]},
+                "release": {"assets": [_exe_asset("https://example.com/thothcraft-setup.exe")]},
             },
         ]
         with patch("routers.updates._get_live_desktop_releases", new_callable=AsyncMock, return_value=mock_releases):
             async with AsyncClient(transport=ASGITransport(app=_test_app), base_url="http://test") as client:
                 resp = await client.get("/v2/desktop/download/latest?platform=windows&channel=stable")
         assert resp.status_code == 200
-        assert "https://example.com/omi-setup.exe" in resp.text
+        assert "https://example.com/thothcraft-setup.exe" in resp.text
         assert "for Windows" in resp.text
 
     @pytest.mark.asyncio
@@ -1140,14 +1140,14 @@ class TestDownloadEndpoint:
             {
                 "channel": "stable",
                 "version_info": {"version": "1.0.1", "build": "0"},
-                "release": {"assets": [_exe_asset("https://example.com/omi-setup.exe")]},
+                "release": {"assets": [_exe_asset("https://example.com/thothcraft-setup.exe")]},
             },
         ]
         with patch("routers.updates._get_live_desktop_releases", new_callable=AsyncMock, return_value=mock_releases):
             async with AsyncClient(transport=ASGITransport(app=_test_app), base_url="http://test") as client:
                 resp = await client.get("/v2/desktop/download/windows")
         assert resp.status_code == 200
-        assert "https://example.com/omi-setup.exe" in resp.text
+        assert "https://example.com/thothcraft-setup.exe" in resp.text
 
     @pytest.mark.asyncio
     async def test_windows_beta_falls_back_to_stable_when_beta_empty(self):
@@ -1157,7 +1157,7 @@ class TestDownloadEndpoint:
             {
                 "channel": "stable",
                 "version_info": {"version": "1.0.1", "build": "0"},
-                "release": {"assets": [_exe_asset("https://example.com/omi-setup.exe")]},
+                "release": {"assets": [_exe_asset("https://example.com/thothcraft-setup.exe")]},
             },
         ]
         with (
@@ -1167,7 +1167,7 @@ class TestDownloadEndpoint:
             async with AsyncClient(transport=ASGITransport(app=_test_app), base_url="http://test") as client:
                 resp = await client.get("/v2/desktop/download/windows?channel=beta")
         assert resp.status_code == 200
-        assert "https://example.com/omi-setup.exe" in resp.text
+        assert "https://example.com/thothcraft-setup.exe" in resp.text
         # Landing page reflects the channel actually served, not the requested
         # one, and says why out loud (the download auto-starts, so the title
         # alone is easy to miss).
@@ -1205,7 +1205,7 @@ class TestDownloadEndpoint:
             {
                 "channel": "stable",
                 "version_info": {"version": "1.0.1", "build": "0"},
-                "release": {"assets": [_exe_asset("https://example.com/omi-setup.exe")]},
+                "release": {"assets": [_exe_asset("https://example.com/thothcraft-setup.exe")]},
             },
             {
                 "channel": "beta",
@@ -2039,7 +2039,7 @@ class TestDownloadLandingInstallSteps:
         html = install_steps_html("windows")
 
         assert html.count('class="step"') == 3
-        assert "omi-setup.exe" in html
+        assert "thothcraft-setup.exe" in html
         assert "Run anyway" in html
 
     def test_download_status_is_one_chip_not_a_stack(self):

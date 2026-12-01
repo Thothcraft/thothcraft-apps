@@ -680,11 +680,11 @@ app.whenReady().then(async () => {
   // Set the App User Model ID before any BrowserWindow or Notification is created,
   // so Windows attributes toasts + taskbar grouping to Omi (packaged toasts fail
   // silently otherwise). This MUST run first: it matches electron-builder.yml's
-  // appId (com.omiwindows.app) exactly — the NSIS shortcut AUMID the installer
+  // appId (com.thothcraft.app) exactly — the NSIS shortcut AUMID the installer
   // writes — which is what lets packaged toasts attribute correctly. Both
   // Notification sites (notify.ts, insight/notification.ts) are user-event-driven
   // and structurally cannot fire before createWindow below, so this always wins.
-  electronApp.setAppUserModelId('com.omiwindows.app')
+  electronApp.setAppUserModelId('com.thothcraft.app')
 
   // Default open or close DevTools by F12 in development
   // and ignore CommandOrControl + R in production.

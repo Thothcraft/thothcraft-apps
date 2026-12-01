@@ -1,5 +1,5 @@
 {
-  "name": "omi-windows",
+  "name": "thothcraft",
   "version": "1.0.35",
   "description": "An Electron application with React and TypeScript",
   "main": "./out/main/index.js",

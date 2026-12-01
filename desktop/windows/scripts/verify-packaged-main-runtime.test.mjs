@@ -114,7 +114,7 @@ describe('packaged main runtime guard', () => {
     const unpackedDir = makePackagedFixture({ executableName: 'larger-helper.exe' })
     const spawn = vi.fn()
 
-    expect(() => verifyPackagedMainRuntime({ unpackedDir, spawn })).toThrow(/omi-windows\.exe/)
+    expect(() => verifyPackagedMainRuntime({ unpackedDir, spawn })).toThrow(/thothcraft\.exe/)
     expect(spawn).not.toHaveBeenCalled()
   })
 

@@ -35,9 +35,12 @@ export function findPackagedExecutable(unpackedDir) {
     throw new Error(`unpacked build does not exist: ${unpackedRoot}`)
   }
 
-  const executablePath = join(unpackedRoot, 'omi-windows.exe')
-  if (!existsSync(executablePath)) {
-    throw new Error(`packaged executable does not exist: ${executablePath}`)
+  const candidates = ['thothcraft.exe', 'omi-windows.exe']
+  const executablePath = candidates
+    .map((name) => join(unpackedRoot, name))
+    .find((candidate) => existsSync(candidate))
+  if (!executablePath) {
+    throw new Error(`packaged executable does not exist: ${join(unpackedRoot, candidates[0])}`)
   }
 
   const executableStats = lstatSync(executablePath)

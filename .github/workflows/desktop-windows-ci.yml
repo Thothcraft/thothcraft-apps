@@ -121,7 +121,7 @@ jobs:
       - name: Upload unpacked build
         uses: actions/upload-artifact@v7
         with:
-          name: omi-windows-unpacked
+          name: thothcraft-unpacked
           path: desktop/windows/dist/win-unpacked
           if-no-files-found: warn
           retention-days: 7
@@ -267,7 +267,7 @@ jobs:
         run: |
           # shellcheck disable=SC2016
           xvfb-run -a bash -euo pipefail -c '
-            dist/linux-unpacked/omi-windows --no-sandbox &
+            dist/linux-unpacked/thothcraft --no-sandbox &
             app_pid=$!
             sleep 10
             kill -0 "$app_pid"

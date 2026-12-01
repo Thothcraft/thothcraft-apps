@@ -58,7 +58,9 @@ function arg(name) {
 
 const APP_DIR =
   arg('--app-dir') || process.env.OMI_SMOKE_APP_DIR || path.join(ROOT, 'dist', 'win-unpacked')
-const EXE = path.join(APP_DIR, 'omi-windows.exe')
+const EXE = ['thothcraft.exe', 'omi-windows.exe']
+  .map((n) => path.join(APP_DIR, n))
+  .find((p) => existsSync(p)) || path.join(APP_DIR, 'thothcraft.exe')
 // The signed-in profile to copy the session + renderer state OUT of (read-only).
 const SRC_PROFILE =
   process.env.OMI_SMOKE_SRC_PROFILE || path.join(process.env.APPDATA || '', 'omi-windows')

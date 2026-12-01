@@ -67,8 +67,10 @@ if (!existsSync(asarUnpackedRoot)) fail(`no app.asar.unpacked at ${asarUnpackedR
 // --- locate the packaged Electron binary ----------------------------------
 const exes = readdirSync(UNPACKED).filter((f) => f.toLowerCase().endsWith('.exe'))
 if (exes.length === 0) fail(`no .exe in ${UNPACKED}`)
-const exeName = exes.includes('omi-windows.exe')
-  ? 'omi-windows.exe'
+const exeName = exes.includes('thothcraft.exe')
+  ? 'thothcraft.exe'
+  : exes.includes('omi-windows.exe')
+    ? 'omi-windows.exe'
   : exes.sort((a, b) => statSync(join(UNPACKED, b)).size - statSync(join(UNPACKED, a)).size)[0]
 const exePath = join(UNPACKED, exeName)
 step(`packaged binary: ${exeName}`)
