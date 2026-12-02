@@ -1,0 +1,228 @@
+// GENERATED from contracts/schemas/*.schema.json — do not edit.
+// Regenerate: python tools/generate_contracts.py ts
+
+/** Actuator invocation (wire form of ActuatorCommand). */
+export interface ActionRequest {
+  operation: string;
+  params?: Record<string, unknown>;
+  timeout_seconds?: number;
+}
+
+/** Explicit actuator execution outcome. 'succeeded' only after hardware/provider confirmation. */
+export interface ActionResult {
+  status: string;
+  action_type?: string;
+  detail?: string;
+  attempts?: number;
+  started_at?: number | null;
+  finished_at?: number | null;
+  response?: Record<string, unknown> | null;
+}
+
+/** Device compute advertisement. Unknown metrics are null — never fabricated. */
+export interface ComputeCapability {
+  architecture?: string;
+  logical_cpu_count?: number | null;
+  memory_total_mb?: number | null;
+  memory_available_mb?: number | null;
+  gpu?: Record<string, unknown>[];
+  accelerators?: string[];
+  vram_mb?: number | null;
+  storage_available_mb?: number | null;
+  battery?: Record<string, unknown> | null;
+  charging?: boolean | null;
+  thermal?: Record<string, unknown> | null;
+  network?: Record<string, unknown>;
+}
+
+/** Discrete transition emitted when a ContextState changes. */
+export interface ContextEvent {
+  id?: string;
+  key: string;
+  event_type: string;
+  timestamp?: number;
+  entity_id?: string;
+  state_id?: string;
+  value?: unknown;
+  previous_value?: unknown;
+  confidence?: number | null;
+  provenance?: Record<string, unknown>;
+}
+
+/** One piece of evidence feeding a ContextState. Predictions are evidence, never truth. */
+export interface ContextEvidence {
+  id?: string;
+  /** versioned context key e.g. spatial.presence/v1 */
+  key: string;
+  value: unknown;
+  timestamp: number;
+  source_id?: string;
+  device_id?: string;
+  prediction_id?: string;
+  observation_id?: string;
+  model_id?: string;
+  model_version?: string;
+  confidence?: number | null;
+  execution_class?: string;
+  provenance?: Record<string, unknown>;
+}
+
+/** A derived context statement with evidence links. Always explainable via evidence_ids. */
+export interface ContextState {
+  id?: string;
+  /** versioned context key e.g. semantic.working/v1 */
+  key: string;
+  value: unknown;
+  confidence?: number;
+  since?: number;
+  entity_id?: string;
+  evidence_ids?: string[];
+  estimator?: string;
+  valid_until?: number | null;
+}
+
+/** A Thoth node. LAN IPs are diagnostics, never identity. */
+export interface DeviceDescriptor {
+  id: string;
+  stable_uuid: string;
+  name: string;
+  owner?: string | null;
+  platform?: string;
+  architecture?: string;
+  software_version?: string;
+  whispy_version?: string;
+  online?: boolean;
+  last_seen?: number | null;
+  capabilities?: string[];
+  sensors?: Record<string, unknown>[];
+  health?: Record<string, unknown>;
+  compute?: ComputeCapability;
+}
+
+/** Source-bound inference request. No provider-specific fields — those belong to the provider implementation. */
+export interface InferenceRequest {
+  request_id?: string;
+  model_id: string;
+  /** input name -> source_id */
+  bindings?: Record<string, string>;
+  policy?: Record<string, unknown>;
+  source_device?: string;
+  target?: Record<string, unknown> | null;
+  window_seconds?: number | null;
+  config?: Record<string, unknown>;
+}
+
+export interface InferenceResult {
+  request_id?: string;
+  status: string;
+  error?: string;
+  prediction?: Prediction;
+  trace?: InferenceTrace;
+  outputs?: Record<string, unknown>;
+}
+
+/** Complete provenance for one inference run. */
+export interface InferenceTrace {
+  model_id: string;
+  model_version?: string;
+  artifact_hash?: string;
+  runtime_id?: string;
+  execution_device?: string;
+  execution_class?: string;
+  input_bindings?: Record<string, string>;
+  input_interval?: Record<string, unknown> | null;
+  inference_timestamp?: number;
+  latency_ms?: number | null;
+  confidence?: number | null;
+  cpu_percent?: number | null;
+  gpu_percent?: number | null;
+  estimated_cost?: number | null;
+  actual_cost?: number | null;
+}
+
+/** thoth-minute/v1 canonical minute container. Timestamp is authoritative; never assume 60 samples; one minute may hold heterogeneous sources. */
+export interface MinuteManifest {
+  format: string;
+  minute_id: string;
+  device_id: string;
+  start_timestamp: number;
+  end_timestamp?: number | null;
+  duration_seconds?: number | null;
+  sources?: Record<string, unknown>[];
+  predictions?: Record<string, unknown>[];
+  events?: Record<string, unknown>[];
+  annotations?: Record<string, unknown>[];
+  labels?: Record<string, unknown>;
+  quality?: Record<string, unknown>;
+  source_metadata?: Record<string, unknown>;
+  files?: Record<string, string>;
+  checksums?: Record<string, string>;
+  metadata?: Record<string, unknown>;
+}
+
+/** One timestamped observation from any source class (sensor or context). Timestamp is authoritative; optional fields may be omitted/null. */
+export interface Observation {
+  observation_id: string;
+  source_id: string;
+  device_id: string;
+  timestamp: number;
+  /** versioned context key e.g. digital.foreground_application/v1 */
+  schema?: string;
+  sequence?: number;
+  payload_type?: string;
+  payload: unknown;
+  sample_rate?: number | null;
+  units?: Record<string, string>;
+  quality?: Record<string, unknown>;
+  provenance?: Record<string, unknown>;
+  metadata?: Record<string, unknown>;
+  confidence?: number | null;
+  accuracy?: number | null;
+  spatial_reference?: Record<string, unknown> | null;
+  privacy_classification?: string | null;
+}
+
+export interface Prediction {
+  id?: string;
+  device_id?: string;
+  runtime_model_id?: string;
+  task?: string;
+  timestamp?: number;
+  label: string;
+  confidence?: number;
+  scores?: Record<string, number>;
+  source_window?: Record<string, unknown> | null;
+  people_count?: number | null;
+  metadata?: Record<string, unknown>;
+}
+
+/** Subject-predicate-object edge in the context graph. valid_until=null means still valid. */
+export interface Relationship {
+  id?: string;
+  subject: string;
+  predicate: string;
+  object: string;
+  valid_from?: number;
+  valid_until?: number | null;
+  confidence?: number;
+  source?: string;
+  provenance?: Record<string, unknown>;
+}
+
+/** A discovered observation-source instance. Canonical id prefers hardware serial/UUID, persistent OS interface id, bus/path identity, network UUID, then persisted local identity; enumeration index is an unstable fallback (stable=false). */
+export interface SourceDescriptor {
+  id: string;
+  /** camera | microphone | radar | battery | foreground_app | ... */
+  modality: string;
+  /** alias of modality */
+  type?: string;
+  adapter?: string;
+  name?: string;
+  hardware_id?: string;
+  capabilities?: string[];
+  config_schema?: Record<string, unknown>;
+  stable?: boolean;
+  source_class?: string;
+  health?: Record<string, unknown>;
+  metadata?: Record<string, unknown>;
+}
