@@ -106,9 +106,15 @@ class NativeBluetoothDiscoverer extends DeviceDiscoverer {
   /// room names: the other fleet devices (thothBuds, thothWatch, the
   /// thoth pendant) share the `thoth` prefix but must NOT land in the
   /// room list — the auto-onboarder would try to BLE-provision them.
+  /// Hyphenated `thoth-*` names are room nodes per ble-contract
+  /// (`thoth-node`, `thoth-<hostname>`, unprovisioned `thoth-setup-*`);
+  /// `thoth-csi-*` is ESP32 and stays out. Fleet names without a hyphen
+  /// (thothWatch, thothBuds, thothNecklace) never match.
   static bool _isThothRoom(BlePeripheral p) {
     final name = p.name.toLowerCase();
-    return name.startsWith('room') || name.startsWith('thoth-room') || _hasService(p, thothRoomServiceUuid);
+    return name.startsWith('room') ||
+        (name.startsWith('thoth-') && !name.startsWith('thoth-csi')) ||
+        _hasService(p, thothRoomServiceUuid);
   }
 
   static bool _isBee(BlePeripheral p) {

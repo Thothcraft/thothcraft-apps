@@ -39,15 +39,24 @@ class RoomBle {
   final _statusCtl = StreamController<Map<String, dynamic>>.broadcast();
   Stream<Map<String, dynamic>> get statusStream => _statusCtl.stream;
 
-  /// Room nodes nearby — peripherals named "room*"/"thoth-room*" or
-  /// carrying the commissioning service UUID.
+  /// Room-node name/UUID match — ble-contract names are `room*`,
+  /// `thoth-node`, `thoth-<hostname>` and the unprovisioned beacon
+  /// `thoth-setup-<id6>`. Hyphenated `thoth-*` minus `thoth-csi-*` (ESP32)
+  /// covers all of them; hyphen-less fleet names (thothWatch, thothBuds,
+  /// thothNecklace) stay out. Mirrors `_isThothRoom` in
+  /// native_bluetooth_discoverer.dart — keep in sync.
+  static bool isRoomPeripheral(BlePeripheral p) {
+    final n = p.name.toLowerCase();
+    return n.startsWith('room') ||
+        (n.startsWith('thoth-') && !n.startsWith('thoth-csi')) ||
+        p.serviceUuids.any((u) => u.toLowerCase() == svc);
+  }
+
+  /// Room nodes nearby — peripherals matching [isRoomPeripheral].
   Future<List<BlePeripheral>> scan({int timeoutSeconds = 8}) async {
     final found = <String, BlePeripheral>{};
     final removeListener = BleBridge.instance.addPeripheralDiscoveredListener((p) {
-      final n = p.name.toLowerCase();
-      final isRoom =
-          n.startsWith('room') || n.startsWith('thoth-room') || p.serviceUuids.any((u) => u.toLowerCase() == svc);
-      if (isRoom) found[p.uuid] = p;
+      if (isRoomPeripheral(p)) found[p.uuid] = p;
     });
     try {
       // Unfiltered scan: the node's 128-bit service UUID doesn't always
