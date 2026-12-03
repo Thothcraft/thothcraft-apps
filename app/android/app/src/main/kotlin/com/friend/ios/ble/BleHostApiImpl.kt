@@ -264,6 +264,11 @@ class BleHostApiImpl(private val getActivity: () -> Activity?) : BleHostApi {
             }
         }
 
+        if (cm.getMacAddresses().any { it.equals(deviceAddress, ignoreCase = true) }) {
+            Log.i(TAG, "association already exists for $deviceAddress — skipping prompt")
+            callback(Result.success(deviceAddress))
+            return
+        }
         companionAssociationCallback = callback
         cm.associate(deviceAddress = deviceAddress)
     }

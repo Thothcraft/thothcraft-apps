@@ -36,12 +36,10 @@ class OmiCompanionManager(
      * Optionally filters by a service UUID (e.g., Omi service UUID).
      */
     fun associate(deviceAddress: String? = null, serviceUuid: String? = null) {
-        // Replace only this address's existing association — other saved
-        // peers (room node, watch) keep their own associations.
-        if (deviceAddress != null) {
-            getMacAddresses().firstOrNull { it.equals(deviceAddress, ignoreCase = true) }
-                ?.let { disassociate(it) }
-        } else {
+        // An existing association for this address already grants what the
+        // chooser would ask for — re-requesting would re-prompt the user.
+        // Only the legacy no-address path still clears stale associations.
+        if (deviceAddress == null) {
             disassociateAll()
         }
 
