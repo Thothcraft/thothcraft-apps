@@ -25,6 +25,7 @@ import 'package:omi/services/devices.dart';
 import 'package:omi/services/services.dart';
 import 'package:omi/thoth/room_ble.dart';
 import 'package:omi/thoth/room_client.dart';
+import 'package:omi/thoth/saved_ble_peers.dart';
 import 'package:omi/thoth/voice_turn_service.dart';
 import 'package:omi/utils/logger.dart';
 
@@ -56,6 +57,30 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
       ServiceManager.instance().imuForwarder.clientResolver = () => isConfigured ? client : null;
     } catch (_) {
       // ServiceManager uninitialized (unit tests) — forwarder stays clientless.
+    }
+    unawaited(SavedBlePeers.armAll());
+    final savedRoom = SavedBlePeers.roomId;
+    if (savedRoom.isNotEmpty) {
+      RoomBle.instance.onAutoReady = _onRoomAutoReady;
+      RoomBle.instance.watchPeer(savedRoom);
+    }
+  }
+
+  /// Native saved-reconnect linked the saved node in the background —
+  /// if it's already on Wi-Fi, finish the LAN handoff with no taps.
+  Future<void> _onRoomAutoReady(String uuid) async {
+    if (connected || onboardStage == 'provisioning' || onboardStage == 'linking') return;
+    try {
+      bleProvisionStatus = await RoomBle.instance.status();
+      final wifi = bleProvisionStatus['wifi'];
+      if (wifi is Map && wifi['connected'] == true) {
+        await _finishBleOnboard();
+      } else {
+        bleWifiNetworks = await RoomBle.instance.wifiNetworks();
+        _setStage('provision');
+      }
+    } catch (e) {
+      Logger.debug('RoomProvider: auto-onboard failed: $e');
     }
   }
 
@@ -194,6 +219,7 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
     connected = false;
     _relay = null;
     await SharedPreferencesUtil().saveString(_hostKey, '');
+    unawaited(SavedBlePeers.forget(SavedBlePeers.roomIdKey));
     _resetClient();
     notifyListeners();
     await scanForRoom();
@@ -539,6 +565,10 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
     });
     try {
       await RoomBle.instance.connect(device.id);
+      // Persist + arm native auto-connect — the node now reconnects on
+      // advert like the pendant, no scan needed.
+      unawaited(SavedBlePeers.save(SavedBlePeers.roomIdKey, device.id));
+      RoomBle.instance.watchPeer(device.id);
       bleProvisionStatus = await RoomBle.instance.status();
       final wifi = bleProvisionStatus['wifi'];
       final onWifi = wifi is Map && wifi['connected'] == true;

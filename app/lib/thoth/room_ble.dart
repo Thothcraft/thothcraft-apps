@@ -48,6 +48,7 @@ class RoomBle {
   static bool isRoomPeripheral(BlePeripheral p) {
     final n = p.name.toLowerCase();
     return n.startsWith('room') ||
+        n.startsWith('thothcraft-room') ||
         (n.startsWith('thoth-') && !n.startsWith('thoth-csi')) ||
         p.serviceUuids.any((u) => u.toLowerCase() == svc);
   }
@@ -163,15 +164,84 @@ class RoomBle {
     await _api.writeCharacteristic(uuid, svc, chConfigure, payload);
   }
 
+  /// Called when a saved peer becomes device-ready via native
+  /// auto-connect (no explicit [connect] call). Set by RoomProvider.
+  void Function(String uuid)? onAutoReady;
+
+  VoidCallback? _peerWatchDisposer;
+  String? _peerWatchId;
+
+  /// Watch a saved peer for native auto-connects — when the saved-
+  /// reconnect machinery links its advert, [attach] grabs the ready
+  /// connection and fires [onAutoReady].
+  void watchPeer(String uuid) {
+    _peerWatchId = uuid;
+    if (_uuid == uuid) return; // already managed by an explicit connect
+    _peerWatchDisposer?.call();
+    _peerWatchDisposer = BleBridge.instance.registerPeripheral(
+      peripheralUuid: uuid,
+      onDeviceReady: (_) {
+        final id = _peerWatchId;
+        if (id == null) return;
+        unawaited(_autoAttach(id));
+      },
+      onConnectionState: (_, __) {},
+    );
+  }
+
+  void unwatchPeer() {
+    _peerWatchId = null;
+    _peerWatchDisposer?.call();
+    _peerWatchDisposer = null;
+  }
+
+  Future<void> _autoAttach(String uuid) async {
+    if (_uuid != null) return;
+    try {
+      await attach(uuid);
+      onAutoReady?.call(uuid);
+    } catch (e) {
+      Logger.debug('RoomBle: auto-attach $uuid failed: $e');
+    }
+  }
+
+  /// Adopt a link native saved-reconnect already established — same
+  /// post-connect setup as [connect] minus the GATT connect itself.
+  Future<void> attach(String uuid) async {
+    _uuid = uuid;
+    _disposer?.call();
+    _disposer = BleBridge.instance.registerPeripheral(
+      peripheralUuid: uuid,
+      onDeviceReady: (_) {},
+      onCharacteristicValue: (svcUuid, charUuid, value) {
+        if (charUuid.toLowerCase() == chStatus) {
+          try {
+            _statusCtl.add(Map<String, dynamic>.from(jsonDecode(utf8.decode(value)) as Map));
+          } catch (_) {}
+        }
+      },
+      onConnectionState: (connected, error) {},
+    );
+    try {
+      await _api.subscribeCharacteristic(uuid, svc, chStatus);
+    } catch (e) {
+      Logger.debug('RoomBle: status subscribe failed: $e');
+    }
+    // Keep watching for later re-links.
+    watchPeer(uuid);
+  }
+
   Future<void> disconnect() async {
     _disposer?.call();
     _disposer = null;
     final uuid = _uuid;
     _uuid = null;
-    if (uuid != null) {
+    if (uuid != null && uuid != _peerWatchId) {
+      // Saved peers stay managed — native auto-reconnect keeps working.
       try {
         await _api.unmanageDevice(uuid);
       } catch (_) {}
     }
+    if (_peerWatchId != null) watchPeer(_peerWatchId!);
   }
 }

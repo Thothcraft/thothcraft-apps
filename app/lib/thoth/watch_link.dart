@@ -14,6 +14,7 @@ import 'dart:typed_data';
 import 'package:omi/gen/pigeon_communicator.g.dart';
 import 'package:omi/services/bridges/ble_bridge.dart';
 import 'package:omi/services/services.dart';
+import 'package:omi/thoth/saved_ble_peers.dart';
 import 'package:omi/utils/logger.dart';
 
 class WatchImuLink {
@@ -55,6 +56,9 @@ class WatchImuLink {
     _disposer = BleBridge.instance.registerPeripheral(
       peripheralUuid: uuid,
       onDeviceReady: (_) {
+        // Re-arm the notify on every link-up — native saved-reconnect
+        // auto-connects later adverts and this registration stays live.
+        unawaited(_subscribeMotion(uuid));
         if (!ready.isCompleted) ready.complete();
       },
       onCharacteristicValue: (svc, ch, value) {
@@ -77,19 +81,28 @@ class WatchImuLink {
       await _api.manageDevice(uuid, false);
       await ready.future
           .timeout(const Duration(seconds: 20), onTimeout: () => throw TimeoutException('watch connect timeout'));
-      // The thoth-fork stamped stream carries tick+seq; fall back to the
-      // stock RawMotion char when it isn't present.
-      try {
-        await _api.subscribeCharacteristic(uuid, motionService, charMotionStamped);
-        _stamped = true;
-      } catch (_) {
-        await _api.subscribeCharacteristic(uuid, motionService, charRawMotion);
-      }
       linkDead.future.then((e) => error = '$e').ignore();
+      // Persist + arm native auto-connect: next advert links instantly.
+      unawaited(SavedBlePeers.save(SavedBlePeers.watchIdKey, uuid));
     } catch (e) {
       error = '$e';
       await disconnect();
       rethrow;
+    }
+  }
+
+  /// Subscribe motion notifications — the thoth-fork stamped stream
+  /// carries tick+seq; fall back to the stock RawMotion char.
+  Future<void> _subscribeMotion(String uuid) async {
+    try {
+      await _api.subscribeCharacteristic(uuid, motionService, charMotionStamped);
+      _stamped = true;
+    } catch (_) {
+      try {
+        await _api.subscribeCharacteristic(uuid, motionService, charRawMotion);
+      } catch (e) {
+        Logger.debug('WatchImuLink: subscribe failed: $e');
+      }
     }
   }
 
@@ -106,6 +119,19 @@ class WatchImuLink {
     if (uuid != null) {
       try {
         await _api.unmanageDevice(uuid);
+      } catch (_) {}
+    }
+  }
+
+  /// User-initiated unlink — drops the saved pairing and stops native
+  /// auto-reconnect. [disconnect] alone keeps the watch armed.
+  Future<void> unlink() async {
+    final uuid = _uuid;
+    await disconnect();
+    await SavedBlePeers.forget(SavedBlePeers.watchIdKey);
+    if (uuid != null) {
+      try {
+        await _api.configureSavedReconnect(uuid, false);
       } catch (_) {}
     }
   }

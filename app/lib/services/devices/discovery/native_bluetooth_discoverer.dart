@@ -113,6 +113,7 @@ class NativeBluetoothDiscoverer extends DeviceDiscoverer {
   static bool _isThothRoom(BlePeripheral p) {
     final name = p.name.toLowerCase();
     return name.startsWith('room') ||
+        name.startsWith('thothcraft-room') ||
         (name.startsWith('thoth-') && !name.startsWith('thoth-csi')) ||
         _hasService(p, thothRoomServiceUuid);
   }

@@ -27,6 +27,7 @@ import 'package:omi/providers/local_recordings_provider.dart';
 import 'package:omi/providers/native_link_reconciler.dart';
 import 'package:omi/services/capture/capture_wedge_monitor.dart';
 import 'package:omi/services/devices.dart';
+import 'package:omi/thoth/saved_ble_peers.dart';
 import 'package:omi/services/devices/discovery/device_locator.dart';
 import 'package:omi/services/devices/connectors/device_connection.dart';
 import 'package:omi/services/devices/connectors/omi_connection.dart';
@@ -848,6 +849,9 @@ class DeviceProvider extends ChangeNotifier implements IDeviceServiceSubsciption
       Logger.debug('initiateConnection ($caller): blocked until stale bond recovery');
       return;
     }
+
+    // Thoth fleet peers (room node, watch) arm regardless of pendant state.
+    unawaited(SavedBlePeers.armAll());
 
     // Arm recovery even if native restoration connected before the home frame.
     if (pairedDeviceId.isNotEmpty && SharedPreferencesUtil().btDevice.locator?.kind == TransportKind.bluetooth) {
@@ -1767,6 +1771,7 @@ class DeviceProvider extends ChangeNotifier implements IDeviceServiceSubsciption
     _isFirmwareUpdateInProgress = false;
     ServiceManager.instance().device.reconnectPaused = false;
     unawaited(ServiceManager.instance().device.reconnectSavedDevice('resume'));
+    unawaited(SavedBlePeers.armAll());
     notifyListeners();
   }
 

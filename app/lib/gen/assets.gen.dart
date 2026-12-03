@@ -22,6 +22,22 @@ class $AssetsCompetitorLogosGen {
   List<AssetGenImage> get values => [limitlessLogo];
 }
 
+class $AssetsFirmwareGen {
+  const $AssetsFirmwareGen();
+
+  /// File path: assets/firmware/pinetime-mcuboot-app-image-1.16.99.bin
+  String get pinetimeMcubootAppImage11699Bin =>
+      'assets/firmware/pinetime-mcuboot-app-image-1.16.99.bin';
+
+  /// File path: assets/firmware/pinetime-mcuboot-app-image-1.16.99.dat
+  String get pinetimeMcubootAppImage11699Dat =>
+      'assets/firmware/pinetime-mcuboot-app-image-1.16.99.dat';
+
+  /// List of all assets
+  List<String> get values =>
+      [pinetimeMcubootAppImage11699Bin, pinetimeMcubootAppImage11699Dat];
+}
+
 class $AssetsImagesGen {
   const $AssetsImagesGen();
 
@@ -83,6 +99,22 @@ class $AssetsImagesGen {
 
   /// File path: assets/images/clone.png
   AssetGenImage get clone => const AssetGenImage('assets/images/clone.png');
+
+  /// File path: assets/images/device-earbuds.png
+  AssetGenImage get deviceEarbuds =>
+      const AssetGenImage('assets/images/device-earbuds.png');
+
+  /// File path: assets/images/device-necklace.png
+  AssetGenImage get deviceNecklace =>
+      const AssetGenImage('assets/images/device-necklace.png');
+
+  /// File path: assets/images/device-room1.png
+  AssetGenImage get deviceRoom1 =>
+      const AssetGenImage('assets/images/device-room1.png');
+
+  /// File path: assets/images/device-watch.png
+  AssetGenImage get deviceWatch =>
+      const AssetGenImage('assets/images/device-watch.png');
 
   /// File path: assets/images/email_logo.png
   AssetGenImage get emailLogo =>
@@ -276,6 +308,26 @@ class $AssetsImagesGen {
   AssetGenImage get telegramLogo =>
       const AssetGenImage('assets/images/telegram_logo.png');
 
+  /// File path: assets/images/thoth-mark.png
+  AssetGenImage get thothMark =>
+      const AssetGenImage('assets/images/thoth-mark.png');
+
+  /// File path: assets/images/tutorial-earbuds.jpg
+  AssetGenImage get tutorialEarbuds =>
+      const AssetGenImage('assets/images/tutorial-earbuds.jpg');
+
+  /// File path: assets/images/tutorial-necklace.jpg
+  AssetGenImage get tutorialNecklace =>
+      const AssetGenImage('assets/images/tutorial-necklace.jpg');
+
+  /// File path: assets/images/tutorial-room1.jpg
+  AssetGenImage get tutorialRoom1 =>
+      const AssetGenImage('assets/images/tutorial-room1.jpg');
+
+  /// File path: assets/images/tutorial-watch.jpg
+  AssetGenImage get tutorialWatch =>
+      const AssetGenImage('assets/images/tutorial-watch.jpg');
+
   /// File path: assets/images/whatsapp_logo.png
   AssetGenImage get whatsappLogo =>
       const AssetGenImage('assets/images/whatsapp_logo.png');
@@ -310,6 +362,10 @@ class $AssetsImagesGen {
         calendarLogo,
         checkbox,
         clone,
+        deviceEarbuds,
+        deviceNecklace,
+        deviceRoom1,
+        deviceWatch,
         emailLogo,
         emotionalFeedback1,
         facebookLogo,
@@ -361,6 +417,11 @@ class $AssetsImagesGen {
         stars,
         stripeLogo,
         telegramLogo,
+        thothMark,
+        tutorialEarbuds,
+        tutorialNecklace,
+        tutorialRoom1,
+        tutorialWatch,
         whatsappLogo,
         xLogo,
         xLogoMini,
@@ -463,6 +524,7 @@ class $AssetsTestGen {
 abstract final class Assets {
   static const $AssetsCompetitorLogosGen competitorLogos =
       $AssetsCompetitorLogosGen();
+  static const $AssetsFirmwareGen firmware = $AssetsFirmwareGen();
   static const $AssetsImagesGen images = $AssetsImagesGen();
   static const $AssetsIntegrationAppLogosGen integrationAppLogos =
       $AssetsIntegrationAppLogosGen();

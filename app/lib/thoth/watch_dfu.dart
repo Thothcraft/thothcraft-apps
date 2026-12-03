@@ -56,6 +56,7 @@ class WatchDfu {
       final n = p.name.toLowerCase();
       if (n.contains('infin') ||
           n.contains('thothwatch') ||
+          n.contains('thothcraft-watch') ||
           n.contains('pinetime') ||
           n.contains('dfu') ||
           p.serviceUuids.any((u) => u.toLowerCase() == svc)) {
