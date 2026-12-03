@@ -422,6 +422,7 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
   bool _deviceSubscribed = false;
   Timer? _roomDiscoveryTimer;
   DateTime? _lastAutoAttempt;
+  final _autoFailed = <String, DateTime>{};
 
   /// Keep the shared BLE discovery running until the node is connected,
   /// and wire [onDevices] so room1 auto-onboards when it advertises —
@@ -465,13 +466,21 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
         rooms.length != discoveredRooms.length || rooms.any((r) => discoveredRooms.every((d) => d.id != r.id));
     discoveredRooms = rooms;
     // Auto-onboard the strongest nearby node — no taps, like the pendant.
+    // A node that just failed (e.g. a stale ghost advert) is skipped for
+    // 60s so a live node behind it still gets tried.
     if (rooms.isNotEmpty &&
         !connected &&
         (onboardStage == 'idle' || onboardStage == 'found' || onboardStage == 'done')) {
       final last = _lastAutoAttempt;
       if (last == null || DateTime.now().difference(last).inSeconds > 25) {
         _lastAutoAttempt = DateTime.now();
-        unawaited(onboardBle(rooms.first));
+        _autoFailed.removeWhere((_, t) => DateTime.now().difference(t).inSeconds > 60);
+        final target = rooms.firstWhere((r) => !_autoFailed.containsKey(r.id), orElse: () => rooms.first);
+        unawaited(onboardBle(target).then((ok) {
+          // Only a real connect failure counts — reaching 'provision'
+          // (returns false but connected fine) must not skip the node.
+          if (!ok && onboardStage == 'idle') _autoFailed[target.id] = DateTime.now();
+        }));
       }
     }
     if (changed) notifyListeners();
