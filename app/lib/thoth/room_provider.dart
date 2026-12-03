@@ -552,9 +552,14 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
   Future<bool> provisionRoomWifi(String ssid, String psk, {bool hidden = false}) async {
     _setStage('provisioning');
     try {
+      bleProvisionStatus = const {};
       await RoomBle.instance.provision(ssid, psk, hidden: hidden);
-      // STATUS notifications carry {state, wifi}; wait for "online".
-      final deadline = DateTime.now().add(const Duration(seconds: 45));
+      // STATUS notifications carry {state, wifi}; poll the characteristic
+      // too so a dropped notify can't stall the flow, and re-send the
+      // credentials once if the write appears to have been dropped.
+      final deadline = DateTime.now().add(const Duration(seconds: 75));
+      var resent = false;
+      var polls = 0;
       while (DateTime.now().isBefore(deadline)) {
         if (bleProvisionStatus['state'] == 'online') {
           return await _finishBleOnboard();
@@ -564,9 +569,21 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
               'Join failed: ${bleProvisionStatus['last_error'] ?? bleProvisionStatus['error'] ?? 'wrong password?'}');
           return false;
         }
+        if (bleProvisionStatus['state'] == 'idle' && !resent) {
+          resent = true;
+          try {
+            await RoomBle.instance.provision(ssid, psk, hidden: hidden);
+          } catch (_) {}
+        }
         await Future.delayed(const Duration(milliseconds: 500));
+        if (++polls % 4 == 0) {
+          try {
+            bleProvisionStatus = await RoomBle.instance.status();
+          } catch (_) {}
+        }
       }
-      _setStage('provision', 'Timed out waiting for the node to join Wi-Fi');
+      _setStage('provision',
+          'Timed out waiting for the node to join Wi-Fi (${bleProvisionStatus['last_error'] ?? bleProvisionStatus['state'] ?? 'no status'})');
       return false;
     } catch (e) {
       _setStage('provision', 'Provision write failed: $e');
