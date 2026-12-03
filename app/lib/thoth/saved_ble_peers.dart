@@ -24,11 +24,18 @@ class SavedBlePeers {
   static String get roomId => SharedPreferencesUtil().getString(roomIdKey);
   static String get watchId => SharedPreferencesUtil().getString(watchIdKey);
 
-  /// Persist [id] under [key] and arm native auto-connect for it.
+  /// Persist [id] under [key], arm native auto-connect for it, and ask
+  /// for a CompanionDeviceManager association ONCE — the OS-level
+  /// confirm dialog must never re-prompt on later launches.
   static Future<void> save(String key, String id) async {
     if (id.isEmpty) return;
     await SharedPreferencesUtil().saveString(key, id);
     await arm(id);
+    try {
+      await _api.requestCompanionDeviceAssociation(id);
+    } catch (e) {
+      Logger.debug('SavedBlePeers: CDM association $id failed: $e');
+    }
   }
 
   /// Drop the saved id and disarm native reconnect for it.
@@ -57,14 +64,6 @@ class SavedBlePeers {
       await _api.configureSavedReconnect(id, true);
     } catch (e) {
       Logger.debug('SavedBlePeers: configureSavedReconnect $id failed: $e');
-    }
-    // CompanionDeviceManager association so the OS wakes the app on this
-    // peer's advert even when the process is dead. One-time system
-    // confirm on first arming; harmless if no activity is up.
-    try {
-      await _api.requestCompanionDeviceAssociation(id);
-    } catch (e) {
-      Logger.debug('SavedBlePeers: CDM association $id failed: $e');
     }
   }
 

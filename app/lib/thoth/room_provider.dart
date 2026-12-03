@@ -76,7 +76,11 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
       if (wifi is Map && wifi['connected'] == true) {
         await _finishBleOnboard();
       } else {
-        bleWifiNetworks = await RoomBle.instance.wifiNetworks();
+        try {
+          bleWifiNetworks = await RoomBle.instance.wifiNetworks();
+        } catch (_) {
+          bleWifiNetworks = const [];
+        }
         _setStage('provision');
       }
     } catch (e) {
@@ -575,8 +579,15 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
       if (onWifi) {
         return await _finishBleOnboard();
       }
-      // Not on Wi-Fi — surface the network picker for provisioning.
-      bleWifiNetworks = await RoomBle.instance.wifiNetworks();
+      // Not on Wi-Fi — surface the network picker for provisioning. A
+      // failed scan read must not abort the flow: the form can still be
+      // filled manually from the phone's own SSID.
+      try {
+        bleWifiNetworks = await RoomBle.instance.wifiNetworks();
+      } catch (e) {
+        Logger.debug('RoomProvider: wifiNetworks read failed: $e');
+        bleWifiNetworks = const [];
+      }
       _setStage('provision');
       return false;
     } catch (e) {
