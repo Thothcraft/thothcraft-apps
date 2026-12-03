@@ -3,6 +3,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:network_info_plus/network_info_plus.dart';
 import 'package:provider/provider.dart';
 
 import 'package:omi/backend/schema/bt_device/bt_device.dart';
@@ -185,6 +186,22 @@ class _BleOnboardState extends State<_BleOnboard> {
   final _ssid = TextEditingController();
   final _psk = TextEditingController();
   bool _pskObscured = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _prefillPhoneWifi();
+  }
+
+  Future<void> _prefillPhoneWifi() async {
+    try {
+      final name = await NetworkInfo().getWifiName();
+      final ssid = name?.replaceAll('"', '').trim() ?? '';
+      if (ssid.isNotEmpty && mounted && _ssid.text.isEmpty) {
+        setState(() => _ssid.text = ssid);
+      }
+    } catch (_) {}
+  }
 
   @override
   Widget build(BuildContext context) {

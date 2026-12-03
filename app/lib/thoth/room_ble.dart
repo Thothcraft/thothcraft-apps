@@ -76,6 +76,22 @@ class RoomBle {
   /// Connect + discover services. Returns once the GATT tree is ready.
   Future<void> connect(String uuid, {Duration timeout = const Duration(seconds: 12)}) async {
     await disconnect();
+    Object? lastError;
+    for (var attempt = 0; attempt < 3; attempt++) {
+      try {
+        await _connectOnce(uuid, timeout);
+        return;
+      } catch (e) {
+        lastError = e;
+        Logger.debug('RoomBle: connect attempt ${attempt + 1} failed: $e');
+        await disconnect();
+        await Future.delayed(Duration(milliseconds: 600 * (attempt + 1)));
+      }
+    }
+    throw lastError ?? StateError('room1 connect failed');
+  }
+
+  Future<void> _connectOnce(String uuid, Duration timeout) async {
     final ready = Completer<List<BleService>>();
     final failed = Completer<void>();
     _uuid = uuid;

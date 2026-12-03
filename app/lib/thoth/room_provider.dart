@@ -556,12 +556,12 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
       // STATUS notifications carry {state, wifi}; wait for "online".
       final deadline = DateTime.now().add(const Duration(seconds: 45));
       while (DateTime.now().isBefore(deadline)) {
-        final wifi = bleProvisionStatus['wifi'];
-        if (bleProvisionStatus['state'] == 'online' && wifi is Map && wifi['connected'] == true) {
+        if (bleProvisionStatus['state'] == 'online') {
           return await _finishBleOnboard();
         }
         if (bleProvisionStatus['state'] == 'failed') {
-          _setStage('provision', 'Join failed: ${bleProvisionStatus['last_error'] ?? 'wrong password?'}');
+          _setStage('provision',
+              'Join failed: ${bleProvisionStatus['last_error'] ?? bleProvisionStatus['error'] ?? 'wrong password?'}');
           return false;
         }
         await Future.delayed(const Duration(milliseconds: 500));
