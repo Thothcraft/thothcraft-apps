@@ -89,6 +89,14 @@ class RoomBle {
         await Future.delayed(Duration(milliseconds: 600 * (attempt + 1)));
       }
     }
+    // Native saved-reconnect may already hold a live link whose 'ready'
+    // event fired before this completer registered — adopt it and verify
+    // with a real read instead of failing.
+    try {
+      await attach(uuid);
+      await status();
+      return;
+    } catch (_) {}
     throw lastError ?? StateError('room1 connect failed');
   }
 

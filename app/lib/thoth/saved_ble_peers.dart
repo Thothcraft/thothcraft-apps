@@ -25,12 +25,15 @@ class SavedBlePeers {
   static String get watchId => SharedPreferencesUtil().getString(watchIdKey);
 
   /// Persist [id] under [key], arm native auto-connect for it, and ask
-  /// for a CompanionDeviceManager association ONCE — the OS-level
-  /// confirm dialog must never re-prompt on later launches.
+  /// for a CompanionDeviceManager association ONCE EVER per device —
+  /// a dismissed dialog must not re-prompt on later onboard attempts.
   static Future<void> save(String key, String id) async {
     if (id.isEmpty) return;
     await SharedPreferencesUtil().saveString(key, id);
     await arm(id);
+    final askedKey = 'thothCdmAsked_${id.toUpperCase()}';
+    if (SharedPreferencesUtil().getBool(askedKey) == true) return;
+    await SharedPreferencesUtil().saveBool(askedKey, true);
     try {
       await _api.requestCompanionDeviceAssociation(id);
     } catch (e) {
