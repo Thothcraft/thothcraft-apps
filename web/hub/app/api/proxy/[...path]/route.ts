@@ -16,7 +16,10 @@ export const dynamic = 'force-dynamic';
 function buildTargetUrl(pathParts: string[], requestUrl: string): string {
   const url = new URL(requestUrl);
   const joinedPath = pathParts.map((p) => encodeURIComponent(p)).join('/');
-  const backendUrl = new URL(API_BASE_URL);
+  // Versioned APIs (v1/...) are mounted at the brain root; only legacy
+  // endpoints live under the /api prefix.
+  const base = /^v\d+\//.test(joinedPath) ? NORMALIZED_BACKEND_BASE_URL : API_BASE_URL;
+  const backendUrl = new URL(base);
   backendUrl.pathname = `${backendUrl.pathname.replace(/\/$/, '')}/${joinedPath}`.replace(/\/{2,}/g, '/');
   backendUrl.search = url.search;
   return backendUrl.toString();
