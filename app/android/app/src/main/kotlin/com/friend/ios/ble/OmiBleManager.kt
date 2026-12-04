@@ -492,11 +492,13 @@ class OmiBleManager private constructor(private val application: Application) {
         }
 
         val key = "$addr:$serviceUuid:$characteristicUuid".lowercase()
-        if (writeType == BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT) {
-            writeCompletions[key] = { result ->
-                if (result.isFailure) ringReadDiagnostics.rejected(addr, gatt, characteristicUuid, data)
-                completion(result)
-            }
+        // The command completes in onCharacteristicWrite for BOTH write
+        // types — the stack still has a pending op after a no-response
+        // write, so releasing early lets the next queued write hit
+        // ERROR_GATT_WRITE_REQUEST_BUSY ("Write request rejected").
+        writeCompletions[key] = { result ->
+            if (result.isFailure) ringReadDiagnostics.rejected(addr, gatt, characteristicUuid, data)
+            completion(result)
         }
 
         enqueueCommand {
@@ -518,13 +520,7 @@ class OmiBleManager private constructor(private val application: Application) {
                 ringReadDiagnostics.rejected(addr, gatt, characteristicUuid, data)
                 writeCompletions.remove(key)?.invoke(Result.failure(Exception("Write request rejected")))
                 completeCommand()
-            } else if (writeType == BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE) {
-                completeCommand()
             }
-        }
-
-        if (writeType == BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE) {
-            completion(Result.success(Unit))
         }
     }
 
