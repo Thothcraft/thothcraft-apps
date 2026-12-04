@@ -32,6 +32,7 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
 
   Timer? _poll;
   Map<String, dynamic> _sensing = const {};
+  DateTime? _lastOk;
   String? _error;
 
   @override
@@ -54,7 +55,11 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
   Future<void> _refresh() async {
     try {
       final s = await context.read<RoomProvider>().client.sensing();
-      if (mounted) setState(() => _sensing = s);
+      if (mounted) setState(() {
+        _sensing = s;
+        _lastOk = DateTime.now();
+        _error = null;
+      });
     } catch (e) {
       if (mounted) setState(() => _error = '$e');
     }
@@ -146,13 +151,34 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
   }
 
   Widget _zoneGrid(Map<String, dynamic> zones) {
+    final frames = (_sensing['frames'] as num?)?.toInt() ?? 0;
+    final ageS = _lastOk == null ? -1 : DateTime.now().difference(_lastOk!).inSeconds;
+    final stale = ageS < 0 || ageS > 15;
+    final live = !stale && frames > 0;
+    final freshness = live
+        ? 'live · $frames frames'
+        : frames == 0 && !stale
+            ? 'radar feed stalled'
+            : ageS < 0
+                ? 'waiting for first reading'
+                : 'stale — last update ${ageS}s ago';
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(OmiSpacing.md),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Where the room reads activity', style: OmiType.title3),
+          Row(children: [
+            Expanded(child: Text('Where the room reads activity', style: OmiType.title3)),
+            Icon(Icons.circle,
+                size: 8, color: live ? OmiColors.success : OmiColors.danger),
+            const SizedBox(width: OmiSpacing.xs),
+            Text(freshness,
+                style: OmiType.caption.copyWith(
+                    color: live ? OmiColors.textSecondary : OmiColors.danger)),
+          ]),
           const SizedBox(height: OmiSpacing.sm),
-          GridView.count(
+          Opacity(
+            opacity: stale ? 0.35 : 1.0,
+            child: GridView.count(
             crossAxisCount: 3,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -162,6 +188,7 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
             children: [
               for (final z in _zoneOrder) _zoneCell(z, _map(zones[z])),
             ],
+            ),
           ),
           const SizedBox(height: OmiSpacing.xs),
           Text('near row — the side closest to Room1', style: OmiType.caption.copyWith(color: OmiColors.textSecondary)),

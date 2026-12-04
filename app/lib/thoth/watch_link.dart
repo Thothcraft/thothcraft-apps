@@ -1,19 +1,20 @@
 /// Direct phone→watch IMU link (thothcraft).
 ///
-/// The pendant's fusion model expects a `watch` subject streaming
-/// `imu.window.v1` — room1 normally produces that over its own BLE
-/// central, but the phone can stand in when room1 is out of range:
-/// scan for an InfiniTime/thoth watch, subscribe to its motion
-/// characteristic, window the x/y/z samples, and post observations
-/// through RoomProvider's client (LAN or Brain relay).
+/// The watch connects to the PHONE (not room1): the app subscribes to its
+/// motion characteristic, windows the x/y/z samples into `imu.window.v1`
+/// evidence, and posts it to the edge brain (`POST /v1/context/evidence`).
 library;
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:http/http.dart' as http;
+
+import 'package:omi/backend/http/shared.dart';
+import 'package:omi/env/env.dart';
 import 'package:omi/gen/pigeon_communicator.g.dart';
 import 'package:omi/services/bridges/ble_bridge.dart';
-import 'package:omi/services/services.dart';
 import 'package:omi/thoth/saved_ble_peers.dart';
 import 'package:omi/utils/logger.dart';
 
@@ -31,6 +32,11 @@ class WatchImuLink {
   static const int _windowMs = 2500;
 
   final BleHostApi _api = BleHostApi();
+
+  /// Raw accel samples (g) as they arrive — consumers (calibration,
+  /// on-phone prediction) window this independently of the brain uplink.
+  final _sampleController = StreamController<Map<String, double>>.broadcast();
+  Stream<Map<String, double>> get sampleStream => _sampleController.stream;
 
   String? _uuid;
   void Function()? _disposer;
@@ -152,6 +158,12 @@ class WatchImuLink {
   }
 
   void _add(double x, double y, double z) {
+    _sampleController.add({
+      'x': x,
+      'y': y,
+      'z': z,
+      'ts': DateTime.now().millisecondsSinceEpoch / 1000.0,
+    });
     _windowStart ??= DateTime.now();
     _xs.add(x);
     _ys.add(y);
@@ -160,14 +172,21 @@ class WatchImuLink {
     if (_xs.length >= _minSamples && elapsed >= _windowMs) _flush();
   }
 
+  static final http.Client _http = http.Client();
+
   void _flush() {
     final n = _xs.length;
-    final spanMs = DateTime.now().difference(_windowStart!).inMilliseconds;
+    final windowStart = _windowStart!;
+    final spanMs = DateTime.now().difference(windowStart).inMilliseconds;
+    // EvidenceIn shape — POST /v1/context/evidence on the edge brain.
     final obs = <String, dynamic>{
-      'schema': 'imu.window.v1',
+      'key': 'imu.window.v1',
       'source_id': 'phone:watch',
-      'subject': 'watch',
+      'device_id': _uuid ?? '',
+      'external_id': 'phone:watch:${windowStart.millisecondsSinceEpoch}',
+      'timestamp': windowStart.millisecondsSinceEpoch / 1000.0,
       'value': {
+        'subject': 'watch',
         'rate_hz': double.parse((n / (spanMs / 1000.0)).toStringAsFixed(1)),
         'samples': n,
         'axes': {'x': List.of(_xs), 'y': List.of(_ys), 'z': List.of(_zs)},
@@ -178,20 +197,23 @@ class WatchImuLink {
     _ys.clear();
     _zs.clear();
     if (_posting) return;
-    final client = _clientOrNull();
-    if (client == null) return;
     _posting = true;
-    client.postObservation(obs).catchError((Object e) {
+    _postEvidence(obs).catchError((Object e) {
       Logger.debug('watch imu post failed: $e');
-      return <String, dynamic>{};
     }).whenComplete(() => _posting = false);
   }
 
-  dynamic _clientOrNull() {
-    try {
-      return ServiceManager.instance().imuForwarder.clientResolver?.call();
-    } catch (_) {
-      return null;
+  Future<void> _postEvidence(Map<String, dynamic> obs) async {
+    final base = (Env.apiBaseUrl ?? '').replaceFirst(RegExp(r'/$'), '');
+    if (base.isEmpty) return;
+    final jwt = await getAuthHeader();
+    final resp = await _http.post(
+      Uri.parse('$base/v1/context/evidence'),
+      headers: {'Content-Type': 'application/json', if (jwt.isNotEmpty) 'Authorization': jwt},
+      body: jsonEncode(obs),
+    );
+    if (resp.statusCode >= 400) {
+      Logger.debug('watch imu evidence ${resp.statusCode}: ${resp.body}');
     }
   }
 }

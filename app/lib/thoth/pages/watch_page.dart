@@ -7,6 +7,8 @@
 ///   result when both stream IMU windows.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -14,6 +16,7 @@ import 'package:omi/gen/pigeon_communicator.g.dart';
 import 'package:omi/thoth/pages/calibration_page.dart';
 import 'package:omi/thoth/pages/wearable_setup_page.dart';
 import 'package:omi/thoth/room_provider.dart';
+import 'package:omi/thoth/watch_calibration.dart';
 import 'package:omi/thoth/watch_dfu.dart';
 import 'package:omi/thoth/watch_link.dart';
 import 'package:omi/ui/ui.dart';
@@ -29,6 +32,11 @@ class WatchPage extends StatefulWidget {
 class _WatchPageState extends State<WatchPage> {
   String? _error;
   bool _busy = false;
+  WatchPrediction? _prediction;
+  StreamSubscription<WatchPrediction?>? _predSub;
+  StreamSubscription<int>? _recSub;
+  final _labelCtrl = TextEditingController(text: 'unworn');
+  int _calMinutes = 5;
 
   @override
   void initState() {
@@ -37,10 +45,22 @@ class _WatchPageState extends State<WatchPage> {
       context.read<RoomProvider>().refreshFleet();
       context.read<RoomProvider>().startPolling();
     });
+    final cal = WatchCalibration.instance;
+    cal.load();
+    cal.startListening();
+    _predSub = cal.predictionStream.listen((p) {
+      if (mounted) setState(() => _prediction = p);
+    });
+    _recSub = cal.recordProgress.listen((_) {
+      if (mounted) setState(() {});
+    });
   }
 
   @override
   void dispose() {
+    _predSub?.cancel();
+    _recSub?.cancel();
+    _labelCtrl.dispose();
     context.read<RoomProvider>().stopPolling();
     super.dispose();
   }
@@ -99,6 +119,8 @@ class _WatchPageState extends State<WatchPage> {
           ],
           _phoneLinkCard(),
           const SizedBox(height: OmiSpacing.md),
+          _watchCalCard(),
+          const SizedBox(height: OmiSpacing.md),
           _firmwareCard(),
           if (_error != null) ...[
             const SizedBox(height: OmiSpacing.sm),
@@ -140,7 +162,7 @@ class _WatchPageState extends State<WatchPage> {
               label: const Text('Scan & connect'),
               onPressed: _busy ? null : _startPhoneLink,
             )
-          else
+          else ...[
             FilledButton.tonalIcon(
               icon: const Icon(Icons.link_off),
               label: const Text('Disconnect'),
@@ -149,6 +171,15 @@ class _WatchPageState extends State<WatchPage> {
                 if (mounted) setState(() {});
               },
             ),
+            if (_prediction != null) ...[
+              const SizedBox(height: OmiSpacing.sm),
+              Row(children: [
+                Icon(Icons.bolt, size: 14, color: OmiColors.success),
+                const SizedBox(width: OmiSpacing.xs),
+                Text('predicting: $_prediction', style: OmiType.caption),
+              ]),
+            ],
+          ],
         ]),
       ),
     );
@@ -189,6 +220,109 @@ class _WatchPageState extends State<WatchPage> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// Phone-local calibration: record labeled 1s IMU windows (default 5
+  /// min), then the on-phone predictor labels live windows from the same
+  /// stream. Independent of the brain relay path.
+  Widget _watchCalCard() {
+    final cal = WatchCalibration.instance;
+    final recording = cal.recordingLabel != null;
+    final counts = cal.sessionCounts;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(OmiSpacing.md),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('On-phone calibration', style: OmiType.title3),
+          const SizedBox(height: OmiSpacing.xs),
+          Text(
+            'Record labeled IMU captures from the watch; the app then '
+            'predicts each 1s window on-device against those labels.',
+            style: OmiType.caption.copyWith(color: OmiColors.textSecondary),
+          ),
+          const SizedBox(height: OmiSpacing.md),
+          if (!recording) ...[
+            Row(children: [
+              Expanded(
+                child: TextField(
+                  controller: _labelCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Label',
+                    isDense: true,
+                    hintText: 'e.g. unworn, sitting, walking',
+                  ),
+                ),
+              ),
+              const SizedBox(width: OmiSpacing.sm),
+              DropdownButton<int>(
+                value: _calMinutes,
+                items: const [
+                  DropdownMenuItem(value: 1, child: Text('1 min')),
+                  DropdownMenuItem(value: 2, child: Text('2 min')),
+                  DropdownMenuItem(value: 5, child: Text('5 min')),
+                  DropdownMenuItem(value: 10, child: Text('10 min')),
+                ],
+                onChanged: (v) => setState(() => _calMinutes = v ?? 5),
+              ),
+            ]),
+            const SizedBox(height: OmiSpacing.sm),
+            FilledButton.icon(
+              icon: const Icon(Icons.fiber_manual_record),
+              label: const Text('Start capture'),
+              onPressed: !_phoneLinked
+                  ? null
+                  : () {
+                      try {
+                        cal.startRecording(_labelCtrl.text, duration: Duration(minutes: _calMinutes));
+                        setState(() {});
+                      } catch (e) {
+                        setState(() => _error = '$e');
+                      }
+                    },
+            ),
+            if (!_phoneLinked)
+              Padding(
+                padding: const EdgeInsets.only(top: OmiSpacing.xs),
+                child: Text('Connect the phone link first — capture needs the live stream.',
+                    style: OmiType.caption.copyWith(color: OmiColors.textSecondary)),
+              ),
+          ] else ...[
+            Row(children: [
+              Icon(Icons.fiber_manual_record, size: 12, color: OmiColors.danger),
+              const SizedBox(width: OmiSpacing.xs),
+              Expanded(
+                child: Text(
+                  'Recording "${cal.recordingLabel}" — ${cal.recordedWindows} windows'
+                  '${cal.recordingUntil != null ? ' · ${(cal.recordingUntil!.difference(DateTime.now()).inSeconds).clamp(0, 9999)}s left' : ''}',
+                  style: OmiType.caption,
+                ),
+              ),
+              TextButton(
+                onPressed: () async {
+                  await cal.stopRecording();
+                  if (mounted) setState(() {});
+                },
+                child: const Text('Stop & save'),
+              ),
+            ]),
+          ],
+          if (counts.isNotEmpty) ...[
+            const SizedBox(height: OmiSpacing.sm),
+            for (final e in counts.entries)
+              Row(children: [
+                Expanded(child: Text('${e.key}  ·  ${e.value} windows', style: OmiType.caption)),
+                TextButton(
+                  onPressed: () async {
+                    await cal.deleteLabel(e.key);
+                    if (mounted) setState(() {});
+                  },
+                  child: const Text('delete'),
+                ),
+              ]),
+          ],
+        ]),
+      ),
+    );
   }
 
   Widget _firmwareCard() {
