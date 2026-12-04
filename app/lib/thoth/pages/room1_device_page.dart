@@ -34,21 +34,23 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
   Map<String, dynamic> _sensing = const {};
   DateTime? _lastOk;
   String? _error;
+  RoomProvider? _room;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      _room = context.read<RoomProvider>();
       _refresh();
       _poll = Timer.periodic(const Duration(seconds: 2), (_) => _refresh());
-      context.read<RoomProvider>().startPolling();
+      _room?.startPolling();
     });
   }
 
   @override
   void dispose() {
     _poll?.cancel();
-    context.read<RoomProvider>().stopPolling();
+    _room?.stopPolling();
     super.dispose();
   }
 
