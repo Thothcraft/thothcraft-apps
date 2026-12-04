@@ -409,9 +409,18 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
         final port = (found['port'] as num?)?.toInt() ?? 5000;
         if (connected && host == this.host && port == this.port) return true;
         await configure(host, port);
-        // whoami is unauthenticated — it carries no token, so finish with
-        // the Brain-session link swap (the same token /api/v1/link mints).
-        await linkBrain();
+        // Nodes that opt into LAN token share announce their local token on
+        // whoami — adopt it directly; otherwise fall back to the Brain
+        // session link swap (the same token /api/v1/link mints).
+        final token = (found['token'] as String? ?? '').trim();
+        if (token.isNotEmpty) {
+          _token = token;
+          await SharedPreferencesUtil().saveString(_tokenKey, _token);
+          _resetClient();
+          await refresh();
+        } else {
+          await linkBrain();
+        }
         return connected;
       }
       return false;
@@ -448,7 +457,7 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
       if (res.statusCode != 200) return null;
       final body = jsonDecode(res.body);
       if (body is Map && body['service'] == 'thoth' && body['device_id'] != null) {
-        return <String, dynamic>{'host': host, 'port': 5000};
+        return <String, dynamic>{'host': host, 'port': 5000, 'token': body['token']};
       }
     } catch (_) {}
     return null;
@@ -691,7 +700,17 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
         return false;
       }
       await configure(ip, nodePort);
-      await linkBrain();
+      // BLE node-info can carry the local token (lan.token_share nodes);
+      // otherwise exchange the Brain session via /api/v1/link.
+      final announced = (bleNodeInfo['token'] as String? ?? '').trim();
+      if (announced.isNotEmpty) {
+        _token = announced;
+        await SharedPreferencesUtil().saveString(_tokenKey, _token);
+        _resetClient();
+        await refresh();
+      } else {
+        await linkBrain();
+      }
       await RoomBle.instance.disconnect();
       _bleStatusSub?.cancel();
       _bleStatusSub = null;
