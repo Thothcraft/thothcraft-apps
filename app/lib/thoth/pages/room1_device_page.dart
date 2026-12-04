@@ -71,6 +71,28 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
       appBar: AppBar(
         title: const Text('Room1'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.wifi),
+            tooltip: 'Change Wi-Fi',
+            onPressed: () async {
+              final ok = await showDialog<bool>(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  title: const Text('Change Wi-Fi?'),
+                  content: const Text(
+                      'Room1 will drop its current Wi-Fi network and you can provision a new one.'),
+                  actions: [
+                    TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+                    TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Change')),
+                  ],
+                ),
+              );
+              if (ok == true) {
+                await room.changeWifi();
+                if (context.mounted) Navigator.pop(context);
+              }
+            },
+          ),
           IconButton(icon: const Icon(Icons.refresh), onPressed: _refresh),
         ],
       ),

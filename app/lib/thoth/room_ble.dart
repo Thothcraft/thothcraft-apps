@@ -163,6 +163,14 @@ class RoomBle {
     return jsonDecode(utf8.decode(data)) as List? ?? const [];
   }
 
+  /// Drop the node's saved Wi-Fi profile — state returns to idle and the
+  /// node needs re-provisioning. Lets the phone change/drop Wi-Fi over BLE.
+  Future<void> forgetWifi() async {
+    final uuid = _uuid;
+    if (uuid == null) throw StateError('not connected');
+    await _api.writeCharacteristic(uuid, svc, chConfigure, utf8.encode('{"forget":true}'));
+  }
+
   /// Queue Wi-Fi credentials on the node. Progress arrives on
   /// [statusStream] until `state == "online"` with a fresh `wifi.ip`.
   Future<void> provision(String ssid, String psk, {bool hidden = false}) async {

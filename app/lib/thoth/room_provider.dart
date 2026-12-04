@@ -90,6 +90,7 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
 
   bool connecting = false;
   bool connected = false;
+  int _consecutiveFailures = 0;
   String? lastError;
 
   Map<String, dynamic> aiStatus = const {};
@@ -251,11 +252,16 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
       tasks = results[2] as List<dynamic>;
       predictions = results[3] as List<dynamic>;
       calibrationStatus = results[4] as Map<String, dynamic>;
+      _consecutiveFailures = 0;
       connected = true;
       lastError = null;
     } on RoomApiException catch (e) {
-      connected = false;
-      lastError = e.message;
+      // A single dropped probe must not flap the UI — Wi-Fi hiccups
+      // resolve in seconds; only a streak marks the node unreachable.
+      if (++_consecutiveFailures >= 3) {
+        connected = false;
+        lastError = e.message;
+      }
     }
     notifyListeners();
   }
@@ -269,17 +275,22 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
     if (!isConfigured) return;
     try {
       bleDevices = await client.bleDevices();
+      _consecutiveFailures = 0;
       connected = true;
       // Reachable — keep the earbud voice-chat loop subscribed to node
       // events. Skipped under relay: SSE can't ride the request/response
       // tunnel, so the stream would just reconnect-spam.
       if (_relay == null) voice;
     } on RoomApiException {
-      connected = false;
-      bleDevices = const {};
+      if (++_consecutiveFailures >= 3) {
+        connected = false;
+        bleDevices = const {};
+      }
     } catch (_) {
-      connected = false;
-      bleDevices = const {};
+      if (++_consecutiveFailures >= 3) {
+        connected = false;
+        bleDevices = const {};
+      }
     }
     // Configured but unreachable — likely a stale host (.local doesn't
     // resolve on Android, or DHCP moved the IP). Cloud-announced LAN
@@ -594,6 +605,32 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
       _setStage('idle', 'Could not connect: $e');
       await RoomBle.instance.disconnect();
       return false;
+    }
+  }
+
+  /// Drop the node's saved Wi-Fi and reopen the credential form — the
+  /// phone-side path for changing or disconnecting the node's network.
+  Future<void> changeWifi() async {
+    final id = SavedBlePeers.roomId;
+    if (id.isEmpty) {
+      _setStage('idle', 'no saved node');
+      return;
+    }
+    _setStage('connecting');
+    try {
+      await RoomBle.instance.connect(id);
+      try {
+        await RoomBle.instance.forgetWifi();
+      } catch (_) {}
+      connected = false;
+      try {
+        bleWifiNetworks = await RoomBle.instance.wifiNetworks();
+      } catch (_) {
+        bleWifiNetworks = const [];
+      }
+      _setStage('provision');
+    } catch (e) {
+      _setStage('idle', 'Could not connect: $e');
     }
   }
 
