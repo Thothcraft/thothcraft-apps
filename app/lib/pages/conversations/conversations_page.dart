@@ -1,3 +1,4 @@
+import 'package:omi/thoth/pages/activity_timeline_page.dart';
 import 'package:clock/clock.dart';
 import 'package:omi/utils/local_day_rollover.dart';
 // The conversations list page: paged list with filter-keyed load-more state,
@@ -1271,6 +1272,7 @@ class _ConversationsPageState extends State<ConversationsPage>
                     showsCall: true, deferStreamingToEpisode: episodeLive || v3Live != null || (v3Home && streaming)),
               ),
               // A declined renewal the user can still pay: one row, Update opens Stripe's billing portal.
+              if (widget.requestInitialLoad) const SliverToBoxAdapter(child: ActivityTimelinePage(preview: true)),
               const SliverToBoxAdapter(child: PaymentIssueRow()),
               // A paying monthly reader whose Omi recorded nothing for 5 days: one quiet row, Check opens the device.
               const SliverToBoxAdapter(child: QuietPayerRow()),

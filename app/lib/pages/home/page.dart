@@ -5,6 +5,7 @@
 // state rather than the stored flag (the OS may have revoked a granted
 // permission), and the static FGS call here stays an App UI handoff -- capture
 // ownership belongs to CaptureSessionOwner (app/lib/services/capture/OWNERSHIP.md).
+import 'package:omi/thoth/pages/local_file_task_page.dart';
 import 'package:omi/providers/usage_provider.dart';
 import 'package:omi/services/on_device/on_device_runner.dart';
 import 'package:omi/services/on_device/on_device_transcription_controller.dart';
@@ -1036,6 +1037,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            HeaderCircleButton(
+              semanticLabel: 'New local task',
+              icon: const Icon(Icons.add, size: 18),
+              onTap: () => routeToPage(context, const LocalFileTaskPage()),
+            ),
             HeaderCircleButton(
               semanticLabel: context.l10n.taskIntegrations,
               icon: FaIcon(FontAwesomeIcons.arrowUpFromBracket, size: 16, color: OmiColors.textSecondary),

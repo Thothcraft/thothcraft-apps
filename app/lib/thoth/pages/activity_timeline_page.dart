@@ -18,9 +18,14 @@ import 'package:omi/thoth/fleet.dart';
 import 'package:omi/thoth/room_provider.dart';
 import 'package:omi/ui/ui.dart';
 
-enum TimelineFilter { all, physical, digital }
+enum TimelineFilter { all, physical, digital, audio, wireless }
 
-Color _kindColor(String kind) => kind == 'physical' ? OmiColors.success : OmiColors.accent;
+Color _kindColor(String kind) => switch (kind) {
+      'physical' => OmiColors.success,
+      'audio' => Colors.deepOrange,
+      'wireless' => Colors.teal,
+      _ => OmiColors.accent,
+    };
 
 class TimelineEvent {
   TimelineEvent({required this.ts, required this.device, required this.kind, required this.label, this.detail});
@@ -42,15 +47,16 @@ List<TimelineEvent> roomPredictionEvents(List<dynamic> predictions, Map<String, 
     final task = '${p['task'] ?? ''}';
     var label = '${p['label'] ?? ''}';
     final ts = p['ts'];
-    if (task.isEmpty || label.isEmpty || label == 'unknown' || ts is! num) continue;
+    if (task.isEmpty || label.isEmpty || label.toLowerCase() == 'unknown' || ts is! num) continue;
     if (last[task] == label) continue;
     last[task] = label;
     String device = 'room1';
     switch (task) {
       case 'zone':
+        if (label.toUpperCase() == 'EMPTY') continue;
         label = 'In ${zoneNames[label] ?? label}';
       case 'presence':
-        label = label == 'occupied' ? 'Entered the room' : 'Room empty';
+        label = label == 'occupied' ? 'Room occupied' : 'Room empty';
       case 'activity':
         device = '${(p['meta'] is Map ? p['meta']['source'] : null) ?? 'watch'}';
         label = switch (label) {
@@ -73,7 +79,9 @@ List<TimelineEvent> roomPredictionEvents(List<dynamic> predictions, Map<String, 
 }
 
 class ActivityTimelinePage extends StatefulWidget {
-  const ActivityTimelinePage({super.key});
+  const ActivityTimelinePage({super.key, this.preview = false});
+
+  final bool preview;
 
   @override
   State<ActivityTimelinePage> createState() => _ActivityTimelinePageState();
@@ -94,7 +102,9 @@ class _ActivityTimelinePageState extends State<ActivityTimelinePage> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _load();
+    });
   }
 
   Future<void> _load() async {
@@ -115,20 +125,22 @@ class _ActivityTimelinePageState extends State<ActivityTimelinePage> {
         } catch (_) {}
         predictions = await room.client.predictions(limit: 500);
         events.addAll(roomPredictionEvents(predictions, zoneNames));
-        try {
-          final hist = await room.client.sensingHistory(windowS: _windowS.toDouble());
-          snrPoints = (hist['points'] as List? ?? const [])
-              .whereType<Map>()
-              .map((p) => Map<String, dynamic>.from(p))
-              .toList(growable: false);
-          final th = hist['thresholds'];
-          if (th is Map) {
-            sectorThresholds = {
-              for (final e in th.entries) '${e.key}': (e.value as num).toDouble(),
-            };
+        if (!widget.preview) {
+          try {
+            final hist = await room.client.sensingHistory(windowS: _windowS.toDouble());
+            snrPoints = (hist['points'] as List? ?? const [])
+                .whereType<Map>()
+                .map((p) => Map<String, dynamic>.from(p))
+                .toList(growable: false);
+            final th = hist['thresholds'];
+            if (th is Map) {
+              sectorThresholds = {
+                for (final e in th.entries) '${e.key}': (e.value as num).toDouble(),
+              };
+            }
+          } catch (_) {
+            notes.add('Room signal history unavailable on this Room1 build.');
           }
-        } catch (_) {
-          notes.add('Room signal history unavailable on this Room1 build.');
         }
       } catch (_) {
         notes.add('Room1 not reachable — physical activity from it is hidden.');
@@ -138,13 +150,22 @@ class _ActivityTimelinePageState extends State<ActivityTimelinePage> {
     }
     try {
       final resp = await makeApiCall(
-          url: '${Env.apiBaseUrl}v1/activity?limit=300',
+          url: '${Env.apiBaseUrl}v1/activity?limit=${widget.preview ? 20 : 300}',
           headers: const {},
           method: 'GET',
           body: '',
           signOutOn401: false);
       if (resp != null && resp.statusCode == 200) {
-        final rows = (jsonDecode(resp.body) as Map)['events'] as List? ?? const [];
+        final activity = jsonDecode(resp.body) as Map;
+        final rows = activity['events'] as List? ?? const [];
+        final sources = activity['sources'];
+        if (sources is Map) {
+          for (final source in sources.entries) {
+            if (source.value != 'ok') {
+              notes.add('${source.key}: ${source.value == 'not_configured' ? 'not connected' : 'unavailable'}.');
+            }
+          }
+        }
         for (final e in rows.whereType<Map>()) {
           final ts = DateTime.tryParse('${e['ts']}');
           if (ts == null) continue;
@@ -156,14 +177,21 @@ class _ActivityTimelinePageState extends State<ActivityTimelinePage> {
             detail: e['detail'] as String?,
           ));
         }
+      } else {
+        notes.add('Local activity service unavailable.');
       }
     } catch (_) {
-      notes.add('Digital activity unavailable offline.');
+      notes.add('Local activity service unavailable.');
     }
     events.sort((a, b) => b.ts.compareTo(a.ts));
     if (!mounted) return;
+    final unique = <String, TimelineEvent>{};
+    for (final event in events) {
+      unique.putIfAbsent(
+          '${event.ts.millisecondsSinceEpoch}:${event.kind}:${event.device}:${event.label}', () => event);
+    }
     setState(() {
-      _events = events;
+      _events = unique.values.toList();
       _predictions = predictions;
       _snrPoints = snrPoints;
       if (sectorThresholds.isNotEmpty) {
@@ -203,6 +231,27 @@ class _ActivityTimelinePageState extends State<ActivityTimelinePage> {
   @override
   Widget build(BuildContext context) {
     final shown = _events.where((e) => _filter == TimelineFilter.all || e.kind == _filter.name).toList(growable: false);
+    if (widget.preview) {
+      return Card(
+        margin: const EdgeInsets.symmetric(horizontal: OmiSpacing.md, vertical: OmiSpacing.xs),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          ListTile(
+            title: const Text('Activity timeline'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const ActivityTimelinePage()),
+            ),
+          ),
+          if (_loading)
+            const LinearProgressIndicator()
+          else if (shown.isEmpty)
+            const Padding(padding: EdgeInsets.all(12), child: Text('No recent activity'))
+          else
+            for (final event in shown.take(4))
+              Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: _EventRow(event: event)),
+        ]),
+      );
+    }
     return Scaffold(
       appBar: AppBar(title: const Text('Activity timeline')),
       body: RefreshIndicator(
@@ -211,14 +260,19 @@ class _ActivityTimelinePageState extends State<ActivityTimelinePage> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(OmiSpacing.md),
           children: [
-            SegmentedButton<TimelineFilter>(
-              segments: const [
-                ButtonSegment(value: TimelineFilter.all, label: Text('All')),
-                ButtonSegment(value: TimelineFilter.physical, label: Text('Physical')),
-                ButtonSegment(value: TimelineFilter.digital, label: Text('Digital')),
-              ],
-              selected: {_filter},
-              onSelectionChanged: (s) => setState(() => _filter = s.first),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SegmentedButton<TimelineFilter>(
+                segments: const [
+                  ButtonSegment(value: TimelineFilter.all, label: Text('All')),
+                  ButtonSegment(value: TimelineFilter.physical, label: Text('Physical')),
+                  ButtonSegment(value: TimelineFilter.digital, label: Text('Digital')),
+                  ButtonSegment(value: TimelineFilter.audio, label: Text('Audio')),
+                  ButtonSegment(value: TimelineFilter.wireless, label: Text('Wireless')),
+                ],
+                selected: {_filter},
+                onSelectionChanged: (s) => setState(() => _filter = s.first),
+              ),
             ),
             if (_note != null) ...[
               const SizedBox(height: OmiSpacing.sm),
