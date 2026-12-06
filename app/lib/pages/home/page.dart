@@ -40,6 +40,8 @@ import 'package:omi/pages/conversations/widgets/merge_action_bar.dart';
 import 'package:omi/pages/home/home_content.dart';
 import 'package:omi/pages/home/widgets/home_tab_switcher.dart';
 import 'package:omi/thoth/activity_log.dart';
+import 'package:omi/env/env.dart';
+import 'package:omi/env/environment_profile.dart';
 import 'package:omi/thoth/pages/room_page.dart';
 import 'package:omi/pages/home/home_widgets_publisher.dart';
 import 'package:omi/pages/phone_calls/active_call_banner.dart';
@@ -237,7 +239,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
 
     switch (pageIndex) {
       case HomeProvider.homeTab:
-        _pages[pageIndex] = HomeContentPage(key: _homeContentPageKey);
+        _pages[pageIndex] =
+            HomeContentPage(key: _homeContentPageKey, edgeTimeline: Env.profile == AppEnvironmentProfile.thoth);
         break;
       case HomeProvider.tasksTab:
         _pages[pageIndex] = ActionItemsPage(key: _actionItemsPageKey);

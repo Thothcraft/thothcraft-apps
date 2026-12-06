@@ -72,6 +72,38 @@ void main() {
       );
     });
 
+    test('Thothcraft debug devices can use loopback while OAuth stays with the identity broker', () {
+      const loopback = 'http://127.0.0.1:18000/';
+      Env.validateStartupRouting(
+        productionFamily: false,
+        releaseBuild: false,
+        configuredProfile: AppEnvironmentProfile.thoth,
+        configuredApiBaseUrl: loopback,
+      );
+      expect(
+        Env.authApiBaseUrlForProfile(AppEnvironmentProfile.thoth, servingApiBaseUrl: loopback),
+        AppEnvironmentProfile.thoth.defaultApiBaseUrl,
+      );
+    });
+
+    test('Thothcraft release and non-loopback configuration keep the pin', () {
+      void validate(String url, {bool release = false, bool production = false}) {
+        Env.validateStartupRouting(
+          productionFamily: production,
+          releaseBuild: release,
+          configuredProfile: AppEnvironmentProfile.thoth,
+          configuredApiBaseUrl: url,
+        );
+      }
+
+      const loopback = 'http://127.0.0.1:18000/';
+      expect(() => validate(loopback, release: true), throwsStateError);
+      expect(() => validate(loopback, production: true), throwsStateError);
+      expect(() => validate('http://10.0.0.23:18000/'), throwsStateError);
+      expect(() => validate('http://127.0.0.1:18000/path'), throwsStateError);
+      validate(AppEnvironmentProfile.thoth.defaultApiBaseUrl, release: true, production: true);
+    });
+
     test('local prod pairs production Firebase with a developer-chosen backend', () {
       expect(AppEnvironmentProfile.localProd.firebaseProjectId, 'based-hardware');
       expect(AppEnvironmentProfile.localProd.usesFirebaseAuthEmulator, isFalse);

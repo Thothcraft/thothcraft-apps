@@ -11,6 +11,7 @@
 // Same enable gate as the usage monitor, same never-throw contract: auth is
 // best-effort (the session may not be relayed yet), events buffer up to a cap
 // and drop on repeated failure rather than growing memory forever.
+import { randomUUID } from 'node:crypto'
 import { clipboard } from 'electron'
 import { basename } from 'path'
 import {
@@ -21,7 +22,9 @@ import {
 import { getUsageSettings } from './usageSettings'
 import {
   getAbortSignal,
-  getBackendSession
+  getBackendSession,
+  onSessionChange,
+  tokenUid
 } from '../assistants/core/session'
 
 const POLL_MS = 5_000
@@ -32,6 +35,7 @@ const QUEUE_CAP = 500
 const DETAIL_CAP = 200
 
 type ActivityEvent = {
+  id: string
   ts: string
   device: 'desktop'
   kind: 'digital'
@@ -47,19 +51,36 @@ let unsubscribeForeground: (() => void) | null = null
 let lastExe: string | null = null
 let lastClipboard = ''
 let flushing = false
+let queueOwner: string | null = null
+
+function refreshQueueOwner(): string | null {
+  const session = getBackendSession()
+  const uid = session && tokenUid(session.token)
+  const owner = session && uid ? JSON.stringify([session.apiBase, uid]) : null
+  if (owner !== queueOwner) {
+    queue.length = 0
+    lastExe = null
+    lastClipboard = ''
+    queueOwner = owner
+  }
+  return owner
+}
+
+onSessionChange(refreshQueueOwner)
 
 function appName(exePath: string): string {
   const file = basename(exePath)
   return file.replace(/\.(exe|appimage|AppRun)$/i, '')
 }
 
-function push(ev: ActivityEvent): void {
-  queue.push(ev)
+function push(ev: Omit<ActivityEvent, 'id'>): void {
+  queue.push({ id: randomUUID(), ...ev })
   if (queue.length > QUEUE_CAP) queue.splice(0, queue.length - QUEUE_CAP)
   if (queue.length >= FLUSH_AT) void flush()
 }
 
 function sampleForeground(): void {
+  if (!refreshQueueOwner()) return
   const exe = getForegroundExePath()
   if (!exe || exe === lastExe) return
   lastExe = exe
@@ -74,6 +95,7 @@ function sampleForeground(): void {
 }
 
 function sampleClipboard(): void {
+  if (!refreshQueueOwner()) return
   try {
     const text = clipboard.readText().trim()
     if (!text || text === lastClipboard) return
@@ -92,8 +114,9 @@ function sampleClipboard(): void {
 
 async function flush(): Promise<void> {
   if (flushing || queue.length === 0) return
+  const owner = refreshQueueOwner()
   const session = getBackendSession()
-  if (!session?.apiBase || !session.token) return
+  if (!owner || !session?.apiBase || !session.token) return
   flushing = true
   const batch = queue.splice(0, queue.length)
   try {
@@ -106,7 +129,7 @@ async function flush(): Promise<void> {
       body: JSON.stringify({ events: batch }),
       signal: getAbortSignal()
     })
-    if (!res.ok) {
+    if (!res.ok && refreshQueueOwner() === owner) {
       // Keep a bounded tail for retry; 4xx auth failures will just retry with
       // the next token refresh — never unbounded growth.
       const keep = batch.slice(-QUEUE_CAP / 2)
@@ -114,8 +137,10 @@ async function flush(): Promise<void> {
       if (queue.length > QUEUE_CAP) queue.length = QUEUE_CAP
     }
   } catch {
-    queue.unshift(...batch.slice(-QUEUE_CAP / 2))
-    if (queue.length > QUEUE_CAP) queue.length = QUEUE_CAP
+    if (refreshQueueOwner() === owner) {
+      queue.unshift(...batch.slice(-QUEUE_CAP / 2))
+      if (queue.length > QUEUE_CAP) queue.length = QUEUE_CAP
+    }
   } finally {
     flushing = false
   }
@@ -149,4 +174,5 @@ export function __resetActivityReporterForTests(): void {
   lastExe = null
   lastClipboard = ''
   flushing = false
+  queueOwner = null
 }

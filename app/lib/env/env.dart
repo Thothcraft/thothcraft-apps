@@ -150,6 +150,9 @@ abstract class Env {
     if (configuredProfile == AppEnvironmentProfile.mobileBeta) {
       return productionApiBaseUrl;
     }
+    if (configuredProfile == AppEnvironmentProfile.thoth) {
+      return configuredProfile.defaultApiBaseUrl;
+    }
     return servingApiBaseUrl ?? configuredProfile.defaultApiBaseUrl;
   }
 
@@ -208,6 +211,22 @@ abstract class Env {
         throw StateError('Profile local_prod requires a valid http(s) API endpoint.');
       }
       return;
+    }
+
+    // A debuggable Thothcraft dev APK can reach its Edge through ADB reverse.
+    // Release packages keep the pinned origin and OAuth stays on the cloud identity plane.
+    if (effectiveProfile == AppEnvironmentProfile.thoth && kDebugMode && !releaseBuild && !productionFamily) {
+      final uri = Uri.tryParse(normalized);
+      if (uri != null &&
+          uri.scheme == 'http' &&
+          uri.host == '127.0.0.1' &&
+          uri.hasPort &&
+          uri.userInfo.isEmpty &&
+          uri.path.isEmpty &&
+          !uri.hasQuery &&
+          !uri.hasFragment) {
+        return;
+      }
     }
 
     if (normalized != expected) {

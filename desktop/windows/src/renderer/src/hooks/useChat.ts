@@ -118,6 +118,12 @@ const NOT_READY_RETRY_DELAY_MS = 600
 const NOT_READY_POLL_TRIES = 5
 const NOT_READY_POLL_INTERVAL_MS = 300
 
+type SendOptions = {
+  fromVoice?: boolean
+  idempotencyKey?: string
+  edge?: { context?: { type: 'timeline'; start_date: string; end_date: string } }
+}
+
 export type UseChat = {
   history: ChatMsg[]
   sending: boolean
@@ -142,7 +148,7 @@ export type UseChat = {
   // plan, approval + execution happen via a NATIVE Windows dialog (main process),
   // so it works identically from the main window and the bar. `fromVoice`
   // requests that the assistant's reply be spoken (TTS) once it's assembled.
-  send: (text: string, opts?: { fromVoice?: boolean; idempotencyKey?: string }) => Promise<void>
+  send: (text: string, opts?: SendOptions) => Promise<void>
   /** Clear the thread to a fresh conversation. */
   reset: () => void
   /** Record a COMPLETED native realtime-hub voice turn (user transcript + assistant
@@ -1020,7 +1026,7 @@ export function useChat(): UseChat {
 
   const send = async (
     text: string,
-    opts?: { fromVoice?: boolean; idempotencyKey?: string }
+    opts?: SendOptions
   ): Promise<void> => {
     // Re-entrancy latch (sendingRef is the always-current mirror of `sending`).
     // A send is allowed with text OR with staged attachments (Mac parity —
@@ -1029,7 +1035,7 @@ export function useChat(): UseChat {
     if ((!text.trim() && getPendingAttachments().length === 0) || sendingRef.current) return
     // Pre-send quota gate (Mac AgentBridge.quotaExceeded parity). A signed-out
     // user has no quota to gate; fail-open so a forced-reauth can't lock the send.
-    if (auth.currentUser) {
+    if (!opts?.edge && auth.currentUser) {
       const verdict = await mainChatQuotaGate.check()
       if (verdict.blocked) {
         showUsageLimit('chat')
@@ -1094,7 +1100,7 @@ export function useChat(): UseChat {
 
     // Delegated coding-agent tasks take precedence over the UI-automation
     // planner and normal chat; tryAgentTask owns the latch when it handles one.
-    if (await tryAgentTask(text, baseHistory, userMsg)) return
+    if (!opts?.edge && (await tryAgentTask(text, baseHistory, userMsg))) return
 
     // Desktop automation planner runs BEFORE the pi_mono engine branch: with
     // pi_mono the default chat engine, a keyword-action message ("just do X in
@@ -1102,7 +1108,7 @@ export function useChat(): UseChat {
     // kernel. tryPlan no-ops (returns {kind:'chat'}) when automation isn't
     // enabled/consented or the text doesn't look like an action, so a plain
     // message falls straight through to the pi_mono branch below.
-    const verdict = await tryPlan(text)
+    const verdict = opts?.edge ? { kind: 'chat' as const } : await tryPlan(text)
     if (verdict.kind === 'planned') {
       // Consent + execution happen in a NATIVE Windows dialog (main process), so
       // this works the same from the main window and the floating overlay. We
@@ -1145,7 +1151,7 @@ export function useChat(): UseChat {
     // through to legacy: the kernel prompt has no PromptBlock/file_ids equivalent
     // yet (§6 out of scope), so a message carrying attachments keeps using
     // /v2/messages.
-    if (engineRef.current === 'pi_mono' && sendFileIds.length === 0) {
+    if (!opts?.edge && engineRef.current === 'pi_mono' && sendFileIds.length === 0) {
       return tryKernelChat(baseHistory, userMsg, fromVoice, opts?.idempotencyKey)
     }
 
@@ -1220,7 +1226,7 @@ export function useChat(): UseChat {
       //     message is actually about the screen, so it doesn't bloat answers. This
       //     is an instant hot-cache read, so normal messages don't pay a capture cost;
       //   • local KG/file context — apps/projects/tech the chat is grounded in.
-      const [screenContext, localContext] = await Promise.all([
+      const [screenContext, localContext] = opts?.edge ? [] : await Promise.all([
         readCurrentScreen(),
         gatherLocalContext(userMsg.content)
       ])
@@ -1236,24 +1242,20 @@ export function useChat(): UseChat {
         ? `${OMI_BASE}/v2/messages?app_id=${encodeURIComponent(sendAppId)}`
         : `${OMI_BASE}/v2/messages`
       const doFetch = (): Promise<Response> => {
+        const headers = {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+          'X-App-Platform': 'windows'
+        }
         const request = fetch(messagesUrl, {
           method: 'POST',
-          // BYOK: attach X-BYOK-* (all-or-none) when active so managed chat runs on
-          // the user's own keys. This lane is a raw fetch, so it can't ride the
-          // axios interceptor — withByokHeadersIfActive covers it directly.
-          headers: withByokHeadersIfActive({
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-            // Same convention as the macOS/Flutter clients — lets the backend give
-            // Windows-appropriate answers instead of defaulting to macOS steps.
-            'X-App-Platform': 'windows'
+          headers: opts?.edge ? headers : withByokHeadersIfActive(headers),
+          ...(opts?.edge ? { redirect: 'error' as const } : {}),
+          body: JSON.stringify({
+            text: textToSend,
+            ...(sendFileIds.length ? { file_ids: sendFileIds } : {}),
+            ...(opts?.edge?.context ? { context: opts.edge.context } : {})
           }),
-          // Only include file_ids when there are uploaded attachments; with none
-          // the body stays exactly `{ text }` (no key) — the backend defaults
-          // file_ids to [], so this preserves today's request byte-for-byte.
-          body: JSON.stringify(
-            sendFileIds.length ? { text: textToSend, file_ids: sendFileIds } : { text: textToSend }
-          ),
           signal: ac.signal
         })
         // Mark the hosted boundary only after fetch() accepted the request. A

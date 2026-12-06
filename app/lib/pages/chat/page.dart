@@ -486,12 +486,13 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
             // Selected images display above the composer
             const ChatSelectedFilesStrip(),
             if (!connectivityProvider.isConnected) const _OfflineHint(),
-            // Scope chip (#4515) — clears an active conversation scope (Ask about this)
+            // The chip clears the active conversation or timeline scope.
             Builder(
               builder: (context) {
                 final scope = _chatScope;
                 final hasConversation = scope?.type == 'conversation' && (scope?.id?.isNotEmpty ?? false);
-                if (!hasConversation) return const SizedBox.shrink();
+                final hasTimeline = scope?.type == 'timeline' && scope?.startDate != null && scope?.endDate != null;
+                if (!hasConversation && !hasTimeline) return const SizedBox.shrink();
                 final l10n = context.l10n;
                 return Padding(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),

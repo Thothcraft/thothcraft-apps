@@ -61,3 +61,42 @@ Named bundles derive an isolated bundle ID and OAuth callback URL scheme from `O
 ## License
 
 MIT
+
+## Edge Brain foreground activity collector
+
+The optional per-user collector runs once a minute in the macOS login session,
+including when the desktop app window is closed. It records the name of the
+frontmost application and buffers observations locally while Edge Brain is
+unreachable. It does not request screen recording, accessibility, microphone,
+or browser permissions.
+
+Create `~/.thoth/edge-activity/config.json` with mode `0600` in a private
+directory. Set `device` to a stable name unique to this Mac and `apiKey` to the
+dedicated timeline-ingest credential provisioned on Edge Brain.
+
+```json
+{
+  "endpoint": "https://edge.example",
+  "device": "MacBook",
+  "apiKey": "<timeline-ingest-key>"
+}
+```
+
+An SSH-forwarded `http://127.0.0.1:<port>` URL also works for development.
+Run `./scripts/install-edge-activity-collector.sh` from `desktop/macos` using
+the logged-in Mac account. The LaunchAgent label is
+`com.thothcraft.edge-activity` and errors are stored in
+`~/.thoth/edge-activity/collector.log`. Disable collection with
+`./scripts/install-edge-activity-collector.sh --disable`. Pending samples stay
+in `~/.thoth/edge-activity/pending` so they can be replayed if re-enabled.
+
+## Edge Brain Home
+
+A named macOS development bundle such as `omi-edge` opens the Edge timeline
+when its launch environment contains `THOTH_EDGE_URL`. Use an HTTPS Edge Brain
+URL or an SSH-forwarded localhost URL. Enter the local Edge access key in the
+window to start a session. The main timeline shows recent observation lanes and
+ten-minute context reports, with historical date and time controls. Select a
+minute and choose **Use in Chat** to pass its UTC interval to Edge Brain. To send
+a range, choose **Start Range Here** before selecting a second minute. The
+resizable Chat pane uses the same Edge chat thread as other Edge clients.
