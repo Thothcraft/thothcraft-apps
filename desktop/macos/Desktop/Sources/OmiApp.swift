@@ -150,6 +150,19 @@ struct OMIApp: App {
   }
 
   var body: some Scene {
+    if let endpoint = EdgeDesktopProfile.endpoint {
+      Window("Edge Brain", id: "edge-home") {
+        EdgeTimelineHome(endpoint: endpoint)
+          .withFontScaling()
+          .frame(minWidth: 760, minHeight: 500)
+      }
+      .defaultSize(width: 1100, height: 700)
+    } else {
+      standardScene
+    }
+  }
+
+  private var standardScene: some Scene {
     let _ = Self.registerOpenMainWindowHandler(openWindow)
 
     // Main desktop window - same view for both modes, sidebar hidden in rewind mode
@@ -308,6 +321,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
 
     // Load bundle .env before AuthState/Firebase so local harness env is visible to getenv().
     BundleEnvironment.loadIfNeeded()
+    if EdgeDesktopProfile.endpoint != nil { return }
 
     DesktopAutomationBridge.shared.startIfNeeded()
     DesktopAutomationWindowPresentation.installIfNeeded()
@@ -1256,6 +1270,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
   }
 
   func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+    if EdgeDesktopProfile.endpoint != nil { return true }
     let isSuspendedForPermissionPrompt = ShellSummon.isSuspendedForPermissionPrompt
     let shouldTerminate = ShellSummon.shouldTerminateAfterLastWindowClosed(
       hasCompletedOnboarding: UserDefaults.standard.bool(forKey: DefaultsKey.hasCompletedOnboarding.rawValue),
@@ -1271,6 +1286,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
   }
 
   func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+    if EdgeDesktopProfile.endpoint != nil { return true }
     // The Dock icon is the guaranteed way back to a shell that puts itself away whenever you click
     // off it — the reason `LSUIElement` stays false. Route it through the same summon as the hotkey.
     DesktopAutomationWindowPresentation.revealForUser()
@@ -1307,6 +1323,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
   }
 
   func applicationWillTerminate(_ notification: Notification) {
+    if EdgeDesktopProfile.endpoint != nil { return }
     // Mark clean exit so crash detection works on next launch
     UserDefaults.standard.set(true, forKey: "lastSessionCleanExit")
 
@@ -1571,6 +1588,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
   }
 
   func applicationDidBecomeActive(_ notification: Notification) {
+    if EdgeDesktopProfile.endpoint != nil { return }
     MainActor.assumeIsolated { ShellSummon.restoreOnActivationIfNeeded() }
     guard didScheduleInitialSettingsSync else {
       scheduleInitialSettingsSync()
