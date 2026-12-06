@@ -75,7 +75,9 @@ export function Goals(): React.JSX.Element {
   hydrateGoalsFromDisk()
   const [goals, setGoals] = useState<Goal[]>(cache.goals ?? [])
   // Show the loading state only when there is genuinely nothing to paint.
-  const [loading, setLoading] = useState(!cache.loaded && (cache.goals?.length ?? 0) === 0)
+  const [loading, setLoading] = useState(
+    !IS_EDGE && !cache.loaded && (cache.goals?.length ?? 0) === 0,
+  )
   const [error, setError] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
   const [filter, setFilter] = useState<'active' | 'completed' | 'all'>('active')
