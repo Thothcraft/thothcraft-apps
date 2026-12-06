@@ -6101,6 +6101,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get usageEverywhere => 'Všude';
 
   @override
+  String get customBackendLoopbackWarning =>
+      'Loopback reaches this phone itself — on a physical device point this at the Edge Brain LAN address (e.g. http://10.0.0.59:18000/). 127.0.0.1 only works while an adb reverse tunnel is up.';
+
+  @override
   String get customBackendUrlTitle => 'Vlastní URL serveru';
 
   @override

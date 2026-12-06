@@ -161,14 +161,27 @@ export const routeManifest: RouteEntry[] = [
     escapeToHome: true
   },
   { id: 'goals', kind: 'panel', path: '/goals', Component: GoalsPanel },
-  {
-    id: 'apps',
-    kind: 'panel',
-    path: '/apps',
-    Component: AppsPanel,
-    nav: { label: 'Apps', Icon: LayoutGrid, order: 4 },
-    shortcut: '6'
-  },
+  // Edge profile: the app marketplace is a hosted-backend feature the local
+  // brain doesn't serve — the nav item, shortcut, and route all fold away.
+  ...(import.meta.env.VITE_THOTHCRAFT_EDGE === '1'
+    ? [
+        {
+          id: 'apps-edge-redirect',
+          kind: 'redirect',
+          path: '/apps',
+          redirectTo: '/home'
+        } as RouteEntry
+      ]
+    : [
+        {
+          id: 'apps',
+          kind: 'panel',
+          path: '/apps',
+          Component: AppsPanel,
+          nav: { label: 'Apps', Icon: LayoutGrid, order: 4 },
+          shortcut: '6'
+        } as RouteEntry
+      ]),
   {
     id: 'rewind',
     kind: 'panel',

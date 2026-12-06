@@ -41,6 +41,10 @@ function asList(data: unknown): Goal[] {
   return obj?.goals ?? []
 }
 
+// Edge profile: the local brain doesn't serve the hosted goals API — the page
+// renders an informational state instead of a looping fetch failure.
+const IS_EDGE = import.meta.env.VITE_THOTHCRAFT_EDGE === '1'
+
 // /v1/goals/all returns both active and completed goals; we split them by
 // is_active locally. (There is no /v1/goals/completed GET endpoint.)
 async function fetchAll(): Promise<Goal[]> {
@@ -105,7 +109,7 @@ export function Goals(): React.JSX.Element {
   const load = useCallback(async (): Promise<void> => {
     setError(null)
     try {
-      setGoals(await fetchAll())
+      setGoals(IS_EDGE ? [] : await fetchAll())
     } catch (e) {
       setError(apiError(e))
     } finally {
@@ -114,7 +118,7 @@ export function Goals(): React.JSX.Element {
   }, [])
 
   useEffect(() => {
-    if (cache.loaded) return
+    if (cache.loaded || IS_EDGE) return
     let cancelled = false
     ;(async () => {
       try {
@@ -486,42 +490,46 @@ export function Goals(): React.JSX.Element {
       <PageHeader
         title="Goals"
         titleSlot={<TasksGoalsToggle />}
-        subtitle={loading ? 'Loading…' : `${activeCount} active · ${doneCount} completed`}
+        subtitle={
+          IS_EDGE ? undefined : loading ? 'Loading…' : `${activeCount} active · ${doneCount} completed`
+        }
         actions={
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1 rounded-2xl border border-white/10 bg-black/20 p-1">
-              {(['active', 'completed', 'all'] as const).map((f) => (
-                <button
-                  key={f}
-                  onClick={() => setFilter(f)}
-                  className={`rounded-xl px-3 py-1.5 text-xs font-medium capitalize transition-all duration-200 ${
-                    filter === f
-                      ? 'bg-white/15 text-white'
-                      : 'text-white/55 hover:bg-white/5 hover:text-white/80'
-                  }`}
-                >
-                  {f}
-                </button>
-              ))}
+          !IS_EDGE ? (
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1 rounded-2xl border border-white/10 bg-black/20 p-1">
+                {(['active', 'completed', 'all'] as const).map((f) => (
+                  <button
+                    key={f}
+                    onClick={() => setFilter(f)}
+                    className={`rounded-xl px-3 py-1.5 text-xs font-medium capitalize transition-all duration-200 ${
+                      filter === f
+                        ? 'bg-white/15 text-white'
+                        : 'text-white/55 hover:bg-white/5 hover:text-white/80'
+                    }`}
+                  >
+                    {f}
+                  </button>
+                ))}
+              </div>
+              <GenerateGoalsButton onClick={generateGoal} loading={generating} label="Suggest" />
+              <button
+                onClick={() => setComposing((c) => !c)}
+                className="btn-primary px-3 py-2"
+                title="Add a goal"
+              >
+                <Plus className="h-4 w-4" />
+                New
+              </button>
+              <button
+                onClick={onRefresh}
+                disabled={refreshing || loading}
+                className="btn-ghost px-3 py-2 disabled:opacity-50"
+                title="Refresh"
+              >
+                <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
+              </button>
             </div>
-            <GenerateGoalsButton onClick={generateGoal} loading={generating} label="Suggest" />
-            <button
-              onClick={() => setComposing((c) => !c)}
-              className="btn-primary px-3 py-2"
-              title="Add a goal"
-            >
-              <Plus className="h-4 w-4" />
-              New
-            </button>
-            <button
-              onClick={onRefresh}
-              disabled={refreshing || loading}
-              className="btn-ghost px-3 py-2 disabled:opacity-50"
-              title="Refresh"
-            >
-              <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
-            </button>
-          </div>
+          ) : undefined
         }
       />
       <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6 lg:px-10 lg:py-8">
@@ -687,7 +695,15 @@ export function Goals(): React.JSX.Element {
           </div>
         )}
 
-        {!loading && !error && goals.length === 0 && !composing && (
+        {IS_EDGE && !loading && (
+          <EmptyState
+            icon={Target}
+            title="Goals aren’t available on Edge yet"
+            description="Goal tracking will be served by your Edge Brain in a future update."
+          />
+        )}
+
+        {!IS_EDGE && !loading && !error && goals.length === 0 && !composing && (
           <EmptyState
             icon={Target}
             title="No goals yet"

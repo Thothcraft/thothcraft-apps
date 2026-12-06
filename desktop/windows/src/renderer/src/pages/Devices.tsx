@@ -33,7 +33,9 @@ function kindIcon(kind: string): React.JSX.Element {
 
 export function Devices(): React.JSX.Element {
   const [cfg, setCfg] = useState<Room1Config | undefined>(() => loadRoom1())
-  const [host, setHost] = useState(cfg?.host ?? 'room1.local')
+  // Prefilled 'room1.local' only resolves on networks with mDNS — leaving the
+  // field empty makes the manual-IP fallback (the reliable path) obvious.
+  const [host, setHost] = useState(cfg?.host ?? '')
   const [linking, setLinking] = useState(false)
   const [linked, setLinked] = useState<boolean | undefined>()
   const [dev, setDev] = useState<BleDevices>({ known: [], seen_now: [], links: [] })
@@ -80,6 +82,7 @@ export function Devices(): React.JSX.Element {
         const c = await autoLinkRoom1()
         if (!cancelled && c) {
           setCfg(c)
+          setHost(c.host)
           setLinked(true)
           toast(`Room1 found at ${c.host} — linked`, { tone: 'success' })
         }
@@ -96,6 +99,10 @@ export function Devices(): React.JSX.Element {
   }, [cfg, linked])
 
   const doLink = async (): Promise<void> => {
+    if (!host.trim()) {
+      toast('Enter Room1’s IP address or hostname', { tone: 'error' })
+      return
+    }
     setLinking(true)
     try {
       const c = await linkRoom1(host.trim(), 5000)
@@ -167,7 +174,7 @@ export function Devices(): React.JSX.Element {
                 <p className="mt-1 text-xs text-white/50">
                   {cfg
                     ? `${cfg.host}:${cfg.port}${cfg.deviceId ? ` — ${cfg.deviceId}` : ''}`
-                    : 'Links over your Thothcraft account — no password needed.'}
+                    : 'Searching the network for Room1… If it doesn’t appear, enter its IP address.'}
                 </p>
               </div>
               {cfg ? (
@@ -188,7 +195,7 @@ export function Devices(): React.JSX.Element {
                   <input
                     value={host}
                     onChange={(e) => setHost(e.target.value)}
-                    placeholder="room1.local"
+                    placeholder="IP or hostname (e.g. 10.0.0.23)"
                     className="h-8 w-40 rounded-md border border-white/10 bg-black/20 px-2 text-sm text-white placeholder:text-white/30 focus:border-white/25 focus:outline-none"
                   />
                   <Button size="sm" loading={linking} onClick={() => void doLink()}>

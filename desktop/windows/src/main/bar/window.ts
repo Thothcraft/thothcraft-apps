@@ -306,6 +306,11 @@ function ensureBarWindow(): BrowserWindow {
 /** Enable/disable the bar (gated until onboarding's shortcut step). Enabling
  *  pre-warms the window so the first summon is instant and signed-in. */
 export function setBarEnabled(enabled: boolean): void {
+  // Linux: the bar's whole model (off-screen parked persistent window +
+  // global summon hotkey) is Windows-only — a tiling Wayland compositor maps
+  // the parked window as an opaque on-screen tile and the hotkey can't
+  // register without XWayland grab semantics. Never create the window.
+  if (process.platform === 'linux') return
   barEnabled = enabled
   if (!enabled) {
     hideBarNow()

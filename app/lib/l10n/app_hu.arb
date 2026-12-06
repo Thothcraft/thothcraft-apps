@@ -1885,6 +1885,7 @@
     "usageOnline": "Online",
     "usageSocialSettings": "Társas helyzetekben",
     "usageEverywhere": "Mindenhol",
+    "customBackendLoopbackWarning": "Loopback reaches this phone itself — on a physical device point this at the Edge Brain LAN address (e.g. http://10.0.0.59:18000/). 127.0.0.1 only works while an adb reverse tunnel is up.",
     "customBackendUrlTitle": "Egyéni háttérszerver URL",
     "backendUrlLabel": "Háttérszerver URL",
     "saveUrlButton": "URL mentése",

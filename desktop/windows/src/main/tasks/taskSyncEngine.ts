@@ -612,6 +612,9 @@ export function scheduleBackgroundSync(): Promise<void> {
 }
 
 async function doBackgroundSync(): Promise<void> {
+  // Edge profile: the local brain doesn't serve the hosted action-items API —
+  // every request 404s and the retry floor spins forever. Tasks are local-only.
+  if (import.meta.env.VITE_THOTHCRAFT_EDGE === '1') return
   const session = getBackendSession()
   if (!session) return // local-only until a session is relayed
   lastSyncAt = Date.now() // stamp at START: this run's requests are committed
@@ -1054,6 +1057,7 @@ export function reconcile(): Promise<void> {
 }
 
 async function doReconcile(): Promise<void> {
+  if (import.meta.env.VITE_THOTHCRAFT_EDGE === '1') return
   const session = getBackendSession()
   if (!session) return
   const epoch = getSessionEpoch()

@@ -385,6 +385,16 @@ class _EdgeTimelineHomeState extends State<EdgeTimelineHome> with WidgetsBinding
     );
   }
 
+  /// The edge report generator can emit degenerate output — summaries that
+  /// are mostly punctuation/ellipsis with few real words. Showing it as text
+  /// reads as corruption, not signal, so it's treated as unavailable.
+  static bool _looksDegenerate(String text) {
+    final trimmed = text.trim();
+    if (trimmed.length < 8) return true;
+    final wordChars = RegExp(r"[A-Za-zÀ-ÿ0-9'’]").allMatches(trimmed).length;
+    return wordChars / trimmed.length < 0.5;
+  }
+
   Widget _report(BuildContext context) {
     final l10n = context.l10n;
     final selected = _selected;
@@ -398,7 +408,7 @@ class _EdgeTimelineHomeState extends State<EdgeTimelineHome> with WidgetsBinding
     final status = report?['status'];
     final activities = (report?['activities'] as List?)?.whereType<String>() ?? const [];
     final uncertainty = (report?['uncertainty'] as List?)?.whereType<String>() ?? const [];
-    final content = summary is String && summary.isNotEmpty
+    final content = summary is String && summary.isNotEmpty && !_looksDegenerate(summary)
         ? summary
         : switch (status) {
             'pending' || 'running' => l10n.pending,

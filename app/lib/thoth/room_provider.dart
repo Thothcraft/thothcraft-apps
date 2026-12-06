@@ -145,7 +145,9 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
       host = newHost.trim();
       port = newPort;
       await SharedPreferencesUtil().saveString(_hostKey, host);
-      await SharedPreferencesUtil().saveString(_portKey, port.toString());
+      // saveInt — a saveString write read back via getInt is a type mismatch
+      // and lands the key in the .corrupt- quarantine (port falls to 5000).
+      await SharedPreferencesUtil().saveInt(_portKey, port);
       _relay = null;
       _resetClient();
       connected = true;
@@ -159,12 +161,11 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
     }
   }
 
-  /// thothcraft: route pendant transcription to the best available backend.
-  /// Brain has no /v4/listen socket, so the managed STT path is dead — the
-  /// necklace instead rides room1's POST /inference when the node is on the
-  /// LAN, or Brain's multipart POST /v1/chat/transcribe otherwise (relay or
-  /// offline). A user-defined (non-thoth:) custom STT config is never
-  /// overwritten.
+  /// thothcraft: route pendant transcription to the Edge Brain. STT/TTS/LLM
+  /// all live on the brain — room1 carries no inference daemons — so the
+  /// custom STT config always points at the brain's multipart
+  /// POST /v1/chat/transcribe regardless of node reachability. A user-defined
+  /// (non-thoth:) custom STT config is never overwritten.
   Future<void> _syncThothStt() async {
     try {
       final prefs = SharedPreferencesUtil();
@@ -172,28 +173,16 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
       if (existing.isEnabled && !(existing.identity ?? '').startsWith('thoth:')) {
         return;
       }
-      final CustomSttConfig next;
-      if (connected && !usingRelay && isConfigured) {
-        next = CustomSttConfig(
-          provider: SttProvider.localWhisper,
-          host: host,
-          port: port,
-          headers: _token.isNotEmpty ? {'Authorization': 'Bearer $_token'} : null,
-          audioFieldName: 'file',
-          identity: 'thoth:room1',
-        );
-      } else {
-        final base = (Env.apiBaseUrl ?? '').replaceFirst(RegExp(r'/$'), '');
-        final jwt = await getAuthHeader();
-        if (base.isEmpty || jwt.isEmpty) return;
-        next = CustomSttConfig(
-          provider: SttProvider.custom,
-          url: '$base/v1/chat/transcribe',
-          headers: {'Authorization': jwt},
-          audioFieldName: 'file',
-          identity: 'thoth:brain',
-        );
-      }
+      final base = (Env.apiBaseUrl ?? '').replaceFirst(RegExp(r'/$'), '');
+      final jwt = await getAuthHeader();
+      if (base.isEmpty || jwt.isEmpty) return;
+      final next = CustomSttConfig(
+        provider: SttProvider.custom,
+        url: '$base/v1/chat/transcribe',
+        headers: {'Authorization': jwt},
+        audioFieldName: 'file',
+        identity: 'thoth:brain',
+      );
       if (existing.sttConfigId != next.sttConfigId) {
         await prefs.saveCustomSttConfig(next);
       }
@@ -757,7 +746,13 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
   // --- task models ---------------------------------------------------------
 
   /// Registered model ids for a task (e.g. ['presence-snr@1','presence-occ-hier@2']).
+  /// The node registry answers {options: {task: [ids]}, active: {task: id}};
+  /// the older {task: {models: [{id}], active}} shape is still accepted.
   List<String> modelsFor(String task) {
+    final options = taskModels['options'];
+    if (options is Map && options[task] is List) {
+      return [for (final m in options[task] as List) '$m'];
+    }
     final spec = taskModels[task];
     if (spec is! Map) return const [];
     final models = spec['models'];
@@ -769,6 +764,8 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
   }
 
   String? activeModelFor(String task) {
+    final active = taskModels['active'];
+    if (active is Map && active[task] is String) return active[task] as String;
     final spec = taskModels[task];
     if (spec is! Map) return null;
     return spec['active'] as String?;

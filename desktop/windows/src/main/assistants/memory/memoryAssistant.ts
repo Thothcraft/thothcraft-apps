@@ -51,6 +51,8 @@ export class MemoryAssistant implements ProactiveAssistant {
    *  default) instead of conflating "show toasts" with "extract memories". */
   isEnabled(): boolean {
     if (this.stopped) return false
+    // Edge profile has no Gemini proxy — vision extraction can't run.
+    if (import.meta.env.VITE_THOTHCRAFT_EDGE === '1') return false
     return getAppSettings().memoryEnabled
   }
 
