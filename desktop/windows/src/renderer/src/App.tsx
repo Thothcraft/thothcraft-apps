@@ -165,12 +165,12 @@ function AppShellInner(): React.JSX.Element {
           export feedback, mutation errors incl. the tasks failure signal) was a
           silent no-op. Mounting it here, in the main window only, activates them. */}
       <ToastHost />
-      {/* "Upgrade to Omi Pro" upsell shown alongside the parallel Claude Code
+      {/* "Upgrade to Thothcraft Pro" upsell shown alongside the parallel Claude Code
           OAuth launch — ONLY on an in-chat auth_required event (Claude Code's
           token rejected mid-turn), matching macOS's isClaudeAuthRequired sheet.
           The Settings → Agents sign-in button does plain OAuth, no upsell.
           Completing sign-in auto-closes it and grants Claude with no purchase. */}
-      <ClaudeAuthSheet />
+      {import.meta.env.VITE_THOTHCRAFT_EDGE !== '1' && <ClaudeAuthSheet />}
     </div>
   )
 }
@@ -307,7 +307,7 @@ function App(): React.JSX.Element {
       <div className="app-canvas flex h-full items-center justify-center">
         {!IS_SECONDARY_WINDOW && <TitleBar variant="overlay" />}
         <SandboxBadge />
-        <Spinner label="Loading Omi…" />
+        <Spinner label="Loading Thothcraft…" />
       </div>
     )
   }

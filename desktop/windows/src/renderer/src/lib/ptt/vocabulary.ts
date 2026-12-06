@@ -170,12 +170,12 @@ export function __resetPttKeywordsForTests(): void {
 
 /**
  * Wire pass: assemble the comma-separated `keywords` query-param value. Always
- * prepends the brand terms ("Omi", "OMI"), re-enforces the 2–80 char / no-comma
+ * prepends the brand terms ("Thothcraft", "OMI"), re-enforces the 2–80 char / no-comma
  * / case-insensitive-dedup contract, and hard-caps the whole list at
  * PTT_VOCAB_MAX_WIRE. Pure — safe to unit-test in isolation.
  */
 export function pttKeywordsParam(terms: string[]): string {
-  const out: string[] = ['Omi', 'OMI']
+  const out: string[] = ['Thothcraft', 'OMI']
   const seen = new Set<string>(['omi']) // both brand variants share one dedup key
   for (const raw of terms) {
     if (out.length >= PTT_VOCAB_MAX_WIRE) break

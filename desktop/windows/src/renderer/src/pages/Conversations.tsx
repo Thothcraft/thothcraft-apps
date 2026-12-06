@@ -108,7 +108,7 @@ function localToRow(c: LocalConversation): ConversationRow {
       : '(empty transcript)'
   return {
     id: c.id,
-    title: c.title || (isChat ? 'Chat with Omi' : 'Local recording'),
+    title: c.title || (isChat ? 'Chat with Thothcraft' : 'Local recording'),
     subtitle: isChat
       ? `${new Date(c.startedAt).toLocaleString()} · ${c.messages?.length ?? 0} messages`
       : `${new Date(c.startedAt).toLocaleString()} · ${Math.round(
@@ -355,7 +355,7 @@ export function Conversations(): React.JSX.Element {
     })
   }, [loadAll, panelIsActive])
 
-  // Live refresh: when the local store changes (e.g. an Omi chat is being saved as
+  // Live refresh: when the local store changes (e.g. an Thothcraft chat is being saved as
   // it streams), re-read local conversations and merge with the already-loaded
   // cloud rows — no extra cloud fetch — so the list updates in real time.
   useEffect(() => {

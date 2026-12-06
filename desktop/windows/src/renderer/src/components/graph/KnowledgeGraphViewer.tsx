@@ -74,7 +74,7 @@ export function KnowledgeGraphViewer(props: {
           <EmptyState
             icon={Brain}
             title="Your brain map is empty"
-            description="The map appears once you have enough linked memories. Keep talking to Omi — or rebuild to re-derive it from your latest memories."
+            description="The map appears once you have enough linked memories. Keep talking to Thothcraft — or rebuild to re-derive it from your latest memories."
             action={
               rebuild && (
                 <button

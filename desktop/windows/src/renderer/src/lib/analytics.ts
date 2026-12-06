@@ -11,6 +11,7 @@ const POSTHOG_KEY =
   (import.meta.env.VITE_POSTHOG_KEY as string) || 'phc_z3qUFhGUgYIOMYnfxVSrLmYISQvbgph8iREQv3sez3Y'
 
 export function trackEvent(event: string, properties: Record<string, unknown> = {}): void {
+  if (import.meta.env.VITE_THOTHCRAFT_EDGE === '1') return
   const distinctId = auth.currentUser?.uid ?? 'anonymous'
   void fetch(`${POSTHOG_HOST}/i/v0/e/`, {
     method: 'POST',

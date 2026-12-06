@@ -143,20 +143,20 @@ export const agentControlCapabilityManifest = [
   {
     name: 'list_agent_sessions',
     label: 'List Agent Sessions',
-    description: `List Omi-managed agent sessions from the local runtime kernel.
+    description: `List Thothcraft-managed agent sessions from the local runtime kernel.
 
-Use when the user asks what Omi agents/subagents are active, recent, failed, or attached to a surface.
+Use when the user asks what Thothcraft agents/subagents are active, recent, failed, or attached to a surface.
 Returns canonical session/run summaries plus task_agents and floating_agent_pills projections.`,
-    promptSnippet: 'list_agent_sessions - List Omi-managed agent sessions and active runs',
+    promptSnippet: 'list_agent_sessions - List Thothcraft-managed agent sessions and active runs',
     promptGuidelines: [
-      'Use for current or recent kernel-backed Omi agents/subagents across chat, PTT/realtime, task chat, and floating-bar pills.',
+      'Use for current or recent kernel-backed Thothcraft agents/subagents across chat, PTT/realtime, task chat, and floating-bar pills.',
       'Returns task_agents and floating_agent_pills alongside canonical session summaries.'
     ],
     capabilityDoc: controlDoc(
       'List Agent Sessions',
-      'List Omi-managed agent sessions from the local runtime kernel.',
+      'List Thothcraft-managed agent sessions from the local runtime kernel.',
       [
-        'Use for current or recent kernel-backed Omi agents/subagents across chat, PTT/realtime, task chat, and floating-bar pills.',
+        'Use for current or recent kernel-backed Thothcraft agents/subagents across chat, PTT/realtime, task chat, and floating-bar pills.',
         'Returns task_agents and floating_agent_pills alongside canonical session summaries.'
       ]
     ),
@@ -195,28 +195,28 @@ Returns canonical session/run summaries plus task_agents and floating_agent_pill
   {
     name: 'get_agent_run',
     label: 'Get Agent Run',
-    description: `Inspect one canonical Omi agent run.
+    description: `Inspect one canonical Thothcraft agent run.
 
-Use a runId returned by list_agent_sessions or a correlated Omi response. Returns the run, session, attempts, adapter bindings, artifact metadata, and optionally events.`,
-    promptSnippet: 'get_agent_run - Inspect one Omi agent run',
+Use a runId returned by list_agent_sessions or a correlated Thothcraft response. Returns the run, session, attempts, adapter bindings, artifact metadata, and optionally events.`,
+    promptSnippet: 'get_agent_run - Inspect one Thothcraft agent run',
     promptGuidelines: [
-      'Use a runId from list_agent_sessions or a correlated Omi result.',
+      'Use a runId from list_agent_sessions or a correlated Thothcraft result.',
       'Returns the run, attempts, adapter bindings, events, and artifact metadata.'
     ],
-    capabilityDoc: controlDoc('Get Agent Run', 'Inspect one canonical Omi agent run.', [
-      'Use a runId from list_agent_sessions or a correlated Omi result.',
+    capabilityDoc: controlDoc('Get Agent Run', 'Inspect one canonical Thothcraft agent run.', [
+      'Use a runId from list_agent_sessions or a correlated Thothcraft result.',
       'Returns the run, attempts, adapter bindings, events, and artifact metadata.'
     ]),
     latency: 'fast local',
     surfaces: ['desktopChat', 'realtimeHub'],
     ...agentControlReadPolicy,
     runtimePreconditions: [
-      'Requires a canonical Omi run_id.',
+      'Requires a canonical Thothcraft run_id.',
       'Defaults ownerId to the active signed-in owner when omitted and rejects runs outside that owner.'
     ],
     timeoutClass: 'normal',
     properties: {
-      runId: { type: 'string', description: 'Canonical Omi run_id.' },
+      runId: { type: 'string', description: 'Canonical Thothcraft run_id.' },
       ownerId: {
         type: 'string',
         description: 'Owner guard. Defaults to the active signed-in owner.'
@@ -463,16 +463,19 @@ Use a runId returned by list_agent_sessions or a correlated Omi response. Return
       },
       sourceSessionId: {
         type: 'string',
-        description: 'Optional source Omi session_id scope guard.'
+        description: 'Optional source Thothcraft session_id scope guard.'
       },
-      sourceRunId: { type: 'string', description: 'Optional source Omi run_id scope guard.' },
+      sourceRunId: {
+        type: 'string',
+        description: 'Optional source Thothcraft run_id scope guard.'
+      },
       sourceAttemptId: {
         type: 'string',
-        description: 'Optional source Omi attempt_id scope guard.'
+        description: 'Optional source Thothcraft attempt_id scope guard.'
       },
       sourceArtifactId: {
         type: 'string',
-        description: 'Optional source Omi artifact_id scope guard.'
+        description: 'Optional source Thothcraft artifact_id scope guard.'
       },
       capability: {
         type: 'string',
@@ -533,19 +536,19 @@ Use a runId returned by list_agent_sessions or a correlated Omi response. Return
   {
     name: 'cancel_agent_run',
     label: 'Cancel Agent Run',
-    description: `Request cancellation for one canonical Omi agent run through the runtime kernel.
+    description: `Request cancellation for one canonical Thothcraft agent run through the runtime kernel.
 
-Use when the user asks to stop a running Omi agent/subagent. Returns whether cancellation was accepted, dispatched to the adapter, and acknowledged by the adapter.`,
-    promptSnippet: 'cancel_agent_run - Stop a running Omi agent',
+Use when the user asks to stop a running Thothcraft agent/subagent. Returns whether cancellation was accepted, dispatched to the adapter, and acknowledged by the adapter.`,
+    promptSnippet: 'cancel_agent_run - Stop a running Thothcraft agent',
     promptGuidelines: [
-      'Use when the user asks to stop a running Omi agent/subagent.',
+      'Use when the user asks to stop a running Thothcraft agent/subagent.',
       'Returns whether cancellation was accepted, dispatched, and acknowledged.'
     ],
     capabilityDoc: controlDoc(
       'Cancel Agent Run',
-      'Request cancellation for one canonical Omi agent run through the runtime kernel.',
+      'Request cancellation for one canonical Thothcraft agent run through the runtime kernel.',
       [
-        'Use when the user asks to stop a running Omi agent/subagent.',
+        'Use when the user asks to stop a running Thothcraft agent/subagent.',
         'Returns whether cancellation was accepted, dispatched, and acknowledged.'
       ]
     ),
@@ -553,12 +556,12 @@ Use when the user asks to stop a running Omi agent/subagent. Returns whether can
     surfaces: ['desktopChat', 'realtimeHub'],
     ...agentControlManagePolicy,
     runtimePreconditions: [
-      'Requires a canonical Omi run_id.',
+      'Requires a canonical Thothcraft run_id.',
       'Defaults ownerId to the active signed-in owner when omitted and rejects runs outside that owner.'
     ],
     timeoutClass: 'normal',
     properties: {
-      runId: { type: 'string', description: 'Canonical Omi run_id to cancel.' },
+      runId: { type: 'string', description: 'Canonical Thothcraft run_id to cancel.' },
       ownerId: {
         type: 'string',
         description: 'Owner guard. Defaults to the active signed-in owner.'
@@ -569,17 +572,17 @@ Use when the user asks to stop a running Omi agent/subagent. Returns whether can
   {
     name: 'inspect_agent_artifacts',
     label: 'Inspect Agent Artifacts',
-    description: `Inspect canonical artifact metadata for an Omi agent artifact, session, run, or attempt.
+    description: `Inspect canonical artifact metadata for an Thothcraft agent artifact, session, run, or attempt.
 
 Returns metadata and references only. It does not read arbitrary artifact contents.`,
-    promptSnippet: 'inspect_agent_artifacts - Inspect Omi agent artifact metadata',
+    promptSnippet: 'inspect_agent_artifacts - Inspect Thothcraft agent artifact metadata',
     promptGuidelines: [
       'Returns artifact references and metadata only.',
       'Use after get_agent_run when the user asks what files or outputs an agent produced.'
     ],
     capabilityDoc: controlDoc(
       'Inspect Agent Artifacts',
-      'Inspect canonical artifact metadata for an Omi agent artifact, session, run, or attempt.',
+      'Inspect canonical artifact metadata for an Thothcraft agent artifact, session, run, or attempt.',
       [
         'Returns artifact references and metadata only.',
         'Use after get_agent_run when the user asks what files or outputs an agent produced.'
@@ -594,10 +597,10 @@ Returns metadata and references only. It does not read arbitrary artifact conten
     ],
     timeoutClass: 'normal',
     properties: {
-      artifactId: { type: 'string', description: 'Canonical Omi artifact_id.' },
-      sessionId: { type: 'string', description: 'Canonical Omi session_id.' },
-      runId: { type: 'string', description: 'Canonical Omi run_id.' },
-      attemptId: { type: 'string', description: 'Canonical Omi attempt_id.' },
+      artifactId: { type: 'string', description: 'Canonical Thothcraft artifact_id.' },
+      sessionId: { type: 'string', description: 'Canonical Thothcraft session_id.' },
+      runId: { type: 'string', description: 'Canonical Thothcraft run_id.' },
+      attemptId: { type: 'string', description: 'Canonical Thothcraft attempt_id.' },
       ownerId: {
         type: 'string',
         description: 'Owner guard. Defaults to the active signed-in owner.'
@@ -613,11 +616,11 @@ Returns metadata and references only. It does not read arbitrary artifact conten
   {
     name: 'update_agent_artifact_lifecycle',
     label: 'Update Agent Artifact Lifecycle',
-    description: `Update metadata-only lifecycle state for one canonical Omi agent artifact.
+    description: `Update metadata-only lifecycle state for one canonical Thothcraft agent artifact.
 
 This only records artifact metadata state and ordered kernel events. It does not open files, delete files, retain blobs, or read artifact contents.`,
     promptSnippet:
-      'update_agent_artifact_lifecycle - Mark an Omi agent artifact retained, dismissed, or opened',
+      'update_agent_artifact_lifecycle - Mark an Thothcraft agent artifact retained, dismissed, or opened',
     promptGuidelines: [
       'Use to mark artifact metadata as retained, dismissed, or opened after a user-visible artifact decision.',
       'Pass sessionId, runId, or attemptId when available as a scope guard.',
@@ -625,7 +628,7 @@ This only records artifact metadata state and ordered kernel events. It does not
     ],
     capabilityDoc: controlDoc(
       'Update Agent Artifact Lifecycle',
-      'Update metadata-only lifecycle state for one canonical Omi agent artifact.',
+      'Update metadata-only lifecycle state for one canonical Thothcraft agent artifact.',
       [
         'Use to mark artifact metadata as retained, dismissed, or opened after a user-visible artifact decision.',
         'Pass sessionId, runId, or attemptId when available as a scope guard.',
@@ -642,7 +645,7 @@ This only records artifact metadata state and ordered kernel events. It does not
     ],
     timeoutClass: 'normal',
     properties: {
-      artifactId: { type: 'string', description: 'Canonical Omi artifact_id.' },
+      artifactId: { type: 'string', description: 'Canonical Thothcraft artifact_id.' },
       state: {
         type: 'string',
         enum: ['retained', 'dismissed', 'opened'],
@@ -650,12 +653,12 @@ This only records artifact metadata state and ordered kernel events. It does not
       },
       sessionId: {
         type: 'string',
-        description: 'Optional canonical Omi session_id scope guard.'
+        description: 'Optional canonical Thothcraft session_id scope guard.'
       },
-      runId: { type: 'string', description: 'Optional canonical Omi run_id scope guard.' },
+      runId: { type: 'string', description: 'Optional canonical Thothcraft run_id scope guard.' },
       attemptId: {
         type: 'string',
-        description: 'Optional canonical Omi attempt_id scope guard.'
+        description: 'Optional canonical Thothcraft attempt_id scope guard.'
       },
       ownerId: {
         type: 'string',
@@ -673,19 +676,19 @@ This only records artifact metadata state and ordered kernel events. It does not
   {
     name: 'send_agent_message',
     label: 'Send Agent Message',
-    description: `Send a follow-up message to an existing canonical Omi agent session.
+    description: `Send a follow-up message to an existing canonical Thothcraft agent session.
 
 Creates a new run in that session through the runtime kernel.`,
-    promptSnippet: 'send_agent_message - Continue an Omi-managed agent session',
+    promptSnippet: 'send_agent_message - Continue an Thothcraft-managed agent session',
     promptGuidelines: [
-      'Use when continuing a multi-turn conversation with an Omi-managed agent by sessionId.',
+      'Use when continuing a multi-turn conversation with an Thothcraft-managed agent by sessionId.',
       'Creates a new run in the existing session.'
     ],
     capabilityDoc: controlDoc(
       'Send Agent Message',
-      'Send a follow-up message to an existing canonical Omi agent session.',
+      'Send a follow-up message to an existing canonical Thothcraft agent session.',
       [
-        'Use when continuing a multi-turn conversation with an Omi-managed agent by sessionId.',
+        'Use when continuing a multi-turn conversation with an Thothcraft-managed agent by sessionId.',
         'Creates a new run in the existing session.'
       ]
     ),
@@ -703,7 +706,7 @@ Creates a new run in that session through the runtime kernel.`,
     ],
     timeoutClass: 'long',
     properties: {
-      sessionId: { type: 'string', description: 'Canonical Omi session_id to continue.' },
+      sessionId: { type: 'string', description: 'Canonical Thothcraft session_id to continue.' },
       ownerId: {
         type: 'string',
         description: 'Owner id. Defaults to the active signed-in owner.'
@@ -794,10 +797,10 @@ Not exposed to agent-facing surfaces.`,
   {
     name: 'spawn_agent',
     label: 'Spawn Agent',
-    description: `Start canonical Omi background work. Visible runs project into floating-bar pills; invisible runs stay kernel-only child work.
+    description: `Start canonical Thothcraft background work. Visible runs project into floating-bar pills; invisible runs stay kernel-only child work.
 
 Pass parentRunId to link the new run to a parent.`,
-    promptSnippet: 'spawn_agent - Start canonical Omi background work',
+    promptSnippet: 'spawn_agent - Start canonical Thothcraft background work',
     promptGuidelines: [
       'Calling spawn_agent is the only way to start a visible floating-bar background agent; saying you will start one does not start it.',
       'Prefer spawning when a request needs more than ~30 seconds of tool work or research — start the agent and tell the user in one line instead of making them wait.',
@@ -807,7 +810,7 @@ Pass parentRunId to link the new run to a parent.`,
     ],
     capabilityDoc: controlDoc(
       'Spawn Agent',
-      'Start canonical Omi background work and optionally project it into floating-bar pills.',
+      'Start canonical Thothcraft background work and optionally project it into floating-bar pills.',
       ['Creates a canonical kernel session/run; visible runs project into floating-bar pills.']
     ),
     latency: 'async background',
@@ -879,7 +882,7 @@ Pass parentRunId to link the new run to a parent.`,
     timeoutClass: 'long',
     properties: {
       objective: { type: 'string', description: 'Delegated objective for the child agent.' },
-      parentRunId: { type: 'string', description: 'Canonical parent Omi run_id.' },
+      parentRunId: { type: 'string', description: 'Canonical parent Thothcraft run_id.' },
       context: {
         type: 'string',
         description: 'Optional concise context, not a full transcript.'

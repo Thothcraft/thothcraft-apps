@@ -2,7 +2,8 @@
 // (untested by design, mirroring userAssistRegistry.ts). Never throws; returns
 // degraded values when X11 / xdotool / xprop are unavailable.
 import type { ForegroundWindowInfo } from './nativeForeground'
-import { execFileSync } from 'child_process'
+import { execFile, execFileSync } from 'child_process'
+import { promisify } from 'util'
 import { readlinkSync } from 'fs'
 
 // "_NET_ACTIVE_WINDOW(WINDOW): window id # 0x3c00007" -> "0x3c00007"; 0x0 -> null.
@@ -80,6 +81,35 @@ export function getLinuxForegroundTitle(): string | null {
   if (!win) return null
   try {
     return parseWindowTitle(xprop(['-id', win, '_NET_WM_NAME']))
+  } catch {
+    return null
+  }
+}
+
+// EWMH desktop applications only. This deliberately excludes service processes.
+const xpropAsync = promisify(execFile)
+
+export async function listLinuxWindowApplications(): Promise<Set<string> | null> {
+  if (!process.env.DISPLAY) return null
+  async function query(args: string[]): Promise<string> {
+    const { stdout } = await xpropAsync('xprop', args, { encoding: 'utf8', timeout: 600 })
+    return stdout
+  }
+  try {
+    const clients = await query(['-root', '_NET_CLIENT_LIST'])
+    if (!clients.includes('window id #')) return null
+    const windows = (clients.match(/0x[0-9a-f]+/gi) ?? []).slice(0, 24)
+    const apps = await Promise.all(
+      windows.map(async (window) => {
+        try {
+          const pid = parsePidFromXprop(await query(['-id', window, '_NET_WM_PID']))
+          return exePathForPid(pid, readlinkSync)
+        } catch {
+          return null
+        }
+      })
+    )
+    return new Set(apps.filter((path): path is string => path !== null))
   } catch {
     return null
   }

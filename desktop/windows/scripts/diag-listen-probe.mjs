@@ -1,4 +1,4 @@
-// Temp diagnostic: map which Omi host actually serves /v4/listen and what auth
+// Temp diagnostic: map which Thothcraft host actually serves /v4/listen and what auth
 // class it enforces. Delete after debugging.
 //
 // The production app authenticates with a **Firebase ID token** (Google sign-in

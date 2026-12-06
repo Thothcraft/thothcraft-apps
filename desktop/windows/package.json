@@ -16,6 +16,7 @@
     "typecheck": "npm run typecheck:node && npm run typecheck:web",
     "start": "electron-vite preview",
     "dev": "node scripts/dev.mjs",
+    "dev:thothcraft": "node --env-file=config/thothcraft-edge.conf scripts/dev.mjs",
     "bootstrap": "powershell -ExecutionPolicy Bypass -File scripts/bootstrap-worktree.ps1",
     "dev:instance": "node scripts/print-instance.mjs --human",
     "seed:auth": "node scripts/seed-auth.mjs",

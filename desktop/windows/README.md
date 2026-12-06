@@ -141,3 +141,21 @@ Screen-session (mic + system audio) recordings sync to the Omi cloud via
 retry, duplicate-safe). Design, outbox semantics, and the live E2E harness
 (`pnpm test:e2e:conv-sync`) are documented in
 [docs/conversation-sync.md](docs/conversation-sync.md).
+
+## Thothcraft local Brain
+
+Use `pnpm dev:thothcraft` to run the existing Windows/Linux client against
+`http://127.0.0.1:18000`. The local profile keeps the normal home, chat,
+Rewind, recording, file index, and device screens. Browser sign-in uses the
+Thothcraft OAuth broker and the same Firebase project as the Android
+`thoth` profile.
+
+Set the Brain’s `THOTH_DESKTOP_ORIGINS` to the exact renderer URL printed by
+the dev server. To connect from another machine, set `VITE_OMI_API_BASE` and
+`VITE_OMI_DESKTOP_API_BASE` to the Brain’s trusted HTTPS origin before launch.
+`THOTHCRAFT_SHARED_DIR` selects an existing local folder to share through the
+device file API. The default shared folder is `~/Thothcraft`.
+
+On Linux, foreground and background-window activity comes from the X11/EWMH
+window list. Screen capture on Wayland requires the compositor’s ScreenCast
+portal and PipeWire. These host interfaces determine what the app can see.

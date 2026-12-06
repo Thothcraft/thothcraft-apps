@@ -31,10 +31,10 @@ function stubPopoverDom(): void {
 }
 
 describe('ChatAppPickerView', () => {
-  it('shows the default "omi" label when no app is selected', () => {
+  it('shows the default "Thothcraft" label when no app is selected', () => {
     render(<ChatAppPickerView apps={APPS} selectedAppId={null} onSelect={vi.fn()} />)
     expect(screen.getByRole('button', { name: 'Select chat assistant' }).textContent).toContain(
-      'omi'
+      'Thothcraft'
     )
   })
 

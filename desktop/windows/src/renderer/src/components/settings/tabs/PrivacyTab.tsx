@@ -39,7 +39,7 @@ export function PrivacyTab(): React.JSX.Element {
   }
 
   // "Screen Sharing in Chat" (Mac's chatScreenshotSharingEnabled, default ON).
-  // The consent gate for the model-invoked capture_screen tool: on → Omi may
+  // The consent gate for the model-invoked capture_screen tool: on → Thothcraft may
   // capture the screen when you ask about it; off → the tool is refused. Turning
   // it on captures nothing by itself — it only permits the tool.
   const [screenShareInChat, setScreenShareInChat] = useState<boolean | null>(null)
@@ -91,7 +91,7 @@ export function PrivacyTab(): React.JSX.Element {
       <SettingRow
         icon={EyeOff}
         dot={hudProtected ? 'on' : 'off'}
-        title="Hide the Omi bar from screen sharing"
+        title="Hide the Thothcraft bar from screen sharing"
         subtitle="Excludes the top-edge bar from screenshots, recordings, and shared screens. Turn off if you want it visible in captures."
         keywords="bar hud screen share capture protection privacy exclude recording"
         control={
@@ -99,7 +99,7 @@ export function PrivacyTab(): React.JSX.Element {
             on={!!hudProtected}
             onChange={toggleHudProtection}
             disabled={hudProtected === null}
-            label="Hide the Omi bar from screen sharing"
+            label="Hide the Thothcraft bar from screen sharing"
           />
         }
       />
@@ -107,8 +107,8 @@ export function PrivacyTab(): React.JSX.Element {
         icon={Monitor}
         dot={screenShareInChat ? 'on' : 'off'}
         title="Screen Sharing in Chat"
-        subtitle="Let Omi capture your screen when you ask about what's on it. Omi only captures when you ask — turning this on doesn't share anything on its own."
-        keywords="screen sharing chat capture screenshot ask omi see my screen vision"
+        subtitle="Let Thothcraft capture your screen when you ask about what's on it. Thothcraft only captures when you ask — turning this on doesn't share anything on its own."
+        keywords="screen sharing chat capture screenshot ask thothcraft see my screen vision"
         control={
           <Toggle
             on={!!screenShareInChat}
@@ -121,7 +121,7 @@ export function PrivacyTab(): React.JSX.Element {
       <SettingRow
         icon={ShieldCheck}
         title="On-device by default"
-        subtitle="Your screen timeline, file index, and app usage stay on this PC. Only synthesized facts (memories) are sent to your Omi account, and only for features you turn on."
+        subtitle="Your screen timeline, file index, and app usage stay on this PC. Only synthesized facts (memories) are sent to your Thothcraft account, and only for features you turn on."
         keywords="privacy local data on-device cloud"
       />
     </>

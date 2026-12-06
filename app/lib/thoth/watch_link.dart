@@ -41,6 +41,7 @@ class WatchImuLink {
   String? _uuid;
   void Function()? _disposer;
   bool _stamped = false;
+  bool _subscribed = false;
 
   final List<double> _xs = [];
   final List<double> _ys = [];
@@ -48,24 +49,48 @@ class WatchImuLink {
   DateTime? _windowStart;
   bool _posting = false;
 
+  // Stall watchdog: an enabled motion CCCD streams continuously — several
+  // seconds of silence means a wedged notify path or a half-open link, both
+  // of which produce no disconnect event. Detect + recover.
+  static const Duration _stallWindow = Duration(seconds: 8);
+  static const Duration _stallCheckEvery = Duration(seconds: 4);
+  static const Duration _minKickInterval = Duration(seconds: 60);
+  DateTime? _lastSampleAt;
+  DateTime? _lastStallAt;
+  DateTime? _lastKickAt;
+  Timer? _stallTimer;
+
   String? error;
-  bool get connected => _uuid != null;
+  bool get connected => _subscribed;
   String? get peripheralUuid => _uuid;
+  DateTime? get lastSampleAt => _lastSampleAt;
 
   /// Connect + subscribe motion notifications on [uuid].
   Future<void> connect(String uuid) async {
     await disconnect();
     error = null;
     _uuid = uuid;
-    final linkDead = Completer<Exception>();
     final ready = Completer<void>();
     _disposer = BleBridge.instance.registerPeripheral(
       peripheralUuid: uuid,
-      onDeviceReady: (_) {
-        // Re-arm the notify on every link-up — native saved-reconnect
-        // auto-connects later adverts and this registration stays live.
-        unawaited(_subscribeMotion(uuid));
-        if (!ready.isCompleted) ready.complete();
+      onDeviceReady: (_) async {
+        try {
+          final stamped = await _subscribeMotionWithRetry(uuid);
+          if (_uuid != uuid) return;
+          _stamped = stamped;
+          _subscribed = true;
+          error = null;
+          // Baseline for the stall watchdog — a subscription that never
+          // delivers must count as stalled too, not exempt by "no samples".
+          _lastSampleAt ??= DateTime.now();
+          _armStallWatchdog();
+          if (!ready.isCompleted) ready.complete();
+        } catch (e) {
+          if (_uuid != uuid) return;
+          _subscribed = false;
+          error = '$e';
+          if (!ready.isCompleted) ready.completeError(e);
+        }
       },
       onCharacteristicValue: (svc, ch, value) {
         if (ch.toLowerCase() == charMotionStamped) {
@@ -76,18 +101,23 @@ class WatchImuLink {
       },
       onConnectionState: (isConnected, err) {
         if (!isConnected) {
-          if (!ready.isCompleted) ready.complete();
-          if (!linkDead.isCompleted) {
-            linkDead.complete(Exception(err ?? 'watch link dropped'));
-          }
+          _subscribed = false;
+          _stamped = false;
+          _lastSampleAt = null;
+          final failure = StateError(err ?? 'watch link dropped');
+          error = '$failure';
+          if (!ready.isCompleted) ready.completeError(failure);
+          // Re-arm native auto-reconnect — idempotent, and covers the case
+          // where the saved-reconnect arm was dropped after a retry storm.
+          unawaited(SavedBlePeers.arm(uuid));
         }
       },
     );
     try {
-      await _api.manageDevice(uuid, false);
-      await ready.future
-          .timeout(const Duration(seconds: 20), onTimeout: () => throw TimeoutException('watch connect timeout'));
-      linkDead.future.then((e) => error = '$e').ignore();
+      await Future.wait<void>([
+        ready.future,
+        _api.manageDevice(uuid, false),
+      ], eagerError: true).timeout(const Duration(seconds: 20));
       // Persist + arm native auto-connect: next advert links instantly.
       unawaited(SavedBlePeers.save(SavedBlePeers.watchIdKey, uuid));
     } catch (e) {
@@ -99,26 +129,81 @@ class WatchImuLink {
 
   /// Subscribe motion notifications — the thoth-fork stamped stream
   /// carries tick+seq; fall back to the stock RawMotion char.
-  Future<void> _subscribeMotion(String uuid) async {
+  Future<bool> _subscribeMotion(String uuid) async {
     try {
       await _api.subscribeCharacteristic(uuid, motionService, charMotionStamped);
-      _stamped = true;
+      return true;
     } catch (_) {
+      await _api.subscribeCharacteristic(uuid, motionService, charRawMotion);
+      return false;
+    }
+  }
+
+  /// Service discovery can lag device-ready by a beat on reconnect — retry
+  /// briefly before declaring the link dead.
+  Future<bool> _subscribeMotionWithRetry(String uuid) async {
+    Object? lastError;
+    for (var attempt = 0; attempt < 3; attempt++) {
+      if (attempt > 0) await Future.delayed(const Duration(milliseconds: 750));
       try {
-        await _api.subscribeCharacteristic(uuid, motionService, charRawMotion);
+        return await _subscribeMotion(uuid);
       } catch (e) {
-        Logger.debug('WatchImuLink: subscribe failed: $e');
+        lastError = e;
       }
+      if (_uuid != uuid) throw StateError('watch link replaced');
+    }
+    throw lastError ?? StateError('motion subscribe failed');
+  }
+
+  void _armStallWatchdog() {
+    _stallTimer?.cancel();
+    _stallTimer = Timer.periodic(_stallCheckEvery, (_) => _checkStall());
+  }
+
+  Future<void> _checkStall() async {
+    if (!_subscribed || _uuid == null) return;
+    final last = _lastSampleAt;
+    if (last == null) return; // subscribed moments ago, nothing yet — grace
+    final now = DateTime.now();
+    if (now.difference(last) < _stallWindow) {
+      _lastStallAt = null;
+      return;
+    }
+    // A stall seen on a previous check means the CCCD refresh below already
+    // ran once without restoring flow — escalate to a link rebuild.
+    final continuing = _lastStallAt != null;
+    _lastStallAt = now;
+    final uuid = _uuid!;
+    // First recourse: re-enable the notification (CCCD refresh fixes most
+    // silent notify stalls on this firmware).
+    try {
+      final stamped = await _subscribeMotion(uuid);
+      if (_uuid != uuid) return;
+      _stamped = stamped;
+    } catch (_) {}
+    if (continuing &&
+        (_lastKickAt == null || now.difference(_lastKickAt!) > _minKickInterval)) {
+      _lastKickAt = now;
+      try {
+        await _api.unmanageDevice(uuid);
+      } catch (_) {}
+      unawaited(SavedBlePeers.arm(uuid));
     }
   }
 
   Future<void> disconnect() async {
     _disposer?.call();
     _disposer = null;
+    _stallTimer?.cancel();
+    _stallTimer = null;
     final uuid = _uuid;
     _uuid = null;
+    _subscribed = false;
     _stamped = false;
     _windowStart = null;
+    _lastSampleAt = null;
+    _lastStallAt = null;
+    _lastKickAt = null;
     _xs.clear();
     _ys.clear();
     _zs.clear();
@@ -158,6 +243,7 @@ class WatchImuLink {
   }
 
   void _add(double x, double y, double z) {
+    _lastSampleAt = DateTime.now();
     _sampleController.add({
       'x': x,
       'y': y,

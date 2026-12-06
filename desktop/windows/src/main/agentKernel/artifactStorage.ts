@@ -1,14 +1,14 @@
 // Managed artifact storage — Windows port of the macOS agent runtime's
 // artifact-storage.ts (desktop/macos/agent/src/runtime/artifact-storage.ts).
 //
-// Normalizes adapter-emitted file artifacts into an Omi-owned per-run directory
+// Normalizes adapter-emitted file artifacts into an Thothcraft-owned per-run directory
 // (copying external files in, leaving already-managed / user-specified paths
 // where they are) and discovers files an adapter wrote into the managed run cwd
 // without emitting an explicit reference. Pure fs/path logic — no kernel deps —
 // so it unit-tests standalone.
 //
 // Deviation from macOS: `defaultArtifactRoot`'s final fallback uses a Windows
-// path (%APPDATA%\Omi\Artifacts) instead of ~/Library/Application Support. The
+// path (%APPDATA%\Thothcraft\Artifacts) instead of ~/Library/Application Support. The
 // kernel passes an explicit rootDir from the app's userData dir in practice; the
 // env overrides (OMI_AGENT_ARTIFACTS_DIR / OMI_AGENT_STATE_DIR) are unchanged.
 
@@ -211,7 +211,7 @@ export function defaultArtifactRoot(env: NodeJS.ProcessEnv = process.env): strin
     return join(dirname(runtimeRoot), 'Artifacts', bundleComponent)
   }
   const base = env.APPDATA || join(homedir(), 'AppData', 'Roaming')
-  return join(base, 'Omi', 'Artifacts')
+  return join(base, 'Thothcraft', 'Artifacts')
 }
 
 function shouldKeepExternalLocation(artifact: AdapterArtifactReference): boolean {

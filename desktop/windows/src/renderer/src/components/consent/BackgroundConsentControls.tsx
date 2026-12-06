@@ -53,7 +53,7 @@ export function BackgroundConsentControls({
       <Row
         icon={Mic}
         title="Continuous listening"
-        detail="Omi listens through your microphone and turns what you hear into conversations automatically. Turn this off to listen only when you ask."
+        detail="Thothcraft listens through your microphone and turns what you hear into conversations automatically. Turn this off to listen only when you ask."
         control={
           <Toggle on={listening} onChange={onListeningChange} label="Continuous listening" />
         }
@@ -61,7 +61,7 @@ export function BackgroundConsentControls({
       <Row
         icon={AppWindow}
         title="Runs in the background"
-        detail="Omi stays in your system tray after you close the window, so it's ready the moment you need it. Quit any time from the tray."
+        detail="Thothcraft stays in your system tray after you close the window, so it's ready the moment you need it. Quit any time from the tray."
         control={
           <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium text-white/70">
             Always on
@@ -73,8 +73,8 @@ export function BackgroundConsentControls({
         title="Launch at login"
         detail={
           launchSupported
-            ? 'Start Omi automatically when you sign in to Windows.'
-            : 'Start Omi automatically when you sign in to Windows. Available in installed builds only.'
+            ? 'Start Thothcraft automatically when you sign in to your computer.'
+            : 'Start Thothcraft automatically when you sign in to your computer. Available in installed builds only.'
         }
         control={
           <Toggle

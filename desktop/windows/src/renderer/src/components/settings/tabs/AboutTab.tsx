@@ -10,7 +10,7 @@
 //    unpackaged dev → "unsupported") and the staged-update restart affordance
 //    (getPendingUpdate + onUpdateReady + quitApp), relocated here from General.
 //
-// Privacy Policy is intentionally not a link here: Omi's privacy content lives in
+// Privacy Policy is intentionally not a link here: Thothcraft's privacy content lives in
 // the dedicated Privacy tab, and there is no confirmed standalone public URL to
 // link without guessing.
 import { useEffect, useState } from 'react'
@@ -33,9 +33,13 @@ import { Toggle } from '../Toggle'
 type Link = { label: string; icon: typeof Globe } & ({ href: string } | { onClick: () => void })
 
 const LINKS: Link[] = [
-  { label: 'Visit website', icon: Globe, href: 'https://omi.me' },
-  { label: 'Help center', icon: LifeBuoy, href: 'https://help.omi.me' },
-  { label: 'Terms of service', icon: FileText, href: 'https://omi.me/terms' },
+  { label: 'Visit website', icon: Globe, href: 'https://thothcraft.com' },
+  {
+    label: 'Help center',
+    icon: LifeBuoy,
+    href: 'https://github.com/Thothcraft/thothcraft-apps/issues'
+  },
+  { label: 'Terms of service', icon: FileText, href: 'https://thothcraft.com/terms' },
   { label: 'Release notes', icon: Newspaper, onClick: () => window.omi?.whatsNewOpenNotes?.() }
 ]
 
@@ -46,7 +50,7 @@ function checkResultMessage(r: UpdateCheckResult): string {
     case 'up-to-date':
       return `You're on the latest version (${r.version ?? 'current'}).`
     case 'update-available':
-      return `Update available${r.version ? ` (version ${r.version})` : ''} — downloading in the background. Omi will offer to restart once it's ready.`
+      return `Update available${r.version ? ` (version ${r.version})` : ''} — downloading in the background. Thothcraft will offer to restart once it's ready.`
     case 'error':
       return `Couldn't check for updates${r.message ? `: ${r.message}` : '.'}`
     default:
@@ -101,7 +105,7 @@ export function AboutTab(): React.JSX.Element {
     if (installing) return
     setPending(null)
     setCheckMsg(
-      'That update is no longer staged. Omi will offer to restart once it downloads again.'
+      'That update is no longer staged. Thothcraft will offer to restart once it downloads again.'
     )
   }
 
@@ -119,19 +123,19 @@ export function AboutTab(): React.JSX.Element {
     <>
       <SettingRow
         icon={Info}
-        title="Omi for Windows"
+        title="Thothcraft Desktop"
         subtitle={
           version
             ? `Version ${version}${name && name.toLowerCase() !== 'omi' ? ` · ${name}` : ''}`
             : 'Loading version…'
         }
-        keywords="about version build app info omi"
+        keywords="about version build app info thothcraft"
       />
 
       <SettingRow
         icon={Globe}
         title="Links"
-        subtitle="Learn more about Omi, get help, and read the terms."
+        subtitle="Learn more about Thothcraft, get help, and read the terms."
         keywords="website help support terms release notes links docs"
       >
         <div className="divide-y divide-white/[0.06] overflow-hidden rounded-xl border border-white/10 bg-white/[0.02]">
@@ -167,7 +171,7 @@ export function AboutTab(): React.JSX.Element {
       <SettingRow
         icon={RefreshCw}
         title="Software updates"
-        subtitle="Omi updates itself in the background and installs the next time you restart."
+        subtitle="Thothcraft updates itself in the background and installs the next time you restart."
         keywords="update upgrade version check for updates release"
         note={checkMsg && <p className="text-xs text-white/60">{checkMsg}</p>}
         control={
@@ -203,7 +207,7 @@ export function AboutTab(): React.JSX.Element {
           icon={Download}
           dot="on"
           title="Update ready"
-          subtitle={`Version ${pending} is ready. Restart Omi to apply it.`}
+          subtitle={`Version ${pending} is ready. Restart Thothcraft to apply it.`}
           keywords="update upgrade restart version release ready"
           control={
             <button

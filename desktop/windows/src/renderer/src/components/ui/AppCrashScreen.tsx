@@ -20,7 +20,7 @@ export function AppCrashScreen(): React.JSX.Element {
       <div className="w-full max-w-sm rounded-[var(--radius-card)] border border-white/[0.08] bg-[var(--bg-secondary)] p-6 text-center shadow-[0_1px_3px_rgba(0,0,0,0.3)]">
         <div className="text-base font-medium text-white/95">Something went wrong</div>
         <div className="mt-1.5 text-sm leading-relaxed text-white/60">
-          Omi ran into an unexpected error. Reloading usually fixes it.
+          Thothcraft ran into an unexpected error. Reloading usually fixes it.
         </div>
         <div className="mt-5 flex justify-center">
           {/* location.reload() recovers this window and is lighter than a full app

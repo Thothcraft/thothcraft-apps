@@ -58,7 +58,7 @@ export function listTruncatedFromResponse(response: MemoriesResponse): boolean {
 // (no first-page 5000 expansion — that caused prod GET 504s). Request the
 // server max page on every call and advance `offset` by items actually received.
 // Dedupes by id; stops on empty page or zero new ids; throws when the final
-// response was cut short by the server's read budget (X-Omi-List-Truncated).
+// response was cut short by the server's read budget (X-Thothcraft-List-Truncated).
 const MEMORIES_PAGE_LIMIT = 500
 const MAX_MEMORY_PAGES = 10_000
 //

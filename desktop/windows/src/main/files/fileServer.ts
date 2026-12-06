@@ -19,7 +19,15 @@ import { app } from 'electron'
 import { createServer, IncomingMessage, Server, ServerResponse } from 'http'
 import { networkInterfaces } from 'os'
 import { join, resolve, sep } from 'path'
-import { existsSync, mkdirSync, promises as fsp, readFileSync, writeFileSync } from 'fs'
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  promises as fsp,
+  readFileSync,
+  realpathSync,
+  writeFileSync
+} from 'fs'
 import { randomBytes } from 'crypto'
 import { getAbortSignal, getBackendSession } from '../assistants/core/session'
 
@@ -38,11 +46,15 @@ function loadOrCreateToken(): string {
   try {
     const t = readFileSync(file, 'utf8').trim()
     if (t.length >= 32) return t
-  } catch { /* first run */ }
+  } catch {
+    /* first run */
+  }
   const t = randomBytes(24).toString('base64url')
   try {
     writeFileSync(file, t, { mode: 0o600 })
-  } catch { /* token stays in memory; still works for this run */ }
+  } catch {
+    /* token stays in memory; still works for this run */
+  }
   return t
 }
 
@@ -58,12 +70,28 @@ function lanIp(): string | null {
 function resolveInRoot(rel: string): string | null {
   const target = resolve(rootDir, rel.replace(/^\/+/, ''))
   if (target !== rootDir && !target.startsWith(rootDir + sep)) return null
+  let current = rootDir
+  for (const part of target
+    .slice(rootDir.length + 1)
+    .split(sep)
+    .filter(Boolean)) {
+    current = join(current, part)
+    try {
+      if (lstatSync(current).isSymbolicLink()) return null
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') return null
+      break
+    }
+  }
   return target
 }
 
 function json(res: ServerResponse, code: number, body: unknown): void {
   const data = JSON.stringify(body)
-  res.writeHead(code, { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(data) })
+  res.writeHead(code, {
+    'Content-Type': 'application/json',
+    'Content-Length': Buffer.byteLength(data)
+  })
   res.end(data)
 }
 
@@ -109,10 +137,18 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
     }
     const entries: { name: string; dir: boolean; size: number; mtime: number }[] = []
     for (const e of ents) {
+      if (e.isSymbolicLink()) continue
       try {
-        const st = await fsp.stat(join(target, e.name))
-        entries.push({ name: e.name, dir: e.isDirectory(), size: st.size, mtime: Math.floor(st.mtimeMs / 1000) })
-      } catch { /* vanished between readdir/stat */ }
+        const st = await fsp.lstat(join(target, e.name))
+        entries.push({
+          name: e.name,
+          dir: e.isDirectory(),
+          size: st.size,
+          mtime: Math.floor(st.mtimeMs / 1000)
+        })
+      } catch {
+        /* vanished between readdir/stat */
+      }
     }
     entries.sort((a, b) => Number(b.dir) - Number(a.dir) || a.name.localeCompare(b.name))
     return json(res, 200, { path: rel, entries })
@@ -137,13 +173,22 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
     const target = resolveInRoot(rel)
     if (!target) return json(res, 400, { error: 'path escapes root' })
     const data = await readBody(req)
+    if (resolveInRoot(rel) !== target) return json(res, 400, { error: 'path changed' })
     await fsp.mkdir(resolve(target, '..'), { recursive: true })
-    await fsp.writeFile(`${target}.part`, data)
-    await fsp.rename(`${target}.part`, target)
+    const temporary = await fsp.mkdtemp(join(resolve(target, '..'), '.thothcraft-'))
+    try {
+      const staged = join(temporary, 'upload')
+      await fsp.writeFile(staged, data, { flag: 'wx', mode: 0o600 })
+      await fsp.rename(staged, target)
+    } finally {
+      await fsp.rm(temporary, { recursive: true, force: true })
+    }
     return json(res, 200, { path: rel, size: data.length })
   }
   if (req.method === 'POST' && path === '/files/mkdir') {
-    const target = resolveInRoot(rel || String(JSON.parse((await readBody(req)).toString() || '{}').path ?? ''))
+    const target = resolveInRoot(
+      rel || String(JSON.parse((await readBody(req)).toString() || '{}').path ?? '')
+    )
     if (!target) return json(res, 400, { error: 'path escapes root' })
     await fsp.mkdir(target, { recursive: true })
     return json(res, 200, { path: rel })
@@ -156,9 +201,19 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
     try {
       const st = await fsp.stat(src)
       if (st.isDirectory()) {
-        await fsp.cp(src, dst, { recursive: true })
+        await fsp.cp(src, dst, {
+          recursive: true,
+          filter: (from, to) =>
+            resolveInRoot(from.slice(rootDir.length + 1)) === from &&
+            resolveInRoot(to.slice(rootDir.length + 1)) === to
+        })
       } else {
-        if (existsSync(dst) && (await fsp.stat(dst)).isDirectory()) dst = join(dst, src.split(sep).pop() ?? 'file')
+        if (existsSync(dst) && (await fsp.stat(dst)).isDirectory()) {
+          dst = join(dst, src.split(sep).pop() ?? 'file')
+        }
+        if (resolveInRoot(dst.slice(rootDir.length + 1)) !== dst) {
+          return json(res, 400, { error: 'invalid destination' })
+        }
         await fsp.mkdir(resolve(dst, '..'), { recursive: true })
         await fsp.copyFile(src, dst)
       }
@@ -196,13 +251,20 @@ async function registerEndpoint(): Promise<void> {
       }),
       signal: getAbortSignal()
     })
-  } catch { /* retry on the next interval */ }
+  } catch {
+    /* retry on the next interval */
+  }
 }
 
 export function startFileServer(): void {
   if (server) return
-  rootDir = join(app.getPath('home'), 'Thothcraft')
-  mkdirSync(rootDir, { recursive: true })
+  const configuredRoot = process.env.THOTHCRAFT_SHARED_DIR?.trim()
+  const selectedRoot = configuredRoot
+    ? resolve(configuredRoot)
+    : join(app.getPath('home'), 'Thothcraft')
+  if (!configuredRoot) mkdirSync(selectedRoot, { recursive: true })
+  if (!lstatSync(selectedRoot).isDirectory()) throw new Error('Choose a real directory to share')
+  rootDir = realpathSync(selectedRoot)
   token = loadOrCreateToken()
   server = createServer((req, res) => {
     handle(req, res).catch(() => json(res, 500, { error: 'internal' }))

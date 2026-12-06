@@ -291,10 +291,10 @@ describe('generateSuggestionText — proxy transport', () => {
     expect(init.headers).toMatchObject({
       'Content-Type': 'application/json',
       Authorization: 'Bearer t',
-      'X-Omi-Lane': 'goals',
-      'X-Omi-Workload': 'interactive'
+      'X-Thothcraft-Lane': 'goals',
+      'X-Thothcraft-Workload': 'interactive'
     })
-    expect((init.headers as Record<string, string>)['X-Omi-Client-Platform']).toBe(
+    expect((init.headers as Record<string, string>)['X-Thothcraft-Client-Platform']).toBe(
       geminiClientPlatform(process.platform)
     )
   })

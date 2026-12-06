@@ -30,7 +30,7 @@ function file(): string {
 // screen" is unaffected, and the user can still enable continuous capture
 // explicitly (one prompt per session). X11 sessions keep the default-on behavior.
 export function defaultCaptureEnabled(): boolean {
-  return process.env.XDG_SESSION_TYPE !== 'wayland'
+  return import.meta.env.VITE_THOTHCRAFT_EDGE !== '1' && process.env.XDG_SESSION_TYPE !== 'wayland'
 }
 
 // Coerce a partial/untrusted settings object into a fully-valid one.

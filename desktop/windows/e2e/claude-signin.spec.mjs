@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/explicit-function-return-type -- plain-JS test harness */
-// Claude Code sign-in + Omi Pro upsell E2E: drives the REAL built app via
+// Claude Code sign-in + Thothcraft Pro upsell E2E: drives the REAL built app via
 // Playwright's _electron. Boots signed-out for Claude Code by pointing
 // CLAUDE_CONFIG_DIR at an empty dir (so the real authStatus IPC reports no
 // credentials), then screenshots (1) the Settings → Agents signed-out row and
-// (2) the "Upgrade to Omi Pro" sheet the "Sign in to Claude" button raises.
+// (2) the "Upgrade to Thothcraft Pro" sheet the "Sign in to Claude" button raises.
 //
 // OMI_E2E suppresses the real browser launch inside codingAgent:startAuth, so
 // clicking Sign in shows the sheet hermetically (no claude.ai tab). Screenshots
@@ -107,16 +107,16 @@ describe('claude code sign-in + omi pro upsell', () => {
       'no Test button while signed out'
     )
 
-    // Click Sign in → the "Upgrade to Omi Pro" upsell sheet appears (browser
+    // Click Sign in → the "Upgrade to Thothcraft Pro" upsell sheet appears (browser
     // launch is suppressed under OMI_E2E).
     await signIn.click()
     const dialog = page.getByRole('dialog')
     await dialog.waitFor({ state: 'visible', timeout: 8000 })
     await dialog
-      .getByText('Unlock Omi Pro')
+      .getByText('Unlock Thothcraft Pro')
       .waitFor({ state: 'visible', timeout: 8000 })
     assert.ok(
-      (await dialog.getByRole('button', { name: 'Upgrade to Omi Pro' }).count()) >= 1,
+      (await dialog.getByRole('button', { name: 'Upgrade to Thothcraft Pro' }).count()) >= 1,
       'sheet has the Upgrade CTA'
     )
     assert.ok(

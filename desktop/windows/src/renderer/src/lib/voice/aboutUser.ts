@@ -6,7 +6,7 @@
 // Never blocks the voice warm path (macOS RealtimeHubController.aboutUserCard is
 // a cached ivar refreshed off the hot path): `getAboutUserCard()` is a synchronous
 // cache read, and `refreshAboutUserCard()` is fire-and-forget. A cache miss emits
-// no card at all rather than a card that falsely claims Omi knows nothing.
+// no card at all rather than a card that falsely claims Thothcraft knows nothing.
 //
 // PII: the card holds the user's name and memory contents — it is never logged.
 
@@ -31,7 +31,7 @@ export type AboutUserData = {
 export function renderAboutUserCard({ name, facts, overdue, dueToday }: AboutUserData): string {
   const lines = ['<about_user>']
   if (name) lines.push(`Name: ${name}`)
-  lines.push('What Omi knows about them:')
+  lines.push('What Thothcraft knows about them:')
   if (facts.length === 0) lines.push('- Nothing saved yet.')
   else for (const fact of facts) lines.push(`- ${fact}`)
   lines.push(

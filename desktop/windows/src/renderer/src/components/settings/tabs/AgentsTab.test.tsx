@@ -98,7 +98,7 @@ describe('AgentsTab', () => {
 
   it('shows a Sign in button when Claude Code is signed out, and starts OAuth directly (no upsell sheet) on click', async () => {
     codingAgentAuthStatus.mockResolvedValue({ connected: false, expiresAt: null })
-    // The sign-in button must NOT open the "Upgrade to Omi Pro" sheet — connecting
+    // The sign-in button must NOT open the "Upgrade to Thothcraft Pro" sheet — connecting
     // the coding agent is plain OAuth, so a Pro user is never paywalled. Watch the
     // shared sheet channel: it must stay closed while sign-in runs.
     let sheetOpened = false

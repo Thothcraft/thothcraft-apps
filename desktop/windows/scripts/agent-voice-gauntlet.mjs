@@ -1,4 +1,4 @@
-// REAL-AUDIO voice→agent→tool→voice E2E gauntlet for the Windows Omi desktop app.
+// REAL-AUDIO voice→agent→tool→voice E2E gauntlet for the Windows Thothcraft desktop app.
 //
 // Proves the WHOLE loop end-to-end with real audio and a real agent tool call:
 //   synthesized speech (Windows SAPI)
@@ -12,7 +12,7 @@
 //     → ffmpeg captures the reply; we assert sustained voiced audio (it SPOKE).
 //
 // Tool surface today (see docs research): pi_mono has ONLY pi's BUILT-IN tools
-// (bash/read/write/edit/grep/find/ls) — the Omi product/control tool relay is
+// (bash/read/write/edit/grep/find/ls) — the Thothcraft product/control tool relay is
 // DARK on merged main. So the LIVE matrix targets built-in tools only:
 //   A1  "run echo hello world in the shell"          → bash
 //   A2  "read package.json and tell me the version"  → read (then bash/grep)
@@ -569,7 +569,7 @@ function searchForFile(fileName, dirs) {
  *  STT/hold timeout (machine contention can drop a turn). */
 async function runTurn({ page, barPage, t, tmp, dshowName, auditLog }) {
   const wav = path.join(tmp, `${t.id}-req.wav`)
-  sapiSpeakToWav(`Omi test fixture. ${t.request}`, wav)
+  sapiSpeakToWav(`Thothcraft test fixture. ${t.request}`, wav)
 
   let last = { transcript: '', reply: '', toolsFired: [], toolOutputs: [], auditTools: [], replyVoicedMs: 0, attempts: 0, note: '' }
 

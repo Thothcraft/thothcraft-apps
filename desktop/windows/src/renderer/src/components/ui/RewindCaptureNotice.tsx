@@ -45,10 +45,10 @@ export function RewindCaptureNotice(): React.JSX.Element | null {
 
   const body = diagnostics.likelyMissingLinuxPortal
     ? "Your Linux desktop doesn't have a working screen-sharing portal for this " +
-      "compositor, so Omi can't get a screen source. Install a matching " +
+      "compositor, so Thothcraft can't get a screen source. Install a matching " +
       'xdg-desktop-portal backend (e.g. xdg-desktop-portal-wlr for niri/Sway/' +
-      "Hyprland), make sure it's preferred for ScreenCast, then restart Omi."
-    : `Omi couldn't get a screen source${diagnostics.reason ? ` (${diagnostics.reason})` : ''}. ` +
+      "Hyprland), make sure it's preferred for ScreenCast, then restart Thothcraft."
+    : `Thothcraft couldn't get a screen source${diagnostics.reason ? ` (${diagnostics.reason})` : ''}. ` +
       'Recording will stay off until this is resolved.'
 
   return (

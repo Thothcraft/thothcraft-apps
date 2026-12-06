@@ -97,7 +97,7 @@ export function RewindTab(): React.JSX.Element {
         icon={Mic}
         dot={continuousRec ? 'on' : 'off'}
         title="Continuous recording"
-        subtitle="Always-on microphone. Omi turns what you hear into conversations automatically."
+        subtitle="Always-on microphone. Thothcraft turns what you hear into conversations automatically."
         keywords="continuous recording microphone audio always-on"
         control={
           <Toggle on={continuousRec} onChange={toggleContinuous} label="Continuous recording" />
@@ -270,7 +270,7 @@ export function RewindTab(): React.JSX.Element {
           {/* Built-in, always-on exclusions (not removable). */}
           <div className="rounded-lg bg-white/[0.04] px-3 py-2 text-xs leading-relaxed text-text-tertiary">
             <span className="text-text-secondary">Always excluded:</span>{' '}
-            {['Omi', ...BUILT_IN_EXCLUDED_APPS].join(' · ')}.
+            {['Thothcraft', ...BUILT_IN_EXCLUDED_APPS].join(' · ')}.
             <span className="mt-1 block">
               Login, password, and private-browsing screens are skipped automatically (by window
               title).
@@ -283,7 +283,7 @@ export function RewindTab(): React.JSX.Element {
         icon={Brain}
         dot={screenSynth?.enabled ? 'on' : 'off'}
         title="Screen activity → memories"
-        subtitle="Turns recent on-screen text (from Rewind) into memories. On-device redaction first; skips private/incognito windows. Off by default — writes to your Omi account."
+        subtitle="Turns recent on-screen text (from Rewind) into memories. On-device redaction first; skips private/incognito windows. Off by default — writes to your Thothcraft account."
         keywords="synthesis screen memories gemini"
         control={
           <Toggle
@@ -327,7 +327,7 @@ export function RewindTab(): React.JSX.Element {
       <SettingRow
         icon={Lightbulb}
         title="Notification presentation"
-        subtitle="Choose how Omi displays notifications."
+        subtitle="Choose how Thothcraft displays notifications."
         keywords="notifications style privacy"
       >
         {insight && (
@@ -344,7 +344,7 @@ export function RewindTab(): React.JSX.Element {
                 className="rounded-md bg-white/10 px-2 py-1.5 text-white focus:outline-none"
               >
                 <option value="omi" className="bg-neutral-900">
-                  Omi notification
+                  Thothcraft notification
                 </option>
                 <option value="native" className="bg-neutral-900">
                   Windows notification
@@ -354,7 +354,6 @@ export function RewindTab(): React.JSX.Element {
             <button onClick={() => window.omi.insightTest()} className="btn-ghost self-start">
               Send a test notification
             </button>
-
           </div>
         )}
       </SettingRow>

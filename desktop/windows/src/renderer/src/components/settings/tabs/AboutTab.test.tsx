@@ -23,7 +23,7 @@ const renderTab = (): void => {
 }
 
 beforeEach(() => {
-  getAppVersion.mockReset().mockResolvedValue({ name: 'Omi', version: '1.2.3' })
+  getAppVersion.mockReset().mockResolvedValue({ name: 'Thothcraft', version: '1.2.3' })
   getPendingUpdate.mockReset().mockResolvedValue(null)
   onUpdateReady.mockReset().mockReturnValue(() => {})
   checkForUpdates.mockReset().mockResolvedValue({ status: 'up-to-date', version: '1.2.3' })
@@ -49,7 +49,7 @@ afterEach(cleanup)
 describe('AboutTab', () => {
   it('shows the real app version', async () => {
     renderTab()
-    await waitFor(() => expect(screen.getByText('Version 1.2.3')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText(/Version 1\.2\.3/)).toBeTruthy())
   })
 
   it('opens release notes via the existing IPC', async () => {
@@ -106,7 +106,7 @@ describe('AboutTab', () => {
     fireEvent.click(screen.getByText('Check for updates'))
     await waitFor(() => expect(screen.getByText(/downloading in the background/)).toBeTruthy())
     expect(screen.queryByText('Restart to update')).toBeNull()
-    expect(screen.queryByText(/is ready\. Restart Omi to apply it\./)).toBeNull()
+    expect(screen.queryByText(/is ready\. Restart Thothcraft to apply it\./)).toBeNull()
   })
 
   it('keeps the app open when the staged update vanished', async () => {

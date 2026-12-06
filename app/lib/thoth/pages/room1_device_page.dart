@@ -31,6 +31,7 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
   static const _zoneOrder = ['L_NEAR', 'M_NEAR', 'R_NEAR', 'L_FAR', 'M_FAR', 'R_FAR'];
 
   Timer? _poll;
+  bool _refreshing = false;
   Map<String, dynamic> _sensing = const {};
   DateTime? _lastOk;
   String? _error;
@@ -40,9 +41,10 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       _room = context.read<RoomProvider>();
       _refresh();
-      _poll = Timer.periodic(const Duration(seconds: 2), (_) => _refresh());
+      _poll = Timer.periodic(const Duration(seconds: 1), (_) => _refresh());
       _room?.startPolling();
     });
   }
@@ -55,6 +57,8 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
   }
 
   Future<void> _refresh() async {
+    if (!mounted || _refreshing) return;
+    _refreshing = true;
     try {
       final s = await context.read<RoomProvider>().client.sensing();
       if (mounted) setState(() {
@@ -64,6 +68,8 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
       });
     } catch (e) {
       if (mounted) setState(() => _error = '$e');
+    } finally {
+      _refreshing = false;
     }
   }
 
@@ -202,8 +208,9 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
   Widget _zoneCell(String zone, Map<String, dynamic> z) {
     final occupied = z['occupied'] == true;
     final snr = (z['snr_db'] as num?)?.toDouble() ?? 0.0;
-    final th = (z['threshold_db'] as num?)?.toDouble() ?? 6.0;
-    final frac = th <= 0 ? 0.0 : (snr / (th * 2)).clamp(0.0, 1.0);
+    final th = (z['threshold_db'] as num?)?.toDouble();
+    final margin = th == null ? null : snr - th;
+    final frac = th == null || th <= 0 ? 0.0 : (snr / (th * 2)).clamp(0.0, 1.0);
     final label = zone
         .split('_')
         .map((p) => p == 'L' ? 'left' : p == 'M' ? 'mid' : p == 'R' ? 'right' : p.toLowerCase())
@@ -220,6 +227,8 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
         Text(label, style: OmiType.caption),
         const Spacer(),
         Text('${snr.toStringAsFixed(1)} dB', style: OmiType.body.copyWith(fontWeight: FontWeight.w700)),
+        if (margin != null)
+          Text('${margin >= 0 ? '+' : ''}${margin.toStringAsFixed(1)} dB vs threshold', style: OmiType.footnote),
         const SizedBox(height: 4),
         ClipRRect(
           borderRadius: BorderRadius.circular(3),

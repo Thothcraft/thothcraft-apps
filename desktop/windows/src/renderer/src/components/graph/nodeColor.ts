@@ -1,4 +1,4 @@
-// Maps a knowledge-graph node type to a hex color, following the Omi macOS
+// Maps a knowledge-graph node type to a hex color, following the Thothcraft macOS
 // desktop app's scheme (KnowledgeGraphNodeType.nsColor) with one deviation:
 // "thing" is pink, not purple — purple is off-brand everywhere (INV-UI-1).
 // The fixed user/center node is always white, like the macOS `isFixed` glow.

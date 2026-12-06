@@ -42,6 +42,12 @@ export interface RadarFrame {
   energy?: number;
   xy_map?: number[][];
   range_profile?: number[];
+  /** Example-2 tracked target, sensor-local metres [forward, lateral]. */
+  location?: (number | null)[] | null;
+  /** Persistence score (0..1) for the tracked location. */
+  location_score?: number | null;
+  /** Whether the tracker currently reports a confirmed target. */
+  detection?: { detected?: boolean; snr_db?: number | null } | null;
 }
 
 export interface RoomPerson {
@@ -231,13 +237,25 @@ function RadarLayer({
         tw += e;
       }
     }
-    const target: V3 | null = tw > 0.15 ? [tx / tw, 0, tz / tw] : null;
+    // Prefer the tracker's real Example-2 location (sensor-local metres,
+    // [forward, lateral] → scene [lateral, y, forward]). When the tracker
+    // explicitly reports no confirmed target, draw none — a centroid over
+    // noise would re-introduce a phantom dot. Legacy payloads without
+    // `detection` fall back to the energy centroid.
+    const loc = frame.location;
+    const tracked: V3 | null =
+      loc && loc.length >= 2 && loc[0] != null && loc[1] != null
+        ? [loc[1] as number, 0, loc[0] as number]
+        : null;
+    const noTarget = frame.detection != null && frame.detection.detected === false;
+    const target: V3 | null =
+      tracked ?? (noTarget ? null : tw > 0.15 ? [tx / tw, 0, tz / tw] : null);
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position',
       new THREE.Float32BufferAttribute(positions, 3));
     geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
     return { geo, target, peak: max };
-  }, [map, range, fovDeg]);
+  }, [map, range, fovDeg, frame.location, frame.detection]);
 
   if (!data) return null;
   return (

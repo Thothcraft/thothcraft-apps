@@ -1,0 +1,6 @@
+{
+  "changes": [
+    "The full Thothcraft desktop app can use a local Brain for chat and transcription while signing in with Google.",
+    "The Thothcraft Linux profile adds background-window activity to the timeline alongside foreground app changes."
+  ]
+}

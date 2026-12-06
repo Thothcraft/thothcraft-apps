@@ -395,7 +395,7 @@ function unparkWindow(win: BrowserWindow, bounds: Rect): void {
   //
   // This corrective branch is UNVERIFIED in the real trigger (it could not be
   // reproduced on the dev hardware — the observed triggers, a borderless-fullscreen
-  // app AND fullscreening/maximizing an Omi window itself, do NOT de-composite the
+  // app AND fullscreening/maximizing an Thothcraft window itself, do NOT de-composite the
   // monitor). The pre/post getBounds is logged at WARN (NOT the dev-only diag —
   // the bug hits production builds where diag is silent) so the next live encounter
   // settles it: if `corrected` matches the request the re-apply worked (Theory A);
@@ -1035,7 +1035,7 @@ export function registerBarIpc(sendToMain: (channel: string, ...args: unknown[])
   ipcMain.on('voiceHub:publishState', (_e, state: unknown) => {
     send('voiceHub:state', state)
   })
-  // Main window → bar: the loudness of Omi's own audible reply (PCM player
+  // Main window → bar: the loudness of Thothcraft's own audible reply (PCM player
   // worklet peak, ~30Hz while playing) for the orb's playback-amplitude lane.
   ipcMain.on('voiceHub:publishPlaybackLevel', (_e, level: unknown) => {
     if (typeof level === 'number') send('voiceHub:playbackLevel', level)

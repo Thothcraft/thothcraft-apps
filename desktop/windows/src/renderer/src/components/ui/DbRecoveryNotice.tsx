@@ -18,23 +18,23 @@ function describe(s: DbRecoveryStatus): { title: string; body: string } {
   // plainly: nothing was touched, and nothing was thrown away.
   if (s.unrepairable) {
     return {
-      title: 'Omi found a problem with its local database',
+      title: 'Thothcraft found a problem with its local database',
       body:
-        'Omi could not repair it safely, so it left your data exactly as it was. ' +
+        'Thothcraft could not repair it safely, so it left your data exactly as it was. ' +
         'Some items may not load. Nothing has been deleted.'
     }
   }
   if (s.reset) {
     return {
-      title: 'Omi reset its local database',
+      title: 'Thothcraft reset its local database',
       body:
-        'It was damaged beyond repair, so Omi started a fresh one. ' +
+        'It was damaged beyond repair, so Thothcraft started a fresh one. ' +
         'A copy of the old file was saved, and anything synced to your account will load again.'
     }
   }
   const n = s.rowsRecovered
   return {
-    title: `Omi repaired its local database`,
+    title: `Thothcraft repaired its local database`,
     body:
       `A problem was found at startup and fixed automatically — ${n.toLocaleString()} ` +
       `item${n === 1 ? '' : 's'} recovered. A copy of the old file was saved.`
@@ -133,11 +133,11 @@ export function DbRecoveryNotice(): React.JSX.Element | null {
   if (needsRestart && !dismissed) {
     return (
       <Notice
-        title="Omi hit a problem with its local database"
+        title="Thothcraft hit a problem with its local database"
         // Honest: nothing is lost yet, and the restart is a repair, not a wipe.
-        body="Restart Omi and it will repair the database automatically. Your data is still on disk."
+        body="Restart Thothcraft and it will repair the database automatically. Your data is still on disk."
         onDismiss={() => setDismissed(true)}
-        actions={[{ label: 'Restart Omi', onClick: () => window.omi.relaunchApp() }]}
+        actions={[{ label: 'Restart Thothcraft', onClick: () => window.omi.relaunchApp() }]}
       />
     )
   }

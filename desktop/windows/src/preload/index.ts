@@ -187,7 +187,7 @@ const omi: OmiBridgeApi = {
   kgExecuteSql: (sql) => ipcRenderer.invoke('kg:executeSql', sql),
   readStickyNotes: () => ipcRenderer.invoke('integrations:stickyNotes:read'),
   signInWithProvider: (provider: SignInProvider) => ipcRenderer.invoke('auth:signIn', provider),
-  // --- Gmail session connector (Option B): Omi-owned login window + own-session
+  // --- Gmail session connector (Option B): Thothcraft-owned login window + own-session
   // cookie replay. connect opens the login window and resolves once signed in. ---
   gmailSessionConnect: (email?: string) =>
     ipcRenderer.invoke('integrations:gmailSession:connect', email),

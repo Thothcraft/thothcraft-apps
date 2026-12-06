@@ -4,15 +4,15 @@ import type { ExportMemory } from '../../shared/types'
 
 const MEMS: ExportMemory[] = [
   { content: 'Likes espresso', category: 'Preferences', createdAt: '2026-01-01T00:00:00Z' },
-  { content: 'Building Omi', category: 'Projects', createdAt: '2026-01-01T00:00:00Z' }
+  { content: 'Building Thothcraft', category: 'Projects', createdAt: '2026-01-01T00:00:00Z' }
 ]
 
 describe('buildMemoryPack', () => {
   it('prepends the provider prompt, a rule, then the Markdown export', () => {
     const pack = buildMemoryPack('gemini', MEMS)
-    expect(pack.startsWith('I’m attaching an Omi memory export.')).toBe(true)
+    expect(pack.startsWith('I’m attaching an Thothcraft memory export.')).toBe(true)
     expect(pack).toContain('\n\n---\n\n')
-    expect(pack).toContain('# Omi Memories')
+    expect(pack).toContain('# Thothcraft Memories')
     expect(pack).toContain('- Likes espresso')
   })
 

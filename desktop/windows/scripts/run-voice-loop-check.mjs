@@ -10,11 +10,11 @@
 //   app mic (continuous + realtime) ← default capture (CABLE Output) ────┘
 //
 // Checks (each reported PASS/FAIL, overall exit 1 if any FAIL):
-//   1. ECHO GATE — Omi speaks a marker phrase over the realtime session; the
-//      marker words must appear ONLY as injected 'Omi' lines in the continuous
-//      live transcript, NEVER as transcribed (non-Omi) speech.
-//   2. BARGE-IN — while Omi speaks a long passage, "user speech" (a fixture WAV)
-//      plays into the cable; Omi must stop speaking (speaking-end well before
+//   1. ECHO GATE — Thothcraft speaks a marker phrase over the realtime session; the
+//      marker words must appear ONLY as injected 'Thothcraft' lines in the continuous
+//      live transcript, NEVER as transcribed (non-Thothcraft) speech.
+//   2. BARGE-IN — while Thothcraft speaks a long passage, "user speech" (a fixture WAV)
+//      plays into the cable; Thothcraft must stop speaking (speaking-end well before
 //      the passage could have finished).
 //   3. DEVICE SWITCH — setOutputDevice to another output mid-conversation; the
 //      session must stay live.
@@ -47,8 +47,8 @@ const PROVIDER = process.argv.includes('--gemini') ? 'gemini' : 'openai'
 // sound — safe to run while a soak owns the audio environment.
 const AUTH_ONLY = process.argv.includes('--auth-only')
 
-// Distinctive marker tokens Omi is asked to speak — if ANY appears in a
-// non-Omi transcript line, the echo gate leaked.
+// Distinctive marker tokens Thothcraft is asked to speak — if ANY appears in a
+// non-Thothcraft transcript line, the echo gate leaked.
 const MARKER_WORDS = ['clockwork', 'zeppelin', 'marmalade']
 const MARKER_PHRASE = MARKER_WORDS.join(' ')
 
@@ -316,7 +316,7 @@ async function main() {
     )
     log('continuous transcription is live')
 
-    // Helper: transcript lines split into injected-Omi vs transcribed speech.
+    // Helper: transcript lines split into injected-Thothcraft vs transcribed speech.
     // Ids are kept so later checks can diff by IDENTITY (a store clear/save
     // between reads shifts array offsets — count-based slicing would lie).
     const readTranscript = () =>
@@ -364,8 +364,8 @@ async function main() {
     check('realtime session connects', true, `provider=${state.provider}`)
     const sessionStartAt = Date.now()
 
-    // ── CHECK 1: echo gate holds while Omi speaks the marker ─────────────────
-    log(`[${timestamp()}] asking Omi to speak the marker phrase…`)
+    // ── CHECK 1: echo gate holds while Thothcraft speaks the marker ─────────────────
+    log(`[${timestamp()}] asking Thothcraft to speak the marker phrase…`)
     // Timestamp baseline (NOT an index into the capped event ring — indices
     // shift once the ring rolls past 200 entries).
     const markerMark = Date.now()
@@ -376,7 +376,7 @@ async function main() {
         ),
       MARKER_PHRASE
     )
-    // Wait for Omi to finish speaking (a speaking-start AFTER our ask, then a
+    // Wait for Thothcraft to finish speaking (a speaking-start AFTER our ask, then a
     // speaking-end after that start).
     try {
       await waitFor(
@@ -387,11 +387,11 @@ async function main() {
           return started >= 0 && ev.slice(started).some((e) => e.type === 'speaking-end')
         },
         45_000,
-        'Omi spoke (speaking-start → speaking-end)',
+        'Thothcraft spoke (speaking-start → speaking-end)',
         markerMark
       )
     } catch (e) {
-      check('echo gate: Omi audibly spoke', false, e.message)
+      check('echo gate: Thothcraft audibly spoke', false, e.message)
       exitCode = 1
       return
     }
@@ -411,7 +411,7 @@ async function main() {
     note(
       'injected record',
       injectedHasMarker
-        ? 'marker present as injected Omi line (source text) — record intact'
+        ? 'marker present as injected Thothcraft line (source text) — record intact'
         : 'marker NOT found in injected lines (model may have paraphrased — check events)'
     )
     // AEC-convergence note: any leak whose transcription landed in the first 10s.
@@ -426,8 +426,8 @@ async function main() {
           : 'no speech observed in window'
     )
 
-    // ── CHECK 2: barge-in — user speech interrupts Omi mid-passage ──────────
-    log(`[${timestamp()}] barge-in: asking Omi for a long passage, then interrupting…`)
+    // ── CHECK 2: barge-in — user speech interrupts Thothcraft mid-passage ──────────
+    log(`[${timestamp()}] barge-in: asking Thothcraft for a long passage, then interrupting…`)
     const bargeMark = Date.now()
     await page.evaluate(() =>
       globalThis.__omiVoice.say(
@@ -446,12 +446,12 @@ async function main() {
         bargeMark
       )
     } catch {
-      check('barge-in: long passage started', false, 'Omi never started speaking')
+      check('barge-in: long passage started', false, 'Thothcraft never started speaking')
       exitCode = 1
       return
     }
     // Let it get going, then play "user speech" into the cable (mixes with
-    // Omi's own output on the same playback device — true talk-over).
+    // Thothcraft's own output on the same playback device — true talk-over).
     await new Promise((r) => setTimeout(r, 2500))
     const playStartAt = Date.now()
     playWav(speechWav) // blocks ~2s while the user speech plays
@@ -477,7 +477,7 @@ async function main() {
     }
     const stopDelay = endEvent ? (endEvent.at - playStartAt) / 1000 : null
     check(
-      'barge-in: Omi stopped when interrupted',
+      'barge-in: Thothcraft stopped when interrupted',
       stopDelay !== null && stopDelay < 10,
       stopDelay !== null
         ? `speaking-end ${stopDelay.toFixed(1)}s after user speech began (>60s passage)`

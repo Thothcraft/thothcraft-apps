@@ -31,10 +31,10 @@ describe('embeddingClient — attribution transport', () => {
     expect(init.headers).toMatchObject({
       'Content-Type': 'application/json',
       Authorization: 'Bearer t',
-      'X-Omi-Lane': 'embedding',
-      'X-Omi-Workload': 'maintenance'
+      'X-Thothcraft-Lane': 'embedding',
+      'X-Thothcraft-Workload': 'maintenance'
     })
-    expect((init.headers as Record<string, string>)['X-Omi-Client-Platform']).toBe(
+    expect((init.headers as Record<string, string>)['X-Thothcraft-Client-Platform']).toBe(
       geminiClientPlatform(process.platform)
     )
     const body = JSON.parse(init.body as string)
@@ -53,8 +53,8 @@ describe('embeddingClient — attribution transport', () => {
     const [url, init] = h.fetch.mock.calls[0] as [string, RequestInit]
     expect(url).toBe(`d/v1/proxy/gemini/models/${EMBED_MODEL}:batchEmbedContents`)
     expect(init.headers).toMatchObject({
-      'X-Omi-Lane': 'embedding',
-      'X-Omi-Workload': 'maintenance'
+      'X-Thothcraft-Lane': 'embedding',
+      'X-Thothcraft-Workload': 'maintenance'
     })
     const body = JSON.parse(init.body as string)
     expect(body.requests).toHaveLength(1)

@@ -609,7 +609,7 @@ export function Memories(): React.JSX.Element {
                   }
                 }}
                 rows={3}
-                placeholder="Something Omi should remember about you…"
+                placeholder="Something Thothcraft should remember about you…"
                 className="input-field resize-none"
               />
               <div className="mt-3 flex items-center justify-end gap-2">
@@ -634,7 +634,7 @@ export function Memories(): React.JSX.Element {
           <EmptyState
             icon={Brain}
             title="No memories yet"
-            description="Memories are distilled insights from your conversations. They will show up here as Omi learns about you."
+            description="Memories are distilled insights from your conversations. They will show up here as Thothcraft learns about you."
           />
         )}
 
@@ -656,11 +656,7 @@ export function Memories(): React.JSX.Element {
         {!manage && (
           <ul className="mx-auto grid max-w-4xl grid-cols-1 gap-3 lg:grid-cols-2">
             {rendered.map((m) => (
-              <MemoryCard
-                key={m.id}
-                memory={m}
-                onOpen={setDetailMemory}
-              />
+              <MemoryCard key={m.id} memory={m} onOpen={setDetailMemory} />
             ))}
           </ul>
         )}

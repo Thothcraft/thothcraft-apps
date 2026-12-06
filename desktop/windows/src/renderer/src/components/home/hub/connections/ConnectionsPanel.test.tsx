@@ -53,15 +53,15 @@ describe('ConnectionsPanel tray (top level)', () => {
     renderPanel()
     // Column headers.
     expect(screen.getByText('Connect data')).toBeTruthy()
-    expect(screen.getByText('Use omi memory anywhere')).toBeTruthy()
+    expect(screen.getByText('Use Thothcraft memory anywhere')).toBeTruthy()
     // Left (sources) + right (destinations) tiles.
     for (const tile of [
       'tray-tile-calendar',
       'tray-tile-sticky-notes',
       'tray-tile-x-twitter',
-      'tray-tile-omi-device',
+      'tray-tile-thothcraft-device',
       'tray-tile-more-imports',
-      'tray-tile-ask-omi',
+      'tray-tile-ask-thothcraft',
       'tray-tile-openclaw',
       'tray-tile-hermes',
       'tray-tile-more-exports'
@@ -124,15 +124,15 @@ describe('ConnectionsPanel tray (top level)', () => {
     expect(screen.getByTestId('connector-openclaw')).toBeTruthy()
   })
 
-  it('opens the omi.me device page (no drill-in) for Omi Device', () => {
+  it('opens the thothcraft.com device page (no drill-in) for Thothcraft Device', () => {
     renderPanel()
-    fireEvent.click(screen.getByTestId('tray-tile-omi-device'))
-    expect(openExternalUrl).toHaveBeenCalledWith('https://www.omi.me')
+    fireEvent.click(screen.getByTestId('tray-tile-thothcraft-device'))
+    expect(openExternalUrl).toHaveBeenCalledWith('https://thothcraft.com')
   })
 
-  it('dismisses the stage when Ask Omi is picked', () => {
+  it('dismisses the stage when Ask Thothcraft is picked', () => {
     const { onDismiss } = renderPanel()
-    fireEvent.click(screen.getByTestId('tray-tile-ask-omi'))
+    fireEvent.click(screen.getByTestId('tray-tile-ask-thothcraft'))
     expect(onDismiss).toHaveBeenCalledTimes(1)
   })
 

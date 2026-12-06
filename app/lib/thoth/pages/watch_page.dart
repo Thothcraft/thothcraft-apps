@@ -15,7 +15,9 @@ import 'package:provider/provider.dart';
 import 'package:omi/gen/pigeon_communicator.g.dart';
 import 'package:omi/thoth/pages/calibration_page.dart';
 import 'package:omi/thoth/pages/wearable_setup_page.dart';
+import 'package:omi/thoth/pages/watch_imu_diagnostics_page.dart';
 import 'package:omi/thoth/room_provider.dart';
+import 'package:omi/thoth/saved_ble_peers.dart';
 import 'package:omi/thoth/watch_calibration.dart';
 import 'package:omi/thoth/watch_dfu.dart';
 import 'package:omi/thoth/watch_link.dart';
@@ -36,7 +38,8 @@ class _WatchPageState extends State<WatchPage> {
   StreamSubscription<WatchPrediction?>? _predSub;
   StreamSubscription<int>? _recSub;
   final _labelCtrl = TextEditingController(text: 'unworn');
-  int _calMinutes = 5;
+  int _calMinutes = 1;
+  Timer? _captureClock;
 
   @override
   void initState() {
@@ -51,6 +54,9 @@ class _WatchPageState extends State<WatchPage> {
     _predSub = cal.predictionStream.listen((p) {
       if (mounted) setState(() => _prediction = p);
     });
+    _captureClock = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted && (_phoneLinked || cal.recordingLabel != null)) setState(() {});
+    });
     _recSub = cal.recordProgress.listen((_) {
       if (mounted) setState(() {});
     });
@@ -60,6 +66,7 @@ class _WatchPageState extends State<WatchPage> {
   void dispose() {
     _predSub?.cancel();
     _recSub?.cancel();
+    _captureClock?.cancel();
     _labelCtrl.dispose();
     context.read<RoomProvider>().stopPolling();
     super.dispose();
@@ -171,18 +178,25 @@ class _WatchPageState extends State<WatchPage> {
                 if (mounted) setState(() {});
               },
             ),
-            if (_prediction != null) ...[
+            if (WatchCalibration.instance.recordingLabel == null) ...[
               const SizedBox(height: OmiSpacing.sm),
-              Row(children: [
-                Icon(Icons.bolt, size: 14, color: OmiColors.success),
-                const SizedBox(width: OmiSpacing.xs),
-                Text('predicting: $_prediction', style: OmiType.caption),
-              ]),
+              Text(
+                _livePredictionText(),
+                style: OmiType.caption,
+              ),
             ],
           ],
         ]),
       ),
     );
+  }
+
+  String _livePredictionText() {
+    final calibration = WatchCalibration.instance;
+    if (!calibration.hasRecentMotion) return 'Waiting for live IMU samples';
+    if (!calibration.hasCalibration) return 'Capture at least two labels to start predictions';
+    final prediction = _prediction;
+    return prediction == null ? 'Current posture uncertain' : 'Looks like ${prediction.label}';
   }
 
   Future<void> _startPhoneLink() async {
@@ -193,7 +207,12 @@ class _WatchPageState extends State<WatchPage> {
     try {
       final watches = await WatchDfu.instance.scan();
       if (!mounted) return;
-      if (watches.isEmpty) throw StateError('no InfiniTime watch nearby');
+      if (watches.isEmpty) {
+        final savedWatch = SavedBlePeers.watchId;
+        if (savedWatch.isEmpty) throw StateError('no InfiniTime watch nearby');
+        await WatchImuLink.instance.connect(savedWatch);
+        return;
+      }
       BlePeripheral watch = watches.first;
       if (watches.length > 1) {
         final picked = await showModalBottomSheet<BlePeripheral>(
@@ -222,9 +241,7 @@ class _WatchPageState extends State<WatchPage> {
     }
   }
 
-  /// Phone-local calibration: record labeled 1s IMU windows (default 5
-  /// min), then the on-phone predictor labels live windows from the same
-  /// stream. Independent of the brain relay path.
+  /// Record labeled captures for the phone-local posture predictor.
   Widget _watchCalCard() {
     final cal = WatchCalibration.instance;
     final recording = cal.recordingLabel != null;
@@ -236,12 +253,23 @@ class _WatchPageState extends State<WatchPage> {
           Text('On-phone calibration', style: OmiType.title3),
           const SizedBox(height: OmiSpacing.xs),
           Text(
-            'Record labeled IMU captures from the watch; the app then '
-            'predicts each 1s window on-device against those labels.',
+            'Record each label a few times. For sitting, vary how you rest your wrist. '
+            'For unworn, set the watch down in more than one orientation.',
             style: OmiType.caption.copyWith(color: OmiColors.textSecondary),
           ),
           const SizedBox(height: OmiSpacing.md),
           if (!recording) ...[
+            Wrap(
+              spacing: OmiSpacing.xs,
+              children: [
+                for (final label in ['unworn', 'sitting', 'standing', 'walking'])
+                  ActionChip(
+                    label: Text(label),
+                    onPressed: () => setState(() => _labelCtrl.text = label),
+                  ),
+              ],
+            ),
+            const SizedBox(height: OmiSpacing.xs),
             Row(children: [
               Expanded(
                 child: TextField(
@@ -262,7 +290,7 @@ class _WatchPageState extends State<WatchPage> {
                   DropdownMenuItem(value: 5, child: Text('5 min')),
                   DropdownMenuItem(value: 10, child: Text('10 min')),
                 ],
-                onChanged: (v) => setState(() => _calMinutes = v ?? 5),
+                onChanged: (v) => setState(() => _calMinutes = v ?? 1),
               ),
             ]),
             const SizedBox(height: OmiSpacing.sm),
@@ -271,8 +299,10 @@ class _WatchPageState extends State<WatchPage> {
               label: const Text('Start capture'),
               onPressed: !_phoneLinked
                   ? null
-                  : () {
+                  : () async {
                       try {
+                        await cal.load();
+                        if (!mounted) return;
                         cal.startRecording(_labelCtrl.text, duration: Duration(minutes: _calMinutes));
                         setState(() {});
                       } catch (e) {
@@ -280,6 +310,10 @@ class _WatchPageState extends State<WatchPage> {
                       }
                     },
             ),
+            if (cal.captureStatus case final status?) ...[
+              const SizedBox(height: OmiSpacing.xs),
+              Text(status, style: OmiType.caption),
+            ],
             if (!_phoneLinked)
               Padding(
                 padding: const EdgeInsets.only(top: OmiSpacing.xs),
@@ -306,17 +340,52 @@ class _WatchPageState extends State<WatchPage> {
               ),
             ]),
           ],
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.tune),
+            title: const Text('Advanced IMU'),
+            subtitle: const Text('Live samples, match distances, and sensitivity'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () async {
+              await cal.load();
+              if (!mounted) return;
+              await Navigator.of(context)
+                  .push(MaterialPageRoute<void>(builder: (_) => const WatchImuDiagnosticsPage()));
+            },
+          ),
           if (counts.isNotEmpty) ...[
             const SizedBox(height: OmiSpacing.sm),
             for (final e in counts.entries)
               Row(children: [
-                Expanded(child: Text('${e.key}  ·  ${e.value} windows', style: OmiType.caption)),
+                Expanded(
+                  child: Text(
+                    '${e.key} · ${cal.captureCount(e.key)} captures · ${e.value} windows',
+                    style: OmiType.caption,
+                  ),
+                ),
                 TextButton(
-                  onPressed: () async {
-                    await cal.deleteLabel(e.key);
-                    if (mounted) setState(() {});
-                  },
-                  child: const Text('delete'),
+                  onPressed: recording
+                      ? null
+                      : () async {
+                          final confirmed = await showDialog<bool>(
+                            context: context,
+                            builder: (context) => AlertDialog(
+                              title: Text('Delete ${e.key} captures?'),
+                              actions: [
+                                TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+                                TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Delete')),
+                              ],
+                            ),
+                          );
+                          if (confirmed != true || !mounted) return;
+                          try {
+                            await cal.deleteLabel(e.key);
+                            if (mounted) setState(() {});
+                          } catch (e) {
+                            if (mounted) setState(() => _error = '$e');
+                          }
+                        },
+                  child: const Text('Delete'),
                 ),
               ]),
           ],

@@ -56,7 +56,11 @@ type ScreenTaskPipelineDeps = {
   ocr: (jpeg: Buffer) => Promise<{ ok: true; fullText: string } | { ok: false }>
   profile: () => string | null
   search: (query: string) => Promise<TaskSearchResult[]>
-  gate: (session: BackendSession, body: GateRequest, signal?: AbortSignal) => Promise<ScreenTaskGateResult>
+  gate: (
+    session: BackendSession,
+    body: GateRequest,
+    signal?: AbortSignal
+  ) => Promise<ScreenTaskGateResult>
   extract: (
     session: BackendSession,
     params: {
@@ -108,7 +112,10 @@ Use a verb-first English title of 6–15 words naming a person, project, or conc
 const RESPONSE_SCHEMA = {
   type: 'OBJECT',
   properties: {
-    screen_kind: { type: 'STRING', enum: ['open_conversation', 'open_email_or_document', 'list_or_overview', 'other'] },
+    screen_kind: {
+      type: 'STRING',
+      enum: ['open_conversation', 'open_email_or_document', 'list_or_overview', 'other']
+    },
     tasks: {
       type: 'ARRAY',
       maxItems: MAX_TASKS,
@@ -125,7 +132,13 @@ const RESPONSE_SCHEMA = {
           evidence: { type: 'STRING', maxLength: 0 },
           capture_kind: {
             type: 'STRING',
-            enum: ['explicit_command', 'clear_commitment', 'direct_request', 'inferred_next_step', 'already_done']
+            enum: [
+              'explicit_command',
+              'clear_commitment',
+              'direct_request',
+              'inferred_next_step',
+              'already_done'
+            ]
           },
           owner: { type: 'STRING', enum: ['user', 'other', 'unknown'] },
           concrete_deliverable: { type: 'BOOLEAN' },
@@ -135,21 +148,56 @@ const RESPONSE_SCHEMA = {
           tags: { type: 'ARRAY', maxItems: 3, items: { type: 'STRING', maxLength: 16 } },
           source_category: {
             type: 'STRING',
-            enum: ['direct_request', 'self_generated', 'calendar_driven', 'reactive', 'external_system', 'other']
+            enum: [
+              'direct_request',
+              'self_generated',
+              'calendar_driven',
+              'reactive',
+              'external_system',
+              'other'
+            ]
           },
           source_subcategory: {
             type: 'STRING',
             enum: [
-              'message', 'meeting', 'mention', 'commitment', 'idea', 'reminder', 'goal_subtask', 'event_prep',
-              'recurring', 'deadline', 'error', 'notification', 'observation', 'project_tool', 'alert',
-              'documentation', 'other'
+              'message',
+              'meeting',
+              'mention',
+              'commitment',
+              'idea',
+              'reminder',
+              'goal_subtask',
+              'event_prep',
+              'recurring',
+              'deadline',
+              'error',
+              'notification',
+              'observation',
+              'project_tool',
+              'alert',
+              'documentation',
+              'other'
             ]
           }
         },
         required: [
-          'title', 'description', 'deadline', 'priority', 'confidence', 'relation', 'related_id', 'evidence',
-          'capture_kind', 'owner', 'concrete_deliverable', 'public_broadcast', 'direct_mention',
-          'ownership_confidence', 'tags', 'source_category', 'source_subcategory'
+          'title',
+          'description',
+          'deadline',
+          'priority',
+          'confidence',
+          'relation',
+          'related_id',
+          'evidence',
+          'capture_kind',
+          'owner',
+          'concrete_deliverable',
+          'public_broadcast',
+          'direct_mention',
+          'ownership_confidence',
+          'tags',
+          'source_category',
+          'source_subcategory'
         ]
       }
     },
@@ -177,13 +225,15 @@ function withTimeout<T>(
   }, ms)
   if (external?.aborted) controller.abort(external.reason)
   else external?.addEventListener('abort', onAbort, { once: true })
-  return fn(controller.signal).catch((error: unknown) => {
-    if (timedOut) throw new DOMException('request timed out', 'TimeoutError')
-    throw error
-  }).finally(() => {
-    clearTimeout(timer)
-    external?.removeEventListener('abort', onAbort)
-  })
+  return fn(controller.signal)
+    .catch((error: unknown) => {
+      if (timedOut) throw new DOMException('request timed out', 'TimeoutError')
+      throw error
+    })
+    .finally(() => {
+      clearTimeout(timer)
+      external?.removeEventListener('abort', onAbort)
+    })
 }
 
 function parseGate(value: unknown): ScreenTaskGateResult {
@@ -193,11 +243,17 @@ function parseGate(value: unknown): ScreenTaskGateResult {
   const auditSample = value.audit_sample
   if (
     !['passed', 'rejected', 'fail_open'].includes(String(gateOutcome)) ||
-    typeof shouldExtract !== 'boolean' || typeof auditSample !== 'boolean' ||
+    typeof shouldExtract !== 'boolean' ||
+    typeof auditSample !== 'boolean' ||
     shouldExtract !== (gateOutcome !== 'rejected' || auditSample) ||
     (auditSample && gateOutcome !== 'rejected')
-  ) throw new ScreenTaskGateInvalidResponseError()
-  return { gateOutcome: gateOutcome as ScreenTaskGateResult['gateOutcome'], shouldExtract, auditSample }
+  )
+    throw new ScreenTaskGateInvalidResponseError()
+  return {
+    gateOutcome: gateOutcome as ScreenTaskGateResult['gateOutcome'],
+    shouldExtract,
+    auditSample
+  }
 }
 
 async function requestGate(
@@ -205,42 +261,56 @@ async function requestGate(
   body: GateRequest,
   signal?: AbortSignal
 ): Promise<ScreenTaskGateResult> {
-  return withTimeout(GATE_TIMEOUT_MS, async (requestSignal) => {
-    const response = await net.fetch(`${session.apiBase}/v1/screen-task/gate`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${session.token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-      signal: requestSignal
-    })
-    if (!response.ok) {
-      const retryable = response.headers.get('x-omi-retryable')
-      if (retryable === 'false' || (response.status >= 400 && response.status < 500)) {
-        throw new ScreenTaskGateDeniedError(response.status)
+  return withTimeout(
+    GATE_TIMEOUT_MS,
+    async (requestSignal) => {
+      const response = await net.fetch(`${session.apiBase}/v1/screen-task/gate`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${session.token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: requestSignal
+      })
+      if (!response.ok) {
+        const retryable = response.headers.get('x-omi-retryable')
+        if (retryable === 'false' || (response.status >= 400 && response.status < 500)) {
+          throw new ScreenTaskGateDeniedError(response.status)
+        }
+        throw new ScreenTaskGatewayHttpError(response.status)
       }
-      throw new ScreenTaskGatewayHttpError(response.status)
-    }
-    return parseGate(await response.json())
-  }, signal)
+      return parseGate(await response.json())
+    },
+    signal
+  )
 }
 
 export { requestGate, requestScreenExtraction }
 
 function taskTokens(text: string): Set<string> {
-  return new Set(text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((token) => token.length >= 3))
+  return new Set(
+    text
+      .toLowerCase()
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter((token) => token.length >= 3)
+  )
 }
 
 function selectRelatedTasks(results: TaskSearchResult[], query: string): TaskSearchResult[] {
   const queryTerms = taskTokens(query)
-  const ranked = results.map((row, index) => ({
-    row,
-    index,
-    score: [...taskTokens(row.description)].filter((token) => queryTerms.has(token)).length
-  })).sort((a, b) => b.score - a.score || a.index - b.index)
+  const ranked = results
+    .map((row, index) => ({
+      row,
+      index,
+      score: [...taskTokens(row.description)].filter((token) => queryTerms.has(token)).length
+    }))
+    .sort((a, b) => b.score - a.score || a.index - b.index)
   const seen = new Set<string>()
-  return ranked.filter(({ row }) => {
-    const key = `${row.source ?? 'unknown'}:${row.status}:${row.id}:${row.description}`
-    return seen.has(key) ? false : (seen.add(key), true)
-  }).slice(0, RELATED_TASKS_LIMIT).map(({ row }) => row)
+  return ranked
+    .filter(({ row }) => {
+      const key = `${row.source ?? 'unknown'}:${row.status}:${row.id}:${row.description}`
+      return seen.has(key) ? false : (seen.add(key), true)
+    })
+    .slice(0, RELATED_TASKS_LIMIT)
+    .map(({ row }) => row)
 }
 
 function relatedTaskPrompt(task: TaskSearchResult): string {
@@ -265,13 +335,20 @@ function asTaskList(
     throw new Error('invalid screen task extraction')
   }
   if (
-    !['open_conversation', 'open_email_or_document', 'list_or_overview', 'other'].includes(String(value.screen_kind)) ||
-    typeof value.context_summary !== 'string' || value.context_summary.length > 96 ||
-    typeof value.current_activity !== 'string' || value.current_activity.length > 96
-  ) throw new Error('invalid screen task extraction')
+    !['open_conversation', 'open_email_or_document', 'list_or_overview', 'other'].includes(
+      String(value.screen_kind)
+    ) ||
+    typeof value.context_summary !== 'string' ||
+    value.context_summary.length > 96 ||
+    typeof value.current_activity !== 'string' ||
+    value.current_activity.length > 96
+  )
+    throw new Error('invalid screen task extraction')
 
   const allowedActiveIds = new Set(
-    related.filter((row) => row.source === 'action_item' && row.status === 'active').map((row) => String(row.id))
+    related
+      .filter((row) => row.source === 'action_item' && row.status === 'active')
+      .map((row) => String(row.id))
   )
   const output: ExtractedTask[] = []
   for (const raw of value.tasks) {
@@ -288,27 +365,73 @@ function asTaskList(
     // existing duplicates and updates instead of creating a second staged row.
     if (relation !== 'new') continue
     if (
-      typeof raw.title !== 'string' || raw.title.length > 96 ||
-      typeof raw.description !== 'string' || raw.description.length > 64 ||
-      typeof raw.deadline !== 'string' || raw.deadline.length > 10 ||
+      typeof raw.title !== 'string' ||
+      raw.title.length > 96 ||
+      typeof raw.description !== 'string' ||
+      raw.description.length > 64 ||
+      typeof raw.deadline !== 'string' ||
+      raw.deadline.length > 10 ||
       !['high', 'medium', 'low'].includes(String(raw.priority)) ||
-      typeof raw.confidence !== 'number' || !Number.isFinite(raw.confidence) || raw.confidence < 0 || raw.confidence > 1 ||
-      raw.evidence !== '' || !Array.isArray(raw.tags) || raw.tags.length > 3 ||
+      typeof raw.confidence !== 'number' ||
+      !Number.isFinite(raw.confidence) ||
+      raw.confidence < 0 ||
+      raw.confidence > 1 ||
+      raw.evidence !== '' ||
+      !Array.isArray(raw.tags) ||
+      raw.tags.length > 3 ||
       !raw.tags.every((tag) => typeof tag === 'string' && tag.length <= 16) ||
-      typeof raw.ownership_confidence !== 'number' || !Number.isFinite(raw.ownership_confidence) ||
-      raw.ownership_confidence < 0 || raw.ownership_confidence > 1 ||
-      typeof raw.concrete_deliverable !== 'boolean' || typeof raw.public_broadcast !== 'boolean' ||
+      typeof raw.ownership_confidence !== 'number' ||
+      !Number.isFinite(raw.ownership_confidence) ||
+      raw.ownership_confidence < 0 ||
+      raw.ownership_confidence > 1 ||
+      typeof raw.concrete_deliverable !== 'boolean' ||
+      typeof raw.public_broadcast !== 'boolean' ||
       typeof raw.direct_mention !== 'boolean' ||
-      !['explicit_command', 'clear_commitment', 'direct_request', 'inferred_next_step', 'already_done'].includes(String(raw.capture_kind)) ||
+      ![
+        'explicit_command',
+        'clear_commitment',
+        'direct_request',
+        'inferred_next_step',
+        'already_done'
+      ].includes(String(raw.capture_kind)) ||
       !['user', 'other', 'unknown'].includes(String(raw.owner)) ||
-      !['direct_request', 'self_generated', 'calendar_driven', 'reactive', 'external_system', 'other'].includes(String(raw.source_category)) ||
-      !['message', 'meeting', 'mention', 'commitment', 'idea', 'reminder', 'goal_subtask', 'event_prep', 'recurring', 'deadline', 'error', 'notification', 'observation', 'project_tool', 'alert', 'documentation', 'other'].includes(String(raw.source_subcategory))
-    ) continue
+      ![
+        'direct_request',
+        'self_generated',
+        'calendar_driven',
+        'reactive',
+        'external_system',
+        'other'
+      ].includes(String(raw.source_category)) ||
+      ![
+        'message',
+        'meeting',
+        'mention',
+        'commitment',
+        'idea',
+        'reminder',
+        'goal_subtask',
+        'event_prep',
+        'recurring',
+        'deadline',
+        'error',
+        'notification',
+        'observation',
+        'project_tool',
+        'alert',
+        'documentation',
+        'other'
+      ].includes(String(raw.source_subcategory))
+    )
+      continue
     if (
-      raw.owner !== 'user' || raw.concrete_deliverable !== true ||
+      raw.owner !== 'user' ||
+      raw.concrete_deliverable !== true ||
       (raw.public_broadcast === true && raw.direct_mention !== true) ||
-      raw.capture_kind === 'already_done' || raw.capture_kind === 'inferred_next_step'
-    ) continue
+      raw.capture_kind === 'already_done' ||
+      raw.capture_kind === 'inferred_next_step'
+    )
+      continue
 
     const deadline = raw.deadline
     const validDeadline = deadline === '' || (isIsoDate(deadline) && deadline >= today)
@@ -350,7 +473,7 @@ function extractCandidateText(value: unknown): string {
   }
   const text = candidate.content.parts
     .filter((part): part is Record<string, unknown> => isRecord(part))
-    .map((part) => typeof part.text === 'string' ? part.text : '')
+    .map((part) => (typeof part.text === 'string' ? part.text : ''))
     .join('')
   if (!text) throw new Error('empty screen task extraction')
   return text
@@ -377,7 +500,15 @@ async function requestScreenExtraction(
     `EXISTING TASKS:\n${related || '(none)'}`
   ].join('\n')
   const body = {
-    contents: [{ role: 'user', parts: [{ text: prompt }, { inlineData: { mimeType: 'image/jpeg', data: params.imageBase64 } }] }],
+    contents: [
+      {
+        role: 'user',
+        parts: [
+          { text: prompt },
+          { inlineData: { mimeType: 'image/jpeg', data: params.imageBase64 } }
+        ]
+      }
+    ],
     systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
     generationConfig: {
       responseMimeType: 'application/json',
@@ -385,27 +516,31 @@ async function requestScreenExtraction(
       maxOutputTokens: MAX_OUTPUT_TOKENS
     }
   }
-  return withTimeout(EXTRACTION_TIMEOUT_MS, async (requestSignal) => {
-    const response = await geminiProxyFetch(net.fetch, {
-      baseURL: session.desktopApiBase,
-      model: TASK_MODEL,
-      action: 'generateContent',
-      token: session.token,
-      lane: GeminiLane.taskExtraction,
-      workload: 'extraction',
-      platform: geminiClientPlatform(process.platform),
-      extraHeaders: {
-        'X-Omi-Screen-Task-Gate': params.gateOutcome,
-        'X-Omi-Screen-Task-Audit': params.auditSample ? 'true' : 'false',
-        'X-Omi-Screen-Task-Client-Bypass': params.clientBypass ? 'true' : 'false'
-      },
-      signal: requestSignal,
-      body: JSON.stringify(body)
-    })
-    if (!response.ok) throw new ScreenTaskGatewayHttpError(response.status)
-    const text = extractCandidateText(await response.json())
-    return asTaskList(JSON.parse(text), params.app, params.today, params.related)
-  }, signal)
+  return withTimeout(
+    EXTRACTION_TIMEOUT_MS,
+    async (requestSignal) => {
+      const response = await geminiProxyFetch(net.fetch, {
+        baseURL: session.desktopApiBase,
+        model: TASK_MODEL,
+        action: 'generateContent',
+        token: session.token,
+        lane: GeminiLane.taskExtraction,
+        workload: 'extraction',
+        platform: geminiClientPlatform(process.platform),
+        extraHeaders: {
+          'X-Thothcraft-Screen-Task-Gate': params.gateOutcome,
+          'X-Thothcraft-Screen-Task-Audit': params.auditSample ? 'true' : 'false',
+          'X-Thothcraft-Screen-Task-Client-Bypass': params.clientBypass ? 'true' : 'false'
+        },
+        signal: requestSignal,
+        body: JSON.stringify(body)
+      })
+      if (!response.ok) throw new ScreenTaskGatewayHttpError(response.status)
+      const text = extractCandidateText(await response.json())
+      return asTaskList(JSON.parse(text), params.app, params.today, params.related)
+    },
+    signal
+  )
 }
 
 const defaultDeps: ScreenTaskPipelineDeps = {
@@ -417,9 +552,14 @@ const defaultDeps: ScreenTaskPipelineDeps = {
   search: executeKeywordSearch,
   gate: requestGate,
   extract: requestScreenExtraction,
-  fallback: (reason) => recordFallback({
-    component: 'other', from: 'jev_gate', to: 'screen_extraction', reason, outcome: 'degraded'
-  })
+  fallback: (reason) =>
+    recordFallback({
+      component: 'other',
+      from: 'jev_gate',
+      to: 'screen_extraction',
+      reason,
+      outcome: 'degraded'
+    })
 }
 
 /** Run one local OCR pass, one JEV gate, and at most one reserved-capacity extraction request. */
@@ -451,7 +591,8 @@ export async function runScreenTaskPipeline(
     ocr = { ok: false }
   }
   validateWork()
-  const usableOcr = ocr.ok && ocr.fullText.trim().length > 0 && ocr.fullText.length <= GATE_MAX_OCR_CHARS
+  const usableOcr =
+    ocr.ok && ocr.fullText.trim().length > 0 && ocr.fullText.length <= GATE_MAX_OCR_CHARS
   const ocrText = ocr.ok ? ocr.fullText.slice(0, GATE_MAX_OCR_CHARS) : ''
   const searchResults = await d.search(ocrText.slice(0, EXTRACTION_OCR_CHARS))
   validateWork()
@@ -461,12 +602,18 @@ export async function runScreenTaskPipeline(
   let shouldExtract = true
   if (usableOcr) {
     try {
-      const gate = await d.gate(params.session, {
-        app_name: params.app.slice(0, 128),
-        ocr_text: ocrText,
-        related_tasks: related.slice(0, RELATED_TASKS_FOR_GATE).map((task) => task.description.slice(0, 576)),
-        user_context: profile.slice(0, 1024)
-      }, signal)
+      const gate = await d.gate(
+        params.session,
+        {
+          app_name: params.app.slice(0, 128),
+          ocr_text: ocrText,
+          related_tasks: related
+            .slice(0, RELATED_TASKS_FOR_GATE)
+            .map((task) => task.description.slice(0, 576)),
+          user_context: profile.slice(0, 1024)
+        },
+        signal
+      )
       validateWork()
       gateOutcome = gate.gateOutcome
       auditSample = gate.auditSample
@@ -475,15 +622,23 @@ export async function runScreenTaskPipeline(
     } catch (error) {
       validateWork()
       if (error instanceof ScreenTaskGateDeniedError) throw error
-      if (error instanceof ScreenTaskGatewayHttpError && error.status >= 400 && error.status < 500) {
+      if (
+        error instanceof ScreenTaskGatewayHttpError &&
+        error.status >= 400 &&
+        error.status < 500
+      ) {
         throw new ScreenTaskGateDeniedError(error.status)
       }
       if (error instanceof ScreenTaskGatewayHttpError && error.status >= 500) {
-        // The backend's typed terminal responses can carry an X-Omi-Retryable
+        // The backend's typed terminal responses can carry an X-Thothcraft-Retryable
         // header; requestGate already turns those into ScreenTaskGateDeniedError.
         d.fallback('gate_provider_unavailable')
       } else {
-        d.fallback(error instanceof ScreenTaskGateInvalidResponseError ? 'gate_invalid_response' : 'gate_unavailable')
+        d.fallback(
+          error instanceof ScreenTaskGateInvalidResponseError
+            ? 'gate_invalid_response'
+            : 'gate_unavailable'
+        )
       }
       clientBypass = true
       gateOutcome = 'fail_open'
@@ -497,16 +652,20 @@ export async function runScreenTaskPipeline(
 
   if (!shouldExtract) return { results: [], gateOutcome, auditSample }
   validateWork()
-  const results = await d.extract(params.session, {
-    app: params.app,
-    today: params.today,
-    profile,
-    related,
-    imageBase64: params.imageBase64,
-    gateOutcome,
-    auditSample,
-    clientBypass
-  }, signal)
+  const results = await d.extract(
+    params.session,
+    {
+      app: params.app,
+      today: params.today,
+      profile,
+      related,
+      imageBase64: params.imageBase64,
+      gateOutcome,
+      auditSample,
+      clientBypass
+    },
+    signal
+  )
   validateWork()
   return { results, gateOutcome, auditSample }
 }

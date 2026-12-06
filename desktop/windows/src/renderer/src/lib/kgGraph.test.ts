@@ -31,15 +31,15 @@ describe('parseGraphResponse', () => {
 
   it('captures aliases and sourceRefs provenance when present', () => {
     const content =
-      '{"nodes":[{"label":"Omi","type":"project","summary":"s",' +
-      '"aliases":["omi-windows",""],"sourceRefs":["C:/x","I build Omi"]}],"edges":[]}'
+      '{"nodes":[{"label":"Thothcraft","type":"project","summary":"s",' +
+      '"aliases":["omi-windows",""],"sourceRefs":["C:/x","I build Thothcraft"]}],"edges":[]}'
     const g = parseGraphResponse(content)
     expect(g.nodes[0]).toEqual({
-      label: 'Omi',
+      label: 'Thothcraft',
       nodeType: 'project',
       summary: 's',
       aliases: ['omi-windows'], // blank dropped
-      sourceRefs: ['C:/x', 'I build Omi']
+      sourceRefs: ['C:/x', 'I build Thothcraft']
     })
   })
 })
@@ -61,7 +61,10 @@ describe('mergeGraph', () => {
       edges: [{ sourceLabel: 'omi-windows', targetLabel: 'TypeScript', label: 'written in' }]
     }
     const g = mergeGraph([tech], parsed, now)
-    expect(g.nodes.map((n) => n.id).sort()).toEqual(['omi-windows:project', 'typescript:technology'])
+    expect(g.nodes.map((n) => n.id).sort()).toEqual([
+      'omi-windows:project',
+      'typescript:technology'
+    ])
     expect(g.nodes.find((n) => n.id === 'omi-windows:project')!.source).toBe('memories')
     expect(g.edges).toHaveLength(1)
     expect(g.edges[0]).toMatchObject({

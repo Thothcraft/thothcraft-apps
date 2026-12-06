@@ -1,4 +1,4 @@
-// The Gemini vision call. The FIRST image Omi-on-Windows has ever sent to a
+// The Gemini vision call. The FIRST image Thothcraft-on-Windows has ever sent to a
 // model — both existing Gemini callers (screenSynthesis, insightEngine) are
 // text-only.
 //

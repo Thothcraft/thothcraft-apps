@@ -159,13 +159,13 @@ describe('batchTranscribe', () => {
     expect(url).toBe('/v2/voice-message/transcribe')
     expect(body).toBe(pcm.buffer)
     // The context bridge (screenReadText/rewindFrames) is absent in this fake, so
-    // keyword collection yields nothing but the always-on "Omi,OMI" brand prepend.
+    // keyword collection yields nothing but the always-on "Thothcraft,OMI" brand prepend.
     expect(config.params).toEqual({
       language: 'en',
       sample_rate: 16000,
       encoding: 'linear16',
       channels: 1,
-      keywords: 'Omi,OMI'
+      keywords: 'Thothcraft,OMI'
     })
     expect(config.headers['Content-Type']).toBe('application/octet-stream')
     expect(config.__noRetry).toBe(true)
@@ -183,7 +183,7 @@ describe('batchTranscribe', () => {
     const kw = String(
       (h.post.mock.calls[0][2] as { params: Record<string, unknown> }).params.keywords
     ).split(',')
-    expect(kw.slice(0, 2)).toEqual(['Omi', 'OMI'])
+    expect(kw.slice(0, 2)).toEqual(['Thothcraft', 'OMI'])
     expect(kw).toContain('Photoshop')
     expect(kw).toContain('Illustrator')
   })
@@ -249,7 +249,7 @@ describe('spoken-language feed-forward (A3)', () => {
 
 describe('batchErrorMessage', () => {
   it('maps each backend rejection to its friendly strip message', () => {
-    expect(batchErrorMessage(axiosErrorWithStatus(402))).toMatch(/omi plan/i)
+    expect(batchErrorMessage(axiosErrorWithStatus(402))).toMatch(/thothcraft plan/i)
     expect(batchErrorMessage(axiosErrorWithStatus(413))).toMatch(/too long/i)
     expect(batchErrorMessage(axiosErrorWithStatus(429))).toMatch(/limit/i)
     expect(batchErrorMessage(axiosErrorWithStatus(401))).toMatch(/sign.?in/i)

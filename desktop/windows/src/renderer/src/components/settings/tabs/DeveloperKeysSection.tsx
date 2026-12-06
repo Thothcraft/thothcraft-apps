@@ -1,6 +1,6 @@
 // Settings → Advanced → "Developer API Keys" subsection: bring-your-own-key
 // (BYOK). Configure at least one LLM provider key (Deepgram is optional) and
-// Omi runs on your keys — the "free forever" plan — with no Omi subscription
+// Thothcraft runs on your keys — the "free forever" plan — with no Thothcraft subscription
 // charge. Ported from the macOS DeveloperKeys section
 // (SettingsContentView+DeveloperKeys.swift): same capability-scoped model,
 // same copy, same up-front live validation before the backend is ever flipped
@@ -145,7 +145,7 @@ export function DeveloperKeysSection(): React.JSX.Element {
     } else if (result.backendError) {
       // The enroll POST failed; the store retains prior enrollment evidence
       // only for keys that still match its accepted fingerprints.
-      setActivationError("Couldn't reach Omi to switch on the free plan. Try again.")
+      setActivationError("Couldn't reach Thothcraft to switch on the free plan. Try again.")
     } else {
       // Deactivate DELETE sent (or every LLM key rejected) — the free plan is off.
       if (willValidate) {
@@ -212,14 +212,14 @@ export function DeveloperKeysSection(): React.JSX.Element {
               : 'Add an LLM key for supported chat and AI features. OpenRouter is preferred when configured. Keys stay on this PC — we never store them on our servers.'}
           </div>
           <div className="mt-2 text-sm text-text-tertiary">
-            A validated Deepgram key is required for BYOK transcription. Without it, your Omi
+            A validated Deepgram key is required for BYOK transcription. Without it, your Thothcraft
             transcription allowance and conversation locks still apply.
           </div>
           <div className="mt-2 text-sm text-text-tertiary">
             {hasTranscriptionByok
               ? 'Transcription: Deepgram BYOK'
               : validatedProviders
-                ? 'Transcription: Omi plan allowance'
+                ? 'Transcription: Thothcraft plan allowance'
                 : 'Transcription status unavailable — reopen settings to check'}
           </div>
         </div>

@@ -147,6 +147,7 @@ export default {
     artifactName: '${name}-${version}.${ext}'
   },
   linux: {
+    icon: 'resources/icon.png',
     // AppImage + deb only — snap omitted: strict confinement blocks
     // xprop/tesseract/proc used by Linux active-window and OCR seams.
     target: ['AppImage', 'deb'],

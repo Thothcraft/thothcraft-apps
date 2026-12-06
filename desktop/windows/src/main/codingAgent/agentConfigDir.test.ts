@@ -1,9 +1,9 @@
-// Regression test for M1: Omi's Claude agent must use an ISOLATED config dir,
+// Regression test for M1: Thothcraft's Claude agent must use an ISOLATED config dir,
 // never the user's real ~/.claude. Before the fix, claudeOAuth resolved to
 // `CLAUDE_CONFIG_DIR ?? ~/.claude`, so on a machine where the user's own Claude
-// Code CLI was logged in, Omi's sign-in overwrote their ~/.claude/.credentials
-// and Omi's sign-out deleted it. These tests would have caught that: they prove
-// the resolved path is under Omi's userData and that write/sign-out only ever
+// Code CLI was logged in, Thothcraft's sign-in overwrote their ~/.claude/.credentials
+// and Thothcraft's sign-out deleted it. These tests would have caught that: they prove
+// the resolved path is under Thothcraft's userData and that write/sign-out only ever
 // touch the isolated dir.
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
@@ -78,7 +78,7 @@ describe('initClaudeAgentConfigDir (isolation from ~/.claude)', () => {
     })
     expect(existsSync(isolated)).toBe(true)
     expect(readClaudeOauth()?.accessToken).toBe('AT')
-    // The user's real creds file was never created by Omi's write.
+    // The user's real creds file was never created by Thothcraft's write.
     expect(existsSync(realUserCreds)).toBe(realExistedBefore)
 
     removeClaudeCredentials()

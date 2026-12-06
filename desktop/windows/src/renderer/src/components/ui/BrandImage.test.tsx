@@ -7,7 +7,7 @@ afterEach(() => cleanup())
 
 describe('BrandImage — broken-image resilience', () => {
   it('retries once with a cache-bust before giving up (recovers a transient 404)', () => {
-    const { container } = render(<BrandImage src="/x/omi-mark.png" alt="Omi" />)
+    const { container } = render(<BrandImage src="/x/omi-mark.png" alt="Thothcraft" />)
     const img = container.querySelector('img')!
     expect(img.getAttribute('src')).toBe('/x/omi-mark.png')
 
@@ -17,7 +17,7 @@ describe('BrandImage — broken-image resilience', () => {
   })
 
   it('falls back to an inline mark (never a broken <img>) after the retry also fails', () => {
-    const { container } = render(<BrandImage src="/x/omi-mark.png" alt="Omi" />)
+    const { container } = render(<BrandImage src="/x/omi-mark.png" alt="Thothcraft" />)
     fireEvent.error(container.querySelector('img')!)
     fireEvent.error(container.querySelector('img')!)
     // No <img> remains — an inline SVG placeholder stands in.

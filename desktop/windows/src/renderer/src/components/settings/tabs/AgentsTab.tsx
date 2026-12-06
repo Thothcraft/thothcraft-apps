@@ -1,4 +1,4 @@
-// Settings → Agents: connect the coding agents Omi can delegate tasks to.
+// Settings → Agents: connect the coding agents Thothcraft can delegate tasks to.
 // Claude Code ships built in; OpenClaw, Hermes, and Codex are external CLIs.
 // We make those three easy: PATH auto-detection shows whether each CLI is
 // installed, a one-click "Connect" fills + saves the known launch command and
@@ -31,7 +31,7 @@ type AgentGuide = {
   /** Suggested launch command the Connect button auto-fills + saves. */
   suggestedCommand: string
   docsUrl: string
-  /** How to sign in after install (honest — Omi does not automate these logins). */
+  /** How to sign in after install (honest — Thothcraft does not automate these logins). */
   authNote: string
   /** Codex exposes an in-app OpenAI API-key lane; the others don't (yet). */
   supportsApiKey?: boolean
@@ -125,7 +125,7 @@ export function AgentsTab(): React.JSX.Element {
     setTests((t) => ({ ...t, acp: { running: false } }))
     // Connecting the coding agent is a plain OAuth (Mac parity) — launch the
     // Claude Code browser sign-in directly, with NO upsell sheet. The
-    // "Upgrade to Omi Pro" ClaudeAuthSheet is reserved for the mid-turn
+    // "Upgrade to Thothcraft Pro" ClaudeAuthSheet is reserved for the mid-turn
     // auth_required event (see claudeSignIn.ts), so a Pro user connecting here
     // is never paywalled. Reflect the resulting status / surface a failure.
     void window.omi
@@ -445,9 +445,9 @@ export function AgentsTab(): React.JSX.Element {
     <div>
       <p className="mb-2 text-sm text-text-tertiary">
         Ask for an agent by name in chat or push-to-talk — “ask Codex to fix the failing test”, “use
-        Claude Code to add a readme” — and Omi hands the task over, streaming the agent’s progress
-        into the conversation. If the agent you named is down, Omi falls back to the next connected
-        one.
+        Claude Code to add a readme” — and Thothcraft hands the task over, streaming the agent’s
+        progress into the conversation. If the agent you named is down, Thothcraft falls back to the
+        next connected one.
       </p>
 
       <SettingRow

@@ -17,6 +17,18 @@ if (!devInstance.isPrimary && !process.env.OMI_SANDBOX) {
   process.env.OMI_SANDBOX = devInstance.name
 }
 
+const localBrain = process.env.VITE_THOTHCRAFT_EDGE === '1' ? process.env.VITE_OMI_API_BASE : undefined
+const localBrainOrigins = (() => {
+  if (!localBrain) return ''
+  const url = new URL(localBrain)
+  const loopback = ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
+  if (url.username || url.password || url.search || url.hash || url.pathname !== '/' ||
+      (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback))) {
+    throw new Error('Use a loopback HTTP or trusted HTTPS local Brain origin')
+  }
+  return `${url.origin} ${url.origin.replace(/^http/, 'ws')}`
+})()
+
 export default defineConfig({
   main: {
     build: {
@@ -146,6 +158,16 @@ export default defineConfig({
     },
     plugins: [
       react(),
+      {
+        name: 'thothcraft-edge-csp',
+        transformIndexHtml(html) {
+          if (!localBrainOrigins) return html
+          return html.replace(
+            /connect-src[^;]*;/,
+            `connect-src 'self' ${localBrainOrigins} https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebase.googleapis.com https://thothcraft.firebaseapp.com;`
+          )
+        }
+      },
       {
         // onnxruntime-web's wasm binary is self-hosted under public/vad/ (see
         // scripts/copy-vad-assets.mjs) and loaded at runtime via

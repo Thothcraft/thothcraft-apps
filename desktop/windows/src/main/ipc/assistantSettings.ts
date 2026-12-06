@@ -98,7 +98,7 @@ export function registerAssistantSettingsHandlers(): void {
         advice: 'This is a developer test of the proactive notification path.',
         reasoning: 'assistants:debugNotify',
         category: 'other',
-        sourceApp: 'Omi',
+        sourceApp: 'Thothcraft',
         confidence: 1
       }
       return notifyProactive('assistants-debug', payload)

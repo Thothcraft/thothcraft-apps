@@ -1,4 +1,4 @@
-// The Omi orb — React mount for the WebGL2 orb (one component, multiple
+// The Thothcraft orb — React mount for the WebGL2 orb (one component, multiple
 // mounts: the bar, the main-window sidebar header, onboarding later). Owns an
 // OrbAnimator (self-throttled rAF: 30fps idle / 60fps active / 0fps hidden)
 // and wires REAL app signals: state, speech activity (PTT capturing / VAD
@@ -56,7 +56,7 @@ export type OrbProps = {
    *  flips true, so a snapshotted value would be stale-null. */
   amplitudeSource?: WaveformSource | (() => WaveformSource | null) | null
   /** Which adaptive mapper calibrates the sampled level: 'mic' (default — the
-   *  user's capture) or 'playback' (Omi's own audible reply, via the player
+   *  user's capture) or 'playback' (Thothcraft's own audible reply, via the player
    *  tap). Separate mapper instances keep the two families' AGC trackers from
    *  cross-contaminating (a loud reply must not dampen the next mic hold). */
   amplitudeLane?: AmplitudeLane

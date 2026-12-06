@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { HOME_PATH, escapesToHome, pathForShortcut } from '../routes/manifest'
-import { getPreferences } from '../lib/preferences'
 
 /**
  * Global nav keys, ported from macOS:
@@ -37,9 +36,6 @@ export function useKeyboardNav(): void {
       }
 
       if (e.key !== 'Escape') return
-      // Esc→Home is the NEW design only; the legacy sidebar layout keeps Esc free
-      // (macOS guards the same way: `guard !useLegacyHomeDesign`).
-      if (getPreferences().useLegacyHomeDesign) return
       if (!escapesToHome(pathname)) return
 
       // Esc is contended: Rewind's in-page search (pages/Rewind.tsx:34) and Radix

@@ -1,5 +1,5 @@
 // src/main/insight/toastWindow.ts
-// Acrylic insight toast ("Omi notification"): frameless, transparent:false +
+// Acrylic insight toast ("Thothcraft notification"): frameless, transparent:false +
 // setBackgroundMaterial('acrylic'→'mica'→none) — same DWM-backdrop approach as
 // the overlay. Anchored bottom-right, shown WITHOUT stealing focus, auto-dismissed
 // after a timeout (paused while hovered).
@@ -49,7 +49,7 @@ function armDismiss(ms: number): void {
 // it on mount ('meeting:getToast'): a push sent between the window's
 // did-finish-load and React's effect subscription would otherwise vanish — a
 // real race when a meeting activates within seconds of startup (E2E, or a
-// meeting already running when Omi launches).
+// meeting already running when Thothcraft launches).
 let currentMeetingToast: MeetingToastPayload | null = null
 
 export function getCurrentMeetingToast(): MeetingToastPayload | null {

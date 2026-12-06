@@ -17,7 +17,7 @@ import { McpExportDetail } from './McpExportDetail'
 // TWO LEVELS, one shallow internal navigator (no router — this lives inside a Hub
 // stage, so it owns its own view state):
 //   • TRAY (top level) — Mac's homeConnectPanel: two columns, "Connect data" (import
-//     SOURCES) and "Use omi memory anywhere" (export DESTINATIONS). Each tile drills
+//     SOURCES) and "Use Thothcraft memory anywhere" (export DESTINATIONS). Each tile drills
 //     into that connector's detail; "+ More" opens the full list for that side.
 //   • DETAIL (level 2) — a single connector's flow, or the full Imports / Exports
 //     lists, each reached from the tray and returning to it via Back.
@@ -30,7 +30,7 @@ import { McpExportDetail } from './McpExportDetail'
 // SLOT CONTRACT: mount at 100%/100%, own the internal scroll (the Hub panel is
 // overflow-hidden), never set an outer fixed size. Registered lazily from register.ts.
 
-const OMI_DEVICE_URL = 'https://www.omi.me'
+const THOTHCRAFT_DEVICE_URL = 'https://thothcraft.com'
 
 type ExportId = 'claude' | 'chatgpt' | 'openclaw' | 'hermes'
 
@@ -120,7 +120,7 @@ export function ConnectionsPanel({ onDismiss }: HubConnectSlotProps): React.JSX.
     navigate('/apps')
   }
 
-  // "Ask Omi": leave the Connect stage and hand focus to the hub's ask bar. The slot
+  // "Ask Thothcraft": leave the Connect stage and hand focus to the hub's ask bar. The slot
   // gives us only onDismiss, so we reach the bar the way HomeHub identifies it (a
   // stable testid) once React has re-mounted the resting hub — two frames is enough
   // for the panel→hub transition to commit.
@@ -134,7 +134,7 @@ export function ConnectionsPanel({ onDismiss }: HubConnectSlotProps): React.JSX.
   }
 
   const openDevice = (): void => {
-    void window.omi.openExternalUrl(OMI_DEVICE_URL)
+    void window.omi.openExternalUrl(THOTHCRAFT_DEVICE_URL)
   }
 
   if (view.kind === 'tray') {
@@ -189,7 +189,7 @@ export function ConnectionsPanel({ onDismiss }: HubConnectSlotProps): React.JSX.
 
   if (view.kind === 'exports') {
     return (
-      <DetailShell title="Use omi memory anywhere" onBack={back} onDismiss={onDismiss}>
+      <DetailShell title="Use Thothcraft memory anywhere" onBack={back} onDismiss={onDismiss}>
         <SectionHeader>Exports</SectionHeader>
         <div className="flex flex-col">
           <ExportsConnector />
@@ -203,10 +203,10 @@ export function ConnectionsPanel({ onDismiss }: HubConnectSlotProps): React.JSX.
 
   // export — a single destination's connect/detail (Claude·Claude Code,
   // ChatGPT·Codex, OpenClaw, Hermes): the real MCP memory-bank connectors that
-  // give an external tool read access to your Omi memory.
+  // give an external tool read access to your Thothcraft memory.
   return (
     <DetailShell title={EXPORT_TITLES[view.id]} onBack={back} onDismiss={onDismiss}>
-      <SectionHeader>Use omi memory anywhere</SectionHeader>
+      <SectionHeader>Use Thothcraft memory anywhere</SectionHeader>
       <McpExportDetail exportId={view.id} />
       <div className="mt-6">
         <MarketplaceLink onOpen={openApps} />

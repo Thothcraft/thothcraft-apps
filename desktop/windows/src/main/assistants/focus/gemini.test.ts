@@ -77,10 +77,10 @@ describe('analyzeScreenshot — retry classification', () => {
     expect(init.headers).toMatchObject({
       'Content-Type': 'application/json',
       Authorization: 'Bearer t',
-      'X-Omi-Lane': 'focus',
-      'X-Omi-Workload': 'extraction'
+      'X-Thothcraft-Lane': 'focus',
+      'X-Thothcraft-Workload': 'extraction'
     })
-    expect((init.headers as Record<string, string>)['X-Omi-Client-Platform']).toBe(
+    expect((init.headers as Record<string, string>)['X-Thothcraft-Client-Platform']).toBe(
       geminiClientPlatform(process.platform)
     )
   })

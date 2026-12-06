@@ -21,7 +21,7 @@
 //      failure, printing the app's ACP spawn log for diagnosis.
 //   6. Kills the isolated app and removes the throwaway profile.
 //
-// LIVE + NOT HERMETIC: needs a machine already signed in to Claude in the Omi app
+// LIVE + NOT HERMETIC: needs a machine already signed in to Claude in the Thothcraft app
 // (real OAuth creds) and costs a few cents per run. It is therefore NOT wired into
 // `pnpm test` / CI. Run it locally after a build:
 //
@@ -72,7 +72,7 @@ if (!existsSync(EXE)) {
 }
 if (!existsSync(path.join(CREDS_DIR, '.credentials.json'))) {
   fail(
-    `no Claude creds at ${CREDS_DIR}/.credentials.json\n  Sign in to Claude in the Omi app first, or set OMI_SMOKE_CREDS_DIR.`
+    `no Claude creds at ${CREDS_DIR}/.credentials.json\n  Sign in to Claude in the Thothcraft app first, or set OMI_SMOKE_CREDS_DIR.`
   )
   process.exit(1)
 }

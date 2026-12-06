@@ -1,4 +1,4 @@
-// ROBUST agent-tool-plane gauntlet for the Windows Omi desktop app.
+// ROBUST agent-tool-plane gauntlet for the Windows Thothcraft desktop app.
 //
 // Proves — against a REAL signed-in account, deterministically, no audio — that
 // every PRODUCT tool the agent can invoke actually FIRES and produces the correct
@@ -443,7 +443,7 @@ async function runPhase1(page, restBases, idToken) {
   // — save_knowledge_graph (mutating: verify via execute_sql over onboarding_kg_nodes) —
   {
     const out = await directExec(page, 'save_knowledge_graph', {
-      nodes: [{ id: KG_NODE_ID, label: 'Omi Gauntlet Self-Test', node_type: 'concept' }],
+      nodes: [{ id: KG_NODE_ID, label: 'Thothcraft Gauntlet Self-Test', node_type: 'concept' }],
       edges: []
     })
     const okStr = /^OK: saved \d+ entit/.test(out)
@@ -678,7 +678,7 @@ const PHASE2 = [
     alt: ['search_memories'],
     prompts: [
       'What do you know about me? Check my memories.',
-      'Use get_memories to retrieve what Omi knows about me.'
+      'Use get_memories to retrieve what Thothcraft knows about me.'
     ]
   },
   {
@@ -756,7 +756,7 @@ const PHASE2 = [
     expect: ['save_knowledge_graph'],
     prompts: [
       `Remember this entity in my knowledge graph: a concept called "${P2_MARKER} Topic".`,
-      `Use save_knowledge_graph to save one node: id "${KG_NODE_ID}", label "Omi Gauntlet Self-Test", node_type concept.`
+      `Use save_knowledge_graph to save one node: id "${KG_NODE_ID}", label "Thothcraft Gauntlet Self-Test", node_type concept.`
     ]
   },
   {

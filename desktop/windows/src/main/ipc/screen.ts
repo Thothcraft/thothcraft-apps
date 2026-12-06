@@ -5,19 +5,51 @@ import { getCurrentScreen, screenCacheFresh } from '../rewind/currentScreen'
 import { rewindRoot } from '../rewind/paths'
 import { readRewindFrame } from '../rewind/frameFile'
 import { latestRewindFrame } from './db'
+import { getAbortSignal, getBackendSession } from '../assistants/core/session'
 
 // Overall cap for a single read. The fast path (latest Rewind frame) is near-
 // instant; this is the backstop for the desktopCapturer fallback so a wedged
 // capture can never hang the chat send.
 const READ_TIMEOUT_MS = 4500
 
+async function readScreenshot(jpeg: Buffer): Promise<string> {
+  const session = import.meta.env.VITE_THOTHCRAFT_EDGE === '1' ? getBackendSession() : null
+  if (session) {
+    try {
+      const url = new URL('/v1/edge/screen/ocr', session.apiBase)
+      const response = await fetch(url, {
+        method: 'POST',
+        body: Uint8Array.from(jpeg),
+        headers: { Authorization: `Bearer ${session.token}`, 'Content-Type': 'image/jpeg' },
+        redirect: 'error',
+        signal: AbortSignal.any(
+          [getAbortSignal(), AbortSignal.timeout(2_500)].filter(
+            (signal): signal is AbortSignal => signal !== undefined
+          )
+        )
+      })
+      if (response.ok) {
+        const result = (await response.json()) as { text: string }
+        return result.text
+      }
+    } catch {
+      // The desktop's OCR helper is also local and works while Brain is offline.
+    }
+  }
+  const result = await helperProcess.ocr(jpeg)
+  return result.ok ? result.fullText : ''
+}
+
 // Last-resort: capture the primary screen via desktopCapturer and OCR it. Slow
-// (getSources can take seconds) and would include Omi's own window, so it's only
+// (getSources can take seconds) and would include Thothcraft's own window, so it's only
 // used when Rewind has no frame yet (capture just enabled / disabled).
 async function desktopCapturerOcr(): Promise<string> {
   try {
     const primaryId = await getPrimarySourceId().catch((error: unknown) => {
-      console.warn('[screen:readNow] primary source lookup failed; falling back to first screen:', error)
+      console.warn(
+        '[screen:readNow] primary source lookup failed; falling back to first screen:',
+        error
+      )
       return null
     })
     const sources = await desktopCapturer.getSources({
@@ -26,8 +58,7 @@ async function desktopCapturerOcr(): Promise<string> {
     })
     const source = (primaryId ? sources.find((s) => s.id === primaryId) : undefined) ?? sources[0]
     if (!source || source.thumbnail.isEmpty()) return ''
-    const res = await helperProcess.ocr(source.thumbnail.toJPEG(80))
-    return res.ok ? res.fullText : ''
+    return await readScreenshot(source.thumbnail.toJPEG(80))
   } catch {
     return ''
   }
@@ -66,8 +97,8 @@ async function readScreenText(): Promise<string> {
   if (frame) {
     try {
       const jpeg = await readRewindFrame(rewindRoot(), frame.imagePath)
-      const res = await helperProcess.ocr(jpeg)
-      if (res.ok) return res.fullText
+      const text = await readScreenshot(jpeg)
+      if (text) return text
     } catch {
       /* fall through to desktopCapturer */
     }

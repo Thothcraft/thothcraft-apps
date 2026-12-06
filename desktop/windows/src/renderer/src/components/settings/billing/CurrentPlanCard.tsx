@@ -62,7 +62,7 @@ export function CurrentPlanCard(props: {
               : sub.transcription_allowance &&
                   sub.transcription_allowance.reason !== 'allowance_unavailable' &&
                   sub.transcription_allowance.reason !== 'usage_invalid'
-                ? 'Transcription: Omi plan allowance'
+                ? 'Transcription: Thothcraft plan allowance'
                 : 'Transcription allowance unavailable — refresh to check'}
           </div>
         </div>

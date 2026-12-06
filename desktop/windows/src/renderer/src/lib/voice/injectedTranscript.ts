@@ -1,12 +1,12 @@
 // Injected-transcript formatting (Phase 6). While the echo gate pauses the
-// always-on transcription feed, Omi's spoken words still belong in the record —
+// always-on transcription feed, Thothcraft's spoken words still belong in the record —
 // injected from SOURCE TEXT (the provider's own output transcript / the TTS
 // input string), never re-transcribed from the speaker. Pure so formatting is
 // unit-testable; ContinuousSessionHost applies the result to the live store.
 
 import type { TranscriptLine } from '../../../../shared/types'
 
-export const ASSISTANT_SPEAKER = 'Omi'
+export const ASSISTANT_SPEAKER = 'Thothcraft'
 
 /** Line-id prefix for every injected assistant line (realtime AND TTS — TTS
  *  utterance ids arrive as 'tts-N' and become 'omi-voice-tts-N'). */

@@ -11,19 +11,19 @@ import {
 
 describe('derivePort', () => {
   it('is deterministic for the same path', () => {
-    const p = 'C:\\Users\\chris\\AppData\\Roaming\\Omi for Windows'
+    const p = 'C:\\Users\\chris\\AppData\\Roaming\\Thothcraft for Windows'
     expect(derivePort(p)).toBe(derivePort(p))
   })
 
   it('normalizes case and separators (Windows path semantics)', () => {
-    expect(derivePort('C:\\Users\\Chris\\AppData\\Roaming\\Omi')).toBe(
-      derivePort('c:/users/chris/appdata/roaming/omi/')
+    expect(derivePort('C:\\Users\\Chris\\AppData\\Roaming\\Thothcraft')).toBe(
+      derivePort('c:/users/chris/appdata/roaming/thothcraft/')
     )
   })
 
   it('stays within [base, base+span)', () => {
     const paths = [
-      'C:\\Users\\a\\AppData\\Roaming\\Omi for Windows',
+      'C:\\Users\\a\\AppData\\Roaming\\Thothcraft for Windows',
       'C:\\sandbox\\one',
       'C:\\sandbox\\two',
       'D:\\Some\\Other\\Install',

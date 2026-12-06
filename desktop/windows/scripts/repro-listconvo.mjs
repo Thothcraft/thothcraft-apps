@@ -2,7 +2,7 @@
 // app has chat history; fake-auth harness was empty → missed it). Injects chat
 // state via the real 'chat:state' IPC from the Electron main context (no main
 // code change), expands the bar, then measures + screencasts BOTH directions:
-//   ENTER: click the "Omi Chat" row  (list → conversation) — the plummet
+//   ENTER: click the "Thothcraft Chat" row  (list → conversation) — the plummet
 //   BACK:  click the back chevron     (conversation → list) — the liked deflate
 // Per frame it logs .bar-surface rect and the active view-root rect/transform/
 // opacity, so we catch exactly what animates (a translateY drop? a box grow with
@@ -113,10 +113,10 @@ async function main() {
     await injectChat(app, MESSAGES)
     await sleep(400)
 
-    // ENTER: list → conversation (click the Omi Chat row).
+    // ENTER: list → conversation (click the Thothcraft Chat row).
     await record(client, page, 'enter', 'ENTER list→conversation', async () => {
       await page.evaluate(() => {
-        const btn = [...document.querySelectorAll('.bar-content-active button')].find((b) => (b.textContent || '').includes('Omi Chat'))
+        const btn = [...document.querySelectorAll('.bar-content-active button')].find((b) => (b.textContent || '').includes('Thothcraft Chat'))
         btn?.click()
       })
     }, 700)

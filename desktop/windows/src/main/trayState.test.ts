@@ -23,27 +23,27 @@ describe('trayState', () => {
 
   it('listening offers Pause', () => {
     const p = describeTray('listening')
-    expect(p.tooltip).toBe('Omi — listening')
+    expect(p.tooltip).toBe('Thothcraft — listening')
     expect(p.toggleLabel).toBe('Pause listening')
   })
 
   it('paused offers Resume', () => {
     const p = describeTray('paused')
-    expect(p.tooltip).toBe('Omi — paused')
+    expect(p.tooltip).toBe('Thothcraft — paused')
     expect(p.toggleLabel).toBe('Resume listening')
   })
 
   it('idle offers Resume (nothing to pause yet)', () => {
     const p = describeTray('idle')
-    expect(p.tooltip).toBe('Omi')
+    expect(p.tooltip).toBe('Thothcraft')
     expect(p.toggleLabel).toBe('Resume listening')
   })
 
   it('appends an update-ready suffix to the tooltip when staged', () => {
     expect(describeTray('listening', { updateReady: true }).tooltip).toBe(
-      'Omi — listening · update ready'
+      'Thothcraft — listening · update ready'
     )
-    expect(describeTray('idle', { updateReady: true }).tooltip).toBe('Omi · update ready')
+    expect(describeTray('idle', { updateReady: true }).tooltip).toBe('Thothcraft · update ready')
     // Non-tooltip fields are unchanged by the update flag.
     expect(describeTray('paused', { updateReady: true }).toggleLabel).toBe('Resume listening')
   })
@@ -80,12 +80,12 @@ describe('buildTrayMenuTemplate', () => {
     ) as Item[]
     expect(labels(items)).toEqual([
       'Screen Analysis',
-      'Open Omi',
+      'Open Thothcraft',
       'Toggle OMI Bar',
       'Pause listening',
       'Settings',
       'Check for Updates',
-      'Quit Omi'
+      'Quit Thothcraft'
     ])
   })
 
@@ -127,12 +127,12 @@ describe('buildTrayMenuTemplate', () => {
       actions
     ) as Item[]
     byLabel(items, 'Screen Analysis').click?.()
-    byLabel(items, 'Open Omi').click?.()
+    byLabel(items, 'Open Thothcraft').click?.()
     byLabel(items, 'Toggle OMI Bar').click?.()
     byLabel(items, 'Pause listening').click?.()
     byLabel(items, 'Settings').click?.()
     byLabel(items, 'Check for Updates').click?.()
-    byLabel(items, 'Quit Omi').click?.()
+    byLabel(items, 'Quit Thothcraft').click?.()
     expect(actions.toggleScreenCapture).toHaveBeenCalledOnce()
     expect(actions.showMainWindow).toHaveBeenCalledOnce()
     expect(actions.openBar).toHaveBeenCalledOnce()

@@ -49,7 +49,7 @@ export async function startOpenAiSession(args: {
   clientSecret: string
   /** The assembled per-session system instruction (systemInstruction.ts). */
   instructions: string
-  /** true when Omi's voice plays on open speakers (far_field noise reduction). */
+  /** true when Thothcraft's voice plays on open speakers (far_field noise reduction). */
   onSpeakers: boolean
   sinkId?: string
   cb: ProviderSessionCallbacks
@@ -68,7 +68,7 @@ export async function startOpenAiSession(args: {
 
   const mediaStream = await acquireMicStream()
   const transport = new OpenAIRealtimeWebRTC({ mediaStream, audioElement })
-  const agent = new RealtimeAgent({ name: 'Omi', instructions: args.instructions })
+  const agent = new RealtimeAgent({ name: 'Thothcraft', instructions: args.instructions })
   const session = new RealtimeSession(agent, {
     transport,
     model: OPENAI_REALTIME_MODEL,
@@ -76,7 +76,7 @@ export async function startOpenAiSession(args: {
       outputModalities: ['audio'],
       audio: {
         input: {
-          // On speakers the mic hears the room (and Omi) — far_field matches.
+          // On speakers the mic hears the room (and Thothcraft) — far_field matches.
           // On a headset the near_field default is correct.
           noiseReduction: args.onSpeakers ? { type: 'far_field' } : { type: 'near_field' }
         }

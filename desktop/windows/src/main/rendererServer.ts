@@ -152,7 +152,7 @@ function sleep(ms: number): Promise<void> {
  * tell the user why they're being asked to log in again instead of failing silently. */
 function notifyFallbackPort(): void {
   showBestEffortNotification(
-    'Omi started on a backup port',
-    'Another program was using Omi’s usual port, so you may need to sign in again.'
+    'Thothcraft started on a backup port',
+    'Another program was using Thothcraft’s usual port, so you may need to sign in again.'
   )
 }

@@ -112,7 +112,7 @@ export function AiProfileCard(): React.JSX.Element {
     <SettingRow
       icon={UserRound}
       title="AI profile"
-      subtitle="A synthesized “about you” summary Omi builds from your memories, tasks, goals, and conversations — used to personalize proactive help."
+      subtitle="A synthesized “about you” summary Thothcraft builds from your memories, tasks, goals, and conversations — used to personalize proactive help."
       keywords="ai profile about you dossier synthesized personalize regenerate"
     >
       <div className="space-y-3">

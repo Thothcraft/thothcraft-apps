@@ -1,8 +1,23 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import WebSocket from 'ws'
 import { buildListenEndpoint, shouldSendKeepalive, isSocketStale } from './omiListen'
 
 describe('buildListenEndpoint', () => {
+  it('uses the configured Brain for both local capture modes', () => {
+    vi.stubEnv('VITE_THOTHCRAFT_EDGE', '1')
+    vi.stubEnv('VITE_OMI_API_BASE', 'http://127.0.0.1:18000/')
+    try {
+      const microphone = new URL(buildListenEndpoint('conversation', 'en'))
+      const ptt = new URL(buildListenEndpoint('ptt', 'en'))
+      expect(microphone.origin).toBe('ws://127.0.0.1:18000')
+      expect(microphone.pathname).toBe('/v4/listen')
+      expect(ptt.origin).toBe(microphone.origin)
+      expect(ptt.pathname).toBe('/v2/voice-message/transcribe-stream')
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
+
   it('conversation mode hits /v4/listen with the full pipeline params', () => {
     const url = buildListenEndpoint('conversation', 'en')
     expect(url).toContain('/v4/listen')

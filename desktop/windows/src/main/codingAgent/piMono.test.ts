@@ -479,7 +479,7 @@ describe('PiMonoAdapter prompt correlation', () => {
               ok: false,
               error: {
                 code: 'missing_request_context',
-                message: 'missing active Omi request context'
+                message: 'missing active Thothcraft request context'
               }
             })
           }
@@ -494,7 +494,7 @@ describe('PiMonoAdapter prompt correlation', () => {
     expect(events).toContainEqual(
       expect.objectContaining({
         type: 'error',
-        message: expect.stringContaining('missing active Omi request context')
+        message: expect.stringContaining('missing active Thothcraft request context')
       })
     )
   })
@@ -1116,7 +1116,7 @@ describe('PiMonoRuntimeAdapter sink event forwarding', () => {
 })
 
 describe('PiMonoRuntimeAdapter binding + capabilities', () => {
-  it('opens a binding whose native session id differs from the Omi session id', async () => {
+  it('opens a binding whose native session id differs from the Thothcraft session id', async () => {
     const { adapter } = createAdapter()
     const runtime = new PiMonoRuntimeAdapter(adapter)
 

@@ -37,13 +37,13 @@ describe('adapter contracts', () => {
     ).toThrow('empty adapterNativeSessionId')
   })
 
-  it('rejects conflating the Omi session id with the native session id', () => {
+  it('rejects conflating the Thothcraft session id with the native session id', () => {
     expect(() =>
       assertAdapterBindingContract(
         makeBinding({ adapterNativeSessionId: 'omi-session' }),
         'openBinding'
       )
-    ).toThrow('conflated Omi sessionId')
+    ).toThrow('conflated Thothcraft sessionId')
   })
 
   it('rejects an attempt result whose native id does not match its binding', () => {
@@ -62,7 +62,7 @@ describe('adapter contracts', () => {
         { text: '', adapterSessionId: 'omi-session', terminalStatus: 'succeeded' },
         'executeAttempt'
       )
-    ).toThrow('conflated Omi sessionId')
+    ).toThrow('conflated Thothcraft sessionId')
     expect(() =>
       assertAdapterAttemptResultContract(
         context,

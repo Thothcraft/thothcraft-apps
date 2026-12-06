@@ -44,7 +44,7 @@ const big: KnowledgeGraph = {
 const POPULATED: KnowledgeGraph = {
   nodes: [
     { id: 'you', label: 'You', nodeType: 'person', aliases: [], memoryIds: [] },
-    { id: 'omi', label: 'Omi', nodeType: 'organization', aliases: [], memoryIds: [] }
+    { id: 'omi', label: 'Thothcraft', nodeType: 'organization', aliases: [], memoryIds: [] }
   ],
   edges: [{ id: 'e1', sourceId: 'you', targetId: 'omi', label: 'uses', memoryIds: [] }]
 }

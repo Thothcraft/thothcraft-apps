@@ -6,6 +6,8 @@ import 'environment_profile.dart';
 
 abstract class Env {
   static const productionApiBaseUrl = 'https://api.omi.me/';
+  static const thothUsbEdgeEnabled = kDebugMode && bool.fromEnvironment('OMI_THOTH_EDGE_USB');
+  static const thothUsbEdgeUrl = 'http://127.0.0.1:18000/';
   static const _apiBaseUrlFromDefine = String.fromEnvironment('OMI_API_BASE_URL');
   static const firebaseAuthEmulatorHost = String.fromEnvironment(
     'OMI_FIREBASE_AUTH_EMULATOR_HOST',
@@ -128,6 +130,7 @@ abstract class Env {
   // static String? get apiBaseUrl => 'https://omi-backend.ngrok.app/';
   static String? get apiBaseUrl {
     if (_apiBaseUrlOverride != null) return _apiBaseUrlOverride;
+    if (thothUsbEdgeEnabled && profile == AppEnvironmentProfile.thoth) return thothUsbEdgeUrl;
     if (_apiBaseUrlFromDefine.isNotEmpty) return _apiBaseUrlFromDefine;
     final configuredApiBaseUrl = _instance.apiBaseUrl;
     if (configuredApiBaseUrl != null && configuredApiBaseUrl.isNotEmpty) {
@@ -147,6 +150,7 @@ abstract class Env {
   static String get authApiBaseUrl => authApiBaseUrlForProfile(profile, servingApiBaseUrl: apiBaseUrl);
 
   static String authApiBaseUrlForProfile(AppEnvironmentProfile configuredProfile, {String? servingApiBaseUrl}) {
+    if (configuredProfile == AppEnvironmentProfile.thoth) return configuredProfile.defaultApiBaseUrl;
     if (configuredProfile == AppEnvironmentProfile.mobileBeta) {
       return productionApiBaseUrl;
     }
@@ -207,6 +211,13 @@ abstract class Env {
       if (uri == null || uri.host.isEmpty || (uri.scheme != 'http' && uri.scheme != 'https')) {
         throw StateError('Profile local_prod requires a valid http(s) API endpoint.');
       }
+      return;
+    }
+
+    if (!releaseBuild &&
+        thothUsbEdgeEnabled &&
+        effectiveProfile == AppEnvironmentProfile.thoth &&
+        normalized == 'http://127.0.0.1:18000') {
       return;
     }
 

@@ -54,7 +54,7 @@ export function NotificationsTab(): React.JSX.Element {
         icon={Bell}
         dot={notifOn ? 'on' : 'off'}
         title="Notifications"
-        subtitle="Control how often Omi's proactive assistants can notify you."
+        subtitle="Control how often Thothcraft's proactive assistants can notify you."
         keywords="proactive notifications master enable assistants"
         control={
           <Toggle
@@ -74,7 +74,7 @@ export function NotificationsTab(): React.JSX.Element {
         note={
           level === 0 ? (
             <span className="text-xs text-amber-400/90">
-              Proactive notifications are off. Raise the frequency to let Omi notify you.
+              Proactive notifications are off. Raise the frequency to let Thothcraft notify you.
             </span>
           ) : undefined
         }
@@ -124,7 +124,7 @@ export function NotificationsTab(): React.JSX.Element {
         icon={Brain}
         dot={settings && settings.memoryEnabled && notifOn ? 'on' : 'off'}
         title="Extract memories from your screen"
-        subtitle="Periodically looks at your screen and saves useful facts to your Omi memories. Runs quietly — no notifications. Requires Screen Analysis (Settings → General)."
+        subtitle="Periodically looks at your screen and saves useful facts to your Thothcraft memories. Runs quietly — no notifications. Requires Screen Analysis (Settings → General)."
         keywords="memory notifications extraction screen facts memories synth"
         control={
           <Toggle

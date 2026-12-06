@@ -57,16 +57,16 @@ export function fetchOverageInfo(): Promise<OverageInfoResponse> {
 // The backend version-gates the plan catalog on X-App-Platform/X-App-Version. If
 // it doesn't recognize this client's platform it serves the LEGACY catalog
 // (adapt_plans_for_legacy_client in backend/utils/subscription.py), which renames
-// Architect to "Omi Pro" and Neo (unlimited) to "Unlimited Plan". The current
-// catalog is Omi Pro (unlimited_v2) plus the caller's own plan, so neither the
-// "Omi Pro" title nor a missing Operator plan is a legacy signal on its own; only
+// Architect to "Thothcraft Pro" and Neo (unlimited) to "Unlimited Plan". The current
+// catalog is Thothcraft Pro (unlimited_v2) plus the caller's own plan, so neither the
+// "Thothcraft Pro" title nor a missing Operator plan is a legacy signal on its own; only
 // a legacy title on the plan id the adapter renames proves the legacy shape.
 // We do NOT block rendering (fail-open UX — the catalog still renders), the canary
 // just makes the divergence impossible to miss in logs/verification.
 
 // Plan id -> title the legacy adapter gives it. Its presence proves legacy shape.
 const LEGACY_PLAN_RENAMES: Readonly<Record<string, string>> = {
-  architect: 'Omi Pro',
+  architect: 'Thothcraft Pro',
   unlimited: 'Unlimited Plan'
 }
 
@@ -162,7 +162,7 @@ export function isCurrentSubscriptionOperator(
  * Display name for the current subscription. BYOK always wins (checked first,
  * as on Mac). Then CATALOG-FIRST: if the current price belongs to a catalog
  * plan, show THAT plan's title — the exact name the user bought and sees in the
- * grid (the Windows catalog titles plans "Unlimited Plan"/"Omi Pro", so the
+ * grid (the Windows catalog titles plans "Unlimited Plan"/"Thothcraft Pro", so the
  * enum names would mismatch). This price-id match also subsumes Mac's
  * Operator-as-unlimited disambiguation. Fall back to the Mac enum names only
  * when there's no catalog match (empty catalog / legacy price id).
@@ -310,7 +310,7 @@ export function quotaResetText(resetAtSeconds: number | null, now: Date = new Da
 
 // ── Plan catalog (AccountBilling plan grid) ─────────────────────────────────
 
-// Omi Pro (unlimited_v2) is the only plan sold. Retired tiers are never offered
+// Thothcraft Pro (unlimited_v2) is the only plan sold. Retired tiers are never offered
 // in the grid; a subscriber still sees and manages their own retired plan on the
 // current-plan card.
 const RETIRED_PLAN_IDS: ReadonlySet<string> = new Set([
@@ -320,7 +320,7 @@ const RETIRED_PLAN_IDS: ReadonlySet<string> = new Set([
   'architect'
 ])
 
-// Omi Pro first. Unknown ids sort last.
+// Thothcraft Pro first. Unknown ids sort last.
 const PLAN_ORDER: Record<string, number> = { unlimited_v2: 0 }
 
 /** True if this catalog plan is the one the user is currently on (operator↔
@@ -340,7 +340,7 @@ export function isCurrentCatalogPlan(
   return plan.id === effectivePlanId
 }
 
-/** Order the catalog (Omi Pro first, unknown last, stable) and drop retired
+/** Order the catalog (Thothcraft Pro first, unknown last, stable) and drop retired
  *  tiers and the plan the user is already on. */
 export function orderedCatalog(
   sub: Pick<BillingSubscription, 'plan' | 'current_price_id'>,
@@ -358,7 +358,7 @@ export function orderedCatalog(
     .map(({ p }) => p)
 }
 
-// Single edit point for the Omi Pro price quoted in the deprecation-banner
+// Single edit point for the Thothcraft Pro price quoted in the deprecation-banner
 // fallback (used only when the API omits `deprecation_message`).
 export const OMI_PRO_DEPRECATION_FALLBACK_PRICE = '$29.99/mo'
 
@@ -370,12 +370,12 @@ const PLAN_FALLBACKS: Record<
 > = {
   unlimited_v2: {
     eyebrow: '7-day free trial',
-    subtitle: 'Everything in Omi',
-    description: 'The full Omi experience on desktop, mobile and web.',
+    subtitle: 'Everything in Thothcraft',
+    description: 'The full Thothcraft experience on desktop, mobile and web.',
     features: [
       'Unlimited listening and transcription',
       'Unlimited memories and insights',
-      'Omi desktop app included',
+      'Thothcraft desktop app included',
       'Shared with mobile and web'
     ]
   }

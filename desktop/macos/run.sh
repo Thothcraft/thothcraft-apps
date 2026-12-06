@@ -652,6 +652,7 @@ fast_bundle_fingerprint() {
         "signing-identity=$SIGN_IDENTITY" \
         "local-profile=$LOCAL_PROFILE" \
         "yolo=$YOLO_MODE" \
+        "thothcraft-edge=${OMI_THOTHCRAFT_EDGE:-0}" \
         "skip-backend=${OMI_SKIP_BACKEND:-0}" \
         "skip-tunnel=${OMI_SKIP_TUNNEL:-0}" \
         "desktop-api-url=$desktop_api_fingerprint" \
@@ -1373,6 +1374,8 @@ omi_stamp_desktop_build_identity "$SCRIPT_DIR" "$APP_BUNDLE/Contents/Info.plist"
 substep "Copying GoogleService-Info.plist"
 if [ "$LOCAL_PROFILE" = true ] && [ -f "Desktop/Sources/GoogleService-Info-Local.plist" ]; then
     cp -f Desktop/Sources/GoogleService-Info-Local.plist "$APP_BUNDLE/Contents/Resources/GoogleService-Info.plist"
+elif [ "${OMI_THOTHCRAFT_EDGE:-0}" = "1" ]; then
+    cp -f "$SCRIPT_DIR/../../app/setup/release-firebase/GoogleService-Info.prod.plist" "$APP_BUNDLE/Contents/Resources/GoogleService-Info.plist"
 elif [ -f "Desktop/Sources/GoogleService-Info-Dev.plist" ]; then
     cp -f Desktop/Sources/GoogleService-Info-Dev.plist "$APP_BUNDLE/Contents/Resources/GoogleService-Info.plist"
 else

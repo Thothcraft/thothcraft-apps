@@ -52,7 +52,9 @@ const REFRESH_LAGGING_MSG =
 export function PlanUsageTab(): React.JSX.Element {
   // Register the tab for cross-tab Settings search (billing content is card-based,
   // not SettingRows, so this one hidden entry surfaces the panel on a match).
-  useSearchableRow('plan usage billing subscription upgrade quota trial overage payment omi pro')
+  useSearchableRow(
+    'plan usage billing subscription upgrade quota trial overage payment thothcraft pro'
+  )
 
   const [sub, setSub] = useState<UserSubscriptionResponse | null>(null)
   const [quota, setQuota] = useState<ChatUsageQuota | null>(null)
@@ -189,7 +191,7 @@ export function PlanUsageTab(): React.JSX.Element {
     }
   }
 
-  // Deprecation "Try Omi Pro" + trial "View Plans": select the Omi Pro card
+  // Deprecation "Try Thothcraft Pro" + trial "View Plans": select the Thothcraft Pro card
   // (or first available) and scroll the grid into view.
   const jumpToOmiPro = (): void => {
     const omiPro = catalog.find((p) => p.id === 'unlimited_v2') ?? catalog[0]
@@ -259,12 +261,12 @@ export function PlanUsageTab(): React.JSX.Element {
           title="Plan Retiring"
           subtitle={
             subscription.deprecation_message ??
-            `Your plan is being retired. Try Omi Pro at ${OMI_PRO_DEPRECATION_FALLBACK_PRICE}.`
+            `Your plan is being retired. Try Thothcraft Pro at ${OMI_PRO_DEPRECATION_FALLBACK_PRICE}.`
           }
           trailing={
             showCatalog ? (
               <button onClick={jumpToOmiPro} className="btn-ghost">
-                Try Omi Pro
+                Try Thothcraft Pro
               </button>
             ) : undefined
           }

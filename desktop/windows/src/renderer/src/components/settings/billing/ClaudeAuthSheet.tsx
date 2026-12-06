@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Modal } from '../../ui/Modal'
 import { onClaudeSignIn, dismissClaudeSignIn, OMI_PRICING_URL } from '../../../lib/claudeSignIn'
 
-// "Upgrade to Omi Pro" sheet — Windows port of macOS ClaudeAuthSheet. Shown
+// "Upgrade to Thothcraft Pro" sheet — Windows port of macOS ClaudeAuthSheet. Shown
 // ONLY by the mid-turn `auth_required` event (Claude Code's token rejected
 // during a chat turn) via beginClaudeSignIn(), which also launches the parallel
 // Claude OAuth — matching macOS's `.sheet(isPresented: $chatProvider
@@ -27,7 +27,7 @@ export function ClaudeAuthSheet(): React.JSX.Element {
       onOpenChange={(next) => {
         if (!next) dismissClaudeSignIn()
       }}
-      title="Upgrade to Omi Pro"
+      title="Upgrade to Thothcraft Pro"
       size="sm"
       footer={
         <>
@@ -41,14 +41,14 @@ export function ClaudeAuthSheet(): React.JSX.Element {
             onClick={onUpgrade}
             className="rounded-2xl bg-white px-4 py-2 text-sm font-semibold text-black transition hover:opacity-90"
           >
-            Upgrade to Omi Pro
+            Upgrade to Thothcraft Pro
           </button>
         </>
       }
     >
-      <p className="text-text-secondary">Unlock Omi Pro</p>
+      <p className="text-text-secondary">Unlock Thothcraft Pro</p>
       <p className="mt-2 text-text-tertiary">
-        Your browser will open to the Omi Pro checkout. After subscribing, return to omi.
+        Your browser will open to the Thothcraft Pro checkout. After subscribing, return to omi.
       </p>
       <p className="mt-3 text-xs text-text-tertiary">Complete sign-in in your browser…</p>
     </Modal>

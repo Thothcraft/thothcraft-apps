@@ -3,7 +3,7 @@
 /// The phone windows the watch's live accel stream into 1s windows and
 /// compares each window's features against per-label centroids learned
 /// from user-collected calibration captures. Captures are labeled,
-/// default 5 minutes (adjustable), and persist under app docs so the
+/// and persist under app docs so the
 /// predictor survives restarts. This is phone-local — the brain relay is
 /// a separate path in [WatchImuLink].
 library;
@@ -35,8 +35,7 @@ class ImuWindow {
 
   factory ImuWindow.fromJson(Map<String, dynamic> j) {
     final axes = (j['axes'] as Map?) ?? const {};
-    List<double> axis(String k) =>
-        ((axes[k] as List?) ?? const []).map((e) => (e as num).toDouble()).toList();
+    List<double> axis(String k) => ((axes[k] as List?) ?? const []).map((e) => (e as num).toDouble()).toList();
     return ImuWindow(
       started: (j['ts'] as num?)?.toDouble() ?? 0,
       xs: axis('x'),
@@ -45,40 +44,176 @@ class ImuWindow {
     );
   }
 
-  /// Feature vector: per-axis mean, std, rms + magnitude mean/std.
+  /// Gravity direction, motion along the three principal axes, and
+  /// sample-to-sample motion. PCA is fitted to the centered XYZ window.
   List<double> features() {
-    final mags = <double>[];
-    for (var i = 0; i < xs.length; i++) {
-      mags.add(math.sqrt(xs[i] * xs[i] + ys[i] * ys[i] + zs[i] * zs[i]));
+    final n = samples;
+    final mx = _mean(xs), my = _mean(ys), mz = _mean(zs);
+    final gravity = math.max(math.sqrt(mx * mx + my * my + mz * mz), 0.01);
+    var xx = 0.0, yy = 0.0, zz = 0.0, xy = 0.0, xz = 0.0, yz = 0.0, delta = 0.0;
+    for (var i = 0; i < n; i++) {
+      final x = xs[i] - mx, y = ys[i] - my, z = zs[i] - mz;
+      xx += x * x;
+      yy += y * y;
+      zz += z * z;
+      xy += x * y;
+      xz += x * z;
+      yz += y * z;
+      if (i > 0) {
+        final dx = xs[i] - xs[i - 1], dy = ys[i] - ys[i - 1], dz = zs[i] - zs[i - 1];
+        delta += dx * dx + dy * dy + dz * dz;
+      }
     }
-    return [
-      _mean(xs), _std(xs), _rms(xs),
-      _mean(ys), _std(ys), _rms(ys),
-      _mean(zs), _std(zs), _rms(zs),
-      _mean(mags), _std(mags),
-    ];
+    final eigen = _principalVariances(xx / n, yy / n, zz / n, xy / n, xz / n, yz / n);
+    double logMotion(double variance) => variance < 1e-14 ? 0 : math.log(1 + math.sqrt(variance) / 0.002);
+    return [mx / gravity, my / gravity, mz / gravity, ...eigen.map(logMotion), logMotion(delta / math.max(1, n - 1))];
   }
 
-  static double _mean(List<double> v) =>
-      v.isEmpty ? 0 : v.reduce((a, b) => a + b) / v.length;
-
-  static double _std(List<double> v) {
-    if (v.length < 2) return 0;
-    final m = _mean(v);
-    return math.sqrt(v.fold<double>(0, (a, e) => a + (e - m) * (e - m)) / v.length);
+  static List<double> _principalVariances(double xx, double yy, double zz, double xy, double xz, double yz) {
+    final mean = (xx + yy + zz) / 3;
+    final a = xx - mean, b = yy - mean, c = zz - mean;
+    final spread = math.sqrt((a * a + b * b + c * c + 2 * (xy * xy + xz * xz + yz * yz)) / 6);
+    if (spread < 1e-12) return [mean, mean, mean];
+    final determinant = a * b * c + 2 * xy * xz * yz - a * yz * yz - b * xz * xz - c * xy * xy;
+    final ratio = (determinant / (2 * spread * spread * spread)).clamp(-1.0, 1.0);
+    // Near repeated roots, roundoff at acos(±1) creates spurious motion.
+    final angle = math.acos(1 - ratio.abs() < 1e-12 ? ratio.sign : ratio) / 3;
+    final largest = mean + 2 * spread * math.cos(angle);
+    final smallest = mean + 2 * spread * math.cos(angle + 2 * math.pi / 3);
+    return [largest, 3 * mean - largest - smallest, smallest];
   }
 
-  static double _rms(List<double> v) =>
-      v.isEmpty ? 0 : math.sqrt(v.fold<double>(0, (a, e) => a + e * e) / v.length);
+  static double _mean(List<double> v) => v.reduce((a, b) => a + b) / v.length;
+
+  bool get usable =>
+      samples >= 8 &&
+      ys.length == samples &&
+      zs.length == samples &&
+      [xs, ys, zs].every((axis) => axis.every((value) => value.isFinite));
+}
+
+enum ImuDecision {
+  needsCalibration('Capture at least two labels'),
+  tooFar('Closest capture is outside the match limit'),
+  ambiguous('The two best labels are too close'),
+  settling('Waiting for consecutive matching windows'),
+  accepted('Accepted'),
+  recording('Recording calibration');
+
+  const ImuDecision(this.description);
+  final String description;
+}
+
+class ImuDetectionSettings {
+  const ImuDetectionSettings({
+    this.maxDistance = 2,
+    this.minMargin = 0.35,
+    this.consecutiveWindows = 3,
+    this.orientationWeight = 1,
+  });
+
+  final double maxDistance;
+  final double minMargin;
+  final int consecutiveWindows;
+  final double orientationWeight;
+
+  factory ImuDetectionSettings.fromJson(Map<String, dynamic> json) {
+    double field(String key, double fallback, double min, double max) {
+      final value = json[key];
+      return value is num && value.isFinite ? value.clamp(min, max).toDouble() : fallback;
+    }
+
+    return ImuDetectionSettings(
+      maxDistance: field('maxDistance', 2, 0.5, 5),
+      minMargin: field('minMargin', 0.35, 0, 1),
+      consecutiveWindows: field('consecutiveWindows', 3, 1, 8).round(),
+      orientationWeight: field('orientationWeight', 1, 0, 3),
+    );
+  }
+
+  Map<String, num> toJson() => {
+        'maxDistance': maxDistance,
+        'minMargin': minMargin,
+        'consecutiveWindows': consecutiveWindows,
+        'orientationWeight': orientationWeight,
+      };
+
+  ImuDetectionSettings copyWith({
+    double? maxDistance,
+    double? minMargin,
+    int? consecutiveWindows,
+    double? orientationWeight,
+  }) =>
+      ImuDetectionSettings(
+        maxDistance: maxDistance ?? this.maxDistance,
+        minMargin: minMargin ?? this.minMargin,
+        consecutiveWindows: consecutiveWindows ?? this.consecutiveWindows,
+        orientationWeight: orientationWeight ?? this.orientationWeight,
+      );
+
+  ImuDecision evaluate(List<WatchPrediction> matches) {
+    if (matches.length < 2) return ImuDecision.needsCalibration;
+    if (matches.first.distance > maxDistance) return ImuDecision.tooFar;
+    final margin = matches[1].distance - matches.first.distance;
+    if (margin <= 0 || margin < minMargin) return ImuDecision.ambiguous;
+    return ImuDecision.accepted;
+  }
+}
+
+class ImuDiagnostics {
+  const ImuDiagnostics({
+    required this.window,
+    required this.durationSeconds,
+    required this.features,
+    required this.matches,
+    required this.decision,
+    required this.consecutive,
+  });
+
+  final ImuWindow window;
+  final double durationSeconds;
+  final List<double> features;
+  final List<WatchPrediction> matches;
+  final ImuDecision decision;
+  final int consecutive;
+
+  double get sampleRate => (window.samples - 1) / durationSeconds;
+  double? get margin => matches.length >= 2 ? matches[1].distance - matches[0].distance : null;
+}
+
+class _CaptureProfile {
+  _CaptureProfile(List<ImuWindow> windows) {
+    final features = windows.map((w) => w.features()).toList();
+    for (var i = 0; i < features.first.length; i++) {
+      final ordered = features.map((f) => f[i]).toList()..sort();
+      final median = ordered[ordered.length ~/ 2];
+      final deviations = ordered.map((value) => (value - median).abs()).toList()..sort();
+      center.add(median);
+      // Floors keep sensor noise and small pose changes from dominating distance.
+      scale.add(math.max(i < 3 ? 0.12 : 0.55, 1.4826 * deviations[deviations.length ~/ 2]));
+    }
+  }
+
+  final center = <double>[];
+  final scale = <double>[];
+
+  double distance(List<double> features, double orientationWeight) {
+    var total = 0.0;
+    for (var i = 0; i < features.length; i++) {
+      final difference = (features[i] - center[i]) / scale[i];
+      total += difference * difference * (i < 3 ? orientationWeight : 1);
+    }
+    return math.sqrt(total / (4 + 3 * orientationWeight));
+  }
 }
 
 class WatchPrediction {
-  WatchPrediction({required this.label, required this.confidence, required this.distance});
+  WatchPrediction(this.label, this.distance);
   final String label;
-  final double confidence; // 0..1
   final double distance;
+
   @override
-  String toString() => '$label ${(confidence * 100).toStringAsFixed(0)}%';
+  String toString() => label;
 }
 
 /// Labeled capture + live predictor over the watch's IMU stream.
@@ -90,9 +225,59 @@ class WatchCalibration {
   static const Duration windowLen = Duration(seconds: 1);
   static const int _minWindowSamples = 8;
 
-  /// Sessions persisted: label -> windows.
-  final Map<String, List<ImuWindow>> _sessions = {};
-  Map<String, int> get sessionCounts => {for (final e in _sessions.entries) e.key: e.value.length};
+  static const minCaptureWindows = 10;
+  final _captures = <String, List<List<ImuWindow>>>{};
+  final _profiles = <String, List<_CaptureProfile>>{};
+  final _activeCapture = <ImuWindow>[];
+  String? _candidate;
+  int _consecutive = 0;
+  ImuDetectionSettings _detectionSettings = const ImuDetectionSettings();
+  ImuDetectionSettings get detectionSettings => _detectionSettings;
+  ImuDiagnostics? latestDiagnostics;
+  final _diagnosticsController = StreamController<ImuDiagnostics>.broadcast();
+  Stream<ImuDiagnostics> get diagnosticsStream => _diagnosticsController.stream;
+  final _recentDecisions = <ImuDecision>[];
+
+  Map<ImuDecision, int> get recentDecisionCounts => {
+        for (final decision in _recentDecisions.toSet())
+          decision: _recentDecisions.where((value) => value == decision).length,
+      };
+
+  Future<void> updateDetectionSettings(ImuDetectionSettings settings) async {
+    final previous = _detectionSettings;
+    _detectionSettings = settings;
+    _resetDecisionHistory();
+    try {
+      await persist();
+    } catch (_) {
+      if (identical(_detectionSettings, settings)) _detectionSettings = previous;
+      rethrow;
+    }
+  }
+
+  void _resetDecisionHistory() {
+    _candidate = null;
+    _consecutive = 0;
+    _recentDecisions.clear();
+  }
+
+  Future<void>? _loading;
+  Future<void> _writes = Future.value();
+  String? captureStatus;
+  double? _lastWindowAt;
+
+  bool get hasRecentMotion {
+    final last = _lastWindowAt;
+    return last != null && DateTime.now().millisecondsSinceEpoch / 1000 - last < 4;
+  }
+
+  bool get hasCalibration => _profiles.values.where((profiles) => profiles.isNotEmpty).length >= 2;
+
+  Map<String, int> get sessionCounts => {
+        for (final entry in _captures.entries)
+          entry.key: entry.value.fold<int>(0, (count, capture) => count + capture.length),
+      };
+  int captureCount(String label) => _captures[label]?.length ?? 0;
 
   // --- live stream wiring ---------------------------------------------------
   StreamSubscription<Map<String, double>>? _sampleSub;
@@ -124,45 +309,90 @@ class WatchCalibration {
     _listening = false;
     _sampleSub?.cancel();
     _sampleSub = null;
-    _wx = []; _wy = []; _wz = []; _wStart = null;
+    _clearWindow();
   }
 
   void _onSample(Map<String, double> s) {
-    _wStart ??= s['ts'];
+    final timestamp = s['ts']!;
+    if (_wStart != null && timestamp - _wStart! > 1.5) {
+      _clearWindow();
+      _resetDecisionHistory();
+    }
+    _wStart ??= timestamp;
     _wx.add(s['x']!);
     _wy.add(s['y']!);
     _wz.add(s['z']!);
-    final elapsedMs = ((s['ts']! - _wStart!) * 1000).round();
-    if (elapsedMs >= windowLen.inMilliseconds) _closeWindow();
+    final elapsedMs = ((timestamp - _wStart!) * 1000).round();
+    if (elapsedMs >= windowLen.inMilliseconds) _closeWindow(elapsedMs / 1000);
   }
 
-  void _closeWindow() {
+  void _clearWindow() {
+    _wx = [];
+    _wy = [];
+    _wz = [];
+    _wStart = null;
+  }
+
+  void _closeWindow(double durationSeconds) {
     if (_wx.length < _minWindowSamples) {
-      _wx = []; _wy = []; _wz = []; _wStart = null;
+      _clearWindow();
+      _resetDecisionHistory();
       return;
     }
-    final w = ImuWindow(started: _wStart ?? 0, xs: _wx, ys: _wy, zs: _wz);
-    _wx = []; _wy = []; _wz = []; _wStart = null;
+    final window = ImuWindow(started: _wStart ?? 0, xs: _wx, ys: _wy, zs: _wz);
+    _clearWindow();
+    if (!window.usable) return;
+    _lastWindowAt = window.started;
+    final features = window.features();
+    final matches = _rank(features);
+    var decision = _detectionSettings.evaluate(matches);
     if (recordingLabel != null) {
-      _sessions.putIfAbsent(recordingLabel!, () => []).add(w);
+      _activeCapture.add(window);
       _recordedWindows++;
       _recordProgressController.add(_recordedWindows);
+      decision = ImuDecision.recording;
     } else {
-      final pred = predict(w);
-      _predictionController.add(pred);
+      final candidate = decision == ImuDecision.accepted ? matches.first.label : null;
+      _consecutive = candidate == null
+          ? 0
+          : candidate == _candidate
+              ? _consecutive + 1
+              : 1;
+      _candidate = candidate;
+      if (candidate != null && _consecutive < _detectionSettings.consecutiveWindows) {
+        decision = ImuDecision.settling;
+      }
+      _predictionController.add(decision == ImuDecision.accepted ? matches.first : null);
     }
+    if (decision != ImuDecision.recording) {
+      _recentDecisions.add(decision);
+      if (_recentDecisions.length > 30) _recentDecisions.removeAt(0);
+    }
+    final diagnostics = ImuDiagnostics(
+      window: window,
+      durationSeconds: durationSeconds,
+      features: features,
+      matches: matches,
+      decision: decision,
+      consecutive: _consecutive,
+    );
+    latestDiagnostics = diagnostics;
+    _diagnosticsController.add(diagnostics);
   }
 
   // --- capture ---------------------------------------------------------------
 
-  /// Record labeled windows for [duration] (default 5 min). Stops any
-  /// in-progress capture. Completes/saves when the timer fires or via
+  /// Record labeled windows for [duration]. Completes/saves when the timer fires or via
   /// [stopRecording].
-  void startRecording(String label, {Duration duration = const Duration(minutes: 5)}) {
-    label = label.trim();
+  void startRecording(String label, {Duration duration = const Duration(minutes: 1)}) {
+    label = label.trim().toLowerCase();
     if (label.isEmpty) throw ArgumentError('label required');
     startListening();
-    stopRecording(save: false);
+    if (recordingLabel != null) throw StateError('Finish the current capture first');
+    captureStatus = null;
+    _activeCapture.clear();
+    _resetDecisionHistory();
+    _clearWindow();
     recordingLabel = label;
     _recordedWindows = 0;
     recordingUntil = DateTime.now().add(duration);
@@ -177,14 +407,30 @@ class WatchCalibration {
     final label = recordingLabel;
     recordingLabel = null;
     recordingUntil = null;
-    if (save && label != null && (_sessions[label]?.isNotEmpty ?? false)) {
-      await persist();
+    if (label == null) return;
+    final capture = List<ImuWindow>.of(_activeCapture);
+    _activeCapture.clear();
+    _resetDecisionHistory();
+    if (save && capture.length >= minCaptureWindows) {
+      _captures.putIfAbsent(label, () => []).add(capture);
+      _profiles.putIfAbsent(label, () => []).add(_CaptureProfile(capture));
+      captureStatus = 'Saved $label · ${capture.length} windows';
+      try {
+        await persist();
+      } catch (e) {
+        captureStatus = 'Could not save the capture. Keep the app open and try again.';
+        Logger.debug('watch calibration persist failed: $e');
+      }
+    } else if (save) {
+      captureStatus = 'Too few IMU windows to save. Check the watch connection and retry.';
     }
+    _recordProgressController.add(_recordedWindows);
   }
 
-  /// Drop a labeled capture entirely.
   Future<void> deleteLabel(String label) async {
-    _sessions.remove(label);
+    _captures.remove(label);
+    _profiles.remove(label);
+    _resetDecisionHistory();
     await persist();
   }
 
@@ -195,67 +441,76 @@ class WatchCalibration {
     return File('${dir.path}/watch_calibration.json');
   }
 
-  Future<void> persist() async {
-    try {
-      final f = await _file();
-      final doc = {
-        'version': 1,
-        'sessions': _sessions.map((label, ws) => MapEntry(label, ws.map((w) => w.toJson()).toList())),
-      };
-      await f.writeAsString(jsonEncode(doc));
-    } catch (e) {
-      Logger.debug('watch calibration persist failed: $e');
-    }
+  Future<void> persist() {
+    final json = jsonEncode({
+      'version': 2,
+      'detectionSettings': _detectionSettings.toJson(),
+      'captures': _captures.map((label, captures) => MapEntry(
+            label,
+            captures.map((windows) => windows.map((w) => w.toJson()).toList()).toList(),
+          )),
+    });
+    final write = _writes.then((_) async {
+      final file = await _file();
+      final pending = File('${file.path}.tmp');
+      await pending.writeAsString(json, flush: true);
+      await pending.rename(file.path);
+    });
+    _writes = write.then<void>((_) {}, onError: (Object _, StackTrace __) {});
+    return write;
   }
 
-  Future<void> load() async {
+  Future<void> load() => _loading ??= _load();
+
+  Future<void> _load() async {
     try {
-      final f = await _file();
-      if (!await f.exists()) return;
-      final doc = jsonDecode(await f.readAsString());
-      final sessions = (doc['sessions'] as Map?) ?? const {};
-      _sessions.clear();
-      sessions.forEach((label, ws) {
-        _sessions['$label'] =
-            ((ws as List?) ?? const []).map((w) => ImuWindow.fromJson(Map<String, dynamic>.from(w))).toList();
-      });
+      final file = await _file();
+      if (!await file.exists()) return;
+      final doc = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
+      final storedSettings = doc['detectionSettings'];
+      if (storedSettings is Map<String, dynamic>) {
+        _detectionSettings = ImuDetectionSettings.fromJson(storedSettings);
+      }
+      final stored = (doc['captures'] ?? doc['sessions']) as Map<String, dynamic>? ?? {};
+      final legacy = doc['captures'] == null;
+      for (final entry in stored.entries) {
+        if (entry.value is! List) continue;
+        final groups = legacy ? [entry.value] : entry.value as List;
+        final captures = <List<ImuWindow>>[];
+        for (final group in groups.whereType<List>()) {
+          final windows = group
+              .whereType<Map>()
+              .map(
+                (window) => ImuWindow.fromJson(Map<String, dynamic>.from(window)),
+              )
+              .where((window) => window.usable)
+              .toList();
+          if (windows.isNotEmpty) captures.add(windows);
+        }
+        if (captures.isEmpty) continue;
+        _captures[entry.key] = captures;
+        _profiles[entry.key] = captures.where((c) => c.length >= minCaptureWindows).map(_CaptureProfile.new).toList();
+      }
     } catch (e) {
       Logger.debug('watch calibration load failed: $e');
     }
   }
 
-  // --- prediction --------------------------------------------------------------
-
-  /// Nearest per-label centroid over window features. Confidence is a
-  /// softmax over negative distances; weak matches surface as low
-  /// confidence rather than a hard wrong label.
-  WatchPrediction? predict(ImuWindow w) {
-    if (_sessions.isEmpty) return null;
-    final f = w.features();
-    final scores = <String, double>{};
-    for (final e in _sessions.entries) {
-      if (e.value.isEmpty) continue;
-      // centroid
-      final dims = f.length;
-      final centroid = List<double>.filled(dims, 0);
-      for (final cw in e.value) {
-        final cf = cw.features();
-        for (var i = 0; i < dims; i++) {
-          centroid[i] += cf[i] / e.value.length;
-        }
-      }
-      var d2 = 0.0;
-      for (var i = 0; i < dims; i++) {
-        final d = f[i] - centroid[i];
-        d2 += d * d;
-      }
-      scores[e.key] = math.sqrt(d2);
+  List<WatchPrediction> _rank(List<double> features) {
+    final matches = <WatchPrediction>[];
+    for (final entry in _profiles.entries) {
+      if (entry.value.isEmpty) continue;
+      final nearest = entry.value
+          .map((profile) => profile.distance(features, _detectionSettings.orientationWeight))
+          .reduce(math.min);
+      matches.add(WatchPrediction(entry.key, nearest));
     }
-    if (scores.isEmpty) return null;
-    final best = scores.entries.reduce((a, b) => a.value <= b.value ? a : b);
-    final exps = scores.entries.map((e) => math.exp(-e.value)).toList();
-    final sum = exps.fold<double>(0, (a, b) => a + b);
-    final conf = sum > 0 ? math.exp(-best.value) / sum : 0.0;
-    return WatchPrediction(label: best.key, confidence: conf, distance: best.value);
+    return matches..sort((a, b) => a.distance.compareTo(b.distance));
+  }
+
+  WatchPrediction? predict(ImuWindow window) {
+    if (!window.usable) return null;
+    final matches = _rank(window.features());
+    return _detectionSettings.evaluate(matches) == ImuDecision.accepted ? matches.first : null;
   }
 }

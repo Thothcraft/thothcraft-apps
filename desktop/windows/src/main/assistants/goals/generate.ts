@@ -411,7 +411,7 @@ function notifyNewGoal(title: string, reasoning: string, manual: boolean): void 
       advice: title.length > 100 ? `${title.slice(0, 97)}…` : title,
       reasoning: reasoning || 'Generated from your recent context.',
       category: 'other',
-      sourceApp: 'Omi',
+      sourceApp: 'Thothcraft',
       confidence: 1
     },
     { respectFrequency: !manual }

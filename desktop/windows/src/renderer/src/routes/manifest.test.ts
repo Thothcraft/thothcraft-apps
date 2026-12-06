@@ -43,7 +43,7 @@ describe('nav model (macOS parity)', () => {
   })
 
   it('binds no other keys', () => {
-    expect(pathForShortcut('7')).toBeUndefined()
+    expect(pathForShortcut('7')).toBe('/devices')
     expect(pathForShortcut('k')).toBeUndefined() // macOS has no command palette
   })
 

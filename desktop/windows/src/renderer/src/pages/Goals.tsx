@@ -275,7 +275,7 @@ export function Goals(): React.JSX.Element {
       if (res.reason === 'insufficient_context') {
         toast('Not enough context yet', {
           tone: 'info',
-          body: 'Omi needs a few memories, conversations, or tasks before it can suggest a goal.'
+          body: 'Thothcraft needs a few memories, conversations, or tasks before it can suggest a goal.'
         })
       } else if (res.reason === 'no_session') {
         toast('Sign in to suggest a goal', { tone: 'info' })

@@ -50,7 +50,7 @@ vi.mock('./apiClient', () => ({ omiApi: { get: vi.fn(), post: vi.fn() } }))
 
 const OMI_PRO: SubscriptionPlan = {
   id: 'unlimited_v2',
-  title: 'Omi Pro',
+  title: 'Thothcraft Pro',
   prices: [{ id: 'price_omi_pro_m', title: 'Monthly', price_string: '$29.99/mo' }]
 }
 
@@ -107,7 +107,7 @@ describe('resolvePlanTitle', () => {
   })
   it.each([
     ['plus', 'Plus'],
-    ['unlimited_v2', 'Omi Pro'],
+    ['unlimited_v2', 'Thothcraft Pro'],
     ['pro', 'Architect']
   ] as const)('handles the known wire plan %s', (wirePlan, title) => {
     expect(resolvePlanTitle(sub({ plan: wirePlan }), undefined)).toBe(title)
@@ -178,7 +178,7 @@ const LIVE_CATALOG: SubscriptionPlan[] = [
   },
   {
     id: 'architect',
-    title: 'Omi Pro',
+    title: 'Thothcraft Pro',
     prices: [{ id: 'price_p_m', title: 'Monthly', price_string: '$199.00/month' }]
   }
 ]
@@ -260,7 +260,7 @@ describe('currentPlanSubtitle', () => {
   it('uses the price owner id despite a stale legacy title', () => {
     const catalog = CATALOG.map((p) => ({
       ...p,
-      title: p.id === 'architect' ? 'Omi Pro' : p.title
+      title: p.id === 'architect' ? 'Thothcraft Pro' : p.title
     }))
     expect(
       currentPlanSubtitle(
@@ -379,16 +379,16 @@ describe('quotaResetText', () => {
 })
 
 describe('plan catalog helpers', () => {
-  it('offers only Omi Pro, first, and never a retired tier', () => {
+  it('offers only Thothcraft Pro, first, and never a retired tier', () => {
     const plans = [...CATALOG, { id: 'plus', title: 'Plus' }, OMI_PRO]
     expect(orderedCatalog(sub({ plan: 'basic' }), plans).map((p) => p.id)).toEqual(['unlimited_v2'])
   })
-  it('keeps a retired subscriber on their own plan and offers them Omi Pro', () => {
+  it('keeps a retired subscriber on their own plan and offers them Thothcraft Pro', () => {
     const s = sub({ plan: 'unlimited', current_price_id: 'price_op_m' })
     expect(isCurrentCatalogPlan(CATALOG[1], s, CATALOG)).toBe(true)
     expect(orderedCatalog(s, [...CATALOG, OMI_PRO]).map((p) => p.id)).toEqual(['unlimited_v2'])
   })
-  it('drops the Omi Pro card for an Omi Pro subscriber', () => {
+  it('drops the Thothcraft Pro card for an Thothcraft Pro subscriber', () => {
     const s = sub({ plan: 'unlimited_v2', current_price_id: 'price_omi_pro_m' })
     expect(orderedCatalog(s, [OMI_PRO])).toEqual([])
   })
@@ -398,7 +398,7 @@ describe('plan catalog helpers', () => {
     expect(planEyebrow({ id: 'operator', title: 'X' })).toBe('PLAN')
   })
   it('falls back subtitle/description/features by plan id and caps features at 4', () => {
-    const p: SubscriptionPlan = { id: 'unlimited_v2', title: 'Omi Pro' }
+    const p: SubscriptionPlan = { id: 'unlimited_v2', title: 'Thothcraft Pro' }
     expect(planSubtitle(p)).toBeTruthy()
     expect(planDescription(p)).toContain('desktop')
     expect(planFeatures(p)).toHaveLength(4)
@@ -652,11 +652,11 @@ describe('startCheckout', () => {
 })
 
 // The shape adapt_plans_for_legacy_client emits: operator + pro dropped, architect
-// retitled "Omi Pro", unlimited retitled "Unlimited Plan". This is exactly what the
+// retitled "Thothcraft Pro", unlimited retitled "Unlimited Plan". This is exactly what the
 // bug served the Windows client when the backend didn't recognize its platform.
 const LEGACY_CATALOG: SubscriptionPlan[] = [
   { id: 'unlimited', title: 'Unlimited Plan', legacy: false, prices: [] },
-  { id: 'architect', title: 'Omi Pro', prices: [] }
+  { id: 'architect', title: 'Thothcraft Pro', prices: [] }
 ]
 
 describe('detectLegacyCatalog', () => {
@@ -672,10 +672,12 @@ describe('detectLegacyCatalog', () => {
   it('flags the legacy-adapted catalog by its renamed plans', () => {
     const { legacy, reasons } = detectLegacyCatalog(LEGACY_CATALOG)
     expect(legacy).toBe(true)
-    expect(reasons.some((r) => r.includes('Omi Pro') && r.includes('Unlimited Plan'))).toBe(true)
+    expect(reasons.some((r) => r.includes('Thothcraft Pro') && r.includes('Unlimited Plan'))).toBe(
+      true
+    )
   })
 
-  it('treats the Omi-Pro-only catalog (no Operator) as the expected shape', () => {
+  it('treats the Thothcraft-Pro-only catalog (no Operator) as the expected shape', () => {
     expect(detectLegacyCatalog([OMI_PRO])).toEqual({ legacy: false, reasons: [] })
     expect(detectLegacyCatalog([OMI_PRO, CATALOG[1]])).toEqual({ legacy: false, reasons: [] })
   })

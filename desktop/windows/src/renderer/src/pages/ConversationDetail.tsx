@@ -221,8 +221,7 @@ function ConversationDetailView({ conversationId }: { conversationId: string }):
   const isPending = isPendingConversationId(id)
 
   const [conv, setConv] = useState<ServerConversation | null>(null)
-  useEffect(() => {
-  }, [conv, id])
+  useEffect(() => {}, [conv, id])
   const [local, setLocal] = useState<LocalDisplay | null>(null)
   const [error, setError] = useState<string | null>(null)
   // Bumping this re-runs the initial-load effect (Try again after a failed load).
@@ -264,7 +263,7 @@ function ConversationDetailView({ conversationId }: { conversationId: string }):
           setLocal(
             c.kind === 'chat'
               ? {
-                  title: c.title || 'Chat with Omi',
+                  title: c.title || 'Chat with Thothcraft',
                   subtitle: `${new Date(c.startedAt).toLocaleString()} · ${c.messages?.length ?? 0} messages`,
                   chatMessages: c.messages ?? [],
                   transcript: c.transcript
@@ -301,7 +300,7 @@ function ConversationDetailView({ conversationId }: { conversationId: string }):
     }
   }, [id, isLocal, isPending, fetchConversation, reloadNonce])
 
-  // Poll while Omi enriches: 15 attempts, 2s apart, stopping the moment the
+  // Poll while Thothcraft enriches: 15 attempts, 2s apart, stopping the moment the
   // status leaves `processing`. A self-scheduling timeout (not setInterval) so a
   // slow response can't stack requests.
   useEffect(() => {
@@ -410,7 +409,7 @@ function ConversationDetailView({ conversationId }: { conversationId: string }):
     setReprocessing(true)
     try {
       await reprocessConversation(id, appId)
-      toast('Reprocessing', { tone: 'info', body: 'Omi is regenerating the summary.' })
+      toast('Reprocessing', { tone: 'info', body: 'Thothcraft is regenerating the summary.' })
       setConv((c) => (c ? { ...c, status: 'processing' } : c))
     } catch (e) {
       toast('Reprocess failed', { tone: 'error', body: (e as Error).message })
@@ -510,7 +509,7 @@ function ConversationDetailView({ conversationId }: { conversationId: string }):
       <div className="flex flex-1 flex-col items-center justify-center gap-3 px-10 text-center">
         <Loader2 className="h-6 w-6 animate-spin text-text-tertiary" aria-hidden />
         <p className="max-w-sm text-sm text-text-tertiary">
-          Omi is still processing this conversation. It’ll appear in your list shortly.
+          Thothcraft is still processing this conversation. It’ll appear in your list shortly.
         </p>
       </div>
     )
@@ -558,7 +557,7 @@ function ConversationDetailView({ conversationId }: { conversationId: string }):
                     }
                   >
                     <div className="mb-1 text-[10px] uppercase tracking-wide text-text-quaternary">
-                      {m.role === 'user' ? 'You' : 'Omi'}
+                      {m.role === 'user' ? 'You' : 'Thothcraft'}
                     </div>
                     <div className="whitespace-pre-wrap">{m.content}</div>
                   </li>
@@ -739,7 +738,7 @@ function ConversationDetailView({ conversationId }: { conversationId: string }):
               {apps.length === 0 ? (
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-xs text-text-tertiary">
-                    Run an Omi app over this conversation for extra insights.
+                    Run an Thothcraft app over this conversation for extra insights.
                   </p>
                   <button
                     onClick={openAppPicker}

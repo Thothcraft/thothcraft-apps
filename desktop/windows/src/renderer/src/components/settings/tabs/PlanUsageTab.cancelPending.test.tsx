@@ -32,7 +32,7 @@ vi.mock('../../../lib/billing', async (importOriginal) => {
 const catalog = [
   {
     id: 'unlimited_v2',
-    title: 'Omi Pro',
+    title: 'Thothcraft Pro',
     prices: [
       { id: 'price_omi_pro_m', title: 'Monthly', price_string: '$29.99/mo', interval: 'month' }
     ]
@@ -63,8 +63,10 @@ async function openMonthly(): Promise<void> {
       <PlanUsageTab />
     </SettingsSearchProvider>
   )
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Select Omi Pro' })).toBeTruthy())
-  fireEvent.click(screen.getByRole('button', { name: 'Select Omi Pro' }))
+  await waitFor(() =>
+    expect(screen.getByRole('button', { name: 'Select Thothcraft Pro' })).toBeTruthy()
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Select Thothcraft Pro' }))
   fireEvent.click(screen.getByRole('button', { name: /Monthly/ }))
 }
 

@@ -135,7 +135,7 @@ withApp('auto mode: idle → candidate → active (toast + capture cmd) → endi
     async () => (await toast.textContent('body'))?.includes("Capture didn't start"),
     'failure toast text'
   )
-  assert.equal((await toast.textContent('body'))?.includes('Omi is capturing'), false)
+  assert.equal((await toast.textContent('body'))?.includes('Thothcraft is capturing'), false)
 
   // Tier 2 quiet → ending → (grace) → idle.
   await meeting.inject(app, quiet)

@@ -61,7 +61,7 @@ export function IntegrationsTab(): React.JSX.Element {
     }
   }
 
-  // --- Gmail (session): Option B. Sign into Google once inside an Omi-owned window;
+  // --- Gmail (session): Option B. Sign into Google once inside an Thothcraft-owned window;
   // we replay Gmail's web endpoints against that persisted session (no OAuth scopes). ---
   const [gmailStatus, setGmailStatus] = useState<GmailSessionStatus>({ connected: false })
   const [gmailBusy, setGmailBusy] = useState(false)
@@ -79,7 +79,7 @@ export function IntegrationsTab(): React.JSX.Element {
     if (gmailBusy) return
     setGmailBusy(true)
     try {
-      // Pre-select the account: pass the signed-in Omi user's Google email so Google
+      // Pre-select the account: pass the signed-in Thothcraft user's Google email so Google
       // lands on "Continue as <account>" instead of an empty identifier field.
       const next = await window.omi.gmailSessionConnect(auth.currentUser?.email ?? undefined)
       setGmailStatus(next)
@@ -132,7 +132,7 @@ export function IntegrationsTab(): React.JSX.Element {
       <SettingRow
         icon={Calendar}
         title="Google Calendar"
-        subtitle="Choose which connected calendars Omi reads and uses for meeting context."
+        subtitle="Choose which connected calendars Thothcraft reads and uses for meeting context."
         keywords="calendar selection integration"
       >
         <GoogleCalendarSelectionPanel />
@@ -188,9 +188,9 @@ export function IntegrationsTab(): React.JSX.Element {
           title="Gmail (session)"
           subtitle={
             gmailStatus.connected
-              ? 'Connected — reads recent mail through your signed-in Google session. No OAuth scopes; sign-in stays inside Omi.'
+              ? 'Connected — reads recent mail through your signed-in Google session. No OAuth scopes; sign-in stays inside Thothcraft.'
               : gmailStatus.message ||
-                'Sign into Google once inside Omi, then read recent mail without restricted-scope OAuth.'
+                'Sign into Google once inside Thothcraft, then read recent mail without restricted-scope OAuth.'
           }
           keywords="gmail session email inbox connect integration"
           control={

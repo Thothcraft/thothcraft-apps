@@ -33,7 +33,7 @@ const FILE_PREFIX = 'screenshot-'
 const FILE_EXT = '.jpg'
 const JPEG_QUALITY = 80
 
-// Mac leaves its screenshots in ~/Documents/Omi/Screenshots forever. We deviate
+// Mac leaves its screenshots in ~/Documents/Thothcraft/Screenshots forever. We deviate
 // lightly: prune our own siblings older than this so an occasional full-screen
 // grab of potentially sensitive content does not accumulate unbounded on disk.
 // The just-written file always survives (it is newer than the cutoff).

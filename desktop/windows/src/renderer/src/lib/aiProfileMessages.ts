@@ -20,21 +20,21 @@ export function aiProfileErrorMessage(code: AiProfileErrorCode, action: AiProfil
   switch (code) {
     case 'not_signed_in':
     case 'auth_expired':
-      return 'Sign in to Omi again, then try again.'
+      return 'Sign in to Thothcraft again, then try again.'
     case 'usage_exhausted':
-      return "You've reached your plan's AI usage limit, so Omi can't build a new profile right now. Your current profile is unchanged."
+      return "You've reached your plan's AI usage limit, so Thothcraft can't build a new profile right now. Your current profile is unchanged."
     case 'in_progress':
-      return 'Omi is already updating your profile. Check back in a minute.'
+      return 'Thothcraft is already updating your profile. Check back in a minute.'
     case 'insufficient_data':
-      return "Omi doesn't know enough about you yet. Keep using Omi and try again later."
+      return "Thothcraft doesn't know enough about you yet. Keep using Thothcraft and try again later."
     case 'synthesis_failed':
-      return "Omi couldn't build your profile this time. Try again in a few minutes."
+      return "Thothcraft couldn't build your profile this time. Try again in a few minutes."
     case 'rate_limited':
       return 'Too many requests. Wait a moment and try again.'
     case 'invalid_edit':
       return "The profile can't be empty or longer than 10,000 characters."
     case 'network':
-      return "Couldn't reach Omi. Check your connection and try again."
+      return "Couldn't reach Thothcraft. Check your connection and try again."
     default:
       return AI_PROFILE_FALLBACK[action]
   }

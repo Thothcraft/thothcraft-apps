@@ -110,7 +110,7 @@ describe('Connections panel', () => {
       await page.evaluate(() => {
         window.location.hash = '#/home'
       })
-      await page.waitForSelector('[aria-label="Ask omi anything"]', { timeout: 15000 })
+      await page.waitForSelector('[aria-label="Ask Thothcraft anything"]', { timeout: 15000 })
 
       // Open the Connect stage via the ask bar's Connect toggle (aria-pressed +
       // "Connect" label). It only renders while the bar is unfocused (resting hub).
@@ -274,7 +274,7 @@ describe('Connections panel', () => {
       await page.evaluate(() => {
         window.location.hash = '#/home'
       })
-      await page.waitForSelector('[aria-label="Ask omi anything"]', { timeout: 15000 })
+      await page.waitForSelector('[aria-label="Ask Thothcraft anything"]', { timeout: 15000 })
 
       // Arm the observer BEFORE the first Connect open, so it catches a fallback that
       // appears and disappears within a frame. It scans every inserted/changed node's

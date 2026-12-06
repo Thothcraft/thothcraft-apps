@@ -48,9 +48,9 @@ describe('geminiProxyFetch — transport contract', () => {
     expect(init.headers).toEqual({
       'Content-Type': 'application/json',
       Authorization: 'Bearer tok-1',
-      'X-Omi-Lane': 'focus',
-      'X-Omi-Workload': 'extraction',
-      'X-Omi-Client-Platform': 'windows'
+      'X-Thothcraft-Lane': 'focus',
+      'X-Thothcraft-Workload': 'extraction',
+      'X-Thothcraft-Client-Platform': 'windows'
     })
     expect(init.headers).not.toHaveProperty('X-App-Platform')
     expect(init.body).toBe('{"contents":[]}')
@@ -71,7 +71,7 @@ describe('geminiProxyFetch — transport contract', () => {
     })
     const [url, init] = fetchImpl.mock.calls[0] as [string, RequestInit]
     expect(url).toBe('b/v1/proxy/gemini/models/gemini-embedding-001:batchEmbedContents')
-    expect((init.headers as Record<string, string>)['X-Omi-Lane']).toBe('embedding')
+    expect((init.headers as Record<string, string>)['X-Thothcraft-Lane']).toBe('embedding')
   })
 
   it('adds screen-task metadata without allowing it to replace auth or lane headers', async () => {
@@ -86,17 +86,17 @@ describe('geminiProxyFetch — transport contract', () => {
       workload: 'extraction',
       platform: 'windows',
       extraHeaders: {
-        'X-Omi-Screen-Task-Gate': 'fail_open',
-        'X-Omi-Screen-Task-Audit': 'false',
+        'X-Thothcraft-Screen-Task-Gate': 'fail_open',
+        'X-Thothcraft-Screen-Task-Audit': 'false',
         Authorization: 'attacker-controlled'
       }
     })
     const [, init] = fetchImpl.mock.calls[0] as [string, RequestInit]
     expect(init.headers).toMatchObject({
       Authorization: 'Bearer real-token',
-      'X-Omi-Lane': 'task_extraction',
-      'X-Omi-Screen-Task-Gate': 'fail_open',
-      'X-Omi-Screen-Task-Audit': 'false'
+      'X-Thothcraft-Lane': 'task_extraction',
+      'X-Thothcraft-Screen-Task-Gate': 'fail_open',
+      'X-Thothcraft-Screen-Task-Audit': 'false'
     })
   })
 
@@ -155,8 +155,6 @@ describe('canonical attribution contract', () => {
     }
     expect(canonical.platforms).toContain('other')
   })
-
-
 })
 
 describe('transport ownership ratchet', () => {
@@ -167,14 +165,17 @@ describe('transport ownership ratchet', () => {
     for (const file of walk(SRC)) {
       // `join`/`fileURLToPath` yield platform separators; the ratchet compares
       // against forward-slash literals, so normalize once up front.
-      const rel = file.slice(SRC.length + 1).split(sep).join('/')
+      const rel = file
+        .slice(SRC.length + 1)
+        .split(sep)
+        .join('/')
       if (rel === OWNER || rel === 'shared/geminiAttribution.ts' || rel.endsWith('.test.ts'))
         continue
       const src = readFileSync(file, 'utf8')
       if (
         src.includes('proxy/gemini') ||
-        src.includes('X-Omi-Lane') ||
-        src.includes('X-Omi-Workload')
+        src.includes('X-Thothcraft-Lane') ||
+        src.includes('X-Thothcraft-Workload')
       ) {
         offenders.push(rel)
       }

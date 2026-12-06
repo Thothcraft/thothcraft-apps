@@ -120,23 +120,25 @@ describe('collectPttKeywords', () => {
 
 describe('pttKeywordsParam', () => {
   it('always prepends the brand terms and dedups them against collected terms', () => {
-    expect(pttKeywordsParam(['omi', 'Foo', 'Bar'])).toBe('Omi,OMI,Foo,Bar')
+    expect(pttKeywordsParam(['omi', 'Foo', 'Bar'])).toBe('Thothcraft,OMI,Foo,Bar')
   })
 
   it('assembles a comma-separated param, dropping too-short/long and comma-bearing terms', () => {
-    expect(pttKeywordsParam(['ok', 'a', 'x'.repeat(81), 'Foo, Bar', 'Baz'])).toBe('Omi,OMI,ok,Baz')
+    expect(pttKeywordsParam(['ok', 'a', 'x'.repeat(81), 'Foo, Bar', 'Baz'])).toBe(
+      'Thothcraft,OMI,ok,Baz'
+    )
   })
 
   it('hard-caps the wire list at 40 terms (brand prepend included)', () => {
     const many = Array.from({ length: 100 }, (_, i) => `Term${i}`)
     const parts = pttKeywordsParam(many).split(',')
     expect(parts).toHaveLength(40)
-    expect(parts.slice(0, 2)).toEqual(['Omi', 'OMI'])
+    expect(parts.slice(0, 2)).toEqual(['Thothcraft', 'OMI'])
     expect(parts[2]).toBe('Term0')
   })
 
   it('returns just the brand prepend for an empty collection', () => {
-    expect(pttKeywordsParam([])).toBe('Omi,OMI')
+    expect(pttKeywordsParam([])).toBe('Thothcraft,OMI')
   })
 })
 

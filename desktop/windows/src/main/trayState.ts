@@ -34,9 +34,9 @@ export function describeTray(
   opts: { updateReady?: boolean } = {}
 ): TrayPresentation {
   const base: Record<TrayState, TrayPresentation> = {
-    idle: { tooltip: 'Omi', toggleLabel: 'Resume listening' },
-    listening: { tooltip: 'Omi — listening', toggleLabel: 'Pause listening' },
-    paused: { tooltip: 'Omi — paused', toggleLabel: 'Resume listening' }
+    idle: { tooltip: 'Thothcraft', toggleLabel: 'Resume listening' },
+    listening: { tooltip: 'Thothcraft — listening', toggleLabel: 'Pause listening' },
+    paused: { tooltip: 'Thothcraft — paused', toggleLabel: 'Resume listening' }
   }
   const p = base[state]
   return { ...p, tooltip: opts.updateReady ? `${p.tooltip} · update ready` : p.tooltip }
@@ -47,7 +47,7 @@ export function describeTray(
 // (window control, listening, updater, settings) via TrayDeps. Mirrors
 // contextMenuTemplate.ts's ContextMenuDeps.
 export interface TrayMenuActions {
-  /** Surface + focus the main window (Open Omi). */
+  /** Surface + focus the main window (Open Thothcraft). */
   showMainWindow: () => void
   /** Pause/Resume listening (the renderer flips its pref and reports back). */
   toggleListening: () => void
@@ -90,7 +90,7 @@ export function buildTrayMenuTemplate(
       click: () => actions.toggleScreenCapture()
     },
     { type: 'separator' },
-    { label: 'Open Omi', click: () => actions.showMainWindow() },
+    { label: 'Open Thothcraft', click: () => actions.showMainWindow() },
     { label: 'Toggle OMI Bar', click: () => actions.openBar() },
     { label: opts.toggleLabel, click: () => actions.toggleListening() },
     { type: 'separator' },
@@ -98,6 +98,6 @@ export function buildTrayMenuTemplate(
     { type: 'separator' },
     { label: 'Check for Updates', click: () => actions.checkForUpdates() },
     { type: 'separator' },
-    { label: 'Quit Omi', click: () => actions.quit() }
+    { label: 'Quit Thothcraft', click: () => actions.quit() }
   ]
 }

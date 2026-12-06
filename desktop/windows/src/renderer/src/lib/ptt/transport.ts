@@ -171,7 +171,7 @@ export async function batchTranscribe(pcm: Int16Array, signal: AbortSignal): Pro
   // Best-effort vocabulary boosting (A2): consume the terms collected at
   // hold-start (see startPttKeywordCollection) and ship them as the `keywords`
   // hint. Never load-bearing — consumePttKeywords is bounded and swallows every
-  // source failure, and the param always carries at least the "Omi,OMI" brand
+  // source failure, and the param always carries at least the "Thothcraft,OMI" brand
   // prepend. Consumed once here so a 401 retry reuses it rather than re-collecting.
   const keywords = pttKeywordsParam(await consumePttKeywords())
 
@@ -205,7 +205,7 @@ export async function batchTranscribe(pcm: Int16Array, signal: AbortSignal): Pro
 export function batchErrorMessage(err: unknown): string {
   if (axios.isAxiosError(err)) {
     const status = err.response?.status
-    if (status === 402) return 'Voice transcription needs an active Omi plan'
+    if (status === 402) return 'Voice transcription needs an active Thothcraft plan'
     if (status === 413) return RECORDING_TOO_LONG_MESSAGE
     if (status === 429) return 'Voice limit reached — try again in a minute'
     if (status === 401 || status === 403) return 'Sign-in expired — sign in again to use voice'

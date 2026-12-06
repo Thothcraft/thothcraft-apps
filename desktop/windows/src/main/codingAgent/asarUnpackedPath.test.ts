@@ -20,14 +20,16 @@ describe('asarUnpackedEntryPath', () => {
   })
 
   it('redirects a POSIX app.asar path (forward slashes) too', () => {
-    const asar = '/Applications/Omi.app/Contents/Resources/app.asar/out/main/chunks/omi-mcp-entry.mjs'
+    const asar =
+      '/Applications/Thothcraft.app/Contents/Resources/app.asar/out/main/chunks/omi-mcp-entry.mjs'
     expect(asarUnpackedEntryPath(asar, alwaysExists)).toBe(
-      '/Applications/Omi.app/Contents/Resources/app.asar.unpacked/out/main/chunks/omi-mcp-entry.mjs'
+      '/Applications/Thothcraft.app/Contents/Resources/app.asar.unpacked/out/main/chunks/omi-mcp-entry.mjs'
     )
   })
 
   it('leaves a dev path (no app.asar segment) unchanged', () => {
-    const dev = 'C:\\Users\\chris\\projects\\omi\\desktop\\windows\\out\\main\\chunks\\claude-acp-entry.mjs'
+    const dev =
+      'C:\\Users\\chris\\projects\\omi\\desktop\\windows\\out\\main\\chunks\\claude-acp-entry.mjs'
     expect(asarUnpackedEntryPath(dev, alwaysExists)).toBe(dev)
   })
 

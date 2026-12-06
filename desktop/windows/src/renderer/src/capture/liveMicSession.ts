@@ -161,7 +161,7 @@ export function startLiveMicSession(): LiveMicController {
 
   // Words in the current live transcript (using the same counter the retention
   // rules use) — trivial blips below this aren't worth finalizing. Injected
-  // assistant lines (Omi's own words, Phase 6) are EXCLUDED so they can't push
+  // assistant lines (Thothcraft's own words, Phase 6) are EXCLUDED so they can't push
   // an otherwise-trivial human blip over the finalize threshold.
   const liveWordCount = (): number =>
     transcriptWordCount(

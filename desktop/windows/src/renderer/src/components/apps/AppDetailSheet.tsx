@@ -278,7 +278,7 @@ export function AppDetailSheet({
     } else {
       toast(`${name} is a paid app`, {
         tone: 'info',
-        body: 'Purchase it in the Omi mobile app to unlock it here.'
+        body: 'Purchase it in the Thothcraft mobile app to unlock it here.'
       })
     }
   }

@@ -1,4 +1,4 @@
-// Pure helpers for the backend-mediated Omi sign-in flow (Google or Apple via
+// Pure helpers for the backend-mediated Thothcraft sign-in flow (Google or Apple via
 // /v1/auth/authorize + /v1/auth/token, PKCE S256, loopback callback).
 // No Electron/IO imports so everything here is unit-testable under node Vitest.
 //
@@ -139,7 +139,7 @@ export type TokenExchangeSuccess = {
   familyName?: string
 }
 
-/** Exchange the Omi auth code for a Firebase custom token (+ profile claims). */
+/** Exchange the Thothcraft auth code for a Firebase custom token (+ profile claims). */
 export async function exchangeCodeForCustomToken(
   apiBase: string,
   args: { code: string; redirectUri: string; codeVerifier: string },

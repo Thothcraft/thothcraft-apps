@@ -85,7 +85,7 @@ export function VoiceSessionSurface(props: { onClose?: () => void }): React.JSX.
       {/* Status text + controls */}
       {state.status === 'idle' && (
         <>
-          <div className="flex-1 text-sm text-white/70">Talk with Omi, hands-free</div>
+          <div className="flex-1 text-sm text-white/70">Talk with Thothcraft, hands-free</div>
           <button
             onClick={() => void startVoiceSession()}
             className="rounded-xl bg-white/[0.08] px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-white/[0.14]"

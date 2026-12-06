@@ -36,7 +36,7 @@ function byokSttHeaders(base: Record<string, string>): Record<string, string> {
     return isByokActive(keys) ? withByokHeaders(base, keys) : base
   } catch {
     // A broken/unavailable key store must never fail the listen socket — fall
-    // back to Omi-managed transcription (no BYOK headers) rather than throw.
+    // back to Thothcraft-managed transcription (no BYOK headers) rather than throw.
     return base
   }
 }
@@ -72,9 +72,17 @@ export function buildListenEndpoint(
   clientConversationId?: string
 ): string {
   const lang = encodeURIComponent(language || 'en')
+  const configuredBase =
+    import.meta.env.VITE_THOTHCRAFT_EDGE === '1' ? import.meta.env.VITE_OMI_API_BASE : undefined
+  const base = configuredBase
+    ? configuredBase
+        .replace(/^https:/, 'wss:')
+        .replace(/^http:/, 'ws:')
+        .replace(/\/+$/, '')
+    : 'wss://api.omi.me'
   if (mode === 'ptt' || mode === 'transcribe') {
     return (
-      'wss://api.omi.me/v2/voice-message/transcribe-stream' +
+      `${base}/v2/voice-message/transcribe-stream` +
       `?language=${lang}` +
       '&sample_rate=16000' +
       '&codec=linear16' +
@@ -82,7 +90,7 @@ export function buildListenEndpoint(
     )
   }
   return (
-    'wss://api.omi.me/v4/listen' +
+    `${base}/v4/listen` +
     `?language=${lang}` +
     '&sample_rate=16000' +
     '&codec=pcm16' +
@@ -336,8 +344,9 @@ function startSession(args: ListenStartArgs, owner: WebContents): void {
   // PTT is header-auth only (no uid query param, matching the macOS client) since
   // there's no per-uid conversation to key.
 
+  const headers = buildListenHeaders(args.token, args.deviceIdHash)
   const ws = new WebSocket(url, {
-    headers: byokSttHeaders(buildListenHeaders(args.token, args.deviceIdHash))
+    headers: import.meta.env.VITE_THOTHCRAFT_EDGE === '1' ? headers : byokSttHeaders(headers)
   })
   ws.binaryType = 'arraybuffer'
   const session: Session = {

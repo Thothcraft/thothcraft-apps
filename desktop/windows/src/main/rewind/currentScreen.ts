@@ -1,8 +1,8 @@
 // In-memory "what's on screen right now": the latest OCR'd screen text, kept hot
 // by the Rewind capture pipeline so the chat can read it with ZERO latency at send
 // time — no DB scan, no on-demand OCR, no desktopCapturer. Frames captured by the
-// Rewind host already exclude Omi's own windows, so this is the user's actual work,
-// not Omi's UI. Freshness is ~1s (the capture cadence); the chat accepts that in
+// Rewind host already exclude Thothcraft's own windows, so this is the user's actual work,
+// not Thothcraft's UI. Freshness is ~1s (the capture cadence); the chat accepts that in
 // exchange for an instant, always-ready answer.
 
 let text = ''

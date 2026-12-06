@@ -14,8 +14,9 @@ const HEADLINE = "You've hit your monthly limit"
 const BODY: Record<UsageLimitReason, string> = {
   transcription:
     "You've hit your monthly limit. Upgrade to make sure your new recordings aren't lost.",
-  chat: "You've hit your monthly limit. Upgrade to keep chatting with Omi without restrictions.",
-  trial_expired: "You've hit your monthly limit. Upgrade to keep using Omi without restrictions."
+  chat: "You've hit your monthly limit. Upgrade to keep chatting with Thothcraft without restrictions.",
+  trial_expired:
+    "You've hit your monthly limit. Upgrade to keep using Thothcraft without restrictions."
 }
 
 /**

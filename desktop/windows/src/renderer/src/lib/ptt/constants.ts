@@ -109,7 +109,7 @@ export function batchTranscribeParams(
   // PTT vocabulary boosting (A2): a comma-separated keyword list biases STT
   // toward on-screen proper nouns / product names. Omitted entirely when the
   // caller passes none (keeps the live-E2E harness request shape unchanged); the
-  // PTT batch path always passes at least the "Omi,OMI" brand prepend — see
+  // PTT batch path always passes at least the "Thothcraft,OMI" brand prepend — see
   // pttKeywordsParam in vocabulary.ts.
   if (keywords) params.keywords = keywords
   return params

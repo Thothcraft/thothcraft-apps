@@ -990,7 +990,8 @@ class AuthService {
         tokenResult = try await exchangeCodeForToken(
           code: code,
           codeVerifier: codeVerifier,
-          redirectURI: selectedRedirectURI
+          redirectURI: selectedRedirectURI,
+          provider: provider
         )
       } catch {
         trackAuthFlowEvent(
@@ -1005,7 +1006,7 @@ class AuthService {
       }
       trackAuthFlowEvent(
         "Auth Token Exchange Completed", stage: "token_exchange", provider: provider, authFlowId: flowId)
-      NSLog("OMI AUTH: Got Firebase custom token")
+      NSLog("OMI AUTH: Got broker credential")
 
       guard sessionAttemptFence.isCurrent(sessionAttempt) else {
         throw AuthError.cancelled
@@ -1024,7 +1025,7 @@ class AuthService {
 
       // Step 7: Exchange custom token for ID token via REST API
       // This bypasses keychain issues with Firebase SDK on dev builds
-      NSLog("OMI AUTH: Exchanging custom token for ID token via REST API...")
+      NSLog("OMI AUTH: Exchanging broker credential for Firebase session")
       trackAuthFlowEvent(
         "Firebase Custom Token Exchange Started",
         stage: "firebase_custom_token_exchange",
@@ -1033,7 +1034,7 @@ class AuthService {
       )
       let firebaseTokens: FirebaseTokenResult
       do {
-        firebaseTokens = try await exchangeCustomTokenForIdToken(customToken: tokenResult.customToken)
+        firebaseTokens = try await exchangeBrokerCredentialForIdToken(tokenResult.credential)
       } catch {
         trackAuthFlowEvent(
           "Firebase Custom Token Exchange Failed",
@@ -1057,9 +1058,9 @@ class AuthService {
       guard sessionAttemptFence.isCurrent(sessionAttempt) else {
         throw AuthError.cancelled
       }
-      if let auth = configuredFirebaseAuth() {
+      if case .customToken(let token) = tokenResult.credential, let auth = configuredFirebaseAuth() {
         do {
-          let authResult = try await auth.signIn(withCustomToken: tokenResult.customToken)
+          let authResult = try await auth.signIn(withCustomToken: token)
           guard sessionAttemptFence.isCurrent(sessionAttempt) else {
             discardStaleFirebaseUserIfNeeded(authResult.user.uid)
             throw AuthError.cancelled
@@ -1522,15 +1523,19 @@ class AuthService {
 
   // MARK: - Token Exchange
 
-  /// Response from token exchange containing custom token and user info
+  enum BrokerCredential {
+    case customToken(String)
+    case googleIDToken(String)
+  }
+
   struct TokenExchangeResult {
-    let customToken: String
+    let credential: BrokerCredential
     let givenName: String?
     let familyName: String?
     let email: String?
   }
 
-  private func exchangeCodeForToken(code: String, codeVerifier: String, redirectURI: String) async throws
+  private func exchangeCodeForToken(code: String, codeVerifier: String, redirectURI: String, provider: String) async throws
     -> TokenExchangeResult
   {
     guard let url = URL(string: "\(apiBaseURL)v1/auth/token") else {
@@ -1576,9 +1581,14 @@ class AuthService {
       throw AuthError.invalidResponse
     }
 
-    // Get custom token
-    guard let customToken = json["custom_token"] as? String else {
-      NSLog("OMI AUTH: No custom_token in response")
+    let credential: BrokerCredential
+    if let customToken = json["custom_token"] as? String, !customToken.isEmpty {
+      credential = .customToken(customToken)
+    } else if let idToken = json["id_token"] as? String, !idToken.isEmpty,
+      provider == "google"
+    {
+      credential = .googleIDToken(idToken)
+    } else {
       throw AuthError.missingCustomToken
     }
 
@@ -1609,7 +1619,7 @@ class AuthService {
     }
 
     return TokenExchangeResult(
-      customToken: customToken,
+      credential: credential,
       givenName: extractedGivenName,
       familyName: extractedFamilyName,
       email: extractedEmail
@@ -2167,22 +2177,31 @@ class AuthService {
     )
   }
 
-  /// Exchange custom token for ID token using Firebase REST API
-  private func exchangeCustomTokenForIdToken(customToken: String) async throws -> FirebaseTokenResult {
+  /// Exchanges the broker credential for a session in the desktop Firebase project.
+  private func exchangeBrokerCredentialForIdToken(_ credential: BrokerCredential) async throws -> FirebaseTokenResult {
     let apiKey = try requireFirebaseApiKey()
-    guard
-      let url = URL(string: "https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=\(apiKey)")
-    else {
+    let action: String
+    let body: [String: Any]
+    switch credential {
+    case .customToken(let token):
+      action = "signInWithCustomToken"
+      body = ["token": token, "returnSecureToken": true]
+    case .googleIDToken(let token):
+      action = "signInWithIdp"
+      body = [
+        "postBody": "id_token=\(formEncode(token))&providerId=google.com",
+        "requestUri": "http://localhost",
+        "returnSecureToken": true,
+      ]
+    }
+    guard let url = URL(string: "https://identitytoolkit.googleapis.com/v1/accounts:\(action)?key=\(apiKey)") else {
       throw AuthError.invalidURL
     }
 
     var request = URLRequest(url: url)
     request.httpMethod = "POST"
     request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-    request.httpBody = try JSONSerialization.data(withJSONObject: [
-      "token": customToken,
-      "returnSecureToken": true,
-    ])
+    request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
     let (data, response) = try await URLSession.shared.data(for: request)
 
@@ -2203,7 +2222,7 @@ class AuthService {
       }
       return tokens
     } catch {
-      NSLog("OMI AUTH: Failed to parse Firebase response: %@", String(data: data, encoding: .utf8) ?? "nil")
+      NSLog("OMI AUTH: Failed to parse Firebase token response")
       throw error
     }
   }

@@ -37,7 +37,7 @@ const MEMORIES = [
   {
     id: 'mem-1',
     uid: 'e2e',
-    content: 'I am building the Omi Windows desktop app.',
+    content: 'I am building the Thothcraft Windows desktop app.',
     created_at: '2026-07-01T14:30:00Z',
     updated_at: '2026-07-01T14:30:00Z'
   },
@@ -56,7 +56,7 @@ const MEMORIES = [
 const GRAPH = {
   nodes: [
     { id: 'you', label: 'You', node_type: 'person', aliases: [], memory_ids: ['mem-1', 'mem-2'] },
-    { id: 'omi', label: 'Omi', node_type: 'organization', aliases: [], memory_ids: ['mem-1'] },
+    { id: 'omi', label: 'Thothcraft', node_type: 'organization', aliases: [], memory_ids: ['mem-1'] },
     { id: 'windows-app', label: 'Windows App', node_type: 'thing', aliases: [], memory_ids: ['mem-1', 'mem-2'] },
     { id: 'typescript', label: 'TypeScript', node_type: 'thing', aliases: [], memory_ids: ['mem-2'] },
     { id: 'react', label: 'React', node_type: 'thing', aliases: [], memory_ids: ['mem-2'] },

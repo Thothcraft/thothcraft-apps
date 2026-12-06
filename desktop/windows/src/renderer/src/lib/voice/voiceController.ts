@@ -52,12 +52,12 @@ const gate = new EchoGate()
 let gateTimer: ReturnType<typeof setTimeout> | null = null
 // Periodic re-assert while the gate is held: the capture side treats an ON
 // older than its TTL as released (resilience against this window dying while
-// Omi speaks), so a held gate must be refreshed faster than that TTL.
+// Thothcraft speaks), so a held gate must be refreshed faster than that TTL.
 let gateReassertTimer: ReturnType<typeof setInterval> | null = null
 let lastSentGate = false
 let sinkId = '' // '' = system default
 // In-flight TTS element teardown hook — stopVoiceSession must silence TTS too,
-// otherwise the gate is force-released while Omi is still audible on speakers.
+// otherwise the gate is force-released while Thothcraft is still audible on speakers.
 let stopCurrentTts: (() => void) | null = null
 
 // ── Chunked bar-TTS pipeline state ────────────────────────────────────────────
@@ -231,7 +231,7 @@ function teardown(): void {
   endRealtimeAudible(continuousAudibleToken)
   continuousAudibleToken = null
   // Silence any in-flight TTS — releasing the gate while a TTS element keeps
-  // playing on speakers would leak Omi's voice into transcription. Also aborts a
+  // playing on speakers would leak Thothcraft's voice into transcription. Also aborts a
   // chunk fetch, cancels the filler, and bumps the generation so the pipeline bails.
   resetTtsPipeline()
   navigator.mediaDevices?.removeEventListener?.('devicechange', onDeviceChange)
@@ -383,7 +383,7 @@ export function sendVoiceText(text: string): void {
   record('user-text', text.slice(0, 80))
 }
 
-/** Route Omi's voice to another output device mid-conversation. */
+/** Route Thothcraft's voice to another output device mid-conversation. */
 export async function setVoiceOutputDevice(deviceId: string): Promise<void> {
   sinkId = deviceId
   record('set-output', deviceId || 'default')

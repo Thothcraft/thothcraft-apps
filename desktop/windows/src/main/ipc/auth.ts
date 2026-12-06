@@ -3,6 +3,8 @@
 // src/main/auth/signInFlow.ts and is Electron-free; this file supplies
 // the browser opener, file logging, and window surfacing.
 import { app, ipcMain, shell } from 'electron'
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
 import { appendFileSync } from 'fs'
 import { join } from 'path'
 import { startSignIn } from '../auth/signInFlow'
@@ -22,7 +24,66 @@ function authLog(msg: string, extra?: unknown): void {
 }
 
 function apiBase(): string {
+  const broker = import.meta.env.VITE_OMI_AUTH_API_BASE
+  if (broker) {
+    const url = new URL(broker)
+    if (
+      url.protocol !== 'https:' ||
+      url.username ||
+      url.password ||
+      url.search ||
+      url.hash ||
+      url.pathname !== '/'
+    ) {
+      throw new Error('The Thothcraft sign-in broker must be an HTTPS origin')
+    }
+    return url.origin
+  }
   return import.meta.env.VITE_OMI_API_BASE || 'https://api.omi.me'
+}
+
+const execFileAsync = promisify(execFile)
+
+async function openAuthorizationBrowser(url: string): Promise<void> {
+  if (process.platform === 'linux') {
+    try {
+      const { stdout } = await execFileAsync('xdg-settings', ['get', 'default-web-browser'], {
+        timeout: 3_000
+      })
+      if (/^(firefox[._-]|org\.mozilla\.firefox\.)/i.test(stdout.trim())) {
+        // On GNOME, the desktop opener can silently hand off to an existing
+        // Firefox instance without bringing its authorization tab forward.
+        try {
+          await execFileAsync('firefox', ['--new-window', url], { timeout: 10_000 })
+        } catch {
+          // A confined Snap cannot always start as a child of the desktop app.
+          // Ask the user's desktop service manager to launch that same browser.
+          const desktop = ['DISPLAY', 'WAYLAND_DISPLAY', 'XAUTHORITY'].flatMap((key) =>
+            process.env[key] ? [`--setenv=${key}=${process.env[key]}`] : []
+          )
+          await execFileAsync(
+            'systemd-run',
+            [
+              '--user',
+              '--quiet',
+              '--wait',
+              '--pipe',
+              ...desktop,
+              '/usr/bin/firefox',
+              '--new-window',
+              url
+            ],
+            { timeout: 10_000 }
+          )
+          authLog('Opened Firefox through the desktop session')
+        }
+        return
+      }
+    } catch {
+      authLog('Direct browser launch unavailable; trying the system opener')
+    }
+  }
+  await shell.openExternal(url)
 }
 
 /**
@@ -35,10 +96,13 @@ export function registerAuthHandlers(onSignedIn: () => void): void {
     if (provider !== 'google' && provider !== 'apple') {
       return { ok: false, error: 'Unsupported sign-in provider' }
     }
+    if (import.meta.env.VITE_OMI_AUTH_API_BASE && provider !== 'google') {
+      return { ok: false, error: 'Sign in with Google on the Thothcraft profile' }
+    }
     authLog(`${provider} sign-in requested`)
     const result = await startSignIn(provider as SignInProvider, {
       apiBase: apiBase(),
-      openExternal: (url) => shell.openExternal(url),
+      openExternal: openAuthorizationBrowser,
       log: authLog
     })
     if (result.ok) {

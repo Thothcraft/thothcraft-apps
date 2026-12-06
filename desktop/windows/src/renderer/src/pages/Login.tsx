@@ -40,7 +40,7 @@ export function Login(): React.JSX.Element {
       <div className="animate-fade-in relative z-10 flex w-full max-w-[420px] flex-col items-center">
         <BrandImage src={thothcraftLogo} alt="thothcraft" className="h-16 w-auto" />
         <p className="mt-6 text-base leading-relaxed text-white/70">Sign in to continue</p>
-        <div className="h-48" />
+        <div className="h-8" />
         <button
           type="button"
           onClick={() => void onClick('google')}

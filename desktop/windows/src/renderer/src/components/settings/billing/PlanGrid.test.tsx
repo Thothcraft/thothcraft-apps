@@ -6,7 +6,7 @@ import { PlanGrid } from './PlanGrid'
 afterEach(cleanup)
 
 it.each([
-  ['unlimited_v2', 'Stale title', 'Omi Pro'],
+  ['unlimited_v2', 'Stale title', 'Thothcraft Pro'],
   ['operator', 'Stale title', 'Operator'],
   ['architect', 'Stale title', 'Architect'],
   ['future_plan', 'Free', 'Plan unavailable']
@@ -30,7 +30,7 @@ it.each([
   expect(onSelect).toHaveBeenCalledWith(id)
 })
 
-it('keeps the selected Omi Pro card billing interval and checkout price identity', () => {
+it('keeps the selected Thothcraft Pro card billing interval and checkout price identity', () => {
   const onBuy = vi.fn()
   render(
     <PlanGrid
@@ -48,7 +48,7 @@ it('keeps the selected Omi Pro card billing interval and checkout price identity
       onBuy={onBuy}
     />
   )
-  expect(screen.getByText('Omi Pro')).toBeTruthy()
+  expect(screen.getByText('Thothcraft Pro')).toBeTruthy()
   expect(screen.queryByText('Unlimited')).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: /Monthly.*\$20/ }))
   expect(onBuy).toHaveBeenCalledWith('fixture-price', undefined)

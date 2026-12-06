@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import {
-  LayoutDashboard,
   MessageSquarePlus,
   MessagesSquare,
   Mic,
@@ -82,7 +81,6 @@ export function GeneralTab(): React.JSX.Element {
         }
       />
       <MultiChatRow />
-      <LegacyHomeRow />
       <MeetingDetectionRow />
       <LaunchAtLoginRow />
       <FontSizeCard />
@@ -102,13 +100,13 @@ function ActionAutomationRow(): React.JSX.Element {
     <SettingRow
       icon={Zap}
       dot={automationAvailable && autoConsent ? 'on' : 'off'}
-      title="Let Omi take actions"
+      title="Let Thothcraft take actions"
       subtitle={
         !automationAvailable
           ? 'Disabled in this build.'
           : autoConsent
-            ? 'Omi can click and type in your apps when you ask.'
-            : 'Turn on to let Omi act in your apps when you ask.'
+            ? 'Thothcraft can click and type in your apps when you ask.'
+            : 'Turn on to let Thothcraft act in your apps when you ask.'
       }
       keywords="automation actions desktop control agent take action flaui approve"
       control={
@@ -116,7 +114,7 @@ function ActionAutomationRow(): React.JSX.Element {
           on={automationAvailable && autoConsent}
           onChange={toggleAutomation}
           disabled={!automationAvailable}
-          label="Let Omi take actions"
+          label="Let Thothcraft take actions"
         />
       }
     />
@@ -207,7 +205,7 @@ export function ScreenAnalysisRow(): React.JSX.Element {
       icon={ScanEye}
       dot={on ? 'on' : 'off'}
       title="Screen Analysis"
-      subtitle="Master switch for Omi's proactive screen features — Focus, memory and task extraction, and insights. When off, Omi never analyzes your screen. Separate from Screen Capture above, which only records your local Rewind timeline."
+      subtitle="Master switch for Thothcraft's proactive screen features — Focus, memory and task extraction, and insights. When off, Thothcraft never analyzes your screen. Separate from Screen Capture above, which only records your local Rewind timeline."
       keywords="screen analysis proactive focus memory task insight vision master consent"
       control={
         <Toggle on={!!on} onChange={change} disabled={on === null} label="Screen Analysis" />
@@ -242,29 +240,6 @@ function MultiChatRow(): React.JSX.Element {
   )
 }
 
-// Escape hatch back to the original Home screen. The Home page subscribes to this
-// preference, so the switch takes effect immediately — no restart.
-function LegacyHomeRow(): React.JSX.Element {
-  const [legacy, setLegacy] = useState(!!getPreferences().useLegacyHomeDesign)
-
-  const change = (next: boolean): void => {
-    setLegacy(next)
-    setPreferences({ useLegacyHomeDesign: next })
-  }
-
-  return (
-    <SettingRow
-      icon={LayoutDashboard}
-      dot={legacy ? 'off' : 'on'}
-      title="New Home screen"
-      subtitle="The redesigned Home — one stage with your stats, an ask bar, and suggestions. Turn this off to go back to the previous Home."
-      keywords="hub home dashboard layout redesign legacy old classic"
-      control={
-        <Toggle on={!legacy} onChange={(on) => change(!on)} label="Use the new Home screen" />
-      }
-    />
-  )
-}
 // Meeting detection (Phase 5): off / ask (default) / auto. Per-app overrides
 // live in the same settings object (userData/app-settings.json → meeting.perApp,
 // keyed by pattern id) — editable as JSON; no dedicated UI yet.
@@ -285,7 +260,7 @@ function MeetingDetectionRow(): React.JSX.Element {
       icon={Presentation}
       dot={mode === 'off' ? 'off' : 'on'}
       title="Meeting detection"
-      subtitle="When a meeting app is holding the microphone (Zoom, Teams, Meet, and more), Omi can capture and transcribe it — always with a visible notice, never silently."
+      subtitle="When a meeting app is holding the microphone (Zoom, Teams, Meet, and more), Thothcraft can capture and transcribe it — always with a visible notice, never silently."
       keywords="meeting zoom teams meet webex discord detect auto capture record"
       control={
         <select
@@ -334,8 +309,8 @@ function LaunchAtLoginRow(): React.JSX.Element {
       title="Launch at login"
       subtitle={
         supported
-          ? 'Start Omi automatically when you sign in to Windows.'
-          : 'Start Omi automatically when you sign in to Windows. Available in installed builds only.'
+          ? 'Start Thothcraft automatically when you sign in to Windows.'
+          : 'Start Thothcraft automatically when you sign in to Windows. Available in installed builds only.'
       }
       keywords="startup autostart launch login boot start"
       control={

@@ -67,7 +67,7 @@ const renderHub = (): void => {
 }
 const stage = (): HTMLElement => screen.getByTestId('hub-stage')
 const mode = (): string | null => stage().getAttribute('data-mode')
-const askBar = (): HTMLElement => screen.getByLabelText('Ask omi anything')
+const askBar = (): HTMLElement => screen.getByLabelText('Ask Thothcraft anything')
 
 beforeEach(() => {
   chat = { history: [], sending: false, send: vi.fn() }
@@ -96,7 +96,7 @@ describe('HomeHub — stage machine', () => {
     renderHub()
     expect(mode()).toBe('hub')
     // "omi." — with the period, as on Mac (DashboardPage.swift:738).
-    expect(screen.getByText('omi.')).not.toBeNull()
+    expect(screen.getByText('thothcraft')).not.toBeNull()
   })
 
   it('labels the header pills with the FEATURE NAME, not the on/off state', () => {
@@ -183,7 +183,7 @@ describe('HomeHub — stage machine', () => {
     fireEvent.click(close)
 
     expect(mode()).toBe('hub')
-    expect(screen.getByText('omi.')).not.toBeNull()
+    expect(screen.getByText('thothcraft')).not.toBeNull()
   })
 
   it('toggles the connect stage from the ask bar and back', () => {

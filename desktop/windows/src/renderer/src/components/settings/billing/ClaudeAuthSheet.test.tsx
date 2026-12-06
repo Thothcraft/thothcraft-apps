@@ -26,39 +26,39 @@ afterEach(() => {
 // (Mac's isClaudeAuthRequired), NOT the Settings sign-in button. These cases
 // exercise that mid-turn path.
 describe('ClaudeAuthSheet', () => {
-  it('is hidden until a mid-turn auth_required begins, then shows the Omi Pro upsell copy', async () => {
+  it('is hidden until a mid-turn auth_required begins, then shows the Thothcraft Pro upsell copy', async () => {
     render(<ClaudeAuthSheet />)
-    expect(screen.queryByText('Upgrade to Omi Pro')).toBeNull()
+    expect(screen.queryByText('Upgrade to Thothcraft Pro')).toBeNull()
 
     beginClaudeSignIn()
 
-    await waitFor(() => expect(screen.getByText('Unlock Omi Pro')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText('Unlock Thothcraft Pro')).toBeTruthy())
     expect(screen.getByText(/Complete sign-in in your browser/)).toBeTruthy()
-    // Title + primary CTA both read "Upgrade to Omi Pro".
-    expect(screen.getAllByText('Upgrade to Omi Pro').length).toBeGreaterThanOrEqual(1)
+    // Title + primary CTA both read "Upgrade to Thothcraft Pro".
+    expect(screen.getAllByText('Upgrade to Thothcraft Pro').length).toBeGreaterThanOrEqual(1)
     expect(screen.getByText('Cancel')).toBeTruthy()
   })
 
   it('Upgrade opens omi.me/pricing and closes the sheet', async () => {
     render(<ClaudeAuthSheet />)
     beginClaudeSignIn()
-    await waitFor(() => expect(screen.getByText('Unlock Omi Pro')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText('Unlock Thothcraft Pro')).toBeTruthy())
 
-    fireEvent.click(screen.getByRole('button', { name: 'Upgrade to Omi Pro' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Upgrade to Thothcraft Pro' }))
 
     expect(openExternalUrl).toHaveBeenCalledWith('https://omi.me/pricing')
-    await waitFor(() => expect(screen.queryByText('Unlock Omi Pro')).toBeNull())
+    await waitFor(() => expect(screen.queryByText('Unlock Thothcraft Pro')).toBeNull())
   })
 
   it('Cancel closes the sheet without opening a URL', async () => {
     render(<ClaudeAuthSheet />)
     beginClaudeSignIn()
-    await waitFor(() => expect(screen.getByText('Unlock Omi Pro')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText('Unlock Thothcraft Pro')).toBeTruthy())
 
     fireEvent.click(screen.getByText('Cancel'))
 
     expect(openExternalUrl).not.toHaveBeenCalled()
-    await waitFor(() => expect(screen.queryByText('Unlock Omi Pro')).toBeNull())
+    await waitFor(() => expect(screen.queryByText('Unlock Thothcraft Pro')).toBeNull())
   })
 
   it('auto-closes when the parallel OAuth completes (granted bypass)', async () => {
@@ -66,10 +66,10 @@ describe('ClaudeAuthSheet', () => {
     codingAgentStartAuth.mockReturnValue(new Promise((res) => (resolveAuth = res)))
     render(<ClaudeAuthSheet />)
     beginClaudeSignIn()
-    await waitFor(() => expect(screen.getByText('Unlock Omi Pro')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText('Unlock Thothcraft Pro')).toBeTruthy())
 
     resolveAuth({ ok: true, status: { connected: true, expiresAt: 1 } })
 
-    await waitFor(() => expect(screen.queryByText('Unlock Omi Pro')).toBeNull())
+    await waitFor(() => expect(screen.queryByText('Unlock Thothcraft Pro')).toBeNull())
   })
 })

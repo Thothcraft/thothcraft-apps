@@ -13,12 +13,12 @@ const m = (id: string, content: string, created_at = '2026-01-01T00:00:00Z'): Me
 describe('rankMemories', () => {
   it('ranks by overlap with query tokens and drops zero-overlap memories', () => {
     const mems = [
-      m('1', 'I am building the official Omi Windows desktop port'),
+      m('1', 'I am building the official Thothcraft Windows desktop port'),
       m('2', 'I enjoy cooking pasta on the weekends'),
-      m('3', 'The Omi knowledge graph uses local files')
+      m('3', 'The Thothcraft knowledge graph uses local files')
     ]
     const out = rankMemories(mems, 'omi-windows knowledge graph', 5)
-    expect(out.some((c) => c.includes('Omi Windows'))).toBe(true)
+    expect(out.some((c) => c.includes('Thothcraft Windows'))).toBe(true)
     expect(out).not.toContain('I enjoy cooking pasta on the weekends')
   })
 
@@ -28,12 +28,7 @@ describe('rankMemories', () => {
   })
 
   it('returns at most `limit` results', () => {
-    const mems = [
-      m('1', 'omi alpha'),
-      m('2', 'omi beta'),
-      m('3', 'omi gamma'),
-      m('4', 'omi delta')
-    ]
+    const mems = [m('1', 'omi alpha'), m('2', 'omi beta'), m('3', 'omi gamma'), m('4', 'omi delta')]
     expect(rankMemories(mems, 'omi', 2)).toHaveLength(2)
   })
 
@@ -52,7 +47,7 @@ describe('rankMemories', () => {
   })
 
   it('returns [] for an empty or all-filler query', () => {
-    const mems = [m('1', 'Omi Windows port')]
+    const mems = [m('1', 'Thothcraft Windows port')]
     expect(rankMemories(mems, '', 5)).toEqual([])
     expect(rankMemories(mems, 'what are the projects you have', 5)).toEqual([])
   })

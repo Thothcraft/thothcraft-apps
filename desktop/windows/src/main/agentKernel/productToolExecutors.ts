@@ -814,7 +814,7 @@ export function createGetWorkContextExecutor(deps?: Partial<WorkContextDeps>): P
           screen_now: { available: false, failure_code: 'capture_disabled' },
           timeline: [],
           guidance:
-            'Screen History capture is turned off, so Omi cannot see the current screen or recent activity. Tell the user, and suggest enabling Screen History in settings if they want this.'
+            'Screen History capture is turned off, so Thothcraft cannot see the current screen or recent activity. Tell the user, and suggest enabling Screen History in settings if they want this.'
         },
         null,
         2
@@ -979,7 +979,7 @@ export function createGetDailyRecapExecutor(deps?: Partial<DailyRecapDeps>): Pro
     if (convos.length === 0) out.push('No conversations recorded.')
     else {
       for (const c of convos) {
-        const title = c.title || (c.kind === 'chat' ? 'Chat with Omi' : 'Recording')
+        const title = c.title || (c.kind === 'chat' ? 'Chat with Thothcraft' : 'Recording')
         const durMin = Math.max(0, Math.round((c.endedAt - c.startedAt) / 60_000))
         const dur = durMin > 0 ? ` (${durMin} min)` : ''
         const preview = (c.transcript || '').replace(/\s+/g, ' ').trim().slice(0, 120)

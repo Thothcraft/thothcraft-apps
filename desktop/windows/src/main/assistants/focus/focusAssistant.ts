@@ -256,7 +256,7 @@ export class FocusAssistant implements ProactiveAssistant {
         advice: action.notifyBody,
         reasoning: analysis.status === 'distracted' ? 'Distraction detected.' : 'Back on track.',
         category: 'other',
-        sourceApp: analysis.appOrSite || 'Omi',
+        sourceApp: analysis.appOrSite || 'Thothcraft',
         confidence: 1
       })
     }

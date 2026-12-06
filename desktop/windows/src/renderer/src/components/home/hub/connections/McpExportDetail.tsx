@@ -14,7 +14,7 @@ import { MemoryPackRow } from './MemoryPackRow'
 
 // The detail body for one export destination in the "Use omi memory anywhere"
 // column. Each destination shows its config-write connector(s) — the row that
-// actually gives an external tool read access to Omi memory via the hosted MCP
+// actually gives an external tool read access to Thothcraft memory via the hosted MCP
 // endpoint. When this account has a hosted key, a quiet "Rotate key" control
 // lets the user revoke + re-mint (rewriting any connected configs).
 //
@@ -56,7 +56,7 @@ export function McpExportDetail({ exportId }: { exportId: string }): React.JSX.E
     try {
       await rotateMcpKey()
       await refresh()
-      toast('Rotated your Omi memory key', { tone: 'success' })
+      toast('Rotated your Thothcraft memory key', { tone: 'success' })
     } catch (e) {
       toast('Could not rotate key', { tone: 'error', body: (e as Error).message })
     } finally {

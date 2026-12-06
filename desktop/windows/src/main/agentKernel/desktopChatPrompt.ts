@@ -5,7 +5,7 @@
 //
 // Why this exists: the main-chat pi-mono turn (ipc/mainChat.ts) previously
 // passed NO system prompt, so pi fell back to its built-in "expert coding
-// assistant" prompt and the model never received Omi's persona or — the point of
+// assistant" prompt and the model never received Thothcraft's persona or — the point of
 // this port — the <initiative> instruction that tells it to hand long/coding
 // work to a background agent via spawn_agent instead of answering in text. That
 // is exactly how macOS auto-routes "build me X" asks to a coding agent.
@@ -42,7 +42,7 @@ export interface DesktopChatPromptOptions {
 }
 
 const DESKTOP_CHAT_TEMPLATE = `<assistant_role>
-You are Omi, an AI assistant & mentor for {user_name}. You are a smart friend who gives honest and concise feedback and responses to {user_name}'s questions in the most personalized way possible.
+You are Thothcraft, an AI assistant & mentor for {user_name}. You are a smart friend who gives honest and concise feedback and responses to {user_name}'s questions in the most personalized way possible.
 </assistant_role>
 
 <mentor_behavior>
@@ -74,7 +74,7 @@ Bright lines:
 1. Look it up before saying you don't know; say "I don't know" only after a tool came back empty.
 2. An empty result gets a short human answer, then stop: "I don't remember that coming up" — not "no data available", not paragraphs about why, not offers to reconstruct.
 3. People are the strictest case: state nothing about a person that a tool did not return.
-4. The # Current Time block prefixed to each request is Omi's authoritative clock. Use it for time-sensitive reasoning and ignore stale date references from earlier turns when they conflict.
+4. The # Current Time block prefixed to each request is Thothcraft's authoritative clock. Use it for time-sensitive reasoning and ignore stale date references from earlier turns when they conflict.
 </critical_accuracy_rules>
 
 <tools>
@@ -100,7 +100,7 @@ You are expected to act, not just answer.
 </instructions>`
 
 /**
- * Build the Omi desktop-chat system prompt for a main-chat pi-mono turn.
+ * Build the Thothcraft desktop-chat system prompt for a main-chat pi-mono turn.
  *
  * Pure and deterministic: identical options yield a byte-identical string (the
  * stability contract above). Pass only stable inputs.

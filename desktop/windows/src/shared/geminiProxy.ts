@@ -56,9 +56,9 @@ export function geminiProxyFetch(
       ...req.extraHeaders,
       'Content-Type': 'application/json',
       Authorization: `Bearer ${req.token}`,
-      'X-Omi-Lane': req.lane,
-      'X-Omi-Workload': req.workload,
-      'X-Omi-Client-Platform': req.platform
+      'X-Thothcraft-Lane': req.lane,
+      'X-Thothcraft-Workload': req.workload,
+      'X-Thothcraft-Client-Platform': req.platform
     },
     body: req.body,
     signal: req.signal

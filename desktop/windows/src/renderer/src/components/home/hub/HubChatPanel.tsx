@@ -67,7 +67,7 @@ export function HubChatPanel(props: {
             // otherwise reveal a large, empty, glowing box. Give the empty thread
             // something to say instead of rendering a void.
             <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
-              <p className="text-[15px] font-medium text-home-ink">Ask omi anything</p>
+              <p className="text-[15px] font-medium text-home-ink">Ask Thothcraft anything</p>
               <p className="max-w-sm text-[13px] text-home-muted">
                 It can see your conversations, tasks, memories, and screen history.
               </p>

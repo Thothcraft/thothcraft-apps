@@ -1,4 +1,4 @@
-// Global "Upgrade to Omi Pro" sheet channel — Windows port of macOS's
+// Global "Upgrade to Thothcraft Pro" sheet channel — Windows port of macOS's
 // ChatProvider.isClaudeAuthRequired + ClaudeAuthSheet semantics.
 //
 // CORRECT TRIGGER (Mac parity): the sheet is shown ONLY by an `auth_required`
@@ -9,7 +9,7 @@
 //
 // NOT a trigger: the Settings → Agents "Sign in to Claude" button. That button
 // is a plain coding-agent OAuth — it calls window.omi.codingAgentStartAuth()
-// directly with NO upsell, so a user (Omi Pro or not) is never paywalled just
+// directly with NO upsell, so a user (Thothcraft Pro or not) is never paywalled just
 // for connecting the coding agent. (An earlier Windows build wrongly routed the
 // sign-in button through this sheet and mislabeled it "Mac-faithful"; it was
 // not — Mac never ties the sheet to that button.)
@@ -21,7 +21,7 @@
 //  - If the user completes the parallel OAuth before dismissing, the flow
 //    resolves connected → the sheet auto-closes and Claude is granted, no
 //    purchase (Mac's auth_success bypass — kept deliberately).
-//  - "Upgrade to Omi Pro" opens omi.me/pricing and dismisses; "Cancel" (and
+//  - "Upgrade to Thothcraft Pro" opens omi.me/pricing and dismisses; "Cancel" (and
 //    Esc/outside-click) just dismisses. Both close the sheet.
 //  - Fail-closed: if the flow fails (main rejects an invalid authorize URL, or
 //    the callback times out), the sheet closes and the caller surfaces a
@@ -35,7 +35,7 @@
 import { createSignal } from './signal'
 import type { CodingAgentStartAuthResult } from '../../../shared/types'
 
-/** The pricing page the "Upgrade to Omi Pro" CTA opens (matches macOS). */
+/** The pricing page the "Upgrade to Thothcraft Pro" CTA opens (matches macOS). */
 export const OMI_PRICING_URL = 'https://omi.me/pricing'
 
 /** Shown when the sign-in flow can't start or complete (macOS parity copy). */

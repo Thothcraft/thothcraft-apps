@@ -143,9 +143,12 @@ describe('Memories — composer provenance', () => {
   it('creates a composed memory with the manual category', async () => {
     await renderPage()
     fireEvent.click(screen.getByText('New'))
-    fireEvent.change(screen.getByPlaceholderText('Something Omi should remember about you…'), {
-      target: { value: 'I prefer paper notes' }
-    })
+    fireEvent.change(
+      screen.getByPlaceholderText('Something Thothcraft should remember about you…'),
+      {
+        target: { value: 'I prefer paper notes' }
+      }
+    )
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
 
     await waitFor(() =>

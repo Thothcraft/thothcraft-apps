@@ -63,7 +63,7 @@ export function TranscriptionTab(): React.JSX.Element {
       <SettingRow
         icon={Languages}
         title="Language mode"
-        subtitle="How Omi transcribes what you say. Applies to your next recording session."
+        subtitle="How Thothcraft transcribes what you say. Applies to your next recording session."
         keywords="language transcription auto-detect multilingual single accuracy speech"
       >
         <div className="space-y-2">

@@ -1,6 +1,7 @@
 import 'package:omi/services/pending_work/pending_work_store.dart';
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -636,8 +637,53 @@ class AuthService {
     }
   }
 
+  Future<UserCredential> _authenticateThothUsb(String provider) async {
+    if (provider != 'google') throw UnsupportedError('Use Google with Thothcraft.');
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    final state = _generateState();
+    final verifier = _generateCodeVerifier();
+    final redirect = 'http://127.0.0.1:${server.port}/callback';
+    try {
+      final authorize = Uri.parse('${Env.authApiBaseUrl}v1/auth/authorize').replace(queryParameters: {
+        'provider': provider,
+        'redirect_uri': redirect,
+        'state': state,
+        'code_challenge': _codeChallengeForVerifier(verifier),
+        'code_challenge_method': 'S256',
+      });
+      final callback = Completer<String>();
+      server.listen((request) async {
+        final code = request.uri.queryParameters['code'];
+        final valid = request.method == 'GET' &&
+            request.uri.path == '/callback' &&
+            request.uri.queryParameters['state'] == state &&
+            code != null &&
+            code.isNotEmpty;
+        request.response.statusCode = valid ? HttpStatus.ok : HttpStatus.notFound;
+        request.response.headers.set(HttpHeaders.cacheControlHeader, 'no-store');
+        if (valid) request.response.write('Return to Thothcraft to continue.');
+        await request.response.close();
+        if (valid && !callback.isCompleted) callback.complete(code);
+      });
+      if (!await launchUrl(authorize, mode: LaunchMode.externalApplication)) {
+        throw StateError('Could not open Google sign-in');
+      }
+      final code = await callback.future.timeout(const Duration(minutes: 5));
+      final tokens = await _exchangeCodeForOAuthCredentials(code, redirect, verifier);
+      if (tokens == null) throw StateError('Could not exchange the authorization code');
+      final credential = await _signInWithOAuthCredentials({...tokens, 'provider': provider});
+      await _updateUserPreferences(credential, provider);
+      return credential;
+    } finally {
+      await server.close(force: true);
+    }
+  }
+
   Future<UserCredential?> authenticateWithProvider(String provider) async {
     try {
+      if (Env.thothUsbEdgeEnabled && Env.profile == AppEnvironmentProfile.thoth) {
+        return await _authenticateThothUsb(provider);
+      }
       final state = _generateState();
       final codeVerifier = _generateCodeVerifier();
       final codeChallenge = _codeChallengeForVerifier(codeVerifier);

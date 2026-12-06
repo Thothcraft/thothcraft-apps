@@ -450,8 +450,8 @@ describe('runMainChatTurn', () => {
     expect(systemPrompt).toContain(
       'Work needing more than ~30 seconds of tool calls or research: start a background agent with spawn_agent'
     )
-    // Persona is present too — this is the Omi desktop chat prompt, not pi's default.
-    expect(systemPrompt).toContain('You are Omi')
+    // Persona is present too — this is the Thothcraft desktop chat prompt, not pi's default.
+    expect(systemPrompt).toContain('You are Thothcraft')
   })
 
   it('prepends the authoritative current time to each dispatched turn', async () => {

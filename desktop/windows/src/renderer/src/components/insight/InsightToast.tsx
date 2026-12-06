@@ -31,7 +31,7 @@ function WhatsNewCard({ p }: { p: WhatsNewPayload }): React.JSX.Element {
           ✕
         </button>
       </div>
-      <div className="insight-headline">New in Omi {p.version}</div>
+      <div className="insight-headline">New in Thothcraft {p.version}</div>
       <ul className="whatsnew-list">
         {p.changes.slice(0, 3).map((c, i) => (
           <li key={i}>{c}</li>
@@ -72,7 +72,7 @@ function MeetingCard({ p }: { p: MeetingToastPayload }): React.JSX.Element {
       </div>
       <div className="insight-headline">
         {capturing
-          ? `Omi is capturing — ${p.appName}`
+          ? `Thothcraft is capturing — ${p.appName}`
           : starting
             ? `Starting capture — ${p.appName}`
             : failed
@@ -90,7 +90,7 @@ function MeetingCard({ p }: { p: MeetingToastPayload }): React.JSX.Element {
             ? 'Connecting audio and transcription…'
             : failed
               ? errorKind === 'save'
-                ? 'The recording ended, but Omi could not save the local meeting transcript.'
+                ? 'The recording ended, but Thothcraft could not save the local meeting transcript.'
                 : 'Check your sign-in, internet connection, and Windows microphone access, then retry.'
               : 'Capture and transcribe this meeting?'}
       </div>

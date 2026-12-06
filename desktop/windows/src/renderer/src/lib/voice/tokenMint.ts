@@ -52,7 +52,7 @@ export function classifyMintFailure(
   }
   if (status === 402 || error === 'trial_expired' || /trial expired/i.test(error ?? '')) {
     return {
-      message: 'Omi trial expired — upgrade to use realtime voice',
+      message: 'Thothcraft trial expired — upgrade to use realtime voice',
       retryable: false,
       tryOtherProvider: false
     }
