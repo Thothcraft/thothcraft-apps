@@ -236,7 +236,6 @@ abstract class Env {
         return;
       }
     }
-    }
 
     if (normalized != expected) {
       throw StateError('Profile ${effectiveProfile.name} requires API_BASE_URL=${effectiveProfile.defaultApiBaseUrl}');
