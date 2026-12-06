@@ -85,7 +85,12 @@ const OMI_BASE = import.meta.env.VITE_OMI_API_BASE as string
 // watchdog (ChatProvider.swift): if the SAME generation is still in flight after
 // this long, abort the fetch, unlatch the engine, and surface a timeout so a
 // wedged stream can't strand the chat forever.
-export const CHAT_STREAM_TIMEOUT_MS = 180_000
+// Edge builds talk to the LOCAL model (CPU llama.cpp): pi-mono turns carry a
+// ~10k-token prompt whose prompt-processing alone takes minutes before the
+// first token, so the cloud-tuned 3-minute ceiling fires mid-prompt. Give the
+// local model a deadline sized for CPU inference.
+export const CHAT_STREAM_TIMEOUT_MS =
+  import.meta.env.VITE_THOTHCRAFT_EDGE === '1' ? 600_000 : 180_000
 
 // User-facing copy shown when a turn exceeds CHAT_STREAM_TIMEOUT_MS. Shared by BOTH
 // watchdogs — the legacy /v2/messages catch path and the pi_mono per-turn watchdog —

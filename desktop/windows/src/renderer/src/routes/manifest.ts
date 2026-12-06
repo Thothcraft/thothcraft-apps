@@ -1,8 +1,17 @@
 import { memo, createElement } from 'react'
 import type { ComponentType, ReactElement } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { House, GanttChartSquare, ListChecks, History, LayoutGrid, Bluetooth } from 'lucide-react'
+import {
+  House,
+  GanttChartSquare,
+  ListChecks,
+  History,
+  LayoutGrid,
+  Bluetooth,
+  Activity as ActivityIcon
+} from 'lucide-react'
 import { Home } from '../pages/Home'
+import { Activity } from '../pages/Activity'
 import { Devices } from '../pages/Devices'
 import { Conversations } from '../pages/Conversations'
 import { Memories } from '../pages/Memories'
@@ -79,6 +88,7 @@ const GoalsPanel = memo(Goals)
 const AppsPanel = memo(Apps)
 const RewindPanel = memo(Rewind)
 const DevicesPanel = memo(Devices)
+const ActivityPanel = memo(Activity)
 
 // Shared path constants — keep panel activity predicates and the manifest in sync.
 export const HOME_PATH = '/home'
@@ -185,6 +195,15 @@ export const routeManifest: RouteEntry[] = [
     Component: DevicesPanel,
     nav: { label: 'Devices', Icon: Bluetooth, order: 5 },
     shortcut: '7'
+  },
+  {
+    id: 'activity',
+    kind: 'panel',
+    path: '/activity',
+    Component: ActivityPanel,
+    nav: { label: 'Activity', Icon: ActivityIcon, order: 5.5 },
+    shortcut: '8',
+    escapeToHome: true
   },
   { id: 'retired-insights', kind: 'redirect', path: '/insights', redirectTo: '/home' }
 ]

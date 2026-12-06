@@ -2,6 +2,7 @@ import { createElement, useCallback, useEffect, useRef, useState } from 'react'
 import { useAppState } from '../../../state/appState'
 import { cn } from '../../../lib/utils'
 import { HomeCanvasBackground } from '../HomeCanvasBackground'
+import { HomeActivityStrip } from '../HomeActivityStrip'
 import { HubHeader } from './HubHeader'
 import { HubAskBar } from './HubAskBar'
 import { getPendingAttachments } from '../../../lib/chatAttachments'
@@ -287,6 +288,12 @@ export function HomeHub(): React.JSX.Element {
                 )}
                 <div className="mb-[14px] w-full">
                   <HubStatRibbon counts={stats} />
+                </div>
+                {/* Unified-activity strip: screenshots/apps/audio/watch/room on
+                    one 3h timeline. Mounts nothing until data lands, so it
+                    costs the cluster no height when sources are absent. */}
+                <div className="mb-[14px] w-full">
+                  <HomeActivityStrip />
                 </div>
                 {askBar}
                 <div className="mt-3 w-full">

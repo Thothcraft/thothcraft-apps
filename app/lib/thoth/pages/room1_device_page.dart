@@ -8,6 +8,7 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -186,62 +187,49 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
           const SizedBox(height: OmiSpacing.sm),
           Opacity(
             opacity: stale ? 0.35 : 1.0,
-            child: GridView.count(
-            crossAxisCount: 3,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
-            childAspectRatio: 1.5,
-            children: [
-              for (final z in _zoneOrder) _zoneCell(z, _map(zones[z])),
-            ],
+            child: _RadarFan(
+              zones: zones,
+              track: _map(_sensing['track']),
+              rThM: (_sensing['r_th_m'] as num?)?.toDouble() ?? 1.5,
+              maxRangeM: (_sensing['max_range_m'] as num?)?.toDouble() ?? 3.0,
+              fovDeg: (_sensing['fov_deg'] as num?)?.toDouble() ?? 120.0,
+              sectorEdgeDeg: (_sensing['sector_edge_deg'] as num?)?.toDouble() ?? 15.0,
             ),
           ),
           const SizedBox(height: OmiSpacing.xs),
-          Text('near row — the side closest to Room1', style: OmiType.caption.copyWith(color: OmiColors.textSecondary)),
+          _trackCaption(),
+          const SizedBox(height: OmiSpacing.xs),
+          for (final z in _zoneOrder)
+            if (_map(zones[z])['occupied'] == true)
+              Text('occupied: ${_zoneLabel(z)}',
+                  style: OmiType.caption.copyWith(color: OmiColors.success)),
+          Text('fan is Room1\'s view — near arc is closest to it',
+              style: OmiType.caption.copyWith(color: OmiColors.textSecondary)),
         ]),
       ),
     );
   }
 
-  Widget _zoneCell(String zone, Map<String, dynamic> z) {
-    final occupied = z['occupied'] == true;
-    final snr = (z['snr_db'] as num?)?.toDouble() ?? 0.0;
-    final th = (z['threshold_db'] as num?)?.toDouble();
-    final margin = th == null ? null : snr - th;
-    final frac = th == null || th <= 0 ? 0.0 : (snr / (th * 2)).clamp(0.0, 1.0);
-    final label = zone
-        .split('_')
-        .map((p) => p == 'L' ? 'left' : p == 'M' ? 'mid' : p == 'R' ? 'right' : p.toLowerCase())
-        .join(' ');
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
-      padding: const EdgeInsets.all(OmiSpacing.sm),
-      decoration: BoxDecoration(
-        color: occupied ? OmiColors.success.withValues(alpha: 0.25) : OmiColors.surface2,
-        borderRadius: OmiRadius.mdAll,
-        border: Border.all(color: occupied ? OmiColors.success : OmiColors.surface3),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label, style: OmiType.caption),
-        const Spacer(),
-        Text('${snr.toStringAsFixed(1)} dB', style: OmiType.body.copyWith(fontWeight: FontWeight.w700)),
-        if (margin != null)
-          Text('${margin >= 0 ? '+' : ''}${margin.toStringAsFixed(1)} dB vs threshold', style: OmiType.footnote),
-        const SizedBox(height: 4),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(3),
-          child: LinearProgressIndicator(
-            value: frac,
-            minHeight: 4,
-            backgroundColor: OmiColors.surface3,
-            color: occupied ? OmiColors.success : OmiColors.accent,
-          ),
-        ),
-      ]),
+  Widget _trackCaption() {
+    final track = _sensing['track'];
+    if (track is! Map || track.isEmpty) {
+      return Text('no confirmed target', style: OmiType.footnote.copyWith(color: OmiColors.textSecondary));
+    }
+    final rng = (track['range_m'] as num?)?.toDouble() ?? 0;
+    final ang = (track['angle_deg'] as num?)?.toDouble() ?? 0;
+    final side = ang < -15 ? 'left' : ang > 15 ? 'right' : 'ahead';
+    final score = (track['score'] as num?)?.toDouble();
+    return Text(
+      'tracked ${rng.toStringAsFixed(1)} m $side (${ang.toStringAsFixed(0)}°)'
+      '${score != null ? ' · confidence ${(score * 100).round()}%' : ''}',
+      style: OmiType.footnote.copyWith(color: OmiColors.accent),
     );
   }
+
+  String _zoneLabel(String zone) => zone
+      .split('_')
+      .map((p) => p == 'L' ? 'left' : p == 'M' ? 'mid' : p == 'R' ? 'right' : p.toLowerCase())
+      .join(' ');
 
   Widget _thresholdCard(Map<String, dynamic> zones) {
     return Card(
@@ -380,4 +368,184 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
       ]),
     );
   }
+}
+
+/// Top-down radar fan: the sensor's ±60° FOV as a wedge, split into the six
+/// zone regions (L/M/R bearing sectors × near/far range bands). Occupied
+/// zones glow; a confirmed tracker position is drawn as a dot.
+class _RadarFan extends StatelessWidget {
+  const _RadarFan({
+    required this.zones,
+    required this.track,
+    required this.rThM,
+    required this.maxRangeM,
+    required this.fovDeg,
+    required this.sectorEdgeDeg,
+  });
+
+  final Map<String, dynamic> zones;
+  final Map<String, dynamic> track;
+  final double rThM;
+  final double maxRangeM;
+  final double fovDeg;
+  final double sectorEdgeDeg;
+
+  @override
+  Widget build(BuildContext context) {
+    return AspectRatio(
+      aspectRatio: 1.5,
+      child: CustomPaint(
+        painter: _FanPainter(
+          zones: zones,
+          track: track,
+          rThM: rThM,
+          maxRangeM: maxRangeM,
+          fovDeg: fovDeg,
+          sectorEdgeDeg: sectorEdgeDeg,
+        ),
+      ),
+    );
+  }
+}
+
+class _FanPainter extends CustomPainter {
+  _FanPainter({
+    required this.zones,
+    required this.track,
+    required this.rThM,
+    required this.maxRangeM,
+    required this.fovDeg,
+    required this.sectorEdgeDeg,
+  });
+
+  final Map<String, dynamic> zones;
+  final Map<String, dynamic> track;
+  final double rThM;
+  final double maxRangeM;
+  final double fovDeg;
+  final double sectorEdgeDeg;
+
+  static const _gap = 3.0; // px gap between zone cells
+
+  double _rad(double deg) => deg * 3.141592653589793 / 180.0;
+
+  /// Bearing degrees (0 = straight ahead, negative = left) + metres → canvas.
+  Offset _pt(Offset apex, double scale, double bearingDeg, double rM) {
+    final b = _rad(bearingDeg);
+    return apex + Offset(rM * scale * math.sin(b), -rM * scale * math.cos(b));
+  }
+
+  /// Annular-sector path between bearings [b0,b1] and radii [r0,r1] metres.
+  Path _wedge(Offset apex, double scale, double b0, double b1, double r0, double r1) {
+    final path = Path();
+    const steps = 16;
+    for (var i = 0; i <= steps; i++) {
+      final b = b0 + (b1 - b0) * i / steps;
+      final p = _pt(apex, scale, b, r1);
+      i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
+    }
+    if (r0 > 0) {
+      for (var i = steps; i >= 0; i--) {
+        final b = b0 + (b1 - b0) * i / steps;
+        path.lineTo(_pt(apex, scale, b, r0).dx, _pt(apex, scale, b, r0).dy);
+      }
+    }
+    path.close();
+    return path;
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final half = fovDeg / 2;
+    final apex = Offset(size.width / 2, size.height - 4);
+    // Fit: wedge width = 2·R·sin(half) ≤ size.width, height = R ≤ size.height-4.
+    final rPx = [
+      (size.height - 4) / maxRangeM,
+      (size.width / 2 - 8) / (maxRangeM * math.sin(_rad(half))),
+    ].reduce((a, b) => a < b ? a : b);
+    final fill = Paint()..style = PaintingStyle.fill;
+    final stroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+
+    // Outer wedge backdrop.
+    canvas.drawPath(
+      _wedge(apex, rPx, -half, half, 0, maxRangeM),
+      fill..color = OmiColors.surface1,
+    );
+
+    // Zone cells: L/M/R sectors × NEAR/FAR bands, with a small angular/radial
+    // gap so cells read as tiles like the old grid.
+    final gapsDeg = _gap / (rPx * maxRangeM) * 57.2958;
+    const sectorEdges = {'L': (-60.0, -15.0), 'M': (-15.0, 15.0), 'R': (15.0, 60.0)};
+    for (final e in sectorEdges.entries) {
+      final s = e.key;
+      final (b0, b1) = (
+        (e.value.$1).clamp(-half, half) + gapsDeg,
+        (e.value.$2).clamp(-half, half) - gapsDeg,
+      );
+      for (final band in const ['NEAR', 'FAR']) {
+        final r0 = band == 'NEAR' ? 0.0 : rThM;
+        final r1 = band == 'NEAR' ? rThM : maxRangeM;
+        if (r1 - r0 <= 0.02) continue;
+        final z = zones['${s}_$band'];
+        final occupied = z is Map && z['occupied'] == true;
+        final path = _wedge(
+          apex, rPx, b0, b1,
+          r0 + (r0 == 0 ? 0 : _gap / rPx),
+          r1 - _gap / rPx,
+        );
+        canvas.drawPath(
+          path,
+          fill..color = occupied
+              ? OmiColors.success.withValues(alpha: 0.30)
+              : OmiColors.surface2,
+        );
+        canvas.drawPath(
+          path,
+          stroke..color = occupied ? OmiColors.success : OmiColors.border,
+        );
+        // Zone label at cell centroid.
+        final mid = _pt(apex, rPx, (b0 + b1) / 2, (r0 + r1) / 2);
+        final tp = TextPainter(
+          text: TextSpan(
+            text: band == 'NEAR' ? '$s·near' : '$s·far',
+            style: TextStyle(
+              fontSize: 9,
+              color: occupied ? OmiColors.success : OmiColors.textSecondary,
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        tp.paint(canvas, mid - Offset(tp.width / 2, tp.height / 2));
+      }
+    }
+
+    // Near/far boundary arc emphasis.
+    canvas.drawPath(
+      _wedge(apex, rPx, -half, half, rThM - 0.01, rThM + 0.01),
+      fill..color = OmiColors.textSecondary.withValues(alpha: 0.5),
+    );
+
+    // Sensor marker at the apex.
+    canvas.drawCircle(apex, 4, fill..color = OmiColors.accent);
+
+    // Tracked target: dot + confidence ring.
+    final fwd = (track['x_m'] as num?)?.toDouble();
+    final lat = (track['y_m'] as num?)?.toDouble();
+    if (fwd != null && lat != null) {
+      final range = (track['range_m'] as num?)?.toDouble() ??
+          math.sqrt(fwd * fwd + lat * lat);
+      final bearing = (track['angle_deg'] as num?)?.toDouble() ??
+          math.atan2(lat, fwd) * 57.2958;
+      final p = _pt(apex, rPx, bearing.clamp(-half, half), range.clamp(0.05, maxRangeM));
+      canvas.drawCircle(p, 10, fill..color = OmiColors.accent.withValues(alpha: 0.25));
+      canvas.drawCircle(p, 5, fill..color = OmiColors.accent);
+      canvas.drawCircle(p, 5, stroke..color = OmiColors.surface1);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_FanPainter old) =>
+      old.zones != zones || old.track != track || old.rThM != rThM;
 }
