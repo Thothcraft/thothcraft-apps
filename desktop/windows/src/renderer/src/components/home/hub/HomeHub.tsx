@@ -6,6 +6,7 @@ import { HubHeader } from './HubHeader'
 import { HubAskBar } from './HubAskBar'
 import { getPendingAttachments } from '../../../lib/chatAttachments'
 import { HubStatRibbon } from './HubStatRibbon'
+import { HubPanelsRibbon } from './HubPanelsRibbon'
 import { HubChatPanel } from './HubChatPanel'
 import { HubChatHeader } from '../../chat/HubChatHeader'
 import { ChatAppPicker } from '../../chat/ChatAppPicker'
@@ -286,6 +287,9 @@ export function HomeHub(): React.JSX.Element {
                 )}
                 <div className="mb-[14px] w-full">
                   <HubStatRibbon counts={stats} />
+                </div>
+                <div className="mb-[14px] w-full">
+                  <HubPanelsRibbon />
                 </div>
                 {askBar}
               </div>
