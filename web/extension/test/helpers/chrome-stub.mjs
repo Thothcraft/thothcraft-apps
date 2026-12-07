@@ -44,7 +44,11 @@ export function installChromeStub() {
       onStateChanged: event("idle.onStateChanged"),
     },
     alarms: {
-      create: (name, spec) => calls.push(["alarms.create", name, spec]),
+      create: (name, spec) => {
+        const i = calls.findIndex((c) => c[0] === "alarms.create" && c[1] === name);
+        if (i >= 0) calls[i] = ["alarms.create", name, spec];
+        else calls.push(["alarms.create", name, spec]);
+      },
       onAlarm: event("alarms.onAlarm"),
     },
     tabs: {

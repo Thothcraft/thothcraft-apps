@@ -751,3 +751,14 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name === FLUSH_ALARM) await flushSpool();
   else if (alarm.name === POLL_ALARM) await pollContext();
 });
+
+// Top-level init — does not rely on onInstalled firing (alarms.create with an
+// existing name just replaces; context menus are install-scoped so they stay
+// there). Covers missed install events and every service-worker wake.
+chrome.idle.setDetectionInterval(IDLE_SECONDS);
+chrome.alarms.create(FLUSH_ALARM, { periodInMinutes: 1 });
+chrome.alarms.create(POLL_ALARM, { periodInMinutes: 5 });
+getSettings().then((s) => {
+  settings = s;
+  if (!tracker) rebuildTracker(s);
+});
