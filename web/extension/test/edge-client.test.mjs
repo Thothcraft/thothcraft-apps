@@ -124,6 +124,12 @@ test("parseMessageStream strips malformed control markers", () => {
   );
 });
 
+test("parseMessageStream strips pipe-less marker leaks", () => {
+  const wire = { id: "m4", sender: "ai", text: "assistantfinal>**Hi!**" };
+  const raw = `done: ${Buffer.from(JSON.stringify(wire)).toString("base64")}\n\n`;
+  assert.equal(parseMessageStream(raw).text, "**Hi!**");
+});
+
 test("parseMessageStream surfaces error frames", () => {
   assert.throws(
     () =>

@@ -194,6 +194,29 @@ export class EdgeBrainClient {
     return parseMessageStream(raw);
   }
 
+  /**
+   * OpenAI-compatible local inference on the edge (POST /v2/chat/completions).
+   * Forwards messages verbatim — the caller owns the system prompt. Used by
+   * the codex browsing agent (structured plan output, no /v2/messages policy).
+   */
+  async chatCompletions(token, { messages, maxTokens } = {}) {
+    const data = await this.json("v2/chat/completions", {
+      token,
+      method: "POST",
+      body: {
+        messages,
+        stream: false,
+        ...(maxTokens ? { max_tokens: maxTokens } : {}),
+      },
+      timeout: 300_000,
+    });
+    const message = data?.choices?.[0]?.message ?? {
+      role: "assistant",
+      content: "",
+    };
+    return { ...message, content: stripControlMarkers(message.content || "") };
+  }
+
   /** Knowledge base file upload (UTF-8 text, server caps at 50 KB / 8 files). */
   async uploadChatFile(token, { name, text, mimeType = "text/plain" }) {
     const form = new FormData();
@@ -313,7 +336,14 @@ export function stripAttachments(text) {
  */
 export function stripControlMarkers(text) {
   const s = String(text);
-  if (!s.includes("<|")) return s.trim();
+  if (!s.includes("<|"))
+    // Degenerate leaks with no pipes at all: `assistantfinal>**Hi!**`,
+    // `assistantfinal thoth-automation{…}`
+    return s
+      .replace(/^assistant\s*final\s*answer[>}\s]*/, "")
+      .replace(/^assistant\s*final[>}\s]*/, "")
+      .replace(/^[a-z|]*final[>}]/, "")
+      .trim();
   // The model sometimes emits malformed tokens (`<|start|assistantfinal|}`),
   // so match permissively and keep only what follows the last message opener.
   const OPEN_RE = /<\|(?:message|start)\b[a-zA-Z|]*[>}]?/g;

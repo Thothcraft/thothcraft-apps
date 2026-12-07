@@ -37,6 +37,63 @@ function bad(reason) {
   return { ok: false, reason };
 }
 
+// Local models often paraphrase the DSL (`actions`/`action:"open_url"`).
+// Translate the common variants into our canonical {steps:[{op:…}]} shape.
+const OP_ALIASES = {
+  goto: "goto",
+  open_url: "goto",
+  navigate: "goto",
+  go_to: "goto",
+  visit: "goto",
+  click: "click",
+  tap: "click",
+  type: "type",
+  fill: "type",
+  input: "type",
+  enter_text: "type",
+  press: "press",
+  keypress: "press",
+  scroll: "scroll",
+  scroll_to: "scroll",
+  extract: "extract",
+  read: "extract",
+  get_text: "extract",
+  scrape: "extract",
+  wait: "wait",
+  sleep: "wait",
+  delay: "wait",
+  wait_for: "wait",
+  shot: "shot",
+  screenshot: "shot",
+};
+
+function normalizeStep(step) {
+  if (!step || typeof step !== "object") return step;
+  const op = OP_ALIASES[String(step.op ?? step.action ?? step.type ?? "")];
+  if (!op) return step;
+  const out = { ...step, op };
+  if (step.value === undefined && typeof step.text === "string")
+    out.value = step.text;
+  if (step.url === undefined && typeof step.href === "string")
+    out.url = step.href;
+  if (step.ms === undefined && typeof step.seconds === "number")
+    out.ms = step.seconds * 1000;
+  if (step.ms === undefined && typeof step.duration === "number")
+    out.ms = step.duration;
+  return out;
+}
+
+function normalizePlan(doc) {
+  if (!doc || typeof doc !== "object") return doc;
+  const steps = Array.isArray(doc.steps)
+    ? doc.steps
+    : Array.isArray(doc.actions)
+      ? doc.actions
+      : null;
+  if (!steps) return doc;
+  return { name: doc.name, steps: steps.map(normalizeStep) };
+}
+
 function validSelector(value) {
   return (
     typeof value === "string" &&
@@ -101,6 +158,7 @@ export function validateStep(step) {
 
 /** Validate a parsed workflow object -> {ok, plan|reason}. */
 export function validatePlan(doc) {
+  doc = normalizePlan(doc);
   if (
     !doc ||
     typeof doc !== "object" ||
@@ -138,11 +196,24 @@ export function extractAutomation(text) {
   );
   let candidate = fence?.[1]?.trim();
   if (!candidate) {
-    const marker = text.indexOf('"automation"');
-    if (marker === -1) return null;
-    const start = text.lastIndexOf("{", marker);
+    // Model sometimes drops the backticks: `thoth-automation{"steps":…}` or
+    // a bare {"automation":…} object. Brace-match from the opener either way.
+    const labeled = /(?:thoth-)?automation\b[^\n"{}]{0,20}({)/.exec(text);
+    const keyed = text.indexOf('"automation"');
+    let start = labeled
+      ? labeled.index + labeled[0].length - 1
+      : keyed === -1
+        ? -1
+        : text.lastIndexOf("{", keyed);
+    if (start === -1) {
+      // Bare plan object: {"steps":[…]} / {"actions":[…]} with no label.
+      const bare = /"(?:steps|actions)"\s*:/.exec(text);
+      if (!bare) return null;
+      start = text.lastIndexOf("{", bare.index);
+    }
+    if (start === -1) return null;
     const end = findMatchingBrace(text, start);
-    if (start === -1 || end === -1) return null;
+    if (end === -1) return null;
     candidate = text.slice(start, end + 1);
   }
   let doc;

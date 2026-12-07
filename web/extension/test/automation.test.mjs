@@ -60,3 +60,34 @@ test("describePlan renders readable steps", () => {
   assert.match(lines[0], /1\. open https:\/\/example\.com/);
   assert.match(lines[2], /3\. press Enter/);
 });
+
+test("accepts the model's common schema variants", () => {
+  const aliased = extractAutomation(
+    '```thoth-automation\n{"actions":[{"action":"open_url","url":"https://a.io"},{"action":"fill","selector":"#u","text":"bob"},{"action":"keypress","key":"Enter"},{"action":"screenshot"}]}\n```',
+  );
+  assert.equal(aliased.ok, true, aliased.reason);
+  const ops = aliased.plan.steps.map((s) => s.op);
+  assert.deepEqual(ops, ["goto", "type", "press", "shot"]);
+  assert.equal(aliased.plan.steps[1].value, "bob");
+
+  const seconds = validatePlan({
+    steps: [{ op: "wait", seconds: 2 }],
+  });
+  assert.equal(seconds.ok, true, seconds.reason);
+  assert.equal(seconds.plan.steps[0].ms, 2000);
+});
+
+test("extracts a fence-less thoth-automation label", () => {
+  const r = extractAutomation(
+    'assistantfinal thoth-automation{"steps":[{"op":"goto","url":"https://a.io"}]}',
+  );
+  assert.equal(r.ok, true, r.reason);
+  assert.equal(r.plan.steps[0].op, "goto");
+});
+
+test("extracts a bare steps object with no label", () => {
+  const r = extractAutomation(
+    'Sure — here is the plan:\n{"steps":[{"op":"click","selector":"#go"}]}',
+  );
+  assert.equal(r.ok, true, r.reason);
+});

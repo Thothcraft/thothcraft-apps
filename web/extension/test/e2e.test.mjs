@@ -84,8 +84,10 @@ test("chat round-trips through /v2/messages", async () => {
     withPage: false,
   });
   assert.equal(res.ok, true, res.error);
-  assert.equal(res.data.text, "Brain: hello thoth");
-  assert.equal(brain.received.messages.at(-1).text, "hello thoth");
+  assert.ok(res.data.text.endsWith("hello thoth"));
+  const sent = brain.received.messages.at(-1).text;
+  assert.ok(sent.endsWith("hello thoth"));
+  assert.ok(sent.includes("thoth-automation")); // capability hint attached
 });
 
 test("timeline read returns the uploaded observations", async () => {
