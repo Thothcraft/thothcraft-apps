@@ -115,6 +115,10 @@ async function direct() {
 // --------------------------------------------------------------------------
 
 async function token({ refresh = false } = {}) {
+  // Daemon route: the daemon injects X-Api-Key itself and denies session
+  // minting, so callers go out unauthenticated by design.
+  const route = await router.resolve();
+  if (route.route === "daemon") return "";
   if (await isSignedIn()) {
     try {
       return await getIdToken();
