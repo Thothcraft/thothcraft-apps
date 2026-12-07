@@ -1,0 +1,1 @@
+{"changes": [{"type": "fix", "text": "Edge home: fixed timeline sign-in gate (uses the app's auth state) and added a panel navigation strip to reach Conversations, Timeline, Notes, Files, Room, Assistant, and other panels."}]}

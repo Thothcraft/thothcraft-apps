@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { cn } from '../lib/utils'
-import { auth } from '../lib/firebase'
 import { useAuth } from '../hooks/useAuth'
 import { useAppState } from '../state/appState'
 import { navRoutes } from '../routes/manifest'
@@ -33,7 +32,6 @@ export default function EdgeHome(): React.JSX.Element {
     let ownerRevision = 0
     let running = false
     async function refresh(): Promise<void> {
-      const user = auth.currentUser
       if (!user || running || controller.signal.aborted) return
       const revision = ownerRevision
       running = true
