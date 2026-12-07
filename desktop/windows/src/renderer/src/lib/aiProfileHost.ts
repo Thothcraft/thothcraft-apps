@@ -18,6 +18,7 @@
 // same shared session.
 import { onIdTokenChanged, type User } from 'firebase/auth'
 import { auth } from './firebase'
+import { getE2EUser } from './dev/e2eAuth'
 
 let started = false
 
@@ -37,7 +38,7 @@ async function pushSession(user: User, seq: number): Promise<void> {
     // Two independent staleness checks, both AFTER the await:
     //   seq      — a newer auth event (sign-out, or another user) has since fired.
     //   currentUser — belt-and-braces on Firebase's own view of who is signed in.
-    if (seq !== authSeq || auth.currentUser !== user) {
+    if (seq !== authSeq || (auth.currentUser ?? getE2EUser()) !== user) {
       console.log('[ai-profile-host] dropping stale session push')
       return
     }
@@ -122,4 +123,8 @@ export function startAiProfileHost(): void {
   window.omi.onSessionTokenRequest((requestId) => {
     void respondTokenPull(requestId)
   })
+  // Fake-auth E2E: no Firebase listener fires, so push the fake session once —
+  // main-side services (file-endpoint registration, sync) need a session too.
+  const fake = getE2EUser()
+  if (fake) void pushSession(fake, ++authSeq)
 }

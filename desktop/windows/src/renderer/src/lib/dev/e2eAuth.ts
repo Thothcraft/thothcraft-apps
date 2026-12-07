@@ -18,7 +18,7 @@ const E2E_USER = {
   email: 'e2e@local',
   displayName: 'E2E User',
   photoURL: null,
-  getIdToken: async () => 'e2e-token'
+  getIdToken: async () => window.omi?.e2eToken ?? 'e2e-token'
 } as unknown as User
 
 export function getE2EUser(): User | null {

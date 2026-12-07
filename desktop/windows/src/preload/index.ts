@@ -154,6 +154,9 @@ const omi: OmiBridgeApi = {
   // use — and separate from OMI_E2E so the bar/meeting/lifecycle specs (which set
   // only OMI_E2E) still boot to the signed-out screen. See lib/dev/e2eAuth.
   e2eFakeAuth: process.env.OMI_E2E_FAKE_AUTH === '1',
+  // Optional real bearer for the fake-auth E2E seam — lets the shell E2E drive
+  // authenticated end-to-end flows against a local brain without Firebase.
+  e2eToken: process.env.OMI_E2E_TOKEN || null,
   indexFilesScan: () => ipcRenderer.invoke('fileIndex:scan'),
   indexFilesStatus: () => ipcRenderer.invoke('fileIndex:status'),
   indexFilesApps: (limit?: number) => ipcRenderer.invoke('fileIndex:apps', limit),

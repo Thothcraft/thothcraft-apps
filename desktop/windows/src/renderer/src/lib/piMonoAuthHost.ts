@@ -18,6 +18,7 @@
 // break another's session by changing its own relay.
 import { onIdTokenChanged, type User } from 'firebase/auth'
 import { auth } from './firebase'
+import { getE2EUser } from './dev/e2eAuth'
 
 let started = false
 
@@ -32,7 +33,9 @@ let authSeq = 0
 async function pushSession(user: User, seq: number): Promise<void> {
   try {
     const token = await user.getIdToken()
-    if (seq !== authSeq || auth.currentUser !== user) {
+    // The E2E fake user never becomes auth.currentUser — treat it as the
+    // effective current user when present so its relay isn't dropped.
+    if (seq !== authSeq || (auth.currentUser ?? getE2EUser()) !== user) {
       console.log('[pi-mono-auth-host] dropping stale session push')
       return
     }
@@ -67,4 +70,8 @@ export function startPiMonoAuthHost(): void {
     if (user) void pushSession(user, seq)
     else void clearSession()
   })
+  // Fake-auth E2E: no Firebase listener fires, so push the fake session once —
+  // this is what lets the pi-mono adapter spawn against a local brain.
+  const fake = getE2EUser()
+  if (fake) void pushSession(fake, ++authSeq)
 }

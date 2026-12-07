@@ -114,6 +114,18 @@ function readBody(req: IncomingMessage, cap = MAX_WRITE): Promise<Buffer> {
 }
 
 async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  // Local web clients (desktop renderer, phone webviews) fetch this server
+  // cross-origin from a loopback page, so CORS + Private Network Access
+  // headers are required on every response — including auth failures.
+  res.setHeader('Access-Control-Allow-Origin', '*')
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
+  res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type')
+  res.setHeader('Access-Control-Allow-Private-Network', 'true')
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204)
+    res.end()
+    return
+  }
   if (req.headers.authorization !== `Bearer ${token}`) {
     return json(res, 401, { error: 'unauthorized' })
   }

@@ -12,6 +12,7 @@ import {
   type User
 } from 'firebase/auth'
 import { teardownUserData } from './authTeardown'
+import { getE2EUser } from './dev/e2eAuth'
 import { encryptedAuthPersistence, scrubLegacyPlaintextAuth } from './encryptedAuthPersistence'
 import { isByokActive } from '../../../shared/byok'
 import type { SignInProvider } from '../../../shared/types'
@@ -44,6 +45,19 @@ export const auth = (() => {
     return getAuth(app)
   }
 })()
+
+// E2E seam: under OMI_E2E_FAKE_AUTH the injected user is not a Firebase
+// session, so auth.currentUser is always null and every authed call site
+// (~76 reads) sees signed-out. Shadow the getter so the fake user is
+// visible everywhere. Scoped to the flag — never activates in normal use.
+if (window.omi?.e2eFakeAuth) {
+  const desc = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(auth), 'currentUser')
+  const realGet = (desc?.get as (() => unknown) | undefined)?.bind(auth) ?? (() => null)
+  Object.defineProperty(auth, 'currentUser', {
+    configurable: true,
+    get: () => realGet() ?? getE2EUser()
+  })
+}
 
 // Belt-and-suspenders: once auth init has settled, sweep any lingering plaintext
 // `firebase:authUser:*` key that Firebase's own migration didn't clear (e.g. a

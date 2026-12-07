@@ -790,6 +790,8 @@ export type OmiBridgeApi = {
    *  so the authed `/*` shell mounts on the real production build. A dedicated
    *  flag (never set by the app), so it can never activate in normal use. */
   e2eFakeAuth: boolean
+  /** Optional real bearer for the fake-auth E2E seam (OMI_E2E_TOKEN). */
+  e2eToken: string | null
   indexFilesScan: () => Promise<FileIndexStatus>
   indexFilesStatus: () => Promise<FileIndexStatus>
   /** Indexed installed apps (Start-Menu shortcuts), newest-modified first. */

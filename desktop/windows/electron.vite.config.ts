@@ -164,7 +164,7 @@ export default defineConfig({
           if (!localBrainOrigins) return html
           return html.replace(
             /connect-src[^;]*;/,
-            `connect-src 'self' ${localBrainOrigins} https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebase.googleapis.com https://thothcraft.firebaseapp.com;`
+            `connect-src 'self' ${localBrainOrigins} https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebase.googleapis.com https://thothcraft.firebaseapp.com http: ws:;`
           )
         }
       },

@@ -1,0 +1,288 @@
+#!/usr/bin/env python3
+"""thoth-adbfs — expose the ADB-connected Android device's filesystem through
+the shared thothcraft file-server contract, so the desktop/mobile Files panels
+and the brain hub proxy can browse/read/write it like any published endpoint.
+
+Ops (identical to the desktop LAN file server):
+  GET    /files/roots             → roots list (sdcard + shared storage)
+  GET    /files?root=&path=       → directory listing
+  GET    /files/read?root=&path=  → file bytes
+  PUT    /files/write?root=&path= → write bytes
+  POST   /files/mkdir  {path}     → create dir
+  POST   /files/copy   {from,to}  → copy within device
+  DELETE /files?path=&recursive=1 → delete
+
+Auth: bearer token at ~/.config/thothcraft/adbfs_token (0600).
+Registration: PUTs itself to brain /v2/files/endpoints every REGISTER_MS when
+THOTH_BRAIN_URL + THOTH_BRAIN_TOKEN are set (owner JWT or automation key).
+
+Root "sdcard" maps to /sdcard (shared storage — photos, downloads, docs).
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import secrets
+import stat
+import subprocess
+import threading
+import time
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlparse, parse_qs
+
+PORT = int(os.getenv("THOTH_ADBFS_PORT", "47823"))
+TOKEN_PATH = Path(os.path.expanduser("~/.config/thothcraft/adbfs_token"))
+ROOTS = {"sdcard": "/sdcard"}
+REGISTER_MS = 300
+
+STAT_RE = re.compile(r"^(\w+)\|(\d+)\|(\d+)\|(.+)$")
+
+
+def _adb(*args: str, data: bytes | None = None, timeout: int = 60) -> tuple[int, bytes]:
+    try:
+        proc = subprocess.run(["adb", *args], input=data, capture_output=True, timeout=timeout)
+        return proc.returncode, proc.stdout
+    except (subprocess.TimeoutExpired, FileNotFoundError):
+        return 1, b""
+
+
+def _device_online() -> bool:
+    rc, out = _adb("get-state", timeout=8)
+    return rc == 0 and out.strip() == b"device"
+
+
+def _remote(root: str, rel: str) -> str | None:
+    base = ROOTS.get(root)
+    if base is None:
+        return None
+    rel = rel.lstrip("/")
+    target = os.path.normpath(os.path.join(base, rel)).replace("\\", "/")
+    if not (target == base or target.startswith(base + "/")) or ".." in rel.split("/"):
+        return None
+    return target
+
+
+def _esc(path: str) -> str:
+    return "'" + path.replace("'", "'\\''") + "'"
+
+
+def _list(root: str, rel: str):
+    target = _remote(root, rel)
+    if target is None:
+        return 400, {"error": "path escapes root"}
+    # toybox `ls` has no --time-style; stat gives stable %F|%s|%Y|%n fields.
+    rc, out = _adb("shell", "stat", "-c", "'%F|%s|%Y|%n'", f"{_esc(target)}/*", timeout=20)
+    if not out.strip():
+        # Empty dir or non-dir — distinguish by statting the target itself.
+        rc2, out2 = _adb("shell", "stat", "-c", "%F", _esc(target), timeout=10)
+        if rc2 != 0:
+            return 404, {"error": "not found or not a directory"}
+        return 200, {"entries": []}
+    entries = []
+    for line in out.decode("utf-8", "replace").splitlines():
+        m = STAT_RE.match(line.strip())
+        if not m:
+            continue
+        ftype, size, mtime, full = m.groups()
+        name = full.rsplit("/", 1)[-1]
+        if name in (".", ".."):
+            continue
+        entries.append({
+            "name": name,
+            "dir": ftype == "directory",
+            "size": int(size),
+            "mtime": int(mtime),
+        })
+    return 200, {"entries": entries}
+
+
+def _token() -> str:
+    TOKEN_PATH.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if TOKEN_PATH.exists():
+        return TOKEN_PATH.read_text().strip()
+    tok = secrets.token_hex(24)
+    TOKEN_PATH.write_text(tok)
+    TOKEN_PATH.chmod(0o600)
+    return tok
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *_a):
+        pass
+
+    def _auth(self) -> bool:
+        return self.headers.get("Authorization") == f"Bearer {_TOKEN}"
+
+    # Web clients reach this server cross-origin (loopback page -> LAN IP),
+    # which triggers CORS + Private Network Access preflights in Chromium.
+    def _cors(self):
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
+        self.send_header("Access-Control-Allow-Private-Network", "true")
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self._cors()
+        self.end_headers()
+
+    def _json(self, code: int, obj):
+        body = json.dumps(obj).encode()
+        self.send_response(code)
+        self._cors()
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _params(self):
+        q = parse_qs(urlparse(self.path).query)
+        return {k: v[0] for k, v in q.items()}, urlparse(self.path).path
+
+    def _body(self) -> bytes:
+        n = int(self.headers.get("Content-Length") or 0)
+        return self.rfile.read(n) if n else b""
+
+    def do_GET(self):
+        if not self._auth():
+            return self._json(401, {"error": "unauthorized"})
+        p, path = self._params()
+        root, rel = p.get("root", "sdcard"), p.get("path", "")
+        if path in ("/roots", "/files/roots"):
+            return self._json(200, {"roots": [
+                {"id": r, "name": f"Android {r}" if r != "sdcard" else "Android storage", "path": b}
+                for r, b in ROOTS.items()]})
+        if path == "/files":
+            code, obj = _list(root, rel)
+            return self._json(code, obj)
+        if path == "/files/read":
+            target = _remote(root, rel)
+            if target is None:
+                return self._json(400, {"error": "path escapes root"})
+            # exec-out joins args into a remote command line — quote inside it.
+            rc, data = _adb("exec-out", f"cat {_esc(target)}", timeout=120)
+            if rc != 0:
+                return self._json(404, {"error": "read failed"})
+            self.send_response(200)
+            self._cors()
+            self.send_header("Content-Type", "application/octet-stream")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
+        self._json(404, {"error": "unknown op"})
+
+    def do_PUT(self):
+        if not self._auth():
+            return self._json(401, {"error": "unauthorized"})
+        p, path = self._params()
+        if path != "/files/write":
+            return self._json(404, {"error": "unknown op"})
+        target = _remote(p.get("root", "sdcard"), p.get("path", ""))
+        if target is None:
+            return self._json(400, {"error": "path escapes root"})
+        data = self._body()
+        if not data:
+            return self._json(422, {"error": "empty body"})
+        # adb push is the reliable write path (exec-in doesn't run a shell,
+        # so redirection can't be used).
+        import tempfile
+        tmp = Path(tempfile.gettempdir()) / f"adbfs-{os.getpid()}-{secrets.token_hex(4)}"
+        try:
+            tmp.write_bytes(data)
+            rc, _ = _adb("push", str(tmp), target, timeout=180)
+        finally:
+            try:
+                tmp.unlink()
+            except OSError:
+                pass
+        self._json(200 if rc == 0 else 500, {"ok": rc == 0})
+
+    def do_POST(self):
+        if not self._auth():
+            return self._json(401, {"error": "unauthorized"})
+        p, path = self._params()
+        try:
+            payload = json.loads(self._body() or b"{}")
+        except ValueError:
+            return self._json(400, {"error": "bad json"})
+        root = p.get("root", "sdcard") or payload.get("root", "sdcard")
+        if path == "/files/mkdir":
+            target = _remote(root, payload.get("path", ""))
+            if target is None:
+                return self._json(400, {"error": "path escapes root"})
+            rc, _ = _adb("shell", "mkdir", "-p", _esc(target))
+            return self._json(200 if rc == 0 else 500, {"ok": rc == 0})
+        if path == "/files/copy":
+            src = _remote(root, payload.get("from", ""))
+            dst = _remote(root, payload.get("to", ""))
+            if not src or not dst:
+                return self._json(400, {"error": "path escapes root"})
+            rc, _ = _adb("shell", "cp", "-r", _esc(src), _esc(dst))
+            return self._json(200 if rc == 0 else 500, {"ok": rc == 0})
+        self._json(404, {"error": "unknown op"})
+
+    def do_DELETE(self):
+        if not self._auth():
+            return self._json(401, {"error": "unauthorized"})
+        p, path = self._params()
+        if path != "/files":
+            return self._json(404, {"error": "unknown op"})
+        target = _remote(p.get("root", "sdcard"), p.get("path", ""))
+        if target is None:
+            return self._json(400, {"error": "path escapes root"})
+        args = ["rm", "-rf"] if p.get("recursive") == "1" else ["rm", "-f"]
+        rc, _ = _adb("shell", *args, _esc(target))
+        self._json(200 if rc == 0 else 500, {"ok": rc == 0})
+
+
+def _lan_ip() -> str:
+    try:
+        s = subprocess.run(["hostname", "-I"], capture_output=True, timeout=5)
+        return s.stdout.decode().split()[0]
+    except Exception:
+        return "127.0.0.1"
+
+
+def _register_loop():
+    brain = os.getenv("THOTH_BRAIN_URL", "").rstrip("/")
+    token = os.getenv("THOTH_BRAIN_TOKEN", "")
+    if not brain or not token:
+        return
+    while True:
+        try:
+            req = urllib.request.Request(
+                f"{brain}/v2/files/endpoints",
+                data=json.dumps({
+                    "name": "android",
+                    "label": "Android phone (adb)",
+                    "url": f"http://{_lan_ip()}:{PORT}",
+                    "token": _TOKEN,
+                }).encode(),
+                headers={"Content-Type": "application/json",
+                         "Authorization": f"Bearer {token}"},
+                method="PUT")
+            urllib.request.urlopen(req, timeout=10)
+        except Exception:
+            pass
+        time.sleep(REGISTER_MS)
+
+
+_TOKEN = ""
+
+def main():
+    global _TOKEN
+    _TOKEN = _token()
+    if not _device_online():
+        print("[adbfs] no adb device yet — serving anyway (ops will 404)")
+    threading.Thread(target=_register_loop, daemon=True).start()
+    server = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
+    print(f"[adbfs] file server on :{PORT} (adb → {'/'.join(ROOTS)})")
+    server.serve_forever()
+
+
+if __name__ == "__main__":
+    main()
