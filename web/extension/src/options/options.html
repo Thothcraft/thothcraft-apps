@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Thothcraft Companion — Settings</title>
+  <style>
+    :root {
+      --bg: #0b0f14; --card: #131a22; --line: #1e2937;
+      --text: #e6edf3; --muted: #8b98a5; --accent: #2dd4bf; --bad: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      background: var(--bg); color: var(--text);
+      font: 14px/1.5 "SF Pro Text", system-ui, sans-serif;
+      max-width: 720px; margin: 0 auto; padding: 28px 18px 60px;
+    }
+    h1 { font-size: 19px; letter-spacing: 0.1em; display: flex; align-items: center; gap: 10px; }
+    h1 img { width: 26px; height: 26px; }
+    section.card {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 12px; padding: 16px 18px; margin-top: 16px;
+    }
+    h2 { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+    label.field { display: block; margin-bottom: 12px; }
+    label.field span { display: block; color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+    input[type=text], input[type=password], input[type=url], textarea, select {
+      width: 100%; background: var(--bg); border: 1px solid var(--line);
+      border-radius: 8px; color: var(--text); font: inherit; font-size: 13px;
+      padding: 8px 10px;
+    }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
+    label.check { display: flex; gap: 9px; align-items: baseline; padding: 5px 0; cursor: pointer; }
+    label.check input { accent-color: var(--accent); }
+    label.check span { font-size: 13px; }
+    .row { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; }
+    button {
+      background: var(--line); border: 1px solid var(--line); border-radius: 8px;
+      color: var(--text); font: inherit; font-size: 13px; font-weight: 600;
+      padding: 8px 14px; cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #06281f; border-color: var(--accent); }
+    button.ghost { background: none; color: var(--muted); }
+    button.danger { border-color: var(--bad); color: var(--bad); background: none; }
+    #status { color: var(--muted); font-size: 12px; }
+    .hint { color: var(--muted); font-size: 11.5px; margin-top: 4px; }
+    .route { font-size: 11px; padding: 2px 9px; border-radius: 99px; background: var(--line); }
+    .route.on { background: rgba(45,212,191,.15); color: var(--accent); }
+    .brain { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; margin-bottom: 7px; }
+    .brain .name { flex: 1; font-weight: 600; }
+    .brain .meta { color: var(--muted); font-size: 11px; }
+    .account-row { display: flex; align-items: center; gap: 12px; }
+    .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--line); flex-shrink: 0; }
+    .acct-name { font-weight: 700; }
+    .acct-mail { color: var(--muted); font-size: 12px; }
+    .steps { display: flex; gap: 6px; margin: 12px 0; }
+    .step { flex: 1; height: 4px; border-radius: 4px; background: var(--line); }
+    .step.on { background: var(--accent); }
+    ol.onboarding { margin: 6px 0 12px 18px; color: var(--muted); font-size: 13px; }
+    ol.onboarding li { padding: 3px 0; }
+    #brain-list { margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <h1><img src="../../icons/icon48.png" alt="" /> THOTHCRAFT COMPANION</h1>
+
+  <!-- Onboarding: shown until the extension has a working route -->
+  <section class="card" id="onboarding">
+    <h2>Setup</h2>
+    <div class="steps"><div class="step" id="st1"></div><div class="step" id="st2"></div><div class="step" id="st3"></div></div>
+    <ol class="onboarding">
+      <li>Sign in with your Thothcraft account</li>
+      <li>Pick the Edge Brain this browser belongs to</li>
+      <li>Choose what the browser may sense</li>
+    </ol>
+    <div id="onboard-body"></div>
+  </section>
+
+  <section class="card" id="account-card">
+    <h2>Account</h2>
+    <div id="account-body"></div>
+  </section>
+
+  <section class="card">
+    <h2>Connectivity</h2>
+    <div class="row" style="margin-bottom:10px">
+      <span class="route" id="route-state">—</span>
+      <button id="diagnose" class="ghost">Run diagnostics</button>
+    </div>
+    <div id="diagnostics" class="hint"></div>
+    <label class="field"><span>Edge Brain (direct LAN)</span>
+      <input id="endpoint" type="text" placeholder="http://localhost:8000 or https://edge.example.com" /></label>
+    <label class="field"><span>Cloud Brain</span>
+      <input id="cloudEndpoint" type="text" placeholder="https://api.thothcraft.com" /></label>
+    <label class="check"><input id="connectionDaemon" type="checkbox" /><span>Prefer the Thothcraft desktop app when installed (native messaging)</span></label>
+    <label class="check"><input id="cloudFallback" type="checkbox" /><span>Fall back to the Cloud Brain relay when the Edge Brain is off-LAN</span></label>
+    <p class="hint">Route priority: desktop daemon → direct LAN → cloud relay → offline queue.</p>
+  </section>
+
+  <section class="card">
+    <h2>Edge Brain credentials (direct route)</h2>
+    <label class="field"><span>Access key</span>
+      <input id="accessKey" type="password" placeholder="Local sign-in secret" /></label>
+    <label class="field"><span>Timeline ingest key</span>
+      <input id="timelineKey" type="password" placeholder="THOTH_TIMELINE_INGEST_KEY" /></label>
+    <p class="hint">Not needed when signed in — the shared account token reaches the Edge Brain directly. The ingest key turns this into a write-only collector (no sign-in at all).</p>
+  </section>
+
+  <section class="card">
+    <h2>Digital sensing</h2>
+    <label class="check"><input id="sensing" type="checkbox" /><span><b>Record browsing activity to the unified timeline</b></span></label>
+    <label class="check"><input id="senseDomains" type="checkbox" /><span>Active website domains</span></label>
+    <label class="check"><input id="senseTitles" type="checkbox" /><span>Page titles</span></label>
+    <label class="check"><input id="senseDuration" type="checkbox" /><span>Time spent per site</span></label>
+    <label class="check"><input id="capturePageContent" type="checkbox" /><span>Full page content when a Brain requests it</span></label>
+    <label class="field"><span>Only record these sites (optional)</span>
+      <textarea id="domainAllowlist" rows="2" placeholder="github.com arxiv.org"></textarea></label>
+    <label class="field"><span>Device name</span>
+      <input id="deviceName" type="text" placeholder="chrome" /></label>
+    <p class="hint">Incognito windows are never recorded. Password fields and form values are never captured.</p>
+  </section>
+
+  <section class="card">
+    <h2>Privacy</h2>
+    <label class="field"><span>Never record these sites</span>
+      <textarea id="domainBlocklist" rows="2" placeholder="bank.example health.example"></textarea></label>
+    <div class="row">
+      <button id="purge-local" class="danger">Delete local records</button>
+    </div>
+    <p class="hint">Deletes this browser's local analytics + pending observations. Timeline data on the Edge Brain is managed from the desktop app.</p>
+  </section>
+
+  <section class="card">
+    <h2>AI</h2>
+    <label class="field"><span>Default model</span>
+      <select id="model">
+        <option value="auto">Auto (Edge Brain decides)</option>
+        <option value="local">Local model</option>
+        <option value="codex">Edge Codex</option>
+      </select></label>
+    <label class="check"><input id="autoAttachPage" type="checkbox" /><span>Attach the current page to chat messages</span></label>
+    <label class="check"><input id="attachTabs" type="checkbox" /><span>Attach open-tab context</span></label>
+    <label class="check"><input id="attachMemory" type="checkbox" /><span>Attach relevant memories</span></label>
+  </section>
+
+  <section class="card">
+    <h2>Automation</h2>
+    <label class="field"><span>Execution mode</span>
+      <select id="automationMode">
+        <option value="assist">Assist — read and recommend only</option>
+        <option value="interactive">Interactive — approved actions in my browser</option>
+        <option value="autonomous">Autonomous — delegate to the Edge Brain's browser</option>
+      </select></label>
+    <label class="check"><input id="automationApproval" type="checkbox" /><span>Always require my approval before a workflow runs</span></label>
+    <p class="hint">Purchases, form submissions and sensitive actions always ask first, in every mode.</p>
+  </section>
+
+  <section class="card">
+    <h2>Notifications</h2>
+    <label class="check"><input id="notifications" type="checkbox" /><span>Context reports, task results and room events</span></label>
+  </section>
+
+  <section class="card">
+    <h2>Devices</h2>
+    <div id="device-body" class="hint">Browser registration follows sign-in.</div>
+    <div class="row" style="margin-top:8px">
+      <button id="register-device" class="ghost">Register this browser</button>
+      <button id="revoke-device" class="danger">Revoke registration</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="row">
+      <button id="save" class="primary">Save</button>
+      <button id="test" class="ghost">Test connection</button>
+      <button id="signout" class="danger">Sign out</button>
+      <span id="status"></span>
+    </div>
+  </section>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>

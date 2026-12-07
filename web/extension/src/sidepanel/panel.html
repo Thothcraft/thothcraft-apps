@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Thothcraft</title>
+  <link rel="stylesheet" href="panel.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="../../icons/icon32.png" alt="" class="mark" />
+      <span class="wordmark">THOTHCRAFT</span>
+      <span id="conn-dot" class="dot"></span>
+      <button id="settings-btn" class="icon-btn" title="Settings">⚙</button>
+    </div>
+    <div class="route-row">
+      <button id="brain-picker" class="picker" title="Choose Edge Brain">
+        <span id="brain-name">Edge Brain</span> ▾
+      </button>
+      <span id="route-label" class="route">—</span>
+    </div>
+  </header>
+
+  <nav class="tabbar" role="tablist">
+    <button class="tab active" data-tab="chat" role="tab">Chat</button>
+    <button class="tab" data-tab="timeline" role="tab">Timeline</button>
+    <button class="tab" data-tab="memory" role="tab">Memory</button>
+    <button class="tab" data-tab="tasks" role="tab">Tasks</button>
+  </nav>
+
+  <!-- ============================ CHAT ============================ -->
+  <main class="view active" id="view-chat">
+    <section class="card" id="ctx-card">
+      <div class="card-head" id="ctx-head">
+        <p class="card-label">Current context</p>
+        <button id="ctx-toggle" class="mini" title="Collapse">▾</button>
+      </div>
+      <div id="ctx-body">
+        <div class="page-row">
+          <img id="page-favicon" class="favicon" alt="" hidden />
+          <div class="page-meta">
+            <p><span class="k">Page:</span> <span id="page-title">—</span></p>
+            <p><span class="k">Activity:</span> <span id="context">Idle</span></p>
+            <p id="room" hidden><span class="k">Location:</span>
+              <span class="room-dot" id="room-dot"></span> <span id="room-label">Room 1</span></p>
+            <p class="muted tiny">Context updated: <span id="ctx-age">just now</span></p>
+          </div>
+        </div>
+        <section class="actions">
+          <button id="act-summarize" class="action">Summarize</button>
+          <button id="act-memory" class="action">Save</button>
+          <button id="act-delegate" class="action">Delegate</button>
+        </section>
+      </div>
+    </section>
+
+    <section class="card" id="delegate-box" hidden>
+      <p class="card-label">Delegate to Edge Brain agent</p>
+      <textarea id="delegate-prompt" rows="3" placeholder="What should the agent do with this page?"></textarea>
+      <div class="row">
+        <button id="delegate-run" class="action small">Run task</button>
+        <button id="delegate-cancel" class="action small ghost">Cancel</button>
+      </div>
+      <pre id="delegate-result" class="result" hidden></pre>
+    </section>
+
+    <section class="card" id="automation-box" hidden>
+      <p class="card-label">Workflow proposed — review before it runs</p>
+      <p id="automation-name" class="auto-name"></p>
+      <ol id="automation-steps" class="auto-steps"></ol>
+      <div class="row">
+        <button id="automation-run" class="action small">Run workflow</button>
+        <button id="automation-dismiss" class="action small ghost">Dismiss</button>
+      </div>
+      <pre id="automation-result" class="result" hidden></pre>
+    </section>
+
+    <section class="chat">
+      <ol id="messages" class="messages"></ol>
+    </section>
+  </main>
+
+  <!-- ========================== TIMELINE ========================== -->
+  <main class="view" id="view-timeline">
+    <section class="tl-head">
+      <span class="card-label">Timeline</span>
+      <span id="tl-date" class="muted"></span>
+      <div class="chips">
+        <button class="chip-btn active" data-kind="">All</button>
+        <button class="chip-btn" data-kind="digital">Web</button>
+        <button class="chip-btn" data-kind="physical">Physical</button>
+        <button class="chip-btn" data-kind="task">Tasks</button>
+      </div>
+    </section>
+    <div id="analytics" class="analytics"></div>
+    <ol id="timeline" class="timeline"></ol>
+  </main>
+
+  <!-- =========================== MEMORY =========================== -->
+  <main class="view" id="view-memory">
+    <section class="mem-head">
+      <input id="mem-search" type="search" placeholder="Semantic search…" autocomplete="off" />
+      <button id="mem-save" class="action small">Save page</button>
+    </section>
+    <ul id="memories" class="memories"></ul>
+  </main>
+
+  <!-- ============================ TASKS =========================== -->
+  <main class="view" id="view-tasks">
+    <section class="card">
+      <p class="card-label">Automation mode</p>
+      <div class="chips" id="mode-chips">
+        <button class="chip-btn" data-mode="assist">Assist</button>
+        <button class="chip-btn" data-mode="interactive">Interactive</button>
+        <button class="chip-btn" data-mode="autonomous">Autonomous</button>
+      </div>
+    </section>
+    <section class="card" id="tasks-auto-box" hidden>
+      <p class="card-label">Pending approval</p>
+      <p id="tasks-auto-name"></p>
+      <div class="row">
+        <button id="tasks-auto-run" class="action small">Approve & run</button>
+        <button id="tasks-auto-dismiss" class="action small ghost">Dismiss</button>
+      </div>
+    </section>
+    <ol id="task-list" class="task-list"></ol>
+    <p class="muted tiny" id="tasks-empty">Delegated and automation tasks appear here.</p>
+  </main>
+
+  <footer class="composer" id="composer">
+    <div class="attach-row">
+      <span class="k">Attach:</span>
+      <label class="attach"><input type="checkbox" id="att-page" checked /> Page</label>
+      <label class="attach"><input type="checkbox" id="att-tabs" /> Tabs</label>
+      <label class="attach"><input type="checkbox" id="att-memory" checked /> Memory</label>
+    </div>
+    <div class="compose-row">
+      <button id="mic" class="mic" title="Voice input" aria-label="Voice input">◉</button>
+      <input id="input" type="text" placeholder="Ask Thoth…" autocomplete="off" />
+      <select id="model" class="model" title="Model">
+        <option value="auto">Auto model</option>
+        <option value="local">Local</option>
+        <option value="codex">Codex</option>
+      </select>
+      <button id="send" class="send" aria-label="Send">↑</button>
+    </div>
+  </footer>
+
+  <script type="module" src="panel.js"></script>
+</body>
+</html>

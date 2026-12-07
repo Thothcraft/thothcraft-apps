@@ -1,6 +1,6 @@
 ---
 title: "Clients"
-description: "Build and install the Thothcraft phone app, desktop app, and web Hub"
+description: "Build and install the Thothcraft phone app, desktop app, web Hub, and browser companion"
 ---
 
 All clients live in this fork and point at your Brain via the `thoth`
@@ -55,3 +55,13 @@ Windows `bun run build` currently needs a one-line patch to the
 moonshine compiler in `node_modules` (leading `/` before drive letters) —
 documented in `THOTH.md` until fixed upstream.
 </Note>
+
+## Browser companion (Chrome/Edge)
+
+```bash
+# chrome://extensions → Developer mode → Load unpacked → web/extension
+```
+
+No build step — plain MV3. Point the options at your Edge Brain
+(`BRAIN_PROFILE=edge`); see [Browser companion](./browser-companion) for
+the sensing contract and features.
