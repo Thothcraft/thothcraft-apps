@@ -1,0 +1,143 @@
+/**
+ * End-to-end: chrome stub + mock Edge Brain + the real service worker.
+ * Drives tab events through the registered listeners and asserts what
+ * reaches the Brain.
+ */
+
+import test from "node:test";
+import assert from "node:assert/strict";
+import { installChromeStub } from "./helpers/chrome-stub.mjs";
+import { startMockBrain } from "./helpers/mock-brain.mjs";
+
+const brain = await startMockBrain();
+const chrome = installChromeStub();
+
+// Configure the extension before the service worker reads settings.
+chrome._storage.set("settings", {
+  endpoint: brain.url,
+  accessKey: brain.ACCESS_KEY,
+  timelineKey: brain.ACCESS_KEY,
+  deviceName: "testbrowser",
+  sensing: true,
+  recordTitles: true,
+  notifications: true,
+});
+
+await import("../src/background.js");
+await chrome.runtime.onInstalled.fire();
+
+test.after(() => brain.server.close());
+
+test("install wires menus, alarms and idle sensing", () => {
+  const names = chrome._calls.map((c) => c[0]);
+  assert.ok(names.includes("setPanelBehavior"));
+  assert.ok(names.includes("idle.setDetectionInterval"));
+  assert.deepEqual(
+    chrome._calls.filter((c) => c[0] === "alarms.create").map((c) => c[1]),
+    ["thoth-spool-flush", "thoth-context-poll"],
+  );
+  assert.equal(
+    chrome._calls.filter((c) => c[0] === "contextMenus.create").length,
+    4,
+  );
+});
+
+test("status reports a connected Edge Brain", async () => {
+  const res = await chrome.sendToBackground({ type: "status" });
+  assert.equal(res.ok, true);
+  assert.equal(res.data.connected, true);
+  assert.equal(res.data.profile, "edge");
+});
+
+test("browsing produces timeline observations on flush", async () => {
+  await chrome.openTab("https://github.com/thothcraft/brain", "brain repo");
+  await chrome.openTab("https://arxiv.org/abs/1234", "paper"); // closes github segment
+
+  // Idle closes the arxiv segment too.
+  await new Promise((r) => setTimeout(r, 5));
+  await chrome._listeners.get("idle.onStateChanged")("idle");
+
+  // The flush alarm ships the spool to Edge Brain.
+  await chrome._listeners.get("alarms.onAlarm")({ name: "thoth-spool-flush" });
+
+  assert.ok(
+    brain.received.observations.length >= 2,
+    "expected >=2 observations",
+  );
+  const domains = brain.received.observations.map((o) => o.label.split(" ")[0]);
+  assert.ok(domains.includes("github.com"));
+  assert.ok(domains.includes("arxiv.org"));
+  for (const obs of brain.received.observations) {
+    assert.equal(obs.kind, "digital");
+    assert.equal(obs.device, "testbrowser");
+    assert.equal(obs.source_id, "chrome.active_tab");
+    assert.ok(obs.duration_s >= 1);
+    assert.equal(obs.category, undefined, "local-only field must not upload");
+  }
+});
+
+test("chat round-trips through /v2/messages", async () => {
+  const res = await chrome.sendToBackground({
+    type: "chat",
+    text: "hello thoth",
+    withPage: false,
+  });
+  assert.equal(res.ok, true, res.error);
+  assert.equal(res.data.text, "Brain: hello thoth");
+  assert.equal(brain.received.messages.at(-1).text, "hello thoth");
+});
+
+test("timeline read returns the uploaded observations", async () => {
+  const res = await chrome.sendToBackground({ type: "timeline", minutes: 60 });
+  assert.equal(res.ok, true);
+  assert.ok(res.data.minutes.length >= 2);
+});
+
+test("saveMemory writes a v3 memory", async () => {
+  const res = await chrome.sendToBackground({
+    type: "saveMemory",
+    scope: "page",
+  });
+  assert.equal(res.ok, true, res.error);
+  assert.equal(brain.received.memories.length, 1);
+  assert.equal(brain.received.memories[0].source, "browser_extension");
+});
+
+test("delegate runs a local task on the Edge", async () => {
+  const res = await chrome.sendToBackground({
+    type: "delegate",
+    prompt: "extract action items",
+    scope: "page",
+  });
+  assert.equal(res.ok, true, res.error);
+  assert.match(res.data.content, /extract action items/);
+  assert.equal(brain.received.tasks[0].prompt, "extract action items");
+});
+
+test("rooms reflect occupancy", async () => {
+  const res = await chrome.sendToBackground({ type: "rooms" });
+  assert.equal(res.ok, true);
+  assert.equal(res.data.rooms[0].room.occupancy, "occupied");
+});
+
+test("context poll does not notify on first sighting", async () => {
+  const before = chrome._calls.filter(
+    (c) => c[0] === "notifications.create",
+  ).length;
+  await chrome._listeners.get("alarms.onAlarm")({ name: "thoth-context-poll" });
+  assert.equal(
+    chrome._calls.filter((c) => c[0] === "notifications.create").length,
+    before,
+  );
+});
+
+test("wrong access key surfaces as a credentials error", async () => {
+  const saved = chrome._storage.get("settings");
+  chrome._storage.set("settings", { ...saved, accessKey: "wrong" });
+  await chrome.sendToBackground({ type: "settingsSaved" }); // clears cached session
+  const res = await chrome.sendToBackground({ type: "history" });
+  assert.equal(res.ok, false);
+  assert.equal(res.kind, "credentials");
+  chrome._storage.set("settings", saved);
+  await chrome.sendToBackground({ type: "settingsSaved" });
+});

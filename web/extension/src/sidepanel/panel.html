@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Thothcraft</title>
+  <link rel="stylesheet" href="panel.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="../../icons/icon32.png" alt="" class="mark" />
+      <span class="wordmark">Thoth</span>
+    </div>
+    <button id="conn" class="conn" title="Open options">
+      <span id="conn-dot" class="dot"></span>
+      <span id="conn-label">Edge Brain…</span>
+    </button>
+  </header>
+
+  <main class="scroll">
+    <section class="card" id="page-card">
+      <p class="card-label">Current webpage</p>
+      <div class="page-row">
+        <img id="page-favicon" class="favicon" alt="" hidden />
+        <div class="page-meta">
+          <p id="page-title" class="page-title">—</p>
+          <p id="page-domain" class="page-domain">—</p>
+        </div>
+      </div>
+      <p class="card-label">Current context</p>
+      <p id="context" class="context-line">Idle</p>
+      <div id="room" class="room" hidden>
+        <span class="room-dot" id="room-dot"></span>
+        <span id="room-label">Room 1</span>
+      </div>
+    </section>
+
+    <section class="actions">
+      <button id="act-summarize" class="action">Summarize page</button>
+      <button id="act-memory" class="action">Save to memory</button>
+      <button id="act-delegate" class="action">Delegate task</button>
+    </section>
+
+    <section class="card" id="delegate-box" hidden>
+      <p class="card-label">Delegate to Edge Brain agent</p>
+      <textarea id="delegate-prompt" rows="3" placeholder="What should the agent do with this page?"></textarea>
+      <div class="row">
+        <button id="delegate-run" class="action small">Run task</button>
+        <button id="delegate-cancel" class="action small ghost">Cancel</button>
+      </div>
+      <pre id="delegate-result" class="result" hidden></pre>
+    </section>
+
+    <section class="card" id="automation-box" hidden>
+      <p class="card-label">Workflow proposed — review before it runs</p>
+      <p id="automation-name" class="auto-name"></p>
+      <ol id="automation-steps" class="auto-steps"></ol>
+      <div class="row">
+        <button id="automation-run" class="action small">Run workflow</button>
+        <button id="automation-dismiss" class="action small ghost">Dismiss</button>
+      </div>
+      <pre id="automation-result" class="result" hidden></pre>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <p class="card-label">Activity timeline</p>
+        <button id="timeline-refresh" class="mini">↻</button>
+      </div>
+      <div id="analytics" class="analytics"></div>
+      <ol id="timeline" class="timeline"></ol>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <p class="card-label">Open tabs</p>
+        <button id="tabs-refresh" class="mini">↻</button>
+      </div>
+      <ul id="tabs" class="tabs"></ul>
+      <button id="tabs-compare" class="action small wide">Compare & summarize tabs</button>
+    </section>
+
+    <section class="card" id="devices-card">
+      <div class="card-head">
+        <p class="card-label">Rooms & devices</p>
+        <button id="devices-refresh" class="mini">↻</button>
+      </div>
+      <ul id="devices" class="devices"><li class="muted">No rooms yet</li></ul>
+    </section>
+
+    <section class="chat" id="chat">
+      <ol id="messages" class="messages"></ol>
+    </section>
+  </main>
+
+  <footer class="composer">
+    <button id="mic" class="mic" title="Voice input" aria-label="Voice input">◉</button>
+    <input id="input" type="text" placeholder="Ask Thoth…" autocomplete="off" />
+    <button id="send" class="send" aria-label="Send">↑</button>
+  </footer>
+
+  <script type="module" src="panel.js"></script>
+</body>
+</html>

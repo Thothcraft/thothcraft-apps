@@ -1,0 +1,67 @@
+---
+title: "Browser companion"
+description: "Chrome/Edge extension that joins browsing activity to the unified timeline and puts Thoth in a sidebar on every page"
+---
+
+The browser companion (`web/extension/`) is a Manifest V3 extension — a
+digital sensor next to Whispy's physical ones, and an assistant surface
+for Edge Brain. It loads unpacked in Chrome or Edge; there is no build
+step.
+
+## Install
+
+```bash
+git clone --depth 1 https://github.com/Thothcraft/thothcraft-apps
+# chrome://extensions → Developer mode → Load unpacked → web/extension
+```
+
+Open the extension's options and set the Edge Brain address plus the local
+access key (`THOTH_EDGE_ACCESS_KEY` → `POST /v1/edge/session`). Observations
+can ship under the dedicated `THOTH_TIMELINE_INGEST_KEY` instead of your
+session — set it in options to send as a write-only collector, like the
+macOS `edge-activity-collector`.
+
+## What it does
+
+- **Context-aware sidebar** — chat through `POST /v2/messages`; the current
+  page (title, URL, excerpt, selection) is attached to each turn.
+- **Digital activity sensing** — active domain, tab title, duration and
+  activity category become timeline observations
+  (`POST /v1/local/timeline/observations`), spooled offline-tolerantly.
+- **Unified timeline** — the sidebar renders minute observations alongside
+  the 10-minute Edge context reports, so browsing sits next to room and
+  desktop activity.
+- **Web memory** — page or selection → `POST /v3/memories`.
+- **Task delegation** — page or selection → `POST /v1/local-tasks/run`.
+- **Browser automation** — agents can propose a `thoth-automation`
+  workflow; the panel lists every step and runs it only after you approve.
+- **File aggregation** — completed text downloads (≤ 50 KB) are forwarded
+  to the knowledge base (`POST /v2/files`).
+- **Contextual notifications** — new timeline reports, room occupancy
+  changes, finished tasks.
+- **Smart home** — room occupancy via `/v1/rooms`, actuators via
+  `/v1/devices/{id}/actuators/{id}/actions`.
+- **Voice** — mic → `/v1/edge/transcribe`; spoken replies →
+  `/v1/edge/speak`.
+- **Productivity analytics** — per-day seconds per activity category,
+  kept locally.
+
+## Sensing contract
+
+Each closed focus segment (tab switch, window blur, idle) becomes:
+
+```json
+{ "id": "chrome:<device>:<minute>:<domain>", "ts": "…", "kind": "digital",
+  "device": "chrome", "label": "github.com — repo", "detail": "https://…",
+  "duration_s": 65, "source_id": "chrome.active_tab" }
+```
+
+A domain allowlist restricts sensing to chosen sites; `record titles` off
+logs domains only.
+
+## Test
+
+```bash
+cd web/extension
+npm test        # unit + e2e against a chrome stub and a mock Brain
+```
