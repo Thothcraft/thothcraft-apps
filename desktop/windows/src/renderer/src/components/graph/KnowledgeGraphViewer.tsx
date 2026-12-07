@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { ArrowLeft, Brain, Loader2, RefreshCw } from 'lucide-react'
 import type { KnowledgeGraph } from '../../../../shared/types'
 import { BrainGraph } from './LazyBrainGraph'
+import { BrainGraph2D } from './BrainGraph2D'
 import { EmptyState } from '../ui/EmptyState'
 import { capGraph, isCapped, DEFAULT_NODE_CAP, DEFAULT_LABEL_TOPK } from '../../lib/graphDisplay'
 
@@ -33,6 +34,9 @@ export function KnowledgeGraphViewer(props: {
   const { graph, centerNodeId, onClose, rebuild, rebuilding } = props
   const hasGraph = graph.nodes.length > 0
   const [showAll, setShowAll] = useState(false)
+  // 3D (R3F/WebGL) vs 2D (Cytoscape) — 2D is lighter on dense graphs and reads
+  // labels/edges more precisely; 3D is the immersive default.
+  const [view2d, setView2d] = useState(false)
   // Independent of the node cap: declutter (default) names only the top hubs plus
   // whatever is hovered/selected; 'all' names every visible node. Composes with
   // showAll (4 states) — all labels of the key nodes, or all labels of the full
@@ -58,17 +62,25 @@ export function KnowledgeGraphViewer(props: {
     // reason the Memories card uses a solid tint).
     <div className="relative h-full w-full overflow-hidden bg-black/40">
       {hasGraph ? (
-        <BrainGraph
-          interactive
-          graph={visibleGraph}
-          centerNodeId={centerNodeId}
-          // demand + GraphPulseThrottle caps the render rate (~30fps idle / ~60fps
-          // while orbiting or hovering) instead of the display refresh rate. On a
-          // 240Hz monitor 'always' rendered a gentle pulse 240x/sec for no benefit;
-          // the pulse choreography is unchanged, just capped. See GraphPulseThrottle.
-          frameLoop="demand"
-          labelMode={showAllLabels ? 'all' : 'declutter'}
-        />
+        view2d ? (
+          <BrainGraph2D
+            graph={visibleGraph}
+            centerNodeId={centerNodeId}
+            showAllLabels={showAllLabels}
+          />
+        ) : (
+          <BrainGraph
+            interactive
+            graph={visibleGraph}
+            centerNodeId={centerNodeId}
+            // demand + GraphPulseThrottle caps the render rate (~30fps idle / ~60fps
+            // while orbiting or hovering) instead of the display refresh rate. On a
+            // 240Hz monitor 'always' rendered a gentle pulse 240x/sec for no benefit;
+            // the pulse choreography is unchanged, just capped. See GraphPulseThrottle.
+            frameLoop="demand"
+            labelMode={showAllLabels ? 'all' : 'declutter'}
+          />
+        )
       ) : (
         <div className="flex h-full w-full items-center justify-center">
           <EmptyState
@@ -139,6 +151,16 @@ export function KnowledgeGraphViewer(props: {
               aria-pressed={showAllLabels}
             >
               {showAllLabels ? 'Show key labels' : 'Show all labels'}
+            </button>
+          )}
+          {hasGraph && (
+            <button
+              onClick={() => setView2d((v) => !v)}
+              className="btn-ghost px-3 py-2"
+              title={view2d ? 'Switch to the 3D scene' : 'Switch to the flat 2D graph'}
+              aria-pressed={view2d}
+            >
+              {view2d ? '3D' : '2D'}
             </button>
           )}
           {rebuild && hasGraph && (

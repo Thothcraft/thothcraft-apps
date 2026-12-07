@@ -123,7 +123,11 @@ describe('route manifest', () => {
       'tasks',
       'rewind',
       'apps',
-      'devices'
+      'devices',
+      'timeline',
+      'notes',
+      'files',
+      'room'
     ])
   })
 
@@ -137,7 +141,11 @@ describe('route manifest', () => {
       'goals',
       'apps',
       'rewind',
-      'devices'
+      'devices',
+      'timeline',
+      'notes',
+      'files',
+      'room'
     ])
   })
 
