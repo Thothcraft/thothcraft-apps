@@ -130,9 +130,15 @@ export function createRouter({
 } = {}) {
   const direct = fetchImpl || ((...args) => fetch(...args));
   let resolved = null; // { route, client, detail, at }
+  let daemonDownUntil = 0; // transport failure cooldown
 
   async function probeDaemon(settings) {
-    if (settings.connectionDaemon === false || !nativeSend) return null;
+    if (
+      settings.connectionDaemon === false ||
+      !nativeSend ||
+      Date.now() < daemonDownUntil
+    )
+      return null;
     try {
       const reply = await withTimeout(
         nativeSend(DAEMON_HOST, { type: "ping" }),
@@ -247,6 +253,9 @@ export function createRouter({
             return await v.apply(target, args);
           } catch (err) {
             if (err?.kind !== "network") throw err;
+            // A daemon that pings but drops requests would win the re-probe
+            // again — cool it down so the retry lands on a different route.
+            if (resolved?.route === "daemon") daemonDownUntil = Date.now() + 60_000;
             resolved = null;
             const next = await resolve(true);
             if (!next.client || next.client === target) throw err;

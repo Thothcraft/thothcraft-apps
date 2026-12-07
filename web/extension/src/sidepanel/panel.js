@@ -9,6 +9,7 @@ import { categorizeDomain, categoryLabel, hostOf } from "../lib/categorize.js";
 import {
   stripControlMarkers,
   stripAttachments,
+  attachBlock,
 } from "../lib/edge-client.js";
 
 const $ = (id) => document.getElementById(id);
@@ -56,6 +57,10 @@ const els = {
 let currentPage = null;
 let pendingAutomation = null;
 let sending = false;
+let browseGoal = null;
+let browseRound = 0;
+let browseTabId = null; // tab the agent loop drives — reused across rounds
+const MAX_BROWSE_ROUNDS = 4;
 let timelineKind = "";
 let taskLog = [];
 
@@ -367,21 +372,83 @@ function logTask(label, state) {
   refreshTasks();
 }
 
+// Run an approved (or autonomous) plan, then feed the step results back
+// into the chat so the agent can continue toward the user's goal.
+async function runPlan(plan) {
+  logTask(`Automation: ${plan.name}`, "running");
+  const { ok, data, error } = await call("automation", {
+    plan,
+    tabId: browseTabId,
+  });
+  if (data?.tabId) browseTabId = data.tabId;
+  const failed = !ok || data?.error;
+  logTask(`Automation: ${plan.name}`, failed ? "failed" : "done");
+  if (failed) {
+    msg("sys", `Automation failed: ${error || data?.error}`);
+    browseGoal = null;
+    browseTabId = null;
+    return;
+  }
+  els.automationResult.hidden = false;
+  els.automationResult.textContent = describeResults(data?.results);
+  await continueBrowse(plan, data);
+}
+
+// Turn executed steps into a compact observation the model can reason over.
+function describeResults(results) {
+  if (!Array.isArray(results)) return JSON.stringify(results).slice(0, 800);
+  return results
+    .map((r) => {
+      const bits = [r.op];
+      if (r.url) bits.push(r.url);
+      if (r.selector) bits.push(r.selector);
+      if (r.value !== undefined)
+        bits.push(`→ ${String(r.value).slice(0, 200)}`);
+      if (r.error) bits.push(`error: ${r.error}`);
+      if (r.description) bits.push(r.description);
+      return bits.join(" ");
+    })
+    .join("\n")
+    .slice(0, 4000);
+}
+
+async function continueBrowse(plan, data) {
+  if (!browseGoal) return;
+  if (++browseRound > MAX_BROWSE_ROUNDS) {
+    msg("sys", "Stopped after 4 rounds — the agent may need a nudge.");
+    browseGoal = null;
+    browseTabId = null;
+    return;
+  }
+  const obs = attachBlock("automation results", [
+    `Plan "${plan.name}" executed. Step results:`,
+    describeResults(data?.results),
+    `Original goal: ${browseGoal}`,
+    "Continue: emit the next ```thoth-automation plan or the final answer.",
+  ]);
+  msg("sys", `Browsing… round ${browseRound}`);
+  if (browseMessages) {
+    // codex agent loop — results go back as a user turn in the conversation
+    browseMessages.push({ role: "user", content: obs });
+    sending = true;
+    els.send.disabled = true;
+    return browseTurn();
+  }
+  await ask(obs, { echo: false });
+}
+
 $("tasks-auto-run").addEventListener("click", async () => {
   if (!pendingAutomation) return;
+  const plan = pendingAutomation;
   els.tasksAutoBox.hidden = true;
-  logTask(`Automation: ${pendingAutomation.name}`, "running");
-  const { ok, data, error } = await call("automation", { plan: pendingAutomation });
-  logTask(
-    `Automation: ${pendingAutomation.name}`,
-    ok && !data?.error ? "done" : "failed",
-  );
-  if (!ok) msg("sys", `Automation failed: ${error || data?.error}`);
   pendingAutomation = null;
+  await runPlan(plan);
 });
 $("tasks-auto-dismiss").addEventListener("click", () => {
   els.tasksAutoBox.hidden = true;
   pendingAutomation = null;
+  browseGoal = null;
+  browseTabId = null;
 });
 
 // --------------------------------------------------------------------------
@@ -390,9 +457,147 @@ $("tasks-auto-dismiss").addEventListener("click", () => {
 
 async function send(text) {
   if (sending || !text.trim()) return;
+  browseGoal = text.trim(); // the agent loop works toward this
+  browseRound = 0;
+  if (els.model.value === "codex") return codexBrowse(text.trim());
+  await ask(text, { echo: true });
+}
+
+// ---- Codex browsing agent (OpenAI-style completions → thoth-automation) ----
+
+const BROWSE_SYSTEM = `You are a browsing agent driving the user's Chrome browser.
+To act, reply with ONLY a fenced JSON plan — nothing else. The plan object
+MUST have exactly this shape — key "steps", each step has key "op":
+\`\`\`thoth-automation
+{"name":"log in","steps":[
+  {"op":"goto","url":"https://example.com/login"},
+  {"op":"type","selector":"#username","value":"alice"},
+  {"op":"type","selector":"#password","value":"secret"},
+  {"op":"click","selector":"button[type=submit]"},
+  {"op":"wait","ms":1500},
+  {"op":"extract"}
+]}
+\`\`\`
+Available ops and their fields:
+  goto    {url}                    click  {selector}
+  type    {selector, value}        press  {key, selector?}
+  scroll  {selector?}              extract{selector?, attr?}
+  wait    {ms} or {selector}       shot   {}
+Rules: use the exact op names and field names above — never "actions",
+"action", "open_url" or other invented keys. Prefer specific CSS selectors
+(ids, names, placeholders). After each plan runs, results arrive as a user
+message; emit the next plan, or — once the goal is met — a plain-text final
+answer with NO plan block.
+The Chrome Web Store blocks all scripting — on store pages only goto works;
+navigate for the user, never try to click there.`;
+
+let browseMessages = null;
+
+async function codexBrowse(goal) {
   sending = true;
   els.send.disabled = true;
-  msg("u", text);
+  msg("u", goal);
+  const { data: mems } = await call("memories", { limit: 10 }).catch(() => ({
+    data: null,
+  }));
+  const memLines = (Array.isArray(mems) ? mems : [])
+    .slice(0, 10)
+    .map(
+      (m) =>
+        `- ${(m.metadata?.title || m.title || "memory")}: ` +
+        `${(m.content || "").replace(/\s+/g, " ").slice(0, 400)}`,
+    )
+    .filter((l) => l.length > 12);
+  browseMessages = [
+    {
+      role: "system",
+      content:
+        BROWSE_SYSTEM +
+        (memLines.length
+          ? "\n\nSaved memories you may use:\n" + memLines.join("\n")
+          : ""),
+    },
+    { role: "user", content: goal },
+  ];
+  await browseTurn();
+}
+
+async function browseTurn() {
+  const pending = msg("a", "Thinking…", { pending: true });
+  const { ok, data, error } = await call("browse", {
+    messages: browseMessages,
+    withPage: true,
+  });
+  pending.remove();
+  sending = false;
+  els.send.disabled = false;
+  if (!ok) {
+    msg("sys", error || "Codex agent unavailable");
+    browseGoal = null;
+    browseTabId = null;
+    return;
+  }
+  const text = data?.content || "";
+  browseMessages.push({ role: "assistant", content: text });
+  const plan = extractAutomation(text);
+  const narrative = stripAttachments(
+    text.replace(/```(?:thoth-automation|automation)?\s*\n[\s\S]*?```/g, ""),
+  ).trim();
+  msg(
+    "a",
+    plan?.ok
+      ? narrative && !narrative.includes("{")
+        ? narrative
+        : `Proposing plan: ${plan.plan.name}`
+      : narrative || text.slice(0, 400),
+  );
+  if (!plan?.ok) {
+    // A malformed plan attempt gets nudged back for another try; plain
+    // prose is the final answer and ends the loop.
+    const looksLikePlan =
+      /thoth-automation|```|"(?:steps|actions|cmd|plan|tool_calls?)"/.test(
+        text,
+      );
+    if (looksLikePlan && browseRound < MAX_BROWSE_ROUNDS) {
+      browseRound++;
+      msg(
+        "sys",
+        `Plan not usable${plan?.reason ? ` — ${plan.reason}` : ""}; retrying…`,
+      );
+      browseMessages.push({
+        role: "user",
+        content:
+          `Your reply was not a valid plan${plan?.reason ? ` (${plan.reason})` : ""}. ` +
+          "Reply with ONLY the fenced ```thoth-automation JSON plan — " +
+          'key "steps", each step {"op":...} using ops goto/click/type/' +
+          "press/scroll/extract/wait/shot — or a plain-text final answer.",
+      });
+      sending = true;
+      els.send.disabled = true;
+      return browseTurn();
+    }
+    browseGoal = null;
+    browseTabId = null; // final answer — done
+    browseRound = 0;
+    if (plan?.reason) msg("sys", `Plan not usable: ${plan.reason}`);
+    return;
+  }
+  const { data: s } = await call("settings");
+  const mode = s?.automationMode || "assist";
+  if (mode === "autonomous") {
+    msg("sys", `Running “${plan.plan.name}” (autonomous)…`);
+    await runPlan(plan.plan);
+  } else {
+    showAutomation(plan.plan); // interactive: approve; assist: advisory
+  }
+}
+
+// Core chat turn — shared by user messages and agent-loop continuations.
+async function ask(text, { echo = false } = {}) {
+  if (sending) return;
+  sending = true;
+  els.send.disabled = true;
+  if (echo) msg("u", text);
   const pending = msg("a", "Thinking…", { pending: true });
   const { ok, data, error } = await call("chat", {
     text: text.trim(),
@@ -408,22 +613,34 @@ async function send(text) {
   else msg("sys", error || "Edge Brain is unavailable");
 }
 
-function reply(text) {
+async function reply(text) {
   msg("a", text || "(empty reply)");
   const plan = extractAutomation(text);
-  if (plan?.ok) showAutomation(plan.plan);
+  if (!plan?.ok) {
+    browseGoal = null;
+    browseTabId = null; // no plan → the agent is done
+    browseRound = 0;
+    return;
+  }
+  const { data: s } = await call("settings");
+  const mode = s?.automationMode || "assist";
+  if (mode === "autonomous") {
+    msg("sys", `Running “${plan.plan.name}” (autonomous)…`);
+    await runPlan(plan.plan);
+  } else {
+    showAutomation(plan.plan); // interactive: approval card; assist: advisory
+  }
 }
 
 async function loadHistory() {
   const { ok, data } = await call("history");
   if (!ok || !Array.isArray(data)) return;
   for (const m of data.slice(-20)) {
-    msg(
-      m.sender === "human" ? "u" : "a",
+    const text =
       m.sender === "human"
         ? stripAttachments(m.text)
-        : stripControlMarkers(m.text),
-    );
+        : stripControlMarkers(m.text);
+    if (text) msg(m.sender === "human" ? "u" : "a", text);
   }
 }
 
@@ -478,6 +695,7 @@ function showAutomation(plan) {
   els.tasksAutoName.textContent = `${plan.name} — ${describePlan(plan).length} steps`;
   els.tasksAutoBox.hidden = false;
   els.automationBox.hidden = false;
+  $("automation-review").hidden = false;
   els.automationResult.hidden = true;
   els.automationName.textContent = plan.name;
   els.automationSteps.innerHTML = describePlan(plan)
@@ -488,25 +706,17 @@ function showAutomation(plan) {
 $("automation-dismiss").addEventListener("click", () => {
   els.automationBox.hidden = true;
   pendingAutomation = null;
+  browseGoal = null;
+  browseTabId = null; // user cancelled the loop
 });
 $("automation-run").addEventListener("click", async () => {
   if (!pendingAutomation) return;
+  const plan = pendingAutomation;
+  $("automation-review").hidden = true; // box morphs into the results card
   els.automationResult.hidden = false;
   els.automationResult.textContent = "Running…";
-  logTask(`Automation: ${pendingAutomation.name}`, "running");
-  const { ok, data, error } = await call("automation", {
-    plan: pendingAutomation,
-  });
-  els.automationResult.textContent = ok
-    ? data.results
-        .map((r) =>
-          r.error
-            ? `✗ ${r.op}: ${r.error}`
-            : `✓ ${r.op}${r.value ? ` → ${String(r.value).slice(0, 80)}` : ""}`,
-        )
-        .join("\n")
-    : `Failed: ${error || data?.error}`;
-  logTask(`Automation: ${pendingAutomation.name}`, ok ? "done" : "failed");
+  pendingAutomation = null;
+  await runPlan(plan);
 });
 
 // --------------------------------------------------------------------------

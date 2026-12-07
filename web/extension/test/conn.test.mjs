@@ -84,14 +84,10 @@ test("offline when daemon, direct and relay all fail", async () => {
 });
 
 test("daemon transport failure fails over to the next route", async () => {
-  // daemon alive at probe time, dead by the next resolve.
-  let daemonDead = false;
+  // daemon pings fine but drops every request — the cooldown must keep it
+  // from winning the re-probe so the retry lands on direct.
   const nativeSend = (host, msg) => {
-    if (msg.type === "ping")
-      return daemonDead
-        ? Promise.reject(new Error("host gone"))
-        : Promise.resolve({ ok: true });
-    daemonDead = true;
+    if (msg.type === "ping") return Promise.resolve({ ok: true });
     return Promise.resolve(null); // shim hiccup — no reply frame
   };
   const router = createRouter({

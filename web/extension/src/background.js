@@ -80,6 +80,7 @@ const METHOD_PASSTHROUGH = [
   "ingestObservations",
   "timeline",
   "sendMessage",
+  "chatCompletions",
   "messages",
   "memories",
   "createMemory",
@@ -450,7 +451,7 @@ async function onDownloadChanged(delta) {
 // explicit authorization regardless of mode.
 const SENSITIVE_OPS = new Set(["click", "type", "press"]);
 
-async function runAutomation(plan) {
+async function runAutomation(plan, { tabId } = {}) {
   const s = settings || (await getSettings());
   const mode = s.automationMode || "assist";
 
@@ -480,8 +481,13 @@ async function runAutomation(plan) {
 
   // Interactive: approved actions inside the user's browser.
   const results = [];
-  // The workflow gets its own tab so it never hijacks what the user reads.
-  const tab = await chrome.tabs.create({ active: false });
+  // The workflow gets its own tab so it never hijacks what the user reads;
+  // an agent loop reuses the same tab across rounds (tabId from the caller).
+  let tab = null;
+  if (tabId != null) {
+    tab = await chrome.tabs.get(tabId).catch(() => null);
+  }
+  tab ??= await chrome.tabs.create({ active: false });
   const step = async (fn, args, timeout = 15_000) => {
     const [out] = await chrome.scripting.executeScript({
       target: { tabId: tab.id },
@@ -510,7 +516,7 @@ async function runAutomation(plan) {
             await new Promise((r) => setTimeout(r, s.ms));
           } else {
             const found = await step(domWaitFor, [
-              s.selector,
+              s.selector ?? null,
               Math.min(s.timeout || 10_000, 30_000),
             ]);
             if (!found)
@@ -532,19 +538,19 @@ async function runAutomation(plan) {
         case "press":
           results.push({
             op: "press",
-            ...(await step(domPress, [s.selector, s.key])),
+            ...(await step(domPress, [s.selector ?? null, s.key])),
           });
           break;
         case "scroll":
           results.push({
             op: "scroll",
-            ...(await step(domScroll, [s.selector, s.x, s.y])),
+            ...(await step(domScroll, [s.selector ?? null, s.x ?? 0, s.y ?? 0])),
           });
           break;
         case "extract":
           results.push({
             op: "extract",
-            value: await step(domExtract, [s.selector, s.attr]),
+            value: await step(domExtract, [s.selector ?? null, s.attr ?? null]),
           });
           break;
         case "shot":
@@ -613,7 +619,7 @@ function domScroll(selector, x, y) {
 function domExtract(selector, attr) {
   const read = (el) =>
     (attr
-      ? el.getAttribute(attr)
+      ? (el[attr] ?? el.getAttribute(attr) ?? "")
       : el.innerText || el.textContent || ""
     ).trim();
   if (selector) {
@@ -698,6 +704,17 @@ const api = {
       const tab = await activeTab();
       if (tab) body = pageContextBlock(await pageContext(tab)) + body;
     }
+    body =
+      attachBlock("browser tools", [
+        "You can drive the user's browser. To act, end your reply with a",
+        'fenced ```thoth-automation block: {"name":"…","steps":[…]} — one',
+        "plan per reply; step results come back as an attachment, then you",
+        "continue with the next plan or give the final answer.",
+        "ops: goto{url} click{selector} type{selector,value} press{key}",
+        "scroll{selector?} extract{selector?,attr?} wait{ms|selector} shot{}",
+        "The Chrome Web Store blocks all scripting — on store pages only",
+        "goto navigation works, so navigate for the user instead of clicking.",
+      ]) + body;
     return authed((tok) =>
       client().sendMessage(tok, {
         text: body,
@@ -707,6 +724,28 @@ const api = {
         model: model !== "auto" ? model : undefined,
       }),
     );
+  },
+
+  // Codex browsing agent turn — raw completions passthrough with page context.
+  browse: async ({ messages, withPage = true }) => {
+    let msgs = messages;
+    if (withPage) {
+      const tab = await activeTab();
+      const page = tab ? await pageContext(tab) : null;
+      if (page) {
+        msgs = [
+          ...messages.slice(0, -1),
+          {
+            role: "user",
+            content:
+              pageContextBlock(page) +
+              `Current tab: ${page.title || page.url}\nURL: ${page.url}\n\n` +
+              (messages.at(-1)?.content || ""),
+          },
+        ];
+      }
+    }
+    return authed((tok) => client().chatCompletions(tok, { messages: msgs }));
   },
 
   history: async () => authed((tok) => client().messages(tok, { limit: 30 })),
@@ -827,7 +866,7 @@ const api = {
     await refreshBadge();
     return { ok: true };
   },
-  automation: async ({ plan }) => runAutomation(plan),
+  automation: async ({ plan, tabId }) => runAutomation(plan, { tabId }),
   flush: () => flushSpool(),
 
   // --- account + connectivity --------------------------------------------
