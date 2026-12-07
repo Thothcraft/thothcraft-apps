@@ -15,6 +15,7 @@ import 'package:omi/thoth/fleet.dart';
 import 'package:omi/thoth/pages/activity_timeline_page.dart';
 import 'package:omi/thoth/pages/digital_context_page.dart';
 import 'package:omi/thoth/pages/files_page.dart';
+import 'package:omi/thoth/pages/notes_page.dart';
 import 'package:omi/thoth/buds_link.dart';
 import 'package:omi/thoth/pages/earbuds_page.dart';
 import 'package:omi/thoth/pages/necklace_page.dart';
@@ -202,73 +203,74 @@ class _FleetSheet extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-        Text(
-          'Thothcraft works with any of these. Each one you add unlocks more.',
-          style: OmiType.footnote.copyWith(color: OmiColors.textSecondary),
-        ),
-        const SizedBox(height: OmiSpacing.md),
-        for (final m in fleet)
-          Padding(
-            padding: const EdgeInsets.only(bottom: OmiSpacing.sm),
-            child: Material(
-              color: OmiColors.surface1,
-              shape: const RoundedRectangleBorder(borderRadius: OmiRadius.lgAll),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                key: Key('fleet_row_${m.role.name}'),
-                onTap: () => _open(context, m),
-                child: Padding(
-                  padding: const EdgeInsets.all(OmiSpacing.md),
-                  child: Row(
-                    children: [
-                      _FleetGlyph(member: m, size: 28),
-                      const SizedBox(width: OmiSpacing.md),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(m.detail?.isNotEmpty == true ? '${m.role.label} · ${m.detail}' : m.role.label,
-                                style: OmiType.body.copyWith(fontWeight: FontWeight.w600)),
-                            const SizedBox(height: 2),
-                            Text(m.role.adds, style: OmiType.footnote.copyWith(color: OmiColors.textSecondary)),
-                          ],
+          Text(
+            'Thothcraft works with any of these. Each one you add unlocks more.',
+            style: OmiType.footnote.copyWith(color: OmiColors.textSecondary),
+          ),
+          const SizedBox(height: OmiSpacing.md),
+          for (final m in fleet)
+            Padding(
+              padding: const EdgeInsets.only(bottom: OmiSpacing.sm),
+              child: Material(
+                color: OmiColors.surface1,
+                shape: const RoundedRectangleBorder(borderRadius: OmiRadius.lgAll),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  key: Key('fleet_row_${m.role.name}'),
+                  onTap: () => _open(context, m),
+                  child: Padding(
+                    padding: const EdgeInsets.all(OmiSpacing.md),
+                    child: Row(
+                      children: [
+                        _FleetGlyph(member: m, size: 28),
+                        const SizedBox(width: OmiSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(m.detail?.isNotEmpty == true ? '${m.role.label} · ${m.detail}' : m.role.label,
+                                  style: OmiType.body.copyWith(fontWeight: FontWeight.w600)),
+                              const SizedBox(height: 2),
+                              Text(m.role.adds, style: OmiType.footnote.copyWith(color: OmiColors.textSecondary)),
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: OmiSpacing.sm),
-                      Text(
-                        m.link == FleetLink.notSetUp ? 'Set up' : fleetLinkLabel(m.link),
-                        style: OmiType.footnote.copyWith(
-                          color: m.isConnected ? OmiColors.success : OmiColors.textSecondary,
-                          fontWeight: FontWeight.w600,
+                        const SizedBox(width: OmiSpacing.sm),
+                        Text(
+                          m.link == FleetLink.notSetUp ? 'Set up' : fleetLinkLabel(m.link),
+                          style: OmiType.footnote.copyWith(
+                            color: m.isConnected ? OmiColors.success : OmiColors.textSecondary,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        const SizedBox(height: OmiSpacing.sm),
-        for (final (key, icon, label, page) in <(String, IconData, String, Widget)>[
-          ('fleet_room_layout', Icons.grid_view, 'Room layout & indoor detection', const RoomLayoutPage()),
-          ('fleet_context', Icons.hub, 'Digital context', const DigitalContextPage()),
-          ('fleet_files', Icons.folder_open, 'Files — every device', const FilesPage()),
-          ('fleet_timeline', Icons.timeline, 'Activity timeline', const ActivityTimelinePage()),
-          ('fleet_wearables', Icons.sensors, 'Wearable sensors', const WearablesPage()),
-          ('fleet_tasks', Icons.task_alt, 'Tasks (codex on Room1)', const TasksPage()),
-        ])
-          ListTile(
-            key: Key(key),
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(icon, color: OmiColors.textPrimary),
-            title: Text(label, style: OmiType.body),
-            trailing: Icon(Icons.chevron_right, color: OmiColors.textSecondary),
-            onTap: () {
-              Navigator.pop(context);
-              routeToPage(context, page);
-            },
-          ),
-        const SizedBox(height: OmiSpacing.md),
+          const SizedBox(height: OmiSpacing.sm),
+          for (final (key, icon, label, page) in <(String, IconData, String, Widget)>[
+            ('fleet_room_layout', Icons.grid_view, 'Room layout & indoor detection', const RoomLayoutPage()),
+            ('fleet_context', Icons.hub, 'Digital context', const DigitalContextPage()),
+            ('fleet_files', Icons.folder_open, 'Files — every device', const FilesPage()),
+            ('fleet_notes', Icons.edit_note, 'Notes — shared .md', const NotesPage()),
+            ('fleet_timeline', Icons.timeline, 'Activity timeline', const ActivityTimelinePage()),
+            ('fleet_wearables', Icons.sensors, 'Wearable sensors', const WearablesPage()),
+            ('fleet_tasks', Icons.task_alt, 'Tasks (codex on Room1)', const TasksPage()),
+          ])
+            ListTile(
+              key: Key(key),
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(icon, color: OmiColors.textPrimary),
+              title: Text(label, style: OmiType.body),
+              trailing: Icon(Icons.chevron_right, color: OmiColors.textSecondary),
+              onTap: () {
+                Navigator.pop(context);
+                routeToPage(context, page);
+              },
+            ),
+          const SizedBox(height: OmiSpacing.md),
         ],
       ),
     );
