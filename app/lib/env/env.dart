@@ -217,7 +217,10 @@ abstract class Env {
       return;
     }
 
-    // A debuggable Thothcraft dev APK can reach its Edge through ADB reverse.
+    // A debuggable Thothcraft dev APK can reach its Edge through ADB reverse
+    // (127.0.0.1) or directly over the LAN (any private-network host — the same
+    // trust class local_dev accepts; a phone on Wi-Fi has no reason to prefer
+    // an adb tunnel when the brain is LAN-bound anyway).
     // Release packages keep the pinned origin and OAuth stays on the cloud identity plane.
     if (!releaseBuild &&
         effectiveProfile == AppEnvironmentProfile.thoth &&
@@ -227,12 +230,12 @@ abstract class Env {
       if ((thothUsbEdgeEnabled && normalized == 'http://127.0.0.1:18000') ||
           (uri != null &&
               uri.scheme == 'http' &&
-              uri.host == '127.0.0.1' &&
               uri.hasPort &&
               uri.userInfo.isEmpty &&
               uri.path.isEmpty &&
               !uri.hasQuery &&
-              !uri.hasFragment)) {
+              !uri.hasFragment &&
+              _isLocalDevelopmentApi(normalized))) {
         return;
       }
     }

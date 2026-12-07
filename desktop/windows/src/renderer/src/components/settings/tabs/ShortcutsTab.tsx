@@ -38,21 +38,26 @@ import { useChordRecorder } from '../../../hooks/useChordRecorder'
 import { DEFAULT_RECORD_HOTKEY } from '../../../../../shared/hotkeyDefaults'
 
 export function ShortcutsTab(): React.JSX.Element {
+  // The companion bar can't exist on Linux (see setBarEnabled in main), so the
+  // summon chord is a guaranteed no-op there — hide the dead rebind card.
+  const summonSupported = window.omi?.platform !== 'linux'
   return (
     <>
-      <ShortcutCard
-        icon={MessageSquareText}
-        title="Summon hotkey"
-        subtitle="Global shortcut to reveal the floating bar and ask a question."
-        keywords="hotkey shortcut summon floating bar overlay ask accelerator keybinding rebind custom"
-        defaultAccel={DEFAULT_OVERLAY_ACCELERATOR}
-        load={() => window.omi?.getSummonHotkey?.() ?? Promise.resolve(null)}
-        commit={(next) =>
-          window.omi?.setSummonHotkey?.(next) ?? Promise.resolve({ ok: false, registered: false })
-        }
-        // Mirror to the legacy pref so App.tsx's startup re-apply converges.
-        onCommitted={(next) => setPreferences({ overlayShortcut: next })}
-      />
+      {summonSupported && (
+        <ShortcutCard
+          icon={MessageSquareText}
+          title="Summon hotkey"
+          subtitle="Global shortcut to reveal the floating bar and ask a question."
+          keywords="hotkey shortcut summon floating bar overlay ask accelerator keybinding rebind custom"
+          defaultAccel={DEFAULT_OVERLAY_ACCELERATOR}
+          load={() => window.omi?.getSummonHotkey?.() ?? Promise.resolve(null)}
+          commit={(next) =>
+            window.omi?.setSummonHotkey?.(next) ?? Promise.resolve({ ok: false, registered: false })
+          }
+          // Mirror to the legacy pref so App.tsx's startup re-apply converges.
+          onCommitted={(next) => setPreferences({ overlayShortcut: next })}
+        />
+      )}
       <ShortcutCard
         icon={Keyboard}
         title="Record hotkey"
