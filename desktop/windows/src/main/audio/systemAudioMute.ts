@@ -58,12 +58,32 @@ class SystemAudioMuteBridge {
 
   private ensureStarted(): void {
     if (this.child || this.unavailable || this.disposed) return
+    if (process.platform !== 'win32') {
+      // win-audio-helper.exe is a Windows-only .NET binary — it is never bundled
+      // in Linux/macOS packages. Without this gate every mute/restore/warm
+      // re-spawns a path that can never exist (ENOENT, and ENOTDIR where a
+      // resources path component resolves through a file), logging an error
+      // per call forever.
+      this.unavailable = true
+      return
+    }
     const exe = resolveAudioHelperPath()
     // windowsHide: the helper is a console-subsystem .NET exe (OutputType=Exe).
     // Electron main is a GUI process with no console, so without CREATE_NO_WINDOW
     // the child allocates a NEW visible console — a stray taskbar window. Its
     // stdio is piped, so hiding the console loses nothing.
-    const child = spawn(exe, [], { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true })
+    let child: ChildProcessWithoutNullStreams
+    try {
+      child = spawn(exe, [], { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true })
+    } catch (e) {
+      // spawn throws SYNCHRONOUSLY for some path failures (ENOTDIR, EINVAL) —
+      // it does not deliver them as an async 'error' event. Without this catch
+      // the throw escapes as an uncaughtException in main. A binary that can't
+      // be spawned is unavailable, same as ENOENT.
+      console.error('[win-audio-helper] spawn failed:', (e as Error).message)
+      this.unavailable = true
+      return
+    }
     this.child = child
 
     const decoder = new FrameDecoder((json) => {
@@ -114,7 +134,11 @@ class SystemAudioMuteBridge {
         }
         this.unavailable = true
       } else {
+        // spawn 'error' only fires when the process could not be created at all
+        // (EACCES, ENOTDIR, EPERM, …) — retrying re-spawns the same unrunnable
+        // path, so latch unavailable just like ENOENT.
         console.error('[win-audio-helper] spawn error:', e.message)
+        this.unavailable = true
       }
       this.handleExit()
     })
