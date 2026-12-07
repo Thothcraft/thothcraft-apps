@@ -120,6 +120,20 @@ test("rooms reflect occupancy", async () => {
   assert.equal(res.data.rooms[0].room.occupancy, "occupied");
 });
 
+test("ingest-key-only mode ships observations without a session", async () => {
+  const saved = chrome._storage.get("settings");
+  chrome._storage.set("settings", { ...saved, accessKey: "" }); // collector credential only
+  await chrome.sendToBackground({ type: "settingsSaved" });
+  const before = brain.received.observations.length;
+  await chrome.openTab("https://news.ycombinator.com", "HN");
+  await new Promise((r) => setTimeout(r, 5));
+  await chrome._listeners.get("windows.onFocusChanged")(chrome.windows.WINDOW_ID_NONE);
+  await chrome._listeners.get("alarms.onAlarm")({ name: "thoth-spool-flush" });
+  assert.ok(brain.received.observations.length > before);
+  chrome._storage.set("settings", saved);
+  await chrome.sendToBackground({ type: "settingsSaved" });
+});
+
 test("context poll does not notify on first sighting", async () => {
   const before = chrome._calls.filter(
     (c) => c[0] === "notifications.create",

@@ -133,12 +133,17 @@ async function flushSpool() {
   if (!pending.length) return { stored: 0, pending: 0 };
   const s = settings || (await getSettings());
   try {
-    const result = await authed((tok) =>
-      client().ingestObservations(
-        { token: tok, timelineKey: s.timelineKey || undefined },
-        pending.slice(0, 500),
-      ),
-    );
+    // A dedicated ingest key makes this a write-only collector (the macOS
+    // collector model) — no session needed. Without one we send as the
+    // signed-in account.
+    const result = s.timelineKey
+      ? await client().ingestObservations(
+          { timelineKey: s.timelineKey },
+          pending.slice(0, 500),
+        )
+      : await authed((tok) =>
+          client().ingestObservations({ token: tok }, pending.slice(0, 500)),
+        );
     await spoolClear(Math.min(pending.length, 500));
     return {
       stored: result.stored ?? 0,
