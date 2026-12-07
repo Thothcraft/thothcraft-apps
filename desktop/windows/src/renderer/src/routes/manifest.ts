@@ -11,7 +11,8 @@ import {
   ChartLine,
   FileText,
   FolderOpen,
-  Radar
+  Radar,
+  MessageSquare
 } from 'lucide-react'
 import { Home } from '../pages/Home'
 import { Devices } from '../pages/Devices'
@@ -29,6 +30,7 @@ import { Timeline } from '../pages/Timeline'
 import { Notes } from '../pages/Notes'
 import { Files } from '../pages/Files'
 import { Room } from '../pages/Room'
+import { Assistant } from '../pages/Assistant'
 import { CONVERSATIONS_PATH } from '../lib/conversations/conversationsPanelActivity'
 
 // Single source of truth for the app's page routing. Both MainViews (what renders
@@ -98,6 +100,7 @@ const TimelinePanel = memo(Timeline)
 const NotesPanel = memo(Notes)
 const FilesPanel = memo(Files)
 const RoomPanel = memo(Room)
+const AssistantPanel = memo(Assistant)
 
 // Shared path constants — keep panel activity predicates and the manifest in sync.
 export const HOME_PATH = '/home'
@@ -251,6 +254,14 @@ export const routeManifest: RouteEntry[] = [
     Component: RoomPanel,
     nav: { label: 'Room', Icon: Radar, order: 9 },
     shortcut: '0',
+    escapeToHome: true
+  },
+  {
+    id: 'assistant',
+    kind: 'panel',
+    path: '/assistant',
+    Component: AssistantPanel,
+    nav: { label: 'Assistant', Icon: MessageSquare, order: 10 },
     escapeToHome: true
   },
   { id: 'retired-insights', kind: 'redirect', path: '/insights', redirectTo: '/home' }
