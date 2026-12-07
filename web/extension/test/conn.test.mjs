@@ -114,3 +114,27 @@ test("resolution is cached until invalidated", async () => {
   assert.notEqual(first, third);
   assert.equal(third.route, "direct");
 });
+
+test("failover replays with re-minted credentials for the new route", async () => {
+  // Daemon route gets token "" (daemon injects auth). Without re-minting,
+  // the failover retry would send "" to the direct edge — a bogus 401.
+  const nativeSend = (host, msg) => {
+    if (msg.type === "ping") return Promise.resolve({ ok: true });
+    return Promise.resolve(null);
+  };
+  let minted = 0;
+  const router = createRouter({
+    getSettings: settingsOf(),
+    getIdToken: async () => "id-token",
+    nativeSend,
+    refreshToken: async () => {
+      minted++;
+      return "fresh-token";
+    },
+  });
+  const client = await router.client(); // daemon
+  // The facade wraps client calls — hit the client method directly with a
+  // token arg like the real callers do.
+  const res = await client.health("");
+  assert.ok(minted > 0, "refreshToken must run before replaying on direct");
+});
