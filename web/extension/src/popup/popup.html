@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="../../icons/icon32.png" alt="" class="mark" />
+      <span class="wordmark">THOTHCRAFT</span>
+    </div>
+    <button id="settings" class="icon-btn" title="Settings">⚙</button>
+  </header>
+
+  <main>
+    <section class="status" id="status">
+      <span class="dot" id="dot"></span>
+      <div class="status-text">
+        <p class="status-name" id="status-name">Edge Brain</p>
+        <p class="status-detail" id="status-detail">Checking…</p>
+      </div>
+      <span class="badge" id="badge">—</span>
+    </section>
+
+    <section class="row" id="signed-out" hidden>
+      <button id="sign-in" class="btn primary wide">Sign in with Thothcraft</button>
+    </section>
+
+    <section class="row toggle-row" id="sensing-row">
+      <span>Digital sensing</span>
+      <button id="sensing" class="switch" role="switch" aria-checked="true"><span class="knob"></span></button>
+    </section>
+
+    <section class="facts">
+      <p><span class="k">Current page:</span> <span id="page">—</span></p>
+      <p><span class="k">Activity:</span> <span id="activity">—</span></p>
+    </section>
+
+    <section class="grid">
+      <button id="ask" class="btn">Ask Thoth</button>
+      <button id="save" class="btn">Save Page</button>
+      <button id="task" class="btn">New Task</button>
+      <button id="dashboard" class="btn">Dashboard</button>
+    </section>
+
+    <section class="meta">
+      <p id="tasks-count" class="meta-line" hidden></p>
+      <p id="unread" class="meta-line" hidden></p>
+    </section>
+  </main>
+
+  <footer>
+    <button id="open-sidebar" class="link">Open sidebar →</button>
+  </footer>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

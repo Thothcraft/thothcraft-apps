@@ -14,21 +14,30 @@ export class ActivityTracker {
   constructor({
     device = "chrome",
     allowlist = [],
+    blocklist = [],
     recordTitles = true,
+    recordDomain = true,
+    recordDuration = true,
+    recordUrl = true,
     now,
   } = {}) {
     this.device = device;
     this.allowlist = new Set(allowlist.map((d) => d.toLowerCase()));
+    this.blocklist = new Set(blocklist.map((d) => d.toLowerCase()));
     this.recordTitles = recordTitles;
+    this.recordDomain = recordDomain;
+    this.recordDuration = recordDuration;
+    this.recordUrl = recordUrl;
     this.now = now || (() => Date.now());
     this.active = null; // {tabId, domain, title, url, category, since}
   }
 
-  /** Point the sensor at a tab ({id,url,title}); null/blurred ends the segment. */
+  /** Point the sensor at a tab ({id,url,title}); null/blurred ends the segment.
+   *  Incognito tabs are never tracked — they only close the open segment. */
   focus(tab) {
     const stamp = this.now();
     const closed = this._close(stamp);
-    if (tab && tab.url) {
+    if (tab && tab.url && !tab.incognito) {
       const domain = hostOf(tab.url);
       if (domain && this._permitted(domain)) {
         this.active = {
@@ -65,6 +74,10 @@ export class ActivityTracker {
   }
 
   _permitted(domain) {
+    // Blocklist wins over allowlist — excluded sites are never recorded.
+    for (const denied of this.blocklist) {
+      if (domain === denied || domain.endsWith(`.${denied}`)) return false;
+    }
     if (this.allowlist.size === 0) return true;
     for (const allowed of this.allowlist) {
       if (domain === allowed || domain.endsWith(`.${allowed}`)) return true;
@@ -79,22 +92,24 @@ export class ActivityTracker {
     const duration = Math.max(1, Math.round((stamp - seg.since) / 1000));
     if (stamp <= seg.since) return null;
     const minute = Math.floor(seg.since / 60_000);
-    const label =
-      this.recordTitles && seg.title
+    const label = !this.recordDomain
+      ? `browsing — ${seg.category}`
+      : this.recordTitles && seg.title
         ? `${seg.domain} — ${seg.title}`.slice(0, 480)
         : seg.domain;
-    return {
-      id: `chrome:${this.device}:${minute}:${seg.domain}`,
+    const obs = {
+      id: `chrome:${this.device}:${minute}:${this.recordDomain ? seg.domain : "activity"}`,
       ts: new Date(seg.since).toISOString(),
       kind: "digital",
       device: this.device,
       label,
-      detail: seg.url.slice(0, 2000),
-      duration_s: duration,
       source_id: "chrome.active_tab",
       // Local-only fields (stripped before upload): analytics category.
       category: seg.category,
     };
+    if (this.recordUrl) obs.detail = seg.url.slice(0, 2000);
+    if (this.recordDuration) obs.duration_s = duration;
+    return obs;
   }
 }
 

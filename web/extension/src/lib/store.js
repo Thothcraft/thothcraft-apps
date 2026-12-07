@@ -30,16 +30,37 @@ function area() {
 }
 
 export const DEFAULT_SETTINGS = {
+  // --- connectivity (route priority: daemon → direct → relay → offline) ---
   endpoint: "http://localhost:8000",
+  cloudEndpoint: "https://api.thothcraft.com",
+  brainDeviceId: "",
+  connectionDaemon: true,
+  // --- edge-local credentials (direct route) ---
   accessKey: "",
   timelineKey: "",
   deviceName: "chrome",
+  // --- registered browser device identity (cloud registry) ---
+  browserDeviceId: "",
+  // --- digital sensing (granularity per spec: each class opt-in) ---
   sensing: true,
+  senseDomains: true,
+  senseTitles: true,
+  senseDuration: true,
+  senseTabs: true,
   recordTitles: true,
   domainAllowlist: "",
+  domainBlocklist: "",
+  capturePageContent: false,
+  // --- features ---
   notifications: true,
   voice: true,
   autoAttachPage: true,
+  attachTabs: false,
+  attachMemory: true,
+  automationApproval: true,
+  automationMode: "assist", // assist | interactive | autonomous
+  cloudFallback: true,
+  model: "auto",
 };
 
 export async function getSettings() {

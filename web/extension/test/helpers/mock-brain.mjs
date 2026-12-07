@@ -136,6 +136,61 @@ export function startMockBrain() {
       return send(200, { devices: [], count: 0 });
     }
 
+    // Cloud Brain relay — POST /v1/nodes/{id}/api {method,path,body} loops the
+    // forwarded request back through this server's route table (as the real
+    // relay does down the node's WSS tunnel).
+    const relayMatch = url.pathname.match(/^\/v1\/nodes\/([^/]+)\/api$/);
+    if (relayMatch && req.method === "POST") {
+      if (!req.headers.authorization?.startsWith("Bearer "))
+        return send(401, { detail: "missing bearer token" });
+      if (relayMatch[1] === "offline-node")
+        return send(503, { detail: "node offline" });
+      const { method = "GET", path, body: inner } = body || {};
+      const relayed = await new Promise((resolve, reject) => {
+        const innerReq = http.request(
+          {
+            host: "127.0.0.1",
+            port: server.address().port,
+            method,
+            path,
+            headers: {
+              "content-type": "application/json",
+              authorization: `Bearer ${TOKEN}`,
+            },
+          },
+          (r) => {
+            let d = "";
+            r.on("data", (c) => (d += c));
+            r.on("end", () => {
+              try {
+                resolve(JSON.parse(d || "null"));
+              } catch {
+                resolve(d);
+              }
+            });
+          },
+        );
+        innerReq.on("error", reject);
+        innerReq.end(inner ? JSON.stringify(inner) : null);
+      });
+      return send(200, relayed);
+    }
+
+    if (url.pathname === "/api/device/list") {
+      if (!req.headers.authorization?.startsWith("Bearer "))
+        return send(401, {});
+      return send(200, {
+        devices: [
+          {
+            device_id: "brain-1",
+            device_name: "Kitchen Brain",
+            device_type: "edge_brain",
+            online: true,
+          },
+        ],
+      });
+    }
+
     send(404, { detail: `no mock route ${req.method} ${url.pathname}` });
   });
 

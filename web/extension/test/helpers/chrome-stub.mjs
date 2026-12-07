@@ -94,6 +94,11 @@ export function installChromeStub() {
       create: async (id, opts) =>
         calls.push(["notifications.create", id, opts]),
     },
+    action: {
+      setBadgeText: async (o) => calls.push(["action.setBadgeText", o]),
+      setBadgeBackgroundColor: async (o) =>
+        calls.push(["action.setBadgeBackgroundColor", o]),
+    },
     scripting: {
       executeScript: async ({ func, args = [] }) => [{ result: func(...args) }],
     },

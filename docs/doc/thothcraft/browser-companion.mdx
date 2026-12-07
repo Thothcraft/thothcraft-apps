@@ -8,6 +8,35 @@ digital sensor next to Whispy's physical ones, and an assistant surface
 for Edge Brain. It loads unpacked in Chrome or Edge; there is no build
 step.
 
+## Connectivity
+
+The extension picks the best route to your Edge Brain automatically:
+
+| Priority | Route          | When used                                           |
+| -------- | -------------- | --------------------------------------------------- |
+| 1        | Desktop daemon | Thothcraft Desktop installed (Chrome native messaging) |
+| 2        | Direct LAN     | Edge Brain reachable on the local network           |
+| 3        | Cloud relay    | Off-LAN — `POST /v1/nodes/{id}/api` tunnels REST down the node's WSS connection |
+| 4        | Offline        | Nothing reachable — sensing keeps spooling locally  |
+
+Cloud Brain owns accounts, device registration and remote routing; Edge
+Brain owns memory, inference, timeline storage and agents. Personal
+browsing content never persists on Cloud Brain — the relay only forwards.
+
+## Sign-in
+
+The extension shares the Thothcraft account — no separate credentials.
+First run: sign in with Google (OAuth brokered by Cloud Brain via
+`chrome.identity.launchWebAuthFlow`), pick a registered Edge Brain
+(`/api/device/list`), and the browser registers itself as a device
+(`/api/device/register`). One Firebase ID token authenticates to both
+brains.
+
+Credential-free setups still work: set the Edge Brain address plus the
+local access key (`THOTH_EDGE_ACCESS_KEY` → `POST /v1/edge/session`), or
+ship observations under `THOTH_TIMELINE_INGEST_KEY` as a write-only
+collector, like the macOS `edge-activity-collector`.
+
 ## Install
 
 ```bash
@@ -15,14 +44,12 @@ git clone --depth 1 https://github.com/Thothcraft/thothcraft-apps
 # chrome://extensions → Developer mode → Load unpacked → web/extension
 ```
 
-Open the extension's options and set the Edge Brain address plus the local
-access key (`THOTH_EDGE_ACCESS_KEY` → `POST /v1/edge/session`). Observations
-can ship under the dedicated `THOTH_TIMELINE_INGEST_KEY` instead of your
-session — set it in options to send as a write-only collector, like the
-macOS `edge-activity-collector`.
-
 ## What it does
 
+- **Four surfaces** — a toolbar popup (status + quick actions), a tabbed
+  sidebar (Chat / Timeline / Memory / Tasks), a settings page with
+  first-run onboarding, and a context menu (ask/explain/save/note/
+  delegate/summarize/send-file/watch).
 - **Context-aware sidebar** — chat through `POST /v2/messages`; the current
   page (title, URL, excerpt, selection) is attached to each turn.
 - **Digital activity sensing** — active domain, tab title, duration and
@@ -33,8 +60,9 @@ macOS `edge-activity-collector`.
   desktop activity.
 - **Web memory** — page or selection → `POST /v3/memories`.
 - **Task delegation** — page or selection → `POST /v1/local-tasks/run`.
-- **Browser automation** — agents can propose a `thoth-automation`
-  workflow; the panel lists every step and runs it only after you approve.
+- **Browser automation** — three modes: assist (recommend only),
+  interactive (runs `thoth-automation` workflows after an approval card),
+  autonomous (delegates to a persistent agent on the Edge Brain).
 - **File aggregation** — completed text downloads (≤ 50 KB) are forwarded
   to the knowledge base (`POST /v2/files`).
 - **Contextual notifications** — new timeline reports, room occupancy
@@ -56,8 +84,10 @@ Each closed focus segment (tab switch, window blur, idle) becomes:
   "duration_s": 65, "source_id": "chrome.active_tab" }
 ```
 
-A domain allowlist restricts sensing to chosen sites; `record titles` off
-logs domains only.
+Granularity is opt-in: domains, titles, durations and page content each
+have a switch. A domain allowlist restricts sensing to chosen sites, a
+blocklist suppresses chosen sites, and incognito windows are never
+recorded.
 
 ## Test
 

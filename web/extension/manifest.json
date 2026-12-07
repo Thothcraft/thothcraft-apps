@@ -11,6 +11,7 @@
   },
   "action": {
     "default_title": "Thothcraft",
+    "default_popup": "src/popup/popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",
@@ -49,7 +50,9 @@
     "activeTab",
     "contextMenus",
     "unlimitedStorage",
-    "favicon"
+    "favicon",
+    "identity",
+    "nativeMessaging"
   ],
   "host_permissions": [
     "http://localhost/*",

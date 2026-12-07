@@ -9,15 +9,21 @@
  *   - answers every sidebar request (chat, memory, tasks, automation)
  */
 
+import { EdgeBrainError, normalizeEndpoint } from "./lib/edge-client.js";
+import { createRouter } from "./lib/conn.js";
+import { createCloudClient } from "./lib/cloud.js";
 import {
-  EdgeBrainClient,
-  EdgeBrainError,
-  normalizeEndpoint,
-} from "./lib/edge-client.js";
+  getAccount,
+  getIdToken,
+  isSignedIn,
+  signIn,
+  signOut,
+} from "./lib/auth.js";
 import { ActivityTracker, toWireObservation } from "./lib/tracker.js";
 import { describePlan } from "./lib/automation.js";
 import {
   getSettings,
+  saveSettings,
   getSession,
   putSession,
   clearSession,
@@ -39,21 +45,84 @@ const KB_MAX_BYTES = 50_000;
 
 let tracker = null;
 let settings = null;
+let _directClient = null;
 
 // --------------------------------------------------------------------------
-// Edge Brain access
+// Connectivity — daemon → direct LAN → cloud relay → offline
 // --------------------------------------------------------------------------
+
+const router = createRouter({
+  getSettings: async () => settings || (settings = await getSettings()),
+  getIdToken,
+  nativeSend: (host, msg) =>
+    new Promise((resolve, reject) => {
+      try {
+        chrome.runtime.sendNativeMessage(host, msg, (reply) => {
+          if (chrome.runtime.lastError)
+            reject(new Error(chrome.runtime.lastError.message));
+          else resolve(reply);
+        });
+      } catch (err) {
+        reject(err);
+      }
+    }),
+});
+
+// Client facade: every method resolves the live route at call time, so all
+// existing call sites work unchanged over daemon/relay/direct transports.
+const METHOD_PASSTHROUGH = [
+  "session",
+  "health",
+  "ingestObservations",
+  "timeline",
+  "sendMessage",
+  "messages",
+  "memories",
+  "createMemory",
+  "deleteMemory",
+  "runLocalTask",
+  "uploadChatFile",
+  "rooms",
+  "devices",
+  "actuate",
+  "transcribe",
+  "speak",
+];
 
 function client() {
-  if (!settings)
-    throw new EdgeBrainError(
-      "malformed",
-      "Extension settings are not loaded yet",
-    );
-  return new EdgeBrainClient(settings.endpoint);
+  const out = {};
+  for (const name of METHOD_PASSTHROUGH) {
+    out[name] = async (...args) => {
+      const routed = await router.client();
+      return routed[name](...args);
+    };
+  }
+  return out;
 }
 
+// Direct-route client — session mint and health need a concrete endpoint.
+async function direct() {
+  const s = settings || (await getSettings());
+  if (!_directClient || _directClient.endpoint !== s.endpoint) {
+    const { EdgeBrainClient } = await import("./lib/edge-client.js");
+    _directClient = new EdgeBrainClient(s.endpoint);
+  }
+  return _directClient;
+}
+
+// --------------------------------------------------------------------------
+// Auth — account Firebase token preferred, edge-local key session fallback
+// --------------------------------------------------------------------------
+
 async function token({ refresh = false } = {}) {
+  if (await isSignedIn()) {
+    try {
+      return await getIdToken();
+    } catch (err) {
+      if (err.kind !== "auth") throw err;
+      // Fall through to the edge-local key path.
+    }
+  }
   if (!refresh) {
     const cached = await getSession();
     if (cached) return cached;
@@ -62,10 +131,10 @@ async function token({ refresh = false } = {}) {
   if (!settings.accessKey) {
     throw new EdgeBrainError(
       "credentials",
-      "Set the Edge Brain access key in extension options",
+      "Sign in, or set the Edge Brain access key in options",
     );
   }
-  const fresh = await client().session(settings.accessKey);
+  const fresh = await (await direct()).session(settings.accessKey);
   await putSession(fresh);
   return fresh;
 }
@@ -90,17 +159,35 @@ async function authed(fn) {
 async function status() {
   try {
     const s = settings || (await getSettings());
-    normalizeEndpoint(s.endpoint);
-    const health = await client().health();
-    const hasKey = Boolean(s.accessKey || s.timelineKey);
+    const route = await router.resolve();
+    const account = await getAccount();
+    const authed_ = Boolean(
+      account?.refreshToken || s.accessKey || s.timelineKey,
+    );
+    let profile;
+    if (route.client) {
+      try {
+        profile = (await route.client.health()).profile;
+      } catch {
+        /* health is best-effort on the resolved route */
+      }
+    }
     return {
-      ok: true,
-      connected: hasKey,
-      profile: health.profile,
+      ok: Boolean(route.client),
+      connected: authed_,
+      route: route.route,
+      routeDetail: route.detail,
+      profile,
       endpoint: s.endpoint,
+      cloudEndpoint: s.cloudEndpoint,
+      unread: (await getState("unread")) || 0,
+      account: account
+        ? { email: account.email, displayName: account.displayName }
+        : null,
+      signedIn: Boolean(account?.refreshToken),
     };
   } catch (err) {
-    return { ok: false, connected: false, error: err.message };
+    return { ok: false, connected: false, route: "offline", error: err.message };
   }
 }
 
@@ -108,14 +195,22 @@ async function status() {
 // Digital activity sensing
 // --------------------------------------------------------------------------
 
+function domainList(text) {
+  return (text || "")
+    .split(/[\s,]+/)
+    .map((d) => d.trim().toLowerCase())
+    .filter(Boolean);
+}
+
 function rebuildTracker(s) {
   tracker = new ActivityTracker({
     device: s.deviceName || "chrome",
-    allowlist: (s.domainAllowlist || "")
-      .split(/[\s,]+/)
-      .map((d) => d.trim().toLowerCase())
-      .filter(Boolean),
-    recordTitles: s.recordTitles !== false,
+    allowlist: domainList(s.domainAllowlist),
+    blocklist: domainList(s.domainBlocklist),
+    recordTitles: s.senseTitles !== false && s.recordTitles !== false,
+    recordDomain: s.senseDomains !== false,
+    recordDuration: s.senseDuration !== false,
+    recordUrl: s.senseDomains !== false,
   });
 }
 
@@ -181,6 +276,8 @@ async function notify(title, message, id) {
     title,
     message: (message || "").slice(0, 250),
   });
+  await setState("unread", ((await getState("unread")) || 0) + 1);
+  await refreshBadge();
 }
 
 async function pollContext() {
@@ -322,7 +419,39 @@ async function onDownloadChanged(delta) {
 // Browser automation executor (user-approved plans only)
 // --------------------------------------------------------------------------
 
+// Steps that can spend money, send messages or change shared state always need
+// explicit authorization regardless of mode.
+const SENSITIVE_OPS = new Set(["click", "type", "press"]);
+
 async function runAutomation(plan) {
+  const s = settings || (await getSettings());
+  const mode = s.automationMode || "assist";
+
+  // Assist: read + recommend only — never executes page actions.
+  if (mode === "assist") {
+    return {
+      ok: false,
+      mode,
+      error:
+        "Assist mode never executes page actions — the plan above is advisory only",
+      results: [{ op: "plan", description: describePlan(plan) }],
+    };
+  }
+
+  // Autonomous: the work belongs to the Edge Brain's own browser environment,
+  // not the user's active browser.
+  if (mode === "autonomous") {
+    const prompt = `Browser automation workflow (autonomous):\n${describePlan(plan)}\n` +
+      plan.steps
+        .map((st) => `- ${st.op} ${st.url || st.selector || st.ms || ""}`)
+        .join("\n");
+    const result = await authed((tok) =>
+      client().runLocalTask(tok, { prompt }),
+    );
+    return { ok: true, mode, delegated: true, result };
+  }
+
+  // Interactive: approved actions inside the user's browser.
   const results = [];
   // The workflow gets its own tab so it never hijacks what the user reads.
   const tab = await chrome.tabs.create({ active: false });
@@ -477,6 +606,10 @@ function domExtract(selector, attr) {
 const api = {
   status: () => status(),
   settings: () => getSettings(),
+  saveSettings: async ({ settings: patch }) => {
+    settings = await saveSettings(patch || {});
+    return settings;
+  },
   health: async () => {
     settings = settings || (await getSettings());
     return client().health();
@@ -491,12 +624,48 @@ const api = {
     };
   },
 
-  chat: async ({ text, withPage, context, fileIds, reasoningEffort }) => {
+  chat: async ({
+    text,
+    withPage,
+    withTabs,
+    withMemory,
+    model,
+    context,
+    fileIds,
+    reasoningEffort,
+  }) => {
     const s = settings || (await getSettings());
     let body = text;
+
+    if (withTabs ?? s.attachTabs) {
+      const tabs = await api.tabs();
+      if (tabs.length) {
+        body =
+          `Open tabs: ${tabs
+            .slice(0, 10)
+            .map((t) => t.title || t.url)
+            .join(" | ")}\n\n` + body;
+      }
+    }
+    if (withMemory ?? s.attachMemory) {
+      try {
+        const mems = await authed((tok) =>
+          client().memories(tok, { limit: 5 }),
+        );
+        if (Array.isArray(mems) && mems.length) {
+          body =
+            `Relevant memories:\n${mems
+              .slice(0, 5)
+              .map((m) => `- ${(m.content || "").slice(0, 300)}`)
+              .join("\n")}\n\n` + body;
+        }
+      } catch {
+        /* memory attach is best-effort */
+      }
+    }
     if (withPage ?? s.autoAttachPage) {
       const tab = await activeTab();
-      if (tab) body = pageContextBlock(await pageExtract(tab.id)) + text;
+      if (tab) body = pageContextBlock(await pageExtract(tab.id)) + body;
     }
     return authed((tok) =>
       client().sendMessage(tok, {
@@ -504,6 +673,7 @@ const api = {
         context,
         fileIds,
         reasoningEffort,
+        model: model !== "auto" ? model : undefined,
       }),
     );
   },
@@ -570,9 +740,11 @@ const api = {
   },
 
   tabs: async () => {
-    const tabs = await chrome.tabs.query({ currentWindow: true });
+    const tabs = await chrome.tabs.query({});
+    // Incognito stays invisible to the companion — the extension never
+    // requests incognito access and excludes its tabs here too.
     return tabs
-      .filter((t) => /^https?:/.test(t.url || ""))
+      .filter((t) => !t.incognito && /^https?:/.test(t.url || ""))
       .map((t) => ({ id: t.id, title: t.title, url: t.url, active: t.active }));
   },
 
@@ -618,16 +790,138 @@ const api = {
   },
 
   analytics: async ({ days }) => analyticsDays(days),
+  markRead: async () => {
+    await setState("unread", 0);
+    await refreshBadge();
+    return { ok: true };
+  },
   automation: async ({ plan }) => runAutomation(plan),
   flush: () => flushSpool(),
+
+  // --- account + connectivity --------------------------------------------
+
+  signIn: async () => {
+    const s = await getSettings();
+    const account = await signIn(s.cloudEndpoint);
+    await registerBrowserDevice(s, account);
+    router.invalidate();
+    await refreshBadge();
+    return account;
+  },
+
+  signOut: async () => {
+    await signOut();
+    await clearSession();
+    router.invalidate();
+    await refreshBadge();
+    return { ok: true };
+  },
+
+  account: () => getAccount(),
+
+  connStatus: async () => {
+    const r = await router.resolve();
+    const account = await getAccount();
+    return {
+      route: r.route,
+      detail: r.detail,
+      signedIn: Boolean(account?.refreshToken),
+      email: account?.email || null,
+    };
+  },
+
+  // Edge Brains + nodes the signed-in user can reach through the cloud.
+  listBrains: async () => {
+    const s = await getSettings();
+    const cloud = createCloudClient(s.cloudEndpoint);
+    const tok = await getIdToken();
+    const { devices = [] } = await cloud.listDevices(tok, {
+      includeOffline: true,
+    });
+    return devices.map((d) => ({
+      id: d.device_uuid || d.device_id,
+      name: d.device_name || d.device_uuid,
+      type: d.device_type,
+      online: Boolean(d.online),
+      lastSeen: d.last_seen || d.updated_at || null,
+    }));
+  },
+
+  selectBrain: async ({ deviceId, name }) => {
+    settings = await saveSettings({ brainDeviceId: deviceId });
+    if (name) await setState("brainName", name);
+    router.invalidate();
+    return { ok: true };
+  },
+
+  registerDevice: async () => {
+    const s = await getSettings();
+    const account = await getAccount();
+    return registerBrowserDevice(s, account);
+  },
+
+  revokeDevice: async () => {
+    const s = await getSettings();
+    if (!s.browserDeviceId) return { ok: true };
+    const cloud = createCloudClient(s.cloudEndpoint);
+    const tok = await getIdToken();
+    await cloud.deleteDevice(tok, s.browserDeviceId);
+    settings = await saveSettings({ browserDeviceId: "" });
+    return { ok: true };
+  },
 
   settingsSaved: async () => {
     settings = await getSettings();
     rebuildTracker(settings);
+    router.invalidate();
     await clearSession();
+    await refreshBadge();
     return { ok: true };
   },
 };
+
+// Register this browser once per install as a "browser" sensing device in the
+// shared cloud registry — the same registry desktop/mobile devices use.
+async function registerBrowserDevice(s, account) {
+  if (!account?.refreshToken) return null;
+  const cloud = createCloudClient(s.cloudEndpoint);
+  const tok = await getIdToken();
+  const deviceId =
+    s.browserDeviceId || `browser-${crypto.randomUUID().slice(0, 12)}`;
+  await cloud.registerDevice(tok, {
+    device_id: deviceId,
+    device_name: s.deviceName || "Chrome",
+    device_type: "browser",
+    hardware_info: {
+      platform: "chrome-extension",
+      ua: navigator.userAgent.slice(0, 200),
+    },
+  });
+  if (!s.browserDeviceId)
+    settings = await saveSettings({ browserDeviceId: deviceId });
+  return { deviceId };
+}
+
+// Toolbar badge = live route + unread-notification count.
+async function refreshBadge() {
+  try {
+    const r = await router.resolve();
+    const unread = (await getState("unread")) || 0;
+    const map = {
+      daemon: ["DAE", "#22c55e"],
+      direct: ["LAN", "#22c55e"],
+      relay: ["CLD", "#0ea5e9"],
+      offline: ["OFF", "#f59e0b"],
+    };
+    const [text, color] = map[r.route] || ["?", "#ef4444"];
+    await chrome.action.setBadgeText({
+      text: unread > 0 ? `${text}${unread > 9 ? "+" : unread}` : text,
+    });
+    await chrome.action.setBadgeBackgroundColor({ color });
+  } catch {
+    await chrome.action.setBadgeText({ text: "" }).catch(() => {});
+  }
+}
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   const fn = api[message?.type];
@@ -649,16 +943,21 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 // --------------------------------------------------------------------------
 
 const MENUS = [
-  ["thoth-ask", "Ask Thoth about this", ["selection", "page"]],
-  ["thoth-memory", "Save to Thoth memory", ["selection", "page"]],
-  ["thoth-delegate", "Delegate to a Thoth agent", ["selection", "page"]],
-  ["thoth-kb", "Send page to knowledge base", ["page", "document"]],
+  ["thoth", "Thothcraft", ["all"]],
+  ["thoth-ask", "Ask about selected text", ["selection"], "thoth"],
+  ["thoth-explain", "Explain selected text", ["selection"], "thoth"],
+  ["thoth-memory", "Save to memory", ["selection", "page"], "thoth"],
+  ["thoth-note", "Create a note", ["selection", "page"], "thoth"],
+  ["thoth-delegate", "Delegate as task", ["selection"], "thoth"],
+  ["thoth-summarize", "Summarize webpage", ["page"], "thoth"],
+  ["thoth-kb", "Send file to Edge Brain", ["page", "link"], "thoth"],
+  ["thoth-watch", "Monitor webpage for changes", ["page"], "thoth"],
 ];
 
 chrome.runtime.onInstalled.addListener(async () => {
   chrome.contextMenus.removeAll();
-  for (const [id, title, contexts] of MENUS) {
-    chrome.contextMenus.create({ id, title, contexts });
+  for (const [id, title, contexts, parentId] of MENUS) {
+    chrome.contextMenus.create({ id, title, contexts, parentId });
   }
   await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
   chrome.idle.setDetectionInterval(IDLE_SECONDS);
@@ -682,13 +981,34 @@ chrome.contextMenus.onClicked.addListener(async (info) => {
   switch (info.menuItemId) {
     case "thoth-ask":
       chrome.runtime
-        .sendMessage({ type: "panel:ask", selection: info.selectionText || "" })
+        .sendMessage({
+          type: "panel:ask",
+          selection: info.selectionText || "",
+          intent: "ask",
+        })
+        .catch(() => {});
+      break;
+    case "thoth-explain":
+      chrome.runtime
+        .sendMessage({
+          type: "panel:ask",
+          selection: info.selectionText || "",
+          intent: "explain",
+        })
         .catch(() => {});
       break;
     case "thoth-memory":
       api
         .saveMemory({ scope: info.selectionText ? "selection" : "page" })
         .catch(console.warn);
+      break;
+    case "thoth-note":
+      chrome.runtime
+        .sendMessage({
+          type: "panel:note",
+          selection: info.selectionText || "",
+        })
+        .catch(() => {});
       break;
     case "thoth-delegate":
       chrome.runtime
@@ -698,11 +1018,21 @@ chrome.contextMenus.onClicked.addListener(async (info) => {
         })
         .catch(() => {});
       break;
+    case "thoth-summarize":
+      chrome.runtime
+        .sendMessage({ type: "panel:ask", intent: "summarize" })
+        .catch(() => {});
+      break;
     case "thoth-kb":
       api
         .sendDocument()
         .then(() => notify("Knowledge base", "Page sent to Edge Brain"))
         .catch(console.warn);
+      break;
+    case "thoth-watch":
+      chrome.runtime
+        .sendMessage({ type: "panel:watch", url: info.pageUrl || "" })
+        .catch(() => {});
       break;
   }
   void panelOpen;
@@ -758,7 +1088,8 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 chrome.idle.setDetectionInterval(IDLE_SECONDS);
 chrome.alarms.create(FLUSH_ALARM, { periodInMinutes: 1 });
 chrome.alarms.create(POLL_ALARM, { periodInMinutes: 5 });
-getSettings().then((s) => {
+getSettings().then(async (s) => {
   settings = s;
   if (!tracker) rebuildTracker(s);
+  await refreshBadge();
 });

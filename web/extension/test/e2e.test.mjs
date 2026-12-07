@@ -38,7 +38,7 @@ test("install wires menus, alarms and idle sensing", () => {
   );
   assert.equal(
     chrome._calls.filter((c) => c[0] === "contextMenus.create").length,
-    4,
+    9,
   );
 });
 
@@ -47,6 +47,7 @@ test("status reports a connected Edge Brain", async () => {
   assert.equal(res.ok, true);
   assert.equal(res.data.connected, true);
   assert.equal(res.data.profile, "edge");
+  assert.equal(res.data.route, "direct");
 });
 
 test("browsing produces timeline observations on flush", async () => {

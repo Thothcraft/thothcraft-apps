@@ -12,10 +12,15 @@ config; the manifest references source files directly.
 - Edge Brain API calls live only in `src/lib/edge-client.js`. Endpoints and
   auth mirror `desktop/macos/Desktop/Sources/Services/EdgeTimelineClient.swift`
   — change them together when the Brain contract moves (`server/edge.py`,
-  `server/v1/` in thothcraft-brain).
+  `server/v1/` in thothcraft-brain). Cloud Brain calls (auth broker, device
+  registry, `POST /v1/nodes/{id}/api` relay) live in `src/lib/cloud.js`.
+- Route selection lives in `src/lib/conn.js` (daemon → direct → relay →
+  offline). Transports are injected `fetchImpl`s into `EdgeBrainClient`, so
+  feature code never branches on the route.
 - Keep chrome.\* API usage inside `src/background.js` and `src/content.js`.
-  Everything in `src/lib/` must stay importable in Node (no `chrome`, no DOM)
-  — tests run there.
+  Everything in `src/lib/` must stay importable in Node — tests run there.
+  `auth.js` reaches `chrome.identity`/`chrome.storage` only inside
+  functions; `conn.js` takes `nativeSend` as an injected dependency.
 - Observations use the collector shape `{id, ts, kind:"digital", device,
 label, detail?, duration_s?, source_id}`; `device` defaults to `chrome`,
   `source_id` names the sensor (`chrome.active_tab`, `chrome.download`,
