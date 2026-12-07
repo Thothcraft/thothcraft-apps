@@ -83,6 +83,28 @@ test("offline when daemon, direct and relay all fail", async () => {
   await assert.rejects(() => router.client(), /unreachable|reachable/);
 });
 
+test("daemon transport failure fails over to the next route", async () => {
+  // daemon alive at probe time, dead by the next resolve.
+  let daemonDead = false;
+  const nativeSend = (host, msg) => {
+    if (msg.type === "ping")
+      return daemonDead
+        ? Promise.reject(new Error("host gone"))
+        : Promise.resolve({ ok: true });
+    daemonDead = true;
+    return Promise.resolve(null); // shim hiccup — no reply frame
+  };
+  const router = createRouter({
+    getSettings: settingsOf(),
+    getIdToken: async () => "id-token",
+    nativeSend,
+  });
+  const client = await router.client(); // resolves daemon
+  const res = await client.request("v1/health"); // daemon fails → direct
+  assert.equal((await res.json()).profile, "edge");
+  assert.equal((await router.resolve()).route, "direct");
+});
+
 test("resolution is cached until invalidated", async () => {
   const router = createRouter({
     getSettings: settingsOf(),

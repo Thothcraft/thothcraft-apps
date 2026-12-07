@@ -342,12 +342,9 @@ function roomStateOf(doc) {
 // Page context helpers (via the content script)
 // --------------------------------------------------------------------------
 
-const RESTRICTED_RE =
-  /^(chrome|chrome-extension|edge|brave|opera|vivaldi|about|view-source|devtools|file|data|javascript|blob):|chromewebstore\.google\.com|addons\.mozilla\.org|microsoftedge\.microsoft\.com/;
-
-function isRestrictedUrl(url) {
-  return RESTRICTED_RE.test(url || "");
-}
+// Non-web schemes can't host content scripts or a debugger session.
+const UNREADABLE_RE =
+  /^(chrome|chrome-extension|edge|brave|opera|vivaldi|about|view-source|devtools|file|data|javascript|blob):/;
 
 async function pageExtract(tabId) {
   try {
@@ -357,18 +354,17 @@ async function pageExtract(tabId) {
     });
     return result?.result || null;
   } catch {
-    return null; // restricted page (chrome://, store, pdf viewer…)
+    return null; // restricted page (store, pdf viewer…) — title/URL only
   }
 }
 
 /**
- * Extraction merged with the tab record: title/URL still surface when the
- * page is browser-restricted, and `restricted` tells downstream context
- * builders to say so explicitly instead of silently dropping the page.
+ * Extraction merged with the tab record: title/URL still surface when
+ * content can't be read (non-web scheme or total extract failure).
  */
 async function pageContext(tab) {
   if (!tab) return null;
-  const restricted = isRestrictedUrl(tab.url);
+  const restricted = UNREADABLE_RE.test(tab.url || "");
   const extract = restricted ? null : await pageExtract(tab.id);
   return {
     title: tab.title,
@@ -405,12 +401,7 @@ function pageContextBlock(page) {
     `URL: ${page.url}`,
   ];
   if (page.selection) parts.push(`Selected text:\n${page.selection}`);
-  if (page.text)
-    parts.push(`Page content (excerpt):\n${page.text.slice(0, 6000)}`);
-  else if (page.restricted)
-    parts.push(
-      "Page content: not accessible — the browser does not allow reading this page.",
-    );
+  if (page.text) parts.push(`Page content (excerpt):\n${page.text.slice(0, 6000)}`);
   return attachBlock("page", parts);
 }
 
