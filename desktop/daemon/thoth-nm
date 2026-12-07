@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""thoth-nm — Chrome native messaging shim for thothd.
+
+Chrome always spawns the host binary itself: this process exists only to
+bridge native-messaging stdio framing (4-byte little-endian length + JSON)
+to the daemon's unix socket (one JSON line per connection). All real work
+lives in thothd — sensing, credential custody, API proxy, spooling.
+
+Chrome -> thoth-nm (stdin) -> thothd.sock -> reply (stdout) -> Chrome
+"""
+
+import json
+import os
+from pathlib import Path
+import socket
+import struct
+import sys
+
+DATA_DIR = Path(os.getenv("XDG_DATA_HOME", Path.home() / ".local" / "share")) / "thothcraft"
+RUNTIME_DIR = Path(os.getenv("XDG_RUNTIME_DIR", DATA_DIR)) / "thothd"
+SOCKET_PATH = Path(os.getenv("THOTHD_SOCKET", RUNTIME_DIR / "thothd.sock"))
+
+MAX_MESSAGE = 4 * 1024 * 1024
+
+
+def read_message():
+    header = sys.stdin.buffer.read(4)
+    if len(header) < 4:
+        return None
+    (length,) = struct.unpack("<I", header)
+    if length > MAX_MESSAGE:
+        return None
+    return sys.stdin.buffer.read(length)
+
+
+def write_message(payload):
+    body = payload if isinstance(payload, bytes) else json.dumps(payload).encode()
+    sys.stdout.buffer.write(struct.pack("<I", len(body)))
+    sys.stdout.buffer.write(body)
+    sys.stdout.buffer.flush()
+
+
+def ask_daemon(frame):
+    try:
+        conn = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        conn.settimeout(60)
+        conn.connect(str(SOCKET_PATH))
+        conn.sendall(frame + b"\n")
+        buf = b""
+        while not buf.endswith(b"\n"):
+            chunk = conn.recv(65536)
+            if not chunk:
+                break
+            buf += chunk
+            if len(buf) > MAX_MESSAGE:
+                raise OSError("reply too large")
+        conn.close()
+        json.loads(buf)  # sanity: daemon replies are JSON
+        return buf.strip()
+    except (OSError, ValueError):
+        return json.dumps(
+            {"ok": False, "error": "thothd daemon is unavailable"}).encode()
+
+
+def main():
+    # Chrome native messaging requires silence on stdout except framed
+    # messages — log to stderr only.
+    while True:
+        message = read_message()
+        if message is None:
+            return 0
+        try:
+            frame = json.loads(message)
+            if not isinstance(frame, dict) or not isinstance(frame.get("type"), str):
+                reply = {"ok": False, "error": "frame must be an object with a type"}
+                write_message(reply)
+                continue
+        except ValueError:
+            write_message({"ok": False, "error": "invalid JSON frame"})
+            continue
+        write_message(ask_daemon(message))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,568 @@
+#!/usr/bin/env python3
+"""thothd — Thothcraft desktop daemon.
+
+A small headless service that owns everything the desktop app and the
+Chrome extension need but cannot own themselves:
+
+  * Desktop sensing — active app/window/idle and (optionally) top
+    processes → timeline observations for the Edge Brain.
+  * Credential custody — the edge automation key (X-Api-Key) and the
+    timeline ingest key (X-Timeline-Key) live in
+    ~/.config/thothcraft/credentials.json (mode 0600). Clients never see
+    them; the daemon injects auth into proxied requests.
+  * API proxy — `api_request` frames are forwarded to the Edge Brain over
+    LAN (or any configured base URL) with auth injected.
+  * File aggregation — watched folders produce file observations.
+  * Local control socket — a unix socket speaking one JSON object per
+    connection. Consumers: thoth-nm (Chrome native messaging shim), a CLI,
+    and the desktop app itself.
+
+Protocol (one JSON request per connection, one JSON reply):
+
+  {"type": "ping"}        -> {"ok": true, "version": ..., "uptime_s": ...}
+  {"type": "status"}      -> {"ok": true, ...daemon + edge state...}
+  {"type": "api_request", "method": "GET", "path": "/v1/...",
+   "headers": {...}, "body": "..." | "bodyB64": "..."}
+                        -> {"ok": true, "status": 200,
+                            "body": "..." | "bodyB64": "..."}
+  {"type": "observe", "observations": [{id, ts, kind, device, label, ...}]}
+                        -> {"ok": true, "queued": N}
+
+Anything else -> {"ok": false, "error": "..."}.
+"""
+
+import base64
+import http.client
+import json
+import logging
+import os
+from pathlib import Path
+import re
+import socket
+import socketserver
+import subprocess
+import sys
+import threading
+import time
+import urllib.parse
+
+VERSION = "0.1.0"
+DEVICE = socket.gethostname()
+
+CONFIG_DIR = Path(os.getenv("XDG_CONFIG_HOME", Path.home() / ".config")) / "thothcraft"
+DATA_DIR = Path(os.getenv("XDG_DATA_HOME", Path.home() / ".local" / "share")) / "thothcraft"
+RUNTIME_DIR = Path(os.getenv("XDG_RUNTIME_DIR", DATA_DIR)) / "thothd"
+CONFIG_PATH = CONFIG_DIR / "daemon.json"
+CREDENTIALS_PATH = CONFIG_DIR / "credentials.json"
+SPOOL_PATH = DATA_DIR / "observations.spool.jsonl"
+SOCKET_PATH = RUNTIME_DIR / "thothd.sock"
+
+DEFAULT_CONFIG = {
+    "edge_url": "http://127.0.0.1:18000",
+    "sense_interval_s": 15,
+    "flush_interval_s": 60,
+    "collect_active_window": True,
+    "collect_processes": True,
+    "collect_idle": True,
+    "watch_dirs": [],
+}
+
+MAX_FRAME = 2 * 1024 * 1024
+MAX_OBSERVATION_BATCH = 500
+SPOOL_MAX_LINES = 50_000
+
+# api_request paths are a local trust boundary: frames arrive unauthenticated
+# and the daemon injects credentials, so minting/identity endpoints are denied.
+DENY_PATH = re.compile(
+    r"(/v\d+)?/(auth|users?/[^/]+/(token|session)|automation/keys|admin|oauth|"
+    r"sign-?in|login|session|token|invite|device/pair)",
+    re.IGNORECASE,
+)
+ALLOW_PREFIX = re.compile(r"^/(health|api|v\d+/)")
+
+
+def _load_json(path, default):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return default
+
+
+def _atomic_write(path, data, mode=0o600):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(data, encoding="utf-8")
+    os.chmod(tmp, mode)
+    tmp.replace(path)
+
+
+class Config:
+    def __init__(self):
+        merged = dict(DEFAULT_CONFIG)
+        merged.update({k: v for k, v in _load_json(CONFIG_PATH, {}).items()
+                       if k in DEFAULT_CONFIG})
+        self._data = merged
+
+    def __getattr__(self, name):
+        try:
+            return self._data[name]
+        except KeyError:
+            raise AttributeError(name) from None
+
+
+class Credentials:
+    """Reads ~/.config/thothcraft/credentials.json (0600).
+
+    Recognized keys: "api_key" (edge automation key, sent as X-Api-Key) and
+    "timeline_key" (observation ingest key, sent as X-Timeline-Key).
+    """
+
+    def __init__(self):
+        self._mtime = 0.0
+        self._data = {}
+
+    def _refresh(self):
+        try:
+            mtime = CREDENTIALS_PATH.stat().st_mtime
+        except OSError:
+            self._data, self._mtime = {}, 0.0
+            return
+        if mtime != self._mtime:
+            self._data = _load_json(CREDENTIALS_PATH, {})
+            self._mtime = mtime
+
+    def get(self, key):
+        self._refresh()
+        value = self._data.get(key)
+        return value if isinstance(value, str) and value else None
+
+
+class EdgeClient:
+    """Synchronous HTTP client for the Edge Brain."""
+
+    def __init__(self, config, credentials):
+        self.config = config
+        self.credentials = credentials
+
+    def request(self, method, path, headers=None, body=b""):
+        url = urllib.parse.urlsplit(self.config.edge_url)
+        if url.scheme != "http" or not url.hostname:
+            raise RuntimeError("edge_url must be an http URL")
+        conn = http.client.HTTPConnection(
+            url.hostname, url.port or 80, timeout=30)
+        out_headers = {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        }
+        for name, value in (headers or {}).items():
+            lowered = name.lower()
+            if lowered in ("host", "content-length", "connection",
+                           "transfer-encoding", "authorization", "x-api-key",
+                           "x-timeline-key", "cookie"):
+                # Auth and hop-by-hop headers are owned by the daemon.
+                continue
+            out_headers[name] = str(value)
+        api_key = self.credentials.get("api_key")
+        if api_key:
+            out_headers["X-Api-Key"] = api_key
+        conn.request(method, path, body=body, headers=out_headers)
+        response = conn.getresponse()
+        payload = response.read(MAX_FRAME)
+        result_headers = {k: v for k, v in response.getheaders()
+                          if k.lower() not in ("transfer-encoding",
+                                               "connection")}
+        status = response.status
+        conn.close()
+        return status, result_headers, payload
+
+    def ingest(self, observations):
+        key = self.credentials.get("timeline_key")
+        if not key:
+            raise RuntimeError("timeline_key not configured")
+        body = json.dumps({"observations": observations}).encode()
+        url = urllib.parse.urlsplit(self.config.edge_url)
+        conn = http.client.HTTPConnection(
+            url.hostname, url.port or 80, timeout=30)
+        conn.request("POST", "/v1/local/timeline/observations", body=body,
+                     headers={"Content-Type": "application/json",
+                              "X-Timeline-Key": key})
+        response = conn.getresponse()
+        response.read()
+        status = response.status
+        conn.close()
+        if status >= 400:
+            raise RuntimeError(f"ingest failed: HTTP {status}")
+
+    def reachable(self):
+        # Any HTTP response — even a 401/404 — means the brain is up. Edge
+        # profile exposes /v1/local/timeline but not / or /health.
+        try:
+            url = urllib.parse.urlsplit(self.config.edge_url)
+            conn = http.client.HTTPConnection(
+                url.hostname, url.port or 80, timeout=3)
+            conn.request("GET", "/v1/local/timeline")
+            response = conn.getresponse()
+            response.read()
+            conn.close()
+            return True
+        except OSError:
+            return False
+
+
+def _run_probe(args, timeout=2):
+    try:
+        out = subprocess.run(args, capture_output=True, timeout=timeout,
+                             text=True)
+        return out.stdout.strip() if out.returncode == 0 else None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def active_window():
+    """Best-effort active window title/app on X11 (xprop/xdotool)."""
+    if not os.environ.get("DISPLAY"):
+        return None
+    wid = _run_probe(["xdotool", "getactivewindow"])
+    if wid:
+        name = _run_probe(["xdotool", "getactivewindow", "getwindowname"])
+        cls = _run_probe(["xdotool", "getactivewindow", "getwindowclassname"])
+        if name or cls:
+            return cls or "unknown", name or ""
+    root = _run_probe(["xprop", "-root", "_NET_ACTIVE_WINDOW"])
+    match = re.search(r"0x[0-9a-fA-F]+", root or "")
+    if not match or match.group(0) in ("0x0", "0x00"):
+        return None
+    props = _run_probe(["xprop", "-id", match.group(0),
+                        "_NET_WM_NAME", "WM_CLASS"])
+    if not props:
+        return None
+    name = re.search(r'_NET_WM_NAME\([^)]*\) = "(.*)"', props)
+    cls = re.search(r'WM_CLASS\([^)]*\) = "[^"]*", "(.*)"', props)
+    return (cls.group(1) if cls else "unknown",
+            name.group(1) if name else "")
+
+
+def idle_seconds():
+    out = _run_probe(["xprintidle"])
+    if out and out.isdigit():
+        return int(out) / 1000.0
+    out = _run_probe(["xssstate", "-i"])
+    if out and out.isdigit():
+        return int(out) / 1000.0
+    return None
+
+
+def top_processes(limit=5):
+    """Top processes by recent CPU ticks. Uses psutil when available,
+    otherwise a two-sample /proc scan."""
+    try:
+        import psutil  # type: ignore
+        procs = sorted(
+            (p for p in psutil.process_iter(["name", "cpu_percent"])),
+            key=lambda p: p.info.get("cpu_percent") or 0, reverse=True)
+        return [p.info["name"] for p in procs[:limit]]
+    except ImportError:
+        pass
+    clk = os.sysconf("SC_CLK_TCK")
+
+    def sample():
+        stats = {}
+        for proc in Path("/proc").iterdir():
+            if not proc.name.isdigit():
+                continue
+            try:
+                fields = (proc / "stat").read_text().rsplit(")", 1)[1].split()
+                stats[proc.name] = int(fields[11]) + int(fields[12])
+            except (OSError, IndexError, ValueError):
+                continue
+        return stats
+
+    before = sample()
+    time.sleep(0.4)
+    after = sample()
+    deltas = sorted(
+        ((after[pid] - before.get(pid, 0)) * 100 // clk for pid in after),
+        reverse=True)
+    names = {}
+    for pid in after:
+        try:
+            names[pid] = (Path("/proc") / pid / "comm").read_text().strip()
+        except OSError:
+            continue
+    scored = sorted(after, key=lambda p: after[p] - before.get(p, 0),
+                    reverse=True)
+    return [names[p] for p in scored[:limit] if p in names
+            and after[p] - before.get(p, 0) > 0] or \
+           [names[p] for p in scored[:limit] if p in names]
+
+
+def scan_new_files(dirs, seen, limit=40):
+    found = []
+    stamp = time.time()
+    for raw in dirs:
+        root = Path(raw).expanduser()
+        if not root.is_dir():
+            continue
+        try:
+            for entry in root.iterdir():
+                if not entry.is_file():
+                    continue
+                try:
+                    stat = entry.stat()
+                except OSError:
+                    continue
+                key = str(entry)
+                if key in seen or stat.st_mtime < stamp - 24 * 3600:
+                    continue
+                seen[key] = stat.st_mtime
+                found.append({"path": key, "size": stat.st_size,
+                              "mtime": stat.st_mtime})
+                if len(found) >= limit:
+                    return found
+        except OSError:
+            continue
+    return found
+
+
+class Collector(threading.Thread):
+    """Desktop sensing -> observation queue -> Edge Brain ingest."""
+
+    def __init__(self, config, client):
+        super().__init__(daemon=True, name="collector")
+        self.config = config
+        self.client = client
+        self.queue = []
+        self.lock = threading.Lock()
+        self.seen_files = {}
+        self.last_flush = 0.0
+        self.last_window = None
+        self.edge_ok = False
+
+    def enqueue(self, observation):
+        observation.setdefault("device", DEVICE)
+        with self.lock:
+            self.queue.append(observation)
+
+    def _observe(self, kind, label, detail=None, duration_s=None):
+        now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        self.enqueue({
+            "id": f"{DEVICE}:{int(time.time() * 1000)}:{kind}:{label[:40]}",
+            "ts": now, "kind": kind, "label": label[:500],
+            "detail": (detail or "")[:2000] or None,
+            "duration_s": duration_s,
+        })
+
+    def sense(self):
+        if self.config.collect_active_window:
+            window = active_window()
+            if window:
+                app, title = window
+                if app != self.last_window:
+                    self.last_window = app
+                    self._observe("digital", f"Focused: {app}", title)
+        if self.config.collect_processes:
+            procs = top_processes()
+            if procs:
+                self._observe("digital", "Active processes",
+                              ", ".join(procs))
+        if self.config.collect_idle:
+            idle = idle_seconds()
+            if idle is not None:
+                state = "idle" if idle >= 300 else "active"
+                self._observe("digital", f"User {state}",
+                              f"idle {int(idle)}s")
+        if self.config.watch_dirs:
+            for item in scan_new_files(self.config.watch_dirs,
+                                       self.seen_files):
+                self._observe("file", f"Saved: {Path(item['path']).name}",
+                              item["path"])
+
+    def _drain_spool(self):
+        if not SPOOL_PATH.exists():
+            return []
+        try:
+            lines = SPOOL_PATH.read_text(encoding="utf-8").splitlines()
+            SPOOL_PATH.unlink(missing_ok=True)
+        except OSError:
+            return []
+        out = []
+        for line in lines[-SPOOL_MAX_LINES:]:
+            try:
+                out.append(json.loads(line))
+            except ValueError:
+                continue
+        return out
+
+    def _spool(self, observations):
+        try:
+            SPOOL_PATH.parent.mkdir(parents=True, exist_ok=True)
+            existing = []
+            if SPOOL_PATH.exists():
+                existing = SPOOL_PATH.read_text(encoding="utf-8").splitlines()
+            keep = (existing + [json.dumps(o) for o in observations])[-SPOOL_MAX_LINES:]
+            _atomic_write(SPOOL_PATH, "\n".join(keep) + "\n")
+        except OSError:
+            logging.warning("thothd: failed to spool observations")
+
+    def flush(self):
+        with self.lock:
+            batch, self.queue = self.queue[:MAX_OBSERVATION_BATCH], \
+                self.queue[MAX_OBSERVATION_BATCH:]
+        batch = self._drain_spool() + batch
+        if not batch:
+            self.edge_ok = self.client.reachable()
+            return
+        try:
+            for offset in range(0, len(batch), MAX_OBSERVATION_BATCH):
+                self.client.ingest(batch[offset:offset + MAX_OBSERVATION_BATCH])
+            self.edge_ok = True
+        except (RuntimeError, OSError) as e:
+            self.edge_ok = False
+            logging.warning("thothd: ingest failed: %s", e)
+            self._spool(batch)
+
+    def run(self):
+        while True:
+            try:
+                self.sense()
+                if time.time() - self.last_flush >= self.config.flush_interval_s:
+                    self.flush()
+                    self.last_flush = time.time()
+            except Exception:
+                logging.exception("thothd: collector pass failed")
+            time.sleep(max(5, self.config.sense_interval_s))
+
+
+class Daemon:
+    def __init__(self):
+        self.started = time.time()
+        self.config = Config()
+        self.credentials = Credentials()
+        self.client = EdgeClient(self.config, self.credentials)
+        self.collector = Collector(self.config, self.client)
+
+    def handle(self, frame):
+        if not isinstance(frame, dict):
+            return {"ok": False, "error": "frame must be an object"}
+        kind = frame.get("type")
+        reply = self._dispatch(kind, frame)
+        if "id" in frame:
+            reply["id"] = frame["id"]
+        return reply
+
+    def _dispatch(self, kind, frame):
+        if kind == "ping":
+            return {"ok": True, "version": VERSION,
+                    "uptime_s": int(time.time() - self.started)}
+        if kind == "status":
+            return {"ok": True, "version": VERSION,
+                    "uptime_s": int(time.time() - self.started),
+                    "edge_url": self.config.edge_url,
+                    "edge_reachable": self.client.reachable(),
+                    "queued_observations": len(self.collector.queue),
+                    "spooled": SPOOL_PATH.exists(),
+                    "sensing": {
+                        "active_window": self.config.collect_active_window,
+                        "processes": self.config.collect_processes,
+                        "idle": self.config.collect_idle,
+                        "watch_dirs": self.config.watch_dirs,
+                    }}
+        if kind == "observe":
+            observations = frame.get("observations")
+            if not isinstance(observations, list) or not observations:
+                return {"ok": False, "error": "observations must be a non-empty list"}
+            accepted = 0
+            for raw in observations[:MAX_OBSERVATION_BATCH]:
+                if not isinstance(raw, dict):
+                    continue
+                if not isinstance(raw.get("label"), str) or not raw["label"]:
+                    continue
+                raw.setdefault("id",
+                               f"{DEVICE}:{int(time.time() * 1000)}:ext:{accepted}")
+                raw.setdefault("ts",
+                               time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+                raw.setdefault("kind", "browser")
+                self.collector.enqueue(raw)
+                accepted += 1
+            return {"ok": True, "queued": accepted}
+        if kind == "api_request":
+            return self.api_request(frame)
+        return {"ok": False, "error": f"unknown frame type {kind!r}"}
+
+    def api_request(self, frame):
+        method = str(frame.get("method") or "GET").upper()
+        path = str(frame.get("path") or "")
+        if method not in ("GET", "POST", "PUT", "PATCH", "DELETE", "HEAD"):
+            return {"ok": False, "error": "unsupported method"}
+        if not path.startswith("/") or not ALLOW_PREFIX.match(path):
+            return {"ok": False, "error": "path must start with / and target an API route"}
+        if DENY_PATH.search(path):
+            return {"ok": False, "error": "path is outside the daemon's scope"}
+        body = b""
+        if isinstance(frame.get("bodyB64"), str):
+            try:
+                body = base64.b64decode(frame["bodyB64"])
+            except ValueError:
+                return {"ok": False, "error": "invalid bodyB64"}
+        elif isinstance(frame.get("body"), str):
+            body = frame["body"].encode()
+        if len(body) > MAX_FRAME:
+            return {"ok": False, "error": "body too large"}
+        try:
+            status, headers, payload = self.client.request(
+                method, path, frame.get("headers"), body)
+        except (RuntimeError, OSError) as e:
+            return {"ok": False, "error": f"edge unreachable: {e}"}
+        reply = {"ok": 200 <= status < 300, "status": status}
+        try:
+            reply["body"] = payload.decode("utf-8")
+        except UnicodeDecodeError:
+            reply["bodyB64"] = base64.b64encode(payload).decode()
+        return reply
+
+
+class Handler(socketserver.StreamRequestHandler):
+    def handle(self):
+        line = self.rfile.readline(MAX_FRAME + 1)
+        if not line or len(line) > MAX_FRAME:
+            return
+        try:
+            frame = json.loads(line)
+        except ValueError:
+            reply = {"ok": False, "error": "invalid JSON frame"}
+        else:
+            try:
+                reply = self.server.daemon.handle(frame)
+            except Exception:
+                logging.exception("thothd: frame handler failed")
+                reply = {"ok": False, "error": "internal error"}
+        self.wfile.write(json.dumps(reply).encode() + b"\n")
+
+
+class Server(socketserver.ThreadingUnixStreamServer):
+    daemon_threads = True
+
+
+def main():
+    logging.basicConfig(level=logging.INFO,
+                        format="thothd %(levelname)s: %(message)s")
+    RUNTIME_DIR.mkdir(parents=True, exist_ok=True)
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    SOCKET_PATH.unlink(missing_ok=True)
+    daemon = Daemon()
+    daemon.collector.start()
+    server = Server(str(SOCKET_PATH), Handler)
+    server.daemon = daemon
+    os.chmod(SOCKET_PATH, 0o600)
+    logging.info("thothd %s listening on %s (edge=%s)",
+                 VERSION, SOCKET_PATH, daemon.config.edge_url)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        SOCKET_PATH.unlink(missing_ok=True)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
