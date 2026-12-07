@@ -24,6 +24,10 @@ type Goal = {
 
 const MAX_SHOWN = 2
 
+// Goals are not served by the Edge Brain — in edge builds the widget would
+// only show a generation button whose request can never succeed.
+const IS_EDGE = import.meta.env.VITE_THOTHCRAFT_EDGE === '1'
+
 export function QuickGoalsWidget({ onReady }: { onReady?: () => void }): React.JSX.Element | null {
   const [goals, setGoals] = useState<Goal[] | null>(null)
   const { pathname } = useLocation()
@@ -47,6 +51,11 @@ export function QuickGoalsWidget({ onReady }: { onReady?: () => void }): React.J
 
   const fetchGoals = useCallback((): (() => void) => {
     let cancelled = false
+    if (IS_EDGE) {
+      // The widget renders nothing on edge; skip the guaranteed-404 fetch too.
+      onReady?.()
+      return () => {}
+    }
     omiApi
       .get('/v1/goals/all')
       .then((res) => {
@@ -62,7 +71,7 @@ export function QuickGoalsWidget({ onReady }: { onReady?: () => void }): React.J
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [onReady])
 
   // Primary fetch: as soon as auth is ready (and again if the user changes).
   // The Home panel is always mounted, so this preloads the widget's data
@@ -116,7 +125,7 @@ export function QuickGoalsWidget({ onReady }: { onReady?: () => void }): React.J
   }, [fetchGoals])
 
   // Still loading — render nothing.
-  if (!goals) return null
+  if (IS_EDGE || !goals) return null
 
   // No goals yet: keep the card frame, with a one-tap AI generation button
   // (same /v1/goals/suggest feature as the Goals tab) centered inside it.
