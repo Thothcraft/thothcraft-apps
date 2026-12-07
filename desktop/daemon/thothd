@@ -340,6 +340,7 @@ class Collector(threading.Thread):
 
     def enqueue(self, observation):
         observation.setdefault("device", DEVICE)
+        observation.setdefault("source_id", "thothd")
         with self.lock:
             self.queue.append(observation)
 
