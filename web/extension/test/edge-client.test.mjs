@@ -112,6 +112,18 @@ test("parseMessageStream strips chat-ml control markers", () => {
   );
 });
 
+test("parseMessageStream strips malformed control markers", () => {
+  const leaky =
+    "We need to answer concisely. Provide answer accordingly." +
+    "<|start|assistantfinal|}We're on the main Chrome Web Store page.";
+  const wire = { id: "m3", sender: "ai", text: leaky };
+  const raw = `done: ${Buffer.from(JSON.stringify(wire)).toString("base64")}\n\n`;
+  assert.equal(
+    parseMessageStream(raw).text,
+    "We're on the main Chrome Web Store page.",
+  );
+});
+
 test("parseMessageStream surfaces error frames", () => {
   assert.throws(
     () =>

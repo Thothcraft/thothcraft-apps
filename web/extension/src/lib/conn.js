@@ -233,6 +233,30 @@ export function createRouter({
     return resolved;
   }
 
+  // A transport-level failure ("network" — no reply, unreachable) means the
+  // request almost certainly never reached the brain, so it is safe to drop
+  // the cached route, re-probe, and retry once on the fallback route. HTTP
+  // errors already carry a status — the request was delivered; never retried.
+  function resilient(client) {
+    return new Proxy(client, {
+      get(target, prop) {
+        const v = target[prop];
+        if (typeof v !== "function" || prop.startsWith("_")) return v;
+        return async (...args) => {
+          try {
+            return await v.apply(target, args);
+          } catch (err) {
+            if (err?.kind !== "network") throw err;
+            resolved = null;
+            const next = await resolve(true);
+            if (!next.client || next.client === target) throw err;
+            return next.client[prop](...args);
+          }
+        };
+      },
+    });
+  }
+
   async function client() {
     const r = await resolve();
     if (!r.client) {
@@ -241,7 +265,7 @@ export function createRouter({
         "No Brain route is reachable — check connectivity settings",
       );
     }
-    return r.client;
+    return resilient(r.client);
   }
 
   function invalidate() {

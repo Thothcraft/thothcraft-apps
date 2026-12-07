@@ -312,9 +312,17 @@ export function stripAttachments(text) {
  * stripped of `<|…|>` sequences.
  */
 export function stripControlMarkers(text) {
-  const last = String(text).lastIndexOf("<|message|>");
-  const body = last >= 0 ? text.slice(last + "<|message|>".length) : text;
-  return body.replace(/<\|[^|]*\|>/g, "").trim();
+  const s = String(text);
+  if (!s.includes("<|")) return s.trim();
+  // The model sometimes emits malformed tokens (`<|start|assistantfinal|}`),
+  // so match permissively and keep only what follows the last message opener.
+  const OPEN_RE = /<\|(?:message|start)\b[a-zA-Z|]*[>}]?/g;
+  let m;
+  let end = -1;
+  while ((m = OPEN_RE.exec(s))) end = m.index + m[0].length;
+  return (end >= 0 ? s.slice(end) : s)
+    .replace(/<\|[a-zA-Z|]*[>}]?/g, "")
+    .trim();
 }
 
 export function parseMessageStream(raw) {
