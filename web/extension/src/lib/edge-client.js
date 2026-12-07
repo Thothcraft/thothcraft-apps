@@ -290,6 +290,33 @@ export class EdgeBrainClient {
 }
 
 /** Parse the `\n\n`-delimited v2/messages frame stream. */
+/**
+ * Attachments are prepended to `text` wrapped in a sentinel envelope —
+ * readable to the model, and `stripAttachments` removes them cleanly for
+ * display/history replay.
+ */
+export function attachBlock(label, lines) {
+  return `[attached: ${label}]\n${lines.join("\n")}\n[/attached]\n\n`;
+}
+
+export function stripAttachments(text) {
+  return String(text || "")
+    .replace(/\[attached:[^\]]*\][\s\S]*?\[\/attached\]\s*/g, "")
+    .trim();
+}
+
+/**
+ * Some edge models leak chat-ml scaffolding into `text`
+ * (`<|start|>assistant<|channel|>final<|message|>…`). Content after the
+ * last `<|message|>` marker is the user-facing reply; anything left is
+ * stripped of `<|…|>` sequences.
+ */
+export function stripControlMarkers(text) {
+  const last = String(text).lastIndexOf("<|message|>");
+  const body = last >= 0 ? text.slice(last + "<|message|>".length) : text;
+  return body.replace(/<\|[^|]*\|>/g, "").trim();
+}
+
 export function parseMessageStream(raw) {
   let answer = null;
   let failure = null;
@@ -320,7 +347,7 @@ export function parseMessageStream(raw) {
   if (answer)
     return {
       id: answer.id,
-      text: answer.text || "",
+      text: stripControlMarkers(answer.text || ""),
       sender: answer.sender || "ai",
     };
   if (failure)

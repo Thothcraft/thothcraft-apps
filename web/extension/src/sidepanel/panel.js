@@ -6,6 +6,10 @@
 
 import { extractAutomation, describePlan } from "../lib/automation.js";
 import { categorizeDomain, categoryLabel, hostOf } from "../lib/categorize.js";
+import {
+  stripControlMarkers,
+  stripAttachments,
+} from "../lib/edge-client.js";
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -414,7 +418,12 @@ async function loadHistory() {
   const { ok, data } = await call("history");
   if (!ok || !Array.isArray(data)) return;
   for (const m of data.slice(-20)) {
-    msg(m.sender === "human" ? "u" : "a", m.text);
+    msg(
+      m.sender === "human" ? "u" : "a",
+      m.sender === "human"
+        ? stripAttachments(m.text)
+        : stripControlMarkers(m.text),
+    );
   }
 }
 

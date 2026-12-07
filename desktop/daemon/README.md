@@ -84,4 +84,6 @@ THOTHCRAFT_EXTENSION_ID=abc… ./install.sh   # pin the real extension id
 The NM manifest is written for Chrome, Chromium, Edge, and flatpak Chrome.
 Update `allowed_origins` (or set `THOTHCRAFT_EXTENSION_ID`) once the
 extension's real ID is known — loaded/unpacked extensions get an ID from
-their key field; the store assigns one on publish.
+their key field; the store assigns one on publish. The extension lives at
+`web/extension/` — its daemon route (`src/lib/conn.js`) speaks the frame
+contract above.

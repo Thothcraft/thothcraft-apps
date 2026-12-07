@@ -100,6 +100,18 @@ test("parseMessageStream decodes the base64 done frame", () => {
   });
 });
 
+test("parseMessageStream strips chat-ml control markers", () => {
+  const leaky =
+    "We need to respond. <|end|><|start|>assistant<|channel|>final<|message|>" +
+    "I don't have evidence of the page content.";
+  const wire = { id: "m2", sender: "ai", text: leaky };
+  const raw = `done: ${Buffer.from(JSON.stringify(wire)).toString("base64")}\n\n`;
+  assert.equal(
+    parseMessageStream(raw).text,
+    "I don't have evidence of the page content.",
+  );
+});
+
 test("parseMessageStream surfaces error frames", () => {
   assert.throws(
     () =>

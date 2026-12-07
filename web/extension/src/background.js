@@ -9,7 +9,11 @@
  *   - answers every sidebar request (chat, memory, tasks, automation)
  */
 
-import { EdgeBrainError, normalizeEndpoint } from "./lib/edge-client.js";
+import {
+  EdgeBrainError,
+  normalizeEndpoint,
+  attachBlock,
+} from "./lib/edge-client.js";
 import { createRouter } from "./lib/conn.js";
 import { createCloudClient } from "./lib/cloud.js";
 import {
@@ -338,6 +342,13 @@ function roomStateOf(doc) {
 // Page context helpers (via the content script)
 // --------------------------------------------------------------------------
 
+const RESTRICTED_RE =
+  /^(chrome|chrome-extension|edge|brave|opera|vivaldi|about|view-source|devtools|file|data|javascript|blob):|chromewebstore\.google\.com|addons\.mozilla\.org|microsoftedge\.microsoft\.com/;
+
+function isRestrictedUrl(url) {
+  return RESTRICTED_RE.test(url || "");
+}
+
 async function pageExtract(tabId) {
   try {
     const [result] = await chrome.scripting.executeScript({
@@ -348,6 +359,23 @@ async function pageExtract(tabId) {
   } catch {
     return null; // restricted page (chrome://, store, pdf viewer…)
   }
+}
+
+/**
+ * Extraction merged with the tab record: title/URL still surface when the
+ * page is browser-restricted, and `restricted` tells downstream context
+ * builders to say so explicitly instead of silently dropping the page.
+ */
+async function pageContext(tab) {
+  if (!tab) return null;
+  const restricted = isRestrictedUrl(tab.url);
+  const extract = restricted ? null : await pageExtract(tab.id);
+  return {
+    title: tab.title,
+    url: tab.url,
+    restricted: restricted || !extract,
+    ...(extract || {}),
+  };
 }
 
 // Injected into the page — must stay self-contained (no module scope).
@@ -379,7 +407,11 @@ function pageContextBlock(page) {
   if (page.selection) parts.push(`Selected text:\n${page.selection}`);
   if (page.text)
     parts.push(`Page content (excerpt):\n${page.text.slice(0, 6000)}`);
-  return `${parts.join("\n")}\n\n`;
+  else if (page.restricted)
+    parts.push(
+      "Page content: not accessible — the browser does not allow reading this page.",
+    );
+  return attachBlock("page", parts);
 }
 
 // --------------------------------------------------------------------------
@@ -624,7 +656,7 @@ const api = {
     if (!tab) return null;
     return {
       tabId: tab.id,
-      ...((await pageExtract(tab.id)) || { title: tab.title, url: tab.url }),
+      ...(await pageContext(tab)),
     };
   },
 
@@ -645,10 +677,12 @@ const api = {
       const tabs = await api.tabs();
       if (tabs.length) {
         body =
-          `Open tabs: ${tabs
-            .slice(0, 10)
-            .map((t) => t.title || t.url)
-            .join(" | ")}\n\n` + body;
+          attachBlock("open tabs", [
+            `Open tabs: ${tabs
+              .slice(0, 10)
+              .map((t) => t.title || t.url)
+              .join(" | ")}`,
+          ]) + body;
       }
     }
     if (withMemory ?? s.attachMemory) {
@@ -658,10 +692,12 @@ const api = {
         );
         if (Array.isArray(mems) && mems.length) {
           body =
-            `Relevant memories:\n${mems
-              .slice(0, 5)
-              .map((m) => `- ${(m.content || "").slice(0, 300)}`)
-              .join("\n")}\n\n` + body;
+            attachBlock("memories", [
+              "Relevant memories:",
+              ...mems
+                .slice(0, 5)
+                .map((m) => `- ${(m.content || "").slice(0, 300)}`),
+            ]) + body;
         }
       } catch {
         /* memory attach is best-effort */
@@ -669,7 +705,7 @@ const api = {
     }
     if (withPage ?? s.autoAttachPage) {
       const tab = await activeTab();
-      if (tab) body = pageContextBlock(await pageExtract(tab.id)) + body;
+      if (tab) body = pageContextBlock(await pageContext(tab)) + body;
     }
     return authed((tok) =>
       client().sendMessage(tok, {
@@ -692,7 +728,7 @@ const api = {
 
   saveMemory: async ({ scope }) => {
     const tab = await activeTab();
-    const page = tab ? await pageExtract(tab.id) : null;
+    const page = tab ? await pageContext(tab) : null;
     const text =
       (scope === "selection"
         ? page?.selection
@@ -724,7 +760,7 @@ const api = {
 
   delegate: async ({ prompt, scope }) => {
     const tab = await activeTab();
-    const page = tab ? await pageExtract(tab.id) : null;
+    const page = tab ? await pageContext(tab) : null;
     const inputs = [];
     const inputText = scope === "selection" ? page?.selection : page?.text;
     if (inputText)
@@ -756,7 +792,8 @@ const api = {
     const tabs = await api.tabs();
     const extracts = [];
     for (const t of tabs.slice(0, 8)) {
-      const page = await pageExtract(t.id);
+      if (t.incognito || isRestrictedUrl(t.url)) continue;
+      const page = await pageContext(t);
       extracts.push(
         `## ${page?.title || t.title}\n${t.url}\n${(page?.text || "").slice(0, 3000)}`,
       );
@@ -769,7 +806,7 @@ const api = {
 
   sendDocument: async () => {
     const tab = await activeTab();
-    const page = tab ? await pageExtract(tab.id) : null;
+    const page = tab ? await pageContext(tab) : null;
     if (!page?.text)
       throw new EdgeBrainError("unavailable", "No readable page content");
     const name = `${(page.title || "page").replace(/[^\w.-]+/g, "_").slice(0, 80)}.txt`;
