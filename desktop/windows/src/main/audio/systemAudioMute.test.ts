@@ -8,6 +8,11 @@ import { OP_HELLO, OP_MUTE, OP_RESTORE, PROTOCOL_VERSION } from './protocol'
 //     and we stop re-spawning a missing exe;
 //   * a live helper gets the right opcodes, in order, behind a version handshake.
 
+// The bridge is Windows-only at runtime (win-audio-helper.exe — ensureStarted
+// latches unavailable on other platforms). These tests exercise its behavior, so
+// the host pretends to be Windows.
+Object.defineProperty(process, 'platform', { value: 'win32', configurable: true })
+
 const spawnMock = vi.fn()
 vi.mock('node:child_process', () => ({ spawn: (...a: unknown[]) => spawnMock(...a) }))
 vi.mock('child_process', () => ({ spawn: (...a: unknown[]) => spawnMock(...a) }))

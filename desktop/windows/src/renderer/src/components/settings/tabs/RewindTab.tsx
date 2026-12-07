@@ -25,6 +25,8 @@ import type {
   InsightSettings
 } from '../../../../../shared/types'
 
+const IS_EDGE = import.meta.env.VITE_THOTHCRAFT_EDGE === '1'
+
 export function RewindTab(): React.JSX.Element {
   const [rewind, setRewind] = useState<RewindSettings | null>(null)
   const [screenSynth, setScreenSynth] = useState<ScreenSynthState | null>(null)
@@ -55,6 +57,9 @@ export function RewindTab(): React.JSX.Element {
 
   useEffect(() => {
     void window.omi.rewindGetSettings().then(setRewind)
+    // Screen-synthesis, insight presentation, and goal auto-gen all drive
+    // services that are edge-gated off in main — their rows are hidden below.
+    if (IS_EDGE) return
     void window.omi.screenSynthGetState().then(setScreenSynth)
     void window.omi.insightGetSettings().then(setInsight)
     void window.omi.goalsGetAutoGeneration().then(setGoalAutoGen)
@@ -279,100 +284,112 @@ export function RewindTab(): React.JSX.Element {
         </div>
       </SettingRow>
 
-      <SettingRow
-        icon={Brain}
-        dot={screenSynth?.enabled ? 'on' : 'off'}
-        title="Screen activity → memories"
-        subtitle="Turns recent on-screen text (from Rewind) into memories. On-device redaction first; skips private/incognito windows. Off by default — writes to your Thothcraft account."
-        keywords="synthesis screen memories gemini"
-        control={
-          <Toggle
-            on={!!screenSynth?.enabled}
-            onChange={(on) => void patchScreenSynth({ enabled: on })}
-            disabled={!screenSynth}
-            label="Screen activity to memories"
-          />
-        }
-      >
-        {screenSynth && (
-          <div className="space-y-2">
-            <textarea
-              rows={2}
-              placeholder="Denylist — one app/site keyword per line (e.g. therapy, salary)"
-              defaultValue={screenSynth.denylist.join('\n')}
-              onBlur={(e) =>
-                void patchScreenSynth({
-                  denylist: e.target.value
-                    .split('\n')
-                    .map((s) => s.trim())
-                    .filter(Boolean)
-                })
-              }
-              className="w-full rounded-lg bg-white/10 px-3 py-2 text-sm text-text-secondary focus:outline-none"
+      {/* Edge builds have no Gemini proxy on the local brain, so screen
+          synthesis can never run (gated in main) — hide the dead controls. */}
+      {!IS_EDGE && (
+        <SettingRow
+          icon={Brain}
+          dot={screenSynth?.enabled ? 'on' : 'off'}
+          title="Screen activity → memories"
+          subtitle="Turns recent on-screen text (from Rewind) into memories. On-device redaction first; skips private/incognito windows. Off by default — writes to your Thothcraft account."
+          keywords="synthesis screen memories gemini"
+          control={
+            <Toggle
+              on={!!screenSynth?.enabled}
+              onChange={(on) => void patchScreenSynth({ enabled: on })}
+              disabled={!screenSynth}
+              label="Screen activity to memories"
             />
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-text-tertiary">
-                {screenSynth.lastRunAt
-                  ? `Last run ${new Date(screenSynth.lastRunAt).toLocaleString()} — ${screenSynth.lastCount} memories`
-                  : 'Not run yet'}
-              </span>
-              <button onClick={() => void synthesizeNow()} className="btn-ghost">
-                Synthesize now
-              </button>
-            </div>
-          </div>
-        )}
-      </SettingRow>
-
-      <SettingRow
-        icon={Lightbulb}
-        title="Notification presentation"
-        subtitle="Choose how Thothcraft displays notifications."
-        keywords="notifications style privacy"
-      >
-        {insight && (
-          <div className="space-y-3">
-            <label className="flex items-center gap-2 text-sm text-text-secondary">
-              Notification style
-              <select
-                value={insight.notificationStyle}
-                onChange={(e) =>
-                  void patchInsight({
-                    notificationStyle: e.target.value as 'omi' | 'native'
+          }
+        >
+          {screenSynth && (
+            <div className="space-y-2">
+              <textarea
+                rows={2}
+                placeholder="Denylist — one app/site keyword per line (e.g. therapy, salary)"
+                defaultValue={screenSynth.denylist.join('\n')}
+                onBlur={(e) =>
+                  void patchScreenSynth({
+                    denylist: e.target.value
+                      .split('\n')
+                      .map((s) => s.trim())
+                      .filter(Boolean)
                   })
                 }
-                className="rounded-md bg-white/10 px-2 py-1.5 text-white focus:outline-none"
-              >
-                <option value="omi" className="bg-neutral-900">
-                  Thothcraft notification
-                </option>
-                <option value="native" className="bg-neutral-900">
-                  Windows notification
-                </option>
-              </select>
-            </label>
-            <button onClick={() => window.omi.insightTest()} className="btn-ghost self-start">
-              Send a test notification
-            </button>
-          </div>
-        )}
-      </SettingRow>
+                className="w-full rounded-lg bg-white/10 px-3 py-2 text-sm text-text-secondary focus:outline-none"
+              />
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-text-tertiary">
+                  {screenSynth.lastRunAt
+                    ? `Last run ${new Date(screenSynth.lastRunAt).toLocaleString()} — ${screenSynth.lastCount} memories`
+                    : 'Not run yet'}
+                </span>
+                <button onClick={() => void synthesizeNow()} className="btn-ghost">
+                  Synthesize now
+                </button>
+              </div>
+            </div>
+          )}
+        </SettingRow>
+      )}
 
-      <SettingRow
-        icon={Target}
-        dot={goalAutoGen ? 'on' : 'off'}
-        title="Automatically suggest goals"
-        subtitle="Occasionally reviews your memories, conversations, and tasks on-device and creates a goal it thinks fits you. Off by default; you can always use Suggest on the Goals page."
-        keywords="goals suggest auto generate proactive"
-        control={
-          <Toggle
-            on={!!goalAutoGen}
-            onChange={toggleGoalAutoGen}
-            disabled={goalAutoGen === null}
-            label="Automatically suggest goals"
-          />
-        }
-      />
+      {/* Insights are produced by the proactive assistants, all edge-gated
+          off — the presentation pref and test button can never fire. */}
+      {!IS_EDGE && (
+        <SettingRow
+          icon={Lightbulb}
+          title="Notification presentation"
+          subtitle="Choose how Thothcraft displays notifications."
+          keywords="notifications style privacy"
+        >
+          {insight && (
+            <div className="space-y-3">
+              <label className="flex items-center gap-2 text-sm text-text-secondary">
+                Notification style
+                <select
+                  value={insight.notificationStyle}
+                  onChange={(e) =>
+                    void patchInsight({
+                      notificationStyle: e.target.value as 'omi' | 'native'
+                    })
+                  }
+                  className="rounded-md bg-white/10 px-2 py-1.5 text-white focus:outline-none"
+                >
+                  <option value="omi" className="bg-neutral-900">
+                    Thothcraft notification
+                  </option>
+                  <option value="native" className="bg-neutral-900">
+                    Windows notification
+                  </option>
+                </select>
+              </label>
+              <button onClick={() => window.omi.insightTest()} className="btn-ghost self-start">
+                Send a test notification
+              </button>
+            </div>
+          )}
+        </SettingRow>
+      )}
+
+      {/* Goal generation needs the hosted goals API + Gemini, neither of which
+          exists on the edge brain (gated in runGoalGenerationIfDue). */}
+      {!IS_EDGE && (
+        <SettingRow
+          icon={Target}
+          dot={goalAutoGen ? 'on' : 'off'}
+          title="Automatically suggest goals"
+          subtitle="Occasionally reviews your memories, conversations, and tasks on-device and creates a goal it thinks fits you. Off by default; you can always use Suggest on the Goals page."
+          keywords="goals suggest auto generate proactive"
+          control={
+            <Toggle
+              on={!!goalAutoGen}
+              onChange={toggleGoalAutoGen}
+              disabled={goalAutoGen === null}
+              label="Automatically suggest goals"
+            />
+          }
+        />
+      )}
     </>
   )
 }

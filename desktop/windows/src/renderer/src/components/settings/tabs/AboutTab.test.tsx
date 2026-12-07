@@ -33,6 +33,8 @@ beforeEach(() => {
   quitApp.mockReset()
   installUpdateNow.mockReset().mockResolvedValue(true)
   ;(globalThis as unknown as { window: { omi: unknown } }).window.omi = {
+    // The update rows only render when the updater exists (win32-only).
+    platform: 'win32',
     getAppVersion,
     getPendingUpdate,
     onUpdateReady,

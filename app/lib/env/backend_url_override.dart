@@ -43,6 +43,14 @@ final class BackendUrlOverride {
     }
   }
 
+  /// True when [input] parses to a loopback URL (127.x, localhost, ::1). On a
+  /// physical device loopback is the device itself — it only reaches a dev
+  /// machine through an `adb reverse` tunnel — so the settings UI warns.
+  static bool isLoopbackUrl(String input) {
+    final host = Uri.tryParse(input.trim())?.host.toLowerCase() ?? '';
+    return host == 'localhost' || host == '::1' || host.startsWith('127.');
+  }
+
   static bool _isPrivateHost(String host) {
     final normalized = host.toLowerCase();
     if (normalized == 'localhost' || normalized == 'host.docker.internal' || normalized == '::1') return true;

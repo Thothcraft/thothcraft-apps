@@ -534,6 +534,10 @@ const omi: OmiBridgeApi = {
   // Desktop automation bridge. ON by default; OMI_AUTOMATION='0' disables it.
   // The renderer checks `automationEnabled` before its planner pre-step.
   automationEnabled: process.env.OMI_AUTOMATION !== '0',
+  // The OS the packaged binary runs on ('win32' | 'linux' | 'darwin') — the
+  // renderer needs it to hide controls whose feature is platform-gated in
+  // main (updater is win32-only, the companion bar is disabled on Linux).
+  platform: process.platform,
   automationSnapshot: (windowHandle?: string) =>
     ipcRenderer.invoke('automation:snapshot', windowHandle),
   automationTargetWindow: () => ipcRenderer.invoke('automation:targetWindow'),

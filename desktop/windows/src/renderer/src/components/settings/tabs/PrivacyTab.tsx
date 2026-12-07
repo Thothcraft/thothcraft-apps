@@ -12,6 +12,8 @@ const RETENTION_OPTIONS: ReadonlyArray<{ days: number; label: string }> = [
   { days: 180, label: '180 days' }
 ]
 
+const IS_EDGE = import.meta.env.VITE_THOTHCRAFT_EDGE === '1'
+
 export function PrivacyTab(): React.JSX.Element {
   const [usage, setUsage] = useState<UsageSettings | null>(null)
   useEffect(() => {
@@ -28,6 +30,7 @@ export function PrivacyTab(): React.JSX.Element {
   // (WDA_EXCLUDEFROMCAPTURE). Persisted in main's app settings; applied live.
   const [hudProtected, setHudProtected] = useState<boolean | null>(null)
   useEffect(() => {
+    if (window.omi?.platform === 'linux') return
     window.omiBar
       .getContentProtection()
       .then(setHudProtected)
@@ -44,6 +47,7 @@ export function PrivacyTab(): React.JSX.Element {
   // it on captures nothing by itself — it only permits the tool.
   const [screenShareInChat, setScreenShareInChat] = useState<boolean | null>(null)
   useEffect(() => {
+    if (IS_EDGE) return
     window.omi
       .getChatScreenshotSharing()
       .then(setScreenShareInChat)
@@ -88,36 +92,44 @@ export function PrivacyTab(): React.JSX.Element {
           </label>
         )}
       </SettingRow>
-      <SettingRow
-        icon={EyeOff}
-        dot={hudProtected ? 'on' : 'off'}
-        title="Hide the Thothcraft bar from screen sharing"
-        subtitle="Excludes the top-edge bar from screenshots, recordings, and shared screens. Turn off if you want it visible in captures."
-        keywords="bar hud screen share capture protection privacy exclude recording"
-        control={
-          <Toggle
-            on={!!hudProtected}
-            onChange={toggleHudProtection}
-            disabled={hudProtected === null}
-            label="Hide the Thothcraft bar from screen sharing"
-          />
-        }
-      />
-      <SettingRow
-        icon={Monitor}
-        dot={screenShareInChat ? 'on' : 'off'}
-        title="Screen Sharing in Chat"
-        subtitle="Let Thothcraft capture your screen when you ask about what's on it. Thothcraft only captures when you ask — turning this on doesn't share anything on its own."
-        keywords="screen sharing chat capture screenshot ask thothcraft see my screen vision"
-        control={
-          <Toggle
-            on={!!screenShareInChat}
-            onChange={toggleScreenShareInChat}
-            disabled={screenShareInChat === null}
-            label="Screen Sharing in Chat"
-          />
-        }
-      />
+      {/* The companion bar can't exist on Linux — a pref that only styles that
+          window is a dead control there. */}
+      {window.omi?.platform !== 'linux' && (
+        <SettingRow
+          icon={EyeOff}
+          dot={hudProtected ? 'on' : 'off'}
+          title="Hide the Thothcraft bar from screen sharing"
+          subtitle="Excludes the top-edge bar from screenshots, recordings, and shared screens. Turn off if you want it visible in captures."
+          keywords="bar hud screen share capture protection privacy exclude recording"
+          control={
+            <Toggle
+              on={!!hudProtected}
+              onChange={toggleHudProtection}
+              disabled={hudProtected === null}
+              label="Hide the Thothcraft bar from screen sharing"
+            />
+          }
+        />
+      )}
+      {/* capture_screen is a pi_mono agent tool — the edge build's legacy_sse
+          engine has no tool loop, so the consent gate can never fire. */}
+      {!IS_EDGE && (
+        <SettingRow
+          icon={Monitor}
+          dot={screenShareInChat ? 'on' : 'off'}
+          title="Screen Sharing in Chat"
+          subtitle="Let Thothcraft capture your screen when you ask about what's on it. Thothcraft only captures when you ask — turning this on doesn't share anything on its own."
+          keywords="screen sharing chat capture screenshot ask thothcraft see my screen vision"
+          control={
+            <Toggle
+              on={!!screenShareInChat}
+              onChange={toggleScreenShareInChat}
+              disabled={screenShareInChat === null}
+              label="Screen Sharing in Chat"
+            />
+          }
+        />
+      )}
       <SettingRow
         icon={ShieldCheck}
         title="On-device by default"

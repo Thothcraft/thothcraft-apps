@@ -29,6 +29,13 @@ class AutomationBridge {
 
   private ensureStarted(): void {
     if (this.child || this.unavailable) return
+    // The .NET helper is Windows-only — on other platforms resolveHelperPath
+    // resolves inside resources that don't exist there, and spawn's ENOTDIR is
+    // thrown SYNCHRONOUSLY rather than emitted as an 'error' event.
+    if (process.platform !== 'win32') {
+      this.unavailable = true
+      return
+    }
     // Capped-backoff throttle (mirrors win-ocr-helper): don't re-spawn a helper
     // that dies on startup on every request. Requests inside the window fail fast.
     if (Date.now() < this.cooldownUntil) return
@@ -37,7 +44,14 @@ class AutomationBridge {
     // Electron main is a GUI process with no console, so without CREATE_NO_WINDOW
     // the child allocates a NEW visible console — a stray taskbar window. Its
     // stdio is piped, so hiding the console loses nothing.
-    const child = spawn(exe, [], { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true })
+    let child: ChildProcessWithoutNullStreams
+    try {
+      child = spawn(exe, [], { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true })
+    } catch (e) {
+      console.error('[win-automation-helper] spawn failed:', (e as Error).message)
+      this.unavailable = true
+      return
+    }
     this.child = child
 
     const decoder = new FrameDecoder((json) => {
@@ -80,7 +94,10 @@ class AutomationBridge {
         }
         this.unavailable = true
       } else {
+        // ENOTDIR/EACCES/EPERM/etc mean the binary cannot run this session —
+        // latch unavailable rather than re-spawn-failing on every request.
         console.error('[win-automation-helper] spawn error:', e.message)
+        this.unavailable = true
       }
       if (this.child === child) this.handleExit()
     })

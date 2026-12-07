@@ -404,8 +404,9 @@ export function AdvancedTab(): React.JSX.Element {
       {/* Integrations (Sticky Notes, Google) live under Advanced. */}
       <IntegrationsTab />
 
-      {/* AI profile — Mac renders this as the aiUserProfileSubsection in Advanced. */}
-      <AiProfileCard />
+      {/* AI profile — Mac renders this as the aiUserProfileSubsection in Advanced.
+          Edge profile: the local brain doesn't serve the hosted AI-profile API. */}
+      {import.meta.env.VITE_THOTHCRAFT_EDGE !== '1' && <AiProfileCard />}
 
       {/* Developer API Keys (BYOK) — Mac renders this as an Advanced subsection. */}
       <DeveloperKeysSection />

@@ -107,6 +107,10 @@ export async function runScreenSynthesisOnce(): Promise<number> {
 export function maybeStartScreenSynthesis(): void {
   if (scheduled) return
   scheduled = true
+  // Edge profile: there's no Gemini proxy on the local brain — every synthesis
+  // run would fail on the model call. Screen-to-memory synthesis needs a local
+  // LLM path before it can run here.
+  if (import.meta.env.VITE_THOTHCRAFT_EDGE === '1') return
   // First pass shortly after launch, then on the interval.
   window.setTimeout(() => void runScreenSynthesisOnce(), 30_000)
   window.setInterval(() => void runScreenSynthesisOnce(), INTERVAL_MS)

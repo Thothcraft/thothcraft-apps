@@ -67,6 +67,9 @@ export class FocusAssistant implements ProactiveAssistant {
    *  merely a silent verdict. */
   isEnabled(): boolean {
     if (this.stopped) return false
+    // Edge profile has no Gemini proxy — the verdict call only exists on the
+    // hosted backend — so the assistant can't run at all in local-only mode.
+    if (import.meta.env.VITE_THOTHCRAFT_EDGE === '1') return false
     const s = getAppSettings()
     return s.focusEnabled && s.focusNotificationsEnabled
   }

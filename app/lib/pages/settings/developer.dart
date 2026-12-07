@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'package:omi/backend/preferences.dart';
+import 'package:omi/env/backend_url_override.dart';
 import 'package:omi/pages/home/widgets/home_daily_recaps_setting.dart';
 import 'package:omi/pages/settings/developer_firmware_flash_page.dart';
 import 'package:omi/pages/settings/developer_mcp_section.dart';
@@ -213,10 +214,30 @@ class _DeveloperSettingsPageState extends State<_DeveloperSettingsPageView> {
       children: [
         Padding(
           padding: const EdgeInsets.all(OmiSpacing.md),
-          child: _DeveloperTextField(
-            controller: provider.customBackendUrl,
-            label: context.l10n.backendUrlLabel,
-            hint: 'https://omi.example.com/',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _DeveloperTextField(
+                controller: provider.customBackendUrl,
+                label: context.l10n.backendUrlLabel,
+                hint: 'https://omi.example.com/',
+              ),
+              ListenableBuilder(
+                listenable: provider.customBackendUrl,
+                builder: (context, _) {
+                  if (!BackendUrlOverride.isLoopbackUrl(provider.customBackendUrl.text)) {
+                    return const SizedBox.shrink();
+                  }
+                  return Padding(
+                    padding: const EdgeInsets.only(top: OmiSpacing.xs),
+                    child: Text(
+                      context.l10n.customBackendLoopbackWarning,
+                      style: TextStyle(color: OmiColors.danger, fontSize: 12),
+                    ),
+                  );
+                },
+              ),
+            ],
           ),
         ),
       ],

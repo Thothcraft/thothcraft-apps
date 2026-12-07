@@ -197,10 +197,11 @@ class _FleetSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fleet = _watchFleet(context);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
         Text(
           'Thothcraft works with any of these. Each one you add unlocks more.',
           style: OmiType.footnote.copyWith(color: OmiColors.textSecondary),
@@ -268,7 +269,8 @@ class _FleetSheet extends StatelessWidget {
             },
           ),
         const SizedBox(height: OmiSpacing.md),
-      ],
+        ],
+      ),
     );
   }
 }
