@@ -75,6 +75,9 @@ function markGeneratedToday(): void {
  * The context is fetched ONCE and injected into generation (no double fetch).
  */
 export async function runGoalGenerationIfDue(): Promise<void> {
+  // Edge profile has no Gemini proxy and the brain doesn't serve the goals API —
+  // generation (and the goals fetch/cleanup around it) can only 404 here.
+  if (import.meta.env.VITE_THOTHCRAFT_EDGE === '1') return
   const settings = getAppSettings()
   if (!settings.goalAutoGenerationEnabled) return
   if (!getBackendSession()) return // defer to the next tick / next session

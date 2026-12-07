@@ -15,6 +15,9 @@ const slot = createShortcutSlot(OVERLAY_ACCELERATOR)
  * already taken by another app. The app keeps running either way.
  */
 export function registerOverlayShortcut(accelerator: string, onToggle: () => void): boolean {
+  // The bar can't exist on Linux (setBarEnabled early-returns), so the summon
+  // chord is a guaranteed no-op there — never claim it OS-wide.
+  if (process.platform === 'linux') return false
   return slot.register(onToggle, accelerator)
 }
 
@@ -28,6 +31,7 @@ export function unregisterOverlayShortcut(accelerator?: string): void {
  * with no working shortcut. Returns whether the new accelerator was claimed.
  */
 export function setOverlayAccelerator(accelerator: string): boolean {
+  if (process.platform === 'linux') return false
   return slot.setAccelerator(accelerator)
 }
 

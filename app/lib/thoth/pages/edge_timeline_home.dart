@@ -9,6 +9,7 @@ import 'package:omi/backend/http/shared.dart';
 import 'package:omi/env/env.dart';
 import 'package:omi/pages/chat/chat_route.dart';
 import 'package:omi/pages/chat/page.dart';
+import 'package:omi/thoth/widgets/echarts_timeline.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/utils/off_ui_isolate.dart';
 import 'package:omi/widgets/home_bottom_bar.dart';
@@ -49,7 +50,32 @@ Future<http.Response?> _fetchTimeline(DateTime? end) async {
 }
 
 class _EdgeTimelineHomeState extends State<EdgeTimelineHome> with WidgetsBindingObserver {
-  static const _minuteWidths = [36.0, 60.0, 96.0];
+  static const _statusColors = {
+    'observed': Color(0xFF34D399),
+    'missing': Color(0xFFF59E0B),
+    'untracked': Color(0xFF3F3F46),
+  };
+  static const _laneColors = {
+    'system': Color(0xFF52525B),
+    'digital': Color(0xFF38BDF8),
+    'application': Color(0xFF38BDF8),
+    'screen': Color(0xFF818CF8),
+    'browser': Color(0xFFA78BFA),
+    'wireless': Color(0xFFA78BFA),
+    'audio': Color(0xFFF472B6),
+    'speech': Color(0xFFFB7185),
+    'location': Color(0xFFF472B6),
+    'occupancy': Color(0xFF34D399),
+    'physical': Color(0xFF34D399),
+    'radar': Color(0xFF34D399),
+    'csi': Color(0xFF2DD4BF),
+    'wearable': Color(0xFF2DD4BF),
+    'environment': Color(0xFFA3E635),
+    'smart_home': Color(0xFFA3E635),
+    'agent': Color(0xFFFBBF24),
+    'file': Color(0xFFFBBF24),
+    'other': Color(0xFF9CA3AF),
+  };
   static const _knownLanes = {
     'location',
     'occupancy',
@@ -70,14 +96,12 @@ class _EdgeTimelineHomeState extends State<EdgeTimelineHome> with WidgetsBinding
   };
   static const _otherLane = 'other';
 
-  final _horizontal = ScrollController();
   List<Map<String, dynamic>> _minutes = [];
   List<Map<String, dynamic>> _reports = [];
   DateTime? _end;
   DateTime? _selected;
   DateTime? _rangeEnd;
   String? _lane;
-  int _zoom = 1;
   bool _loading = false;
   bool _offline = false;
   bool _initial = true;
@@ -112,7 +136,6 @@ class _EdgeTimelineHomeState extends State<EdgeTimelineHome> with WidgetsBinding
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _poll?.cancel();
-    _horizontal.dispose();
     super.dispose();
   }
 
@@ -142,18 +165,12 @@ class _EdgeTimelineHomeState extends State<EdgeTimelineHome> with WidgetsBinding
       if (!mounted) return;
       final minutes = _rows(body['minutes']).reversed.toList();
       final reports = _rows(body['reports']);
-      final follow = _initial || (_end == null && _horizontal.hasClients && _horizontal.position.extentAfter < 2);
       setState(() {
         _minutes = minutes;
         _reports = reports;
         _offline = false;
         _initial = false;
       });
-      if (follow) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted && _horizontal.hasClients) _horizontal.jumpTo(_horizontal.position.maxScrollExtent);
-        });
-      }
     } catch (_) {
       if (mounted) setState(() => _offline = true);
     } finally {
@@ -171,7 +188,6 @@ class _EdgeTimelineHomeState extends State<EdgeTimelineHome> with WidgetsBinding
       _reports = [];
     });
     await _load();
-    if (mounted && _horizontal.hasClients) _horizontal.jumpTo(_horizontal.position.maxScrollExtent);
   }
 
   DateTime _liveEnd() {
@@ -208,6 +224,10 @@ class _EdgeTimelineHomeState extends State<EdgeTimelineHome> with WidgetsBinding
       }
     });
   }
+
+  /// Chart taps arrive as UTC instants — same basis as the parsed minute
+  /// rows, so they compare directly in [_selection].
+  void _onChartTap(DateTime minute, {bool extend = false}) => _select(minute, extend: extend);
 
   ({DateTime start, DateTime end})? get _selection {
     final first = _selected;
@@ -251,96 +271,19 @@ class _EdgeTimelineHomeState extends State<EdgeTimelineHome> with WidgetsBinding
   }
 
   Widget _timeline(BuildContext context, Set<String> lanes) {
-    final l10n = context.l10n;
-    final colors = Theme.of(context).colorScheme;
-    final width = _minuteWidths[_zoom];
-    final stamps = _minutes.map((row) => DateTime.parse(row['minute'] as String)).toList();
-    final laneCounts = _minutes.map((minute) {
-      final counts = <String, int>{};
-      for (final event in _observations(minute)) {
-        counts.update(_laneOf(event), (count) => count + 1, ifAbsent: () => 1);
-      }
-      return counts;
-    }).toList();
-    final reportStarts = _reports.map((report) => DateTime.parse(report['start'] as String)).toSet();
     final shownLanes = lanes.where((lane) => _lane == null || _lane == lane).toList();
-    Widget label(String text) => SizedBox(
-          height: 38,
-          child:
-              Align(alignment: Alignment.centerLeft, child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis)),
-        );
-    Widget cell(int index, {String? lane, bool report = false}) {
-      final at = stamps[index];
-      final selected = _isSelected(at);
-      final count = lane == null ? 0 : laneCounts[index][lane] ?? 0;
-      final marker = report && reportStarts.contains(at);
-      final missing = _minutes[index]['status'] == 'missing';
-      final text = lane == null && !report
-          ? _time(at)
-          : count > 0
-              ? '$count'
-              : '';
-      final tooltip =
-          lane != null ? '${_time(at)} · ${_laneLabel(lane)} · ${missing ? l10n.noActivityYet : count}' : _time(at);
-      return SizedBox(
-        width: width,
-        height: 38,
-        child: Tooltip(
-          message: tooltip,
-          child: InkWell(
-            key: lane == null && !report ? ValueKey(at) : null,
-            onTap: () => _select(at),
-            onLongPress: () => _select(at, extend: true),
-            child: Ink(
-              decoration: BoxDecoration(
-                color: selected
-                    ? colors.primaryContainer
-                    : count > 0
-                        ? colors.secondaryContainer
-                        : Colors.transparent,
-                border: Border.all(color: colors.outlineVariant, width: 0.5),
-              ),
-              child: Center(
-                child: missing && lane != null
-                    ? Text('–', style: TextStyle(color: colors.outline))
-                    : marker
-                        ? Icon(Icons.description_outlined, size: 16, color: colors.primary)
-                        : Text(text, style: Theme.of(context).textTheme.labelSmall, maxLines: 1),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Row(
-      children: [
-        SizedBox(
-          width: 90,
-          child: Column(
-            children: [
-              label(l10n.date),
-              for (final lane in shownLanes) label(_laneLabel(lane)),
-              label(l10n.report),
-            ],
-          ),
-        ),
-        Expanded(
-          child: SingleChildScrollView(
-            key: const Key('edge_timeline_grid'),
-            controller: _horizontal,
-            scrollDirection: Axis.horizontal,
-            child: Column(
-              children: [
-                Row(children: [for (var i = 0; i < stamps.length; i++) cell(i)]),
-                for (final lane in shownLanes)
-                  Row(children: [for (var i = 0; i < stamps.length; i++) cell(i, lane: lane)]),
-                Row(children: [for (var i = 0; i < stamps.length; i++) cell(i, report: true)]),
-              ],
-            ),
-          ),
-        ),
-      ],
+    final selection = _selection;
+    return SizedBox(
+      height: 236,
+      child: EdgeTimelineChart(
+        minutes: _minutes,
+        reports: _reports,
+        lanes: shownLanes,
+        statusColor: (status) => _statusColors[status] ?? _statusColors['untracked']!,
+        laneColor: (lane) => _laneColors[lane] ?? _laneColors['other']!,
+        selection: selection == null ? null : (selection.start.toUtc(), selection.end.toUtc()),
+        onSelectMinute: _onChartTap,
+      ),
     );
   }
 
@@ -385,6 +328,16 @@ class _EdgeTimelineHomeState extends State<EdgeTimelineHome> with WidgetsBinding
     );
   }
 
+  /// The edge report generator can emit degenerate output — summaries that
+  /// are mostly punctuation/ellipsis with few real words. Showing it as text
+  /// reads as corruption, not signal, so it's treated as unavailable.
+  static bool _looksDegenerate(String text) {
+    final trimmed = text.trim();
+    if (trimmed.length < 8) return true;
+    final wordChars = RegExp(r"[A-Za-zÀ-ÿ0-9'’]").allMatches(trimmed).length;
+    return wordChars / trimmed.length < 0.5;
+  }
+
   Widget _report(BuildContext context) {
     final l10n = context.l10n;
     final selected = _selected;
@@ -398,7 +351,7 @@ class _EdgeTimelineHomeState extends State<EdgeTimelineHome> with WidgetsBinding
     final status = report?['status'];
     final activities = (report?['activities'] as List?)?.whereType<String>() ?? const [];
     final uncertainty = (report?['uncertainty'] as List?)?.whereType<String>() ?? const [];
-    final content = summary is String && summary.isNotEmpty
+    final content = summary is String && summary.isNotEmpty && !_looksDegenerate(summary)
         ? summary
         : switch (status) {
             'pending' || 'running' => l10n.pending,
@@ -489,16 +442,6 @@ class _EdgeTimelineHomeState extends State<EdgeTimelineHome> with WidgetsBinding
                 icon: const Icon(Icons.chevron_right),
               ),
               if (end != null) TextButton(onPressed: _loading ? null : () => _showWindow(null), child: Text(l10n.live)),
-              IconButton(
-                tooltip: '${(_minuteWidths[(_zoom - 1).clamp(0, 2)] / 60 * 100).round()}%',
-                onPressed: _zoom == 0 ? null : () => setState(() => _zoom--),
-                icon: const Icon(Icons.zoom_out),
-              ),
-              IconButton(
-                tooltip: '${(_minuteWidths[(_zoom + 1).clamp(0, 2)] / 60 * 100).round()}%',
-                onPressed: _zoom == _minuteWidths.length - 1 ? null : () => setState(() => _zoom++),
-                icon: const Icon(Icons.zoom_in),
-              ),
             ],
           ),
           if (_loading && _minutes.isEmpty) const LinearProgressIndicator(),

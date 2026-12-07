@@ -3,10 +3,13 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:network_info_plus/network_info_plus.dart';
 import 'package:provider/provider.dart';
 
+import 'package:omi/backend/http/shared.dart';
 import 'package:omi/backend/schema/bt_device/bt_device.dart';
+import 'package:omi/env/env.dart';
 import 'package:omi/thoth/pages/calibration_page.dart';
 import 'package:omi/thoth/room_provider.dart';
 import 'package:omi/ui/ui.dart';
@@ -505,36 +508,88 @@ class _LiveRow extends StatelessWidget {
   }
 }
 
+/// STT/TTS/LLM run on the Edge Brain — the room node carries no inference
+/// daemons — so this card probes the brain's AI routes and reports which are
+/// served, rather than showing the node's (always empty) status table.
 class _AiCard extends StatelessWidget {
   const _AiCard({required this.room});
   final RoomProvider room;
 
-  @override
-  Widget build(BuildContext context) {
-    final ai = room.aiStatus;
-    if (ai.isEmpty) return const SizedBox.shrink();
-    Widget row(String name) {
-      final svc = ai[name];
-      if (svc is! Map) return const SizedBox.shrink();
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
-        child: Row(children: [
-          SizedBox(width: 88, child: Text(name, style: OmiType.caption)),
-          Expanded(child: Text('${svc['status'] ?? '—'}', style: OmiType.body)),
-          Text('${svc['model'] ?? svc['binary'] ?? ''}', style: OmiType.caption),
-        ]),
-      );
+  static const _routes = {'stt': '/v1/chat/transcribe', 'tts': '/v1/chat/tts', 'llm': '/v1/chat'};
+
+  /// A route answers 'served' on any response that isn't a 404 — an
+  /// auth/method rejection (401/405/422) still proves the endpoint exists.
+  static Future<Map<String, String>> _probe() async {
+    final base = (Env.apiBaseUrl ?? '').replaceFirst(RegExp(r'/$'), '');
+    if (base.isEmpty) return const {'brain': 'unreachable'};
+    final auth = await getAuthHeader();
+    Future<String> probe(String path, {bool head = false}) async {
+      try {
+        final res = await (head ? http.head : http.get)(
+          Uri.parse('$base$path'),
+          headers: {if (auth.isNotEmpty) 'Authorization': auth},
+        ).timeout(const Duration(seconds: 4));
+        return res.statusCode == 404 ? 'missing' : 'served';
+      } catch (_) {
+        return 'unreachable';
+      }
     }
 
+    final brain = await probe('/v1/health');
+    final out = <String, String>{'brain': brain == 'served' ? 'up' : brain};
+    if (brain == 'served') {
+      for (final e in _routes.entries) {
+        out[e.key] = await probe(e.value);
+      }
+    }
+    return out;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(OmiSpacing.md),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('On-device AI', style: OmiType.title3),
+          Text('Edge AI', style: OmiType.title3),
+          const SizedBox(height: OmiSpacing.xs),
+          Text(
+            'Speech, replies and the model are served by your Edge Brain.',
+            style: OmiType.caption.copyWith(color: OmiColors.textSecondary),
+          ),
           const SizedBox(height: OmiSpacing.sm),
-          row('stt'),
-          row('tts'),
-          row('llm'),
+          FutureBuilder<Map<String, String>>(
+            future: _probe(),
+            builder: (context, snap) {
+              if (snap.connectionState != ConnectionState.done) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 4),
+                  child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+                );
+              }
+              final status = snap.data ?? const <String, String>{};
+              Widget row(String name, String label) {
+                final value = status[name] ?? (status['brain'] == 'up' ? '—' : 'unreachable');
+                final bad = value != 'up' && value != 'served';
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Row(children: [
+                    SizedBox(width: 88, child: Text(name, style: OmiType.caption)),
+                    Expanded(
+                      child: Text(value,
+                          style: OmiType.body.copyWith(color: bad ? OmiColors.danger : OmiColors.success)),
+                    ),
+                    if (label.isNotEmpty) Text(label, style: OmiType.caption),
+                  ]),
+                );
+              }
+
+              return Column(children: [
+                row('brain', ''),
+                for (final name in _routes.keys) row(name, ''),
+              ]);
+            },
+          ),
         ]),
       ),
     );

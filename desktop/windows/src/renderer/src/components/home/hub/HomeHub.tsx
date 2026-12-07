@@ -5,7 +5,6 @@ import { HomeCanvasBackground } from '../HomeCanvasBackground'
 import { HubHeader } from './HubHeader'
 import { HubAskBar } from './HubAskBar'
 import { getPendingAttachments } from '../../../lib/chatAttachments'
-import { HubSuggestions } from './HubSuggestions'
 import { HubStatRibbon } from './HubStatRibbon'
 import { HubChatPanel } from './HubChatPanel'
 import { HubChatHeader } from '../../chat/HubChatHeader'
@@ -289,9 +288,6 @@ export function HomeHub(): React.JSX.Element {
                   <HubStatRibbon counts={stats} />
                 </div>
                 {askBar}
-                <div className="mt-3 w-full">
-                  <HubSuggestions onPick={send} />
-                </div>
               </div>
             </>
           )}

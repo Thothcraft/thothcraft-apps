@@ -28,6 +28,13 @@ export type SettingsTabId =
   | 'advanced'
   | 'about'
 
+// Tabs whose entire surface is cloud-backed and dead in edge builds:
+// - notifications: only configures proactive assistants (Focus/memory extraction/
+//   glow), all of which are edge-gated off in main.
+// - plan-usage: subscription/billing/checkout is hosted-side only.
+const IS_EDGE = import.meta.env.VITE_THOTHCRAFT_EDGE === '1'
+const EDGE_HIDDEN_TABS = new Set<SettingsTabId>(['notifications', 'plan-usage'])
+
 export const SETTINGS_TABS: { id: SettingsTabId; label: string; Icon: LucideIcon }[] = [
   { id: 'general', label: 'General', Icon: SettingsIcon },
   { id: 'memories', label: 'Memories', Icon: Brain },
@@ -42,3 +49,9 @@ export const SETTINGS_TABS: { id: SettingsTabId; label: string; Icon: LucideIcon
   { id: 'advanced', label: 'Advanced', Icon: SlidersHorizontal },
   { id: 'about', label: 'About', Icon: Info }
 ]
+
+// The rail and the panel map both render from this — hidden tabs get neither an
+// entry nor a mounted panel, so their dead IPC calls never fire.
+export const VISIBLE_SETTINGS_TABS = IS_EDGE
+  ? SETTINGS_TABS.filter((t) => !EDGE_HIDDEN_TABS.has(t.id))
+  : SETTINGS_TABS

@@ -1306,7 +1306,12 @@ app.whenReady().then(async () => {
   // App.tsx on startup and kept in step by the Settings rebind (dual-write).
   const summonAccel = getAppSettings().summonHotkey ?? OVERLAY_ACCELERATOR
   setSummonGestureAccelerator(summonAccel)
-  const shortcutOk = registerOverlayShortcut(summonAccel, handleSummonPress)
+  // Linux: the bar can never be created there (setBarEnabled early-returns), so
+  // the summon gesture is a guaranteed no-op — registering the chord anyway
+  // would steal it OS-wide for nothing. Reported as `true` below so the
+  // intentionally-unclaimed chord isn't surfaced as a hotkey conflict.
+  const shortcutOk =
+    process.platform === 'linux' ? true : registerOverlayShortcut(summonAccel, handleSummonPress)
   if (!shortcutOk) {
     console.warn(
       '[bar] summon shortcut unavailable; the bar can still be revealed from the top edge'

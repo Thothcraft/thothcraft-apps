@@ -11,6 +11,11 @@ vi.mock('./resolveHelperPath', () => ({
   resolveHelperPath: () => 'C:\\fake\\win-automation-helper.exe'
 }))
 
+// The .NET helper is Windows-only — ensureStarted latches unavailable on other
+// platforms before any spawn. These tests exercise the spawn path, so the host
+// pretends to be Windows.
+Object.defineProperty(process, 'platform', { value: 'win32', configurable: true })
+
 import { automationBridge } from './bridge'
 
 function makeFakeChild(): EventEmitter & {

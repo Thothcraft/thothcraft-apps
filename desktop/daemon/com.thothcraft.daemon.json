@@ -1,0 +1,9 @@
+{
+  "name": "com.thothcraft.daemon",
+  "description": "Thothcraft desktop daemon native messaging shim",
+  "path": "/usr/lib/thothcraft/thoth-nm",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://thothcraft-edge@thothcraft.com/"
+  ]
+}

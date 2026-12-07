@@ -1,0 +1,12 @@
+[Unit]
+Description=Thothcraft desktop daemon (sensing, credential custody, API proxy)
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/lib/thothcraft/thothd
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

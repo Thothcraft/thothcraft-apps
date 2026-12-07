@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:omi/backend/http/api_result.dart';
 import 'package:omi/providers/task_suggestions_controller.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/l10n_extensions.dart';
@@ -17,6 +18,11 @@ class TaskSuggestionsSection extends StatelessWidget {
     return ListenableBuilder(
       listenable: state,
       builder: (context, _) {
+        // A 404 means the backend doesn't serve this endpoint at all (e.g. the
+        // Edge Brain has no task-suggestions route) — an error + retry that can
+        // never succeed is worse than showing nothing.
+        final unavailable = state.loadProblem?.kind == ApiProblemKind.notFound;
+        if (unavailable) return const SizedBox.shrink();
         if (state.items.isEmpty && state.loadProblem == null && !state.loading) return const SizedBox.shrink();
         final l10n = context.l10n;
         return Padding(

@@ -312,8 +312,15 @@ export function sanitizeAppSettings(raw: Partial<AppSettings> | null | undefined
     taskMinConfidence: sanitizeMinConfidence(r.taskMinConfidence, 0.75),
     taskExcludedApps: sanitizeExcludedApps(r.taskExcludedApps),
     // pi_mono is the default engine now. Only an explicit 'legacy_sse' opt-out
-    // selects the legacy path; anything else (junk, unset) is pi_mono.
-    chatEngine: r.chatEngine === 'legacy_sse' ? 'legacy_sse' : 'pi_mono',
+    // selects the legacy path; anything else (junk, unset) is pi_mono. Edge
+    // profile is the exception: pi_mono spawns the managed-cloud agent runtime
+    // whose model calls don't exist on a local brain (a dead adapter never
+    // emits a terminal event, so sends hang), while the brain serves the
+    // legacy /v2/messages path natively.
+    chatEngine:
+      import.meta.env.VITE_THOTHCRAFT_EDGE === '1' || r.chatEngine === 'legacy_sse'
+        ? 'legacy_sse'
+        : 'pi_mono',
     // Default ON (opt-out): only an explicit false turns Screen Sharing in Chat
     // off. Matches Mac's absent-key-means-enabled default.
     chatScreenshotSharingEnabled: r.chatScreenshotSharingEnabled !== false,

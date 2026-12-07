@@ -16,11 +16,16 @@ import { SettingRow } from '../SettingRow'
 import { Toggle } from '../Toggle'
 import { FontSizeCard } from '../FontSizeCard'
 
+// Edge builds have no cloud-backed proactive assistants, external sign-language
+// API, or pi_mono multi-chat engine — those rows are dead controls there.
+const IS_EDGE = import.meta.env.VITE_THOTHCRAFT_EDGE === '1'
+
 export function GeneralTab(): React.JSX.Element {
   const [chatHistoryMode, setChatHistoryMode] = useState(getPreferences().chatHistoryMode)
   const [signLanguageEnabled, setSignLanguageEnabled] = useState(false)
 
   useEffect(() => {
+    if (IS_EDGE) return
     window.omi
       ?.signLanguageGetEnabled()
       .then(setSignLanguageEnabled)
@@ -33,7 +38,7 @@ export function GeneralTab(): React.JSX.Element {
       <ScreenCaptureRow />
       <AudioRecordingRow />
       <ActionAutomationRow />
-      <ScreenAnalysisRow />
+      {!IS_EDGE && <ScreenAnalysisRow />}
       <SettingRow
         icon={MessagesSquare}
         title="Chat history"
@@ -58,29 +63,31 @@ export function GeneralTab(): React.JSX.Element {
           </select>
         }
       />
-      <SettingRow
-        icon={Languages}
-        title="Sign-language translation"
-        subtitle="Transcribe spoken text into sign-language poses via the sign.mt service. Disabled by default — all transcript text is sent to an external API, which requires explicit consent."
-        keywords="sign language translation sign.mt consent privacy"
-        control={
-          <button
-            onClick={async () => {
-              const next = !signLanguageEnabled
-              setSignLanguageEnabled(next)
-              await window.omi?.signLanguageSetEnabled(next)
-            }}
-            className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-              signLanguageEnabled
-                ? 'bg-green-500/20 text-green-400 hover:bg-green-500/30'
-                : 'bg-white/10 text-white/60 hover:bg-white/20'
-            }`}
-          >
-            {signLanguageEnabled ? 'Enabled' : 'Disabled'}
-          </button>
-        }
-      />
-      <MultiChatRow />
+      {!IS_EDGE && (
+        <SettingRow
+          icon={Languages}
+          title="Sign-language translation"
+          subtitle="Transcribe spoken text into sign-language poses via the sign.mt service. Disabled by default — all transcript text is sent to an external API, which requires explicit consent."
+          keywords="sign language translation sign.mt consent privacy"
+          control={
+            <button
+              onClick={async () => {
+                const next = !signLanguageEnabled
+                setSignLanguageEnabled(next)
+                await window.omi?.signLanguageSetEnabled(next)
+              }}
+              className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                signLanguageEnabled
+                  ? 'bg-green-500/20 text-green-400 hover:bg-green-500/30'
+                  : 'bg-white/10 text-white/60 hover:bg-white/20'
+              }`}
+            >
+              {signLanguageEnabled ? 'Enabled' : 'Disabled'}
+            </button>
+          }
+        />
+      )}
+      {!IS_EDGE && <MultiChatRow />}
       <MeetingDetectionRow />
       <LaunchAtLoginRow />
       <FontSizeCard />
@@ -309,8 +316,8 @@ function LaunchAtLoginRow(): React.JSX.Element {
       title="Launch at login"
       subtitle={
         supported
-          ? 'Start Thothcraft automatically when you sign in to Windows.'
-          : 'Start Thothcraft automatically when you sign in to Windows. Available in installed builds only.'
+          ? 'Start Thothcraft automatically when you sign in.'
+          : 'Start Thothcraft automatically when you sign in. Available in installed builds only.'
       }
       keywords="startup autostart launch login boot start"
       control={

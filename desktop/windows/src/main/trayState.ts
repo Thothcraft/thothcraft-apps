@@ -79,25 +79,47 @@ export interface TrayMenuActions {
  * the global summon hotkey can't register.
  */
 export function buildTrayMenuTemplate(
-  opts: { toggleLabel: string; screenCaptureEnabled: boolean },
+  opts: {
+    toggleLabel: string
+    screenCaptureEnabled: boolean
+    /** Screen Analysis drives the proactive assistants — absent where they're
+     *  unavailable (edge builds gate them all off), not just unchecked. */
+    screenAnalysisAvailable?: boolean
+    /** The companion bar can't exist on every platform (disabled on Linux). */
+    barAvailable?: boolean
+    /** The updater only runs on win32 — elsewhere the item is a dead button. */
+    updatesAvailable?: boolean
+  },
   actions: TrayMenuActions
 ): MenuItemConstructorOptions[] {
-  return [
-    {
-      type: 'checkbox',
-      label: 'Screen Analysis',
-      checked: opts.screenCaptureEnabled,
-      click: () => actions.toggleScreenCapture()
-    },
-    { type: 'separator' },
-    { label: 'Open Thothcraft', click: () => actions.showMainWindow() },
-    { label: 'Toggle OMI Bar', click: () => actions.openBar() },
+  const items: MenuItemConstructorOptions[] = []
+  if (opts.screenAnalysisAvailable !== false) {
+    items.push(
+      {
+        type: 'checkbox',
+        label: 'Screen Analysis',
+        checked: opts.screenCaptureEnabled,
+        click: () => actions.toggleScreenCapture()
+      },
+      { type: 'separator' }
+    )
+  }
+  items.push({ label: 'Open Thothcraft', click: () => actions.showMainWindow() })
+  if (opts.barAvailable !== false) {
+    items.push({ label: 'Toggle OMI Bar', click: () => actions.openBar() })
+  }
+  items.push(
     { label: opts.toggleLabel, click: () => actions.toggleListening() },
     { type: 'separator' },
     { label: 'Settings', click: () => actions.openSettings() },
-    { type: 'separator' },
-    { label: 'Check for Updates', click: () => actions.checkForUpdates() },
-    { type: 'separator' },
-    { label: 'Quit Thothcraft', click: () => actions.quit() }
-  ]
+    { type: 'separator' }
+  )
+  if (opts.updatesAvailable !== false) {
+    items.push(
+      { label: 'Check for Updates', click: () => actions.checkForUpdates() },
+      { type: 'separator' }
+    )
+  }
+  items.push({ label: 'Quit Thothcraft', click: () => actions.quit() })
+  return items
 }

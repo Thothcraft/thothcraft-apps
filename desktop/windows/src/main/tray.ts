@@ -81,7 +81,21 @@ function render(): void {
   // action interface directly.
   tray.setContextMenu(
     Menu.buildFromTemplate(
-      buildTrayMenuTemplate({ toggleLabel: p.toggleLabel, screenCaptureEnabled }, d)
+      buildTrayMenuTemplate(
+        {
+          toggleLabel: p.toggleLabel,
+          screenCaptureEnabled,
+          // Edge builds gate every proactive assistant off — the checkbox would
+          // flip a setting nothing consumes.
+          screenAnalysisAvailable: import.meta.env.VITE_THOTHCRAFT_EDGE !== '1',
+          // setBarEnabled is a no-op on Linux — the persistent bar can't be
+          // parked off-screen on tiling compositors, so the toggle is dead.
+          barAvailable: process.platform === 'win32',
+          // updater.start() gates on win32 — on Linux the item can only fail.
+          updatesAvailable: process.platform === 'win32'
+        },
+        d
+      )
     )
   )
 }

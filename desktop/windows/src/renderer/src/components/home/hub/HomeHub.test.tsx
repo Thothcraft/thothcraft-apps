@@ -150,15 +150,6 @@ describe('HomeHub — stage machine', () => {
     expect(mode()).toBe('chat')
   })
 
-  it('sends the suggestion text when a suggestion is tapped', () => {
-    renderHub()
-    const suggestion = screen.getByText('What did I spend my time on this week?')
-    fireEvent.click(suggestion)
-
-    expect(chat.send).toHaveBeenCalledWith('What did I spend my time on this week?')
-    expect(mode()).toBe('chat')
-  })
-
   it('returns to the hub on Esc', () => {
     renderHub()
     fireEvent.focus(askBar())

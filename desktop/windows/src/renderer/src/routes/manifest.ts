@@ -1,7 +1,19 @@
 import { memo, createElement } from 'react'
 import type { ComponentType, ReactElement } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { House, GanttChartSquare, ListChecks, History, LayoutGrid, Bluetooth } from 'lucide-react'
+import {
+  House,
+  GanttChartSquare,
+  ListChecks,
+  History,
+  LayoutGrid,
+  Bluetooth,
+  ChartLine,
+  FileText,
+  FolderOpen,
+  Radar,
+  MessageSquare
+} from 'lucide-react'
 import { Home } from '../pages/Home'
 import { Devices } from '../pages/Devices'
 import { Conversations } from '../pages/Conversations'
@@ -14,6 +26,11 @@ import { Apps } from '../pages/Apps'
 import { Rewind } from '../pages/Rewind'
 import { LiveConversation } from '../pages/LiveConversation'
 import { KnowledgeGraph } from '../pages/KnowledgeGraph'
+import { Timeline } from '../pages/Timeline'
+import { Notes } from '../pages/Notes'
+import { Files } from '../pages/Files'
+import { Room } from '../pages/Room'
+import { Assistant } from '../pages/Assistant'
 import { CONVERSATIONS_PATH } from '../lib/conversations/conversationsPanelActivity'
 
 // Single source of truth for the app's page routing. Both MainViews (what renders
@@ -79,6 +96,11 @@ const GoalsPanel = memo(Goals)
 const AppsPanel = memo(Apps)
 const RewindPanel = memo(Rewind)
 const DevicesPanel = memo(Devices)
+const TimelinePanel = memo(Timeline)
+const NotesPanel = memo(Notes)
+const FilesPanel = memo(Files)
+const RoomPanel = memo(Room)
+const AssistantPanel = memo(Assistant)
 
 // Shared path constants — keep panel activity predicates and the manifest in sync.
 export const HOME_PATH = '/home'
@@ -161,14 +183,27 @@ export const routeManifest: RouteEntry[] = [
     escapeToHome: true
   },
   { id: 'goals', kind: 'panel', path: '/goals', Component: GoalsPanel },
-  {
-    id: 'apps',
-    kind: 'panel',
-    path: '/apps',
-    Component: AppsPanel,
-    nav: { label: 'Apps', Icon: LayoutGrid, order: 4 },
-    shortcut: '6'
-  },
+  // Edge profile: the app marketplace is a hosted-backend feature the local
+  // brain doesn't serve — the nav item, shortcut, and route all fold away.
+  ...(import.meta.env.VITE_THOTHCRAFT_EDGE === '1'
+    ? [
+        {
+          id: 'apps-edge-redirect',
+          kind: 'redirect',
+          path: '/apps',
+          redirectTo: '/home'
+        } as RouteEntry
+      ]
+    : [
+        {
+          id: 'apps',
+          kind: 'panel',
+          path: '/apps',
+          Component: AppsPanel,
+          nav: { label: 'Apps', Icon: LayoutGrid, order: 4 },
+          shortcut: '6'
+        } as RouteEntry
+      ]),
   {
     id: 'rewind',
     kind: 'panel',
@@ -185,6 +220,49 @@ export const routeManifest: RouteEntry[] = [
     Component: DevicesPanel,
     nav: { label: 'Devices', Icon: Bluetooth, order: 5 },
     shortcut: '7'
+  },
+  {
+    id: 'timeline',
+    kind: 'panel',
+    path: '/timeline',
+    Component: TimelinePanel,
+    nav: { label: 'Timeline', Icon: ChartLine, order: 6 },
+    shortcut: '8',
+    escapeToHome: true
+  },
+  {
+    id: 'notes',
+    kind: 'panel',
+    path: '/notes',
+    Component: NotesPanel,
+    nav: { label: 'Notes', Icon: FileText, order: 7 },
+    shortcut: '9',
+    escapeToHome: true
+  },
+  {
+    id: 'files',
+    kind: 'panel',
+    path: '/files',
+    Component: FilesPanel,
+    nav: { label: 'Files', Icon: FolderOpen, order: 8 },
+    escapeToHome: true
+  },
+  {
+    id: 'room',
+    kind: 'panel',
+    path: '/room',
+    Component: RoomPanel,
+    nav: { label: 'Room', Icon: Radar, order: 9 },
+    shortcut: '0',
+    escapeToHome: true
+  },
+  {
+    id: 'assistant',
+    kind: 'panel',
+    path: '/assistant',
+    Component: AssistantPanel,
+    nav: { label: 'Assistant', Icon: MessageSquare, order: 10 },
+    escapeToHome: true
   },
   { id: 'retired-insights', kind: 'redirect', path: '/insights', redirectTo: '/home' }
 ]

@@ -275,6 +275,11 @@ function isFresh(now: number = Date.now()): boolean {
  *  On failure the last fetched profile for this account (if any) is returned, so
  *  a flaky network doesn't blank the Settings card. */
 export function loadProfile(): Promise<AiProfileResult<AiUserProfile | null>> {
+  // Edge profile: the local brain doesn't serve /v1/users/ai-profile — report
+  // "no profile" instead of looping a 404.
+  if (import.meta.env.VITE_THOTHCRAFT_EDGE === '1') {
+    return Promise.resolve({ ok: true as const, value: null })
+  }
   if (readInFlight && readEpoch === getSessionEpoch()) return readInFlight
   const uid = currentUid()
   const epoch = getSessionEpoch()

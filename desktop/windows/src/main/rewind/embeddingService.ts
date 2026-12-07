@@ -170,7 +170,13 @@ function forgetSession(): void {
  * hour and would otherwise throw away a queue and a half-finished sweep.
  */
 export function configureRewindEmbedSession(next: EmbedSession | null): void {
-  const valid = next && next.token && next.desktopApiBase ? next : null
+  // Edge profile: the local brain has no embedding proxy — every batch 404s and
+  // the queue drains into a wall of failures. Semantic search degrades to
+  // keyword (rewindEmbeddingsAvailable() → false) instead of spamming retries.
+  const valid =
+    import.meta.env.VITE_THOTHCRAFT_EDGE !== '1' && next && next.token && next.desktopApiBase
+      ? next
+      : null
   const nextUid = valid ? tokenUid(valid.token) : null
 
   // Sign-out, or a different user: nothing of the old session may survive.

@@ -60,14 +60,25 @@ class HelperProcess {
     // tesseract orphaned (its own execFileSync timeout can't fire once the
     // process enforcing it is gone) — see recycle()'s group-kill below, which
     // this pairs with.
-    const child =
-      process.platform === 'linux'
-        ? spawn(process.execPath, [exe], {
-            stdio: ['pipe', 'pipe', 'pipe'],
-            env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
-            detached: true
-          })
-        : spawn(exe, [], { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true })
+    let child: ChildProcessWithoutNullStreams
+    try {
+      child =
+        process.platform === 'linux'
+          ? spawn(process.execPath, [exe], {
+              stdio: ['pipe', 'pipe', 'pipe'],
+              env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
+              detached: true
+            })
+          : spawn(exe, [], { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true })
+    } catch (e) {
+      // ENOTDIR (a resources path resolves through a file), EACCES, EPERM —
+      // thrown synchronously, never emitted as 'error'. Latch unavailable so
+      // requests fail fast instead of crashing main.
+      console.error('[win-ocr-helper] spawn failed:', (e as Error).message)
+      this.unavailable = true
+      this.starting = false
+      return
+    }
     this.child = child
     this.starting = false
 
@@ -112,7 +123,10 @@ class HelperProcess {
         }
         this.unavailable = true
       } else {
+        // Non-ENOENT spawn errors (ENOTDIR/EACCES/EPERM) mean the helper cannot
+        // run this session — latch unavailable, don't respawn-fail per request.
         console.error('[win-ocr-helper] spawn error:', e.message)
+        this.unavailable = true
       }
       if (this.child === child) this.handleExit()
     })

@@ -5,7 +5,9 @@ import 'package:http/http.dart' as http;
 import 'package:omi/backend/http/shared.dart';
 import 'package:omi/backend/schema/gen/misc_wire.g.dart' as wire;
 import 'package:omi/env/env.dart';
+import 'package:omi/env/environment_profile.dart';
 import 'package:omi/services/auth_service.dart';
+import 'package:omi/services/auth/auth_token_result.dart';
 import 'package:omi/utils/logger.dart';
 import 'package:omi/utils/memory_graph_identity.dart';
 
@@ -71,6 +73,18 @@ class KnowledgeGraphApi {
       // Recover a successfully read empty view, not a failed expensive read.
       // A gateway failure must not fan out into another graph request.
       if (compatibility == null || compatibility.statusCode != 200) {
+        // Edge profile: the brain has no /v1/knowledge-graph — its semantic
+        // map lives at /v1/context/map. Synthesize the same view.
+        if (Env.profile == AppEnvironmentProfile.thoth && compatibility?.statusCode == 404) {
+          final map = await read('${origin}v1/context/map');
+          if (map?.statusCode == 200) {
+            return _contextMapToGraph(
+              jsonDecode(map!.body) as Map<String, dynamic>,
+              backendOrigin: '${origin}v1/context/map',
+              session: session,
+            );
+          }
+        }
         _throwHttpFailure(action: 'load', statusCode: compatibility?.statusCode, body: compatibility?.body);
       }
       legacy = wire.GeneratedKnowledgeGraphResponse.fromJson(jsonDecode(compatibility.body) as Map<String, dynamic>)
@@ -124,6 +138,46 @@ class KnowledgeGraphApi {
       };
     }
     _throwHttpFailure(action: 'load', statusCode: response?.statusCode, body: response?.body);
+  }
+
+  /// Reshape the edge brain's `/v1/context/map` (entities grouped by kind +
+  /// active relationships) into the mind-map's nodes/edges contract.
+  static Map<String, dynamic> _contextMapToGraph(
+    Map<String, dynamic> map, {
+    required String backendOrigin,
+    required AuthSessionSnapshot? session,
+  }) {
+    final nodes = <Map<String, dynamic>>[];
+    for (final entry in map.entries) {
+      if (entry.value is! List) continue;
+      if (entry.key == 'relationships' || entry.key == 'states') continue;
+      for (final e in (entry.value as List).whereType<Map>()) {
+        nodes.add({
+          'id': '${e['id']}',
+          'label': '${e['name'] ?? e['id']}',
+          'node_type': '${e['kind'] ?? 'concept'}',
+          'aliases': e['aliases'] ?? const [],
+        });
+      }
+    }
+    final edges = <Map<String, dynamic>>[];
+    for (final r in (map['relationships'] as List? ?? const []).whereType<Map>()) {
+      final subject = '${r['subject']}';
+      final object = '${r['object']}';
+      if (subject == object) continue;
+      edges.add({
+        'id': 'rel:$subject:${r['predicate']}:$object',
+        'source_id': subject,
+        'target_id': object,
+        'label': '${r['predicate'] ?? ''}',
+      });
+    }
+    return {
+      'nodes': nodes,
+      'edges': edges,
+      '_backend_origin': backendOrigin,
+      '_owner_generation': session == null ? null : '${session.ownerUid}:${session.generation}',
+    };
   }
 
   /// Optional onboarding warm-up. Only a successfully read empty legacy graph

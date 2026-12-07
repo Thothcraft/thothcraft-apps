@@ -11559,6 +11559,12 @@ abstract class AppLocalizations {
   /// **'Everywhere'**
   String get usageEverywhere;
 
+  /// Warning under the custom backend URL field when the value is a loopback address on a physical device
+  ///
+  /// In en, this message translates to:
+  /// **'Loopback reaches this phone itself — on a physical device point this at the Edge Brain LAN address (e.g. http://10.0.0.59:18000/). 127.0.0.1 only works while an adb reverse tunnel is up.'**
+  String get customBackendLoopbackWarning;
+
   /// Title for custom backend URL page
   ///
   /// In en, this message translates to:

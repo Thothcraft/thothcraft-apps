@@ -1,5 +1,10 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 
+// The summon chord is never claimed on Linux (the bar can't exist there — see
+// registerOverlayShortcut/setOverlayAccelerator). These tests exercise the
+// register/rebind/suspend/resume behavior, so the host pretends to be Windows.
+Object.defineProperty(process, 'platform', { value: 'win32', configurable: true })
+
 // In-memory globalShortcut stand-in. `taken` simulates accelerators another app
 // already owns (register returns false for those).
 const registered = new Set<string>()

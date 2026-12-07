@@ -1091,6 +1091,9 @@ export type OmiBridgeApi = {
   // When false the renderer skips its action-planner pre-step so chat behaves
   // like a normal assistant.
   automationEnabled: boolean
+  // The OS the main process runs on — gates renderer controls whose feature is
+  // platform-limited in main (updater, companion bar, Windows-only helpers).
+  platform: NodeJS.Platform
   automationSnapshot: (windowHandle?: string) => Promise<UiSnapshot>
   automationTargetWindow: () => Promise<string | null>
   // Native-dialog consent gate: shows the plan in a Windows dialog and runs it

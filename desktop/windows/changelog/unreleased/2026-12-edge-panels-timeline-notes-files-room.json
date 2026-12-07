@@ -1,0 +1,7 @@
+{
+  "changes": [
+    "Four new edge panels: Timeline (Apache ECharts swim-lane view of device observations and generated reports), Notes (Obsidian-style Markdown editor with [[wikilinks]], backlinks and autosave, stored as plain .md files in the shared Thothcraft folder), Files (VS Code-style tree over every published file endpoint), and Room (top-down SVG floor plan of walls, zones, devices and people pushed by room nodes).",
+    "The knowledge graph now has a 2D/3D toggle — a lighter Cytoscape.js view alongside the WebGL brain graph.",
+    "A new Assistant panel gives a dedicated chat thread (assistant-ui) streaming from the Edge Brain — the same engine behind the home composer, with collapsible thinking, markdown replies, and cancel."
+  ]
+}
