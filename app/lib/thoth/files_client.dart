@@ -62,22 +62,47 @@ abstract class FileSource {
 
 /// room1 (`apiPrefix=/api/v1`) and the desktop file server (`apiPrefix=''`).
 class LanFileSource extends FileSource {
-  LanFileSource({required this.id, required this.name, required this.base, required this.token, this.apiPrefix = '/api/v1'});
+  LanFileSource(
+      {required this.id,
+      required this.name,
+      required this.base,
+      required this.token,
+      this.apiPrefix = '/api/v1',
+      this.relayBase});
 
   @override
   final String id;
   @override
   final String name;
-  final String base; // http://host:port
+  String base; // http://host:port
   final String token;
   final String apiPrefix;
 
+  /// Hub-relay URL (brain /v2/files/proxy/<name>) used when the LAN address
+  /// is unreachable — remote access across networks without extra setup.
+  final String? relayBase;
+  bool _relayed = false;
+
   Uri _uri(String path, [Map<String, String>? q]) => Uri.parse('$base$apiPrefix$path').replace(queryParameters: q);
+
+  Future<void> _maybeRelay(Object error) async {
+    if (!_relayed && relayBase != null) {
+      _relayed = true;
+      base = relayBase!;
+    }
+  }
   Map<String, String> get _h => {if (token.isNotEmpty) 'Authorization': 'Bearer $token'};
 
   @override
   Future<List<FileRoot>> roots() async {
-    final r = await http.get(_uri('/files/roots'), headers: _h).timeout(const Duration(seconds: 8));
+    late http.Response r;
+    try {
+      r = await http.get(_uri('/files/roots'), headers: _h).timeout(const Duration(seconds: 8));
+    } catch (e) {
+      await _maybeRelay(e);
+      if (!_relayed) rethrow;
+      r = await http.get(_uri('/files/roots'), headers: _h).timeout(const Duration(seconds: 8));
+    }
     if (r.statusCode != 200) throw FileSourceException('roots: ${r.statusCode}');
     return [
       for (final e in (jsonDecode(r.body)['roots'] as List? ?? const []))

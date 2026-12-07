@@ -121,7 +121,9 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
   const path = url.pathname
   const rel = url.searchParams.get('path') ?? ''
 
-  if (req.method === 'GET' && path === '/roots') {
+  // Both /roots and /files/roots answer the same contract — the shared
+  // client (room-node shape) always calls under /files/.
+  if (req.method === 'GET' && (path === '/roots' || path === '/files/roots')) {
     return json(res, 200, {
       roots: [{ id: 'shared', name: 'Desktop files', path: rootDir }]
     })

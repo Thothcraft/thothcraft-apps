@@ -76,7 +76,8 @@ class _FilesPageState extends State<FilesPage> {
               name: '${e['label'] ?? e['name']}',
               base: '${e['url']}',
               token: '${e['token'] ?? ''}',
-              apiPrefix: '')));
+              apiPrefix: '',
+              relayBase: '${Env.apiBaseUrl}v2/files/proxy/${e['name']}')));
         }
       }
     } catch (_) {}

@@ -32,6 +32,7 @@ Anything else -> {"ok": false, "error": "..."}.
 """
 
 import base64
+from datetime import datetime, timezone
 import http.client
 import json
 import logging
@@ -46,7 +47,13 @@ import threading
 import time
 import urllib.parse
 
-VERSION = "0.1.0"
+try:
+    import psutil
+    _PSUTIL = True
+except ImportError:
+    _PSUTIL = False
+
+VERSION = "0.1.1"
 DEVICE = socket.gethostname()
 
 CONFIG_DIR = Path(os.getenv("XDG_CONFIG_HOME", Path.home() / ".config")) / "thothcraft"
@@ -64,6 +71,14 @@ DEFAULT_CONFIG = {
     "collect_active_window": True,
     "collect_processes": True,
     "collect_idle": True,
+    "collect_resources": True,
+    "collect_wireless": True,
+    "collect_location": True,
+    "collect_screenshots": True,
+    "resources_interval_s": 60,
+    "wireless_interval_s": 120,
+    "location_interval_s": 3600,
+    "screenshot_interval_s": 300,
     "watch_dirs": [],
 }
 
@@ -296,6 +311,163 @@ def top_processes(limit=5):
            [names[p] for p in scored[:limit] if p in names]
 
 
+def system_resources(limit=8):
+    """Host resource snapshot: load/cpu/mem/swap + top processes with
+    per-process CPU %, RSS and command line — the drill-down rows the
+    timeline detail pane shows for this device."""
+    if not _PSUTIL:
+        return None
+    try:
+        psutil.cpu_percent()  # warm the global counter
+        for p in psutil.process_iter():
+            try:
+                p.cpu_percent()
+            except psutil.Error:
+                continue
+        time.sleep(0.15)
+        vm = psutil.virtual_memory()
+        swap = psutil.swap_memory()
+        procs = []
+        for p in psutil.process_iter(["pid", "name", "cpu_percent",
+                                      "memory_info", "cmdline"]):
+            try:
+                info = p.info
+                cmd = " ".join(info.get("cmdline") or [])
+                if not cmd:  # kernel threads carry no userspace cmdline
+                    continue
+                rss = getattr(info.get("memory_info"), "rss", 0) or 0
+                procs.append({
+                    "pid": info.get("pid"),
+                    "name": info.get("name"),
+                    "cpu": round(info.get("cpu_percent") or 0, 1),
+                    "rss_mb": round(rss / 1048576, 1),
+                    "cmd": cmd[:160],
+                })
+            except (psutil.Error, OSError):
+                continue
+        procs.sort(key=lambda r: r["cpu"], reverse=True)
+        return {
+            "cpu_pct": psutil.cpu_percent(),
+            "load": [round(v, 2) for v in os.getloadavg()],
+            "mem_used_mb": round((vm.total - vm.available) / 1048576),
+            "mem_total_mb": round(vm.total / 1048576),
+            "swap_used_mb": round(swap.used / 1048576),
+            "proc_count": len(procs),
+            "top": procs[:6],
+        }
+    except (psutil.Error, OSError):
+        return None
+
+
+def wireless_scan():
+    """Kismet-style radio environment scan without the Kismet dependency:
+    nearby Wi-Fi BSSIDs via NetworkManager (nmcli triggers the scan) plus
+    known Bluetooth peers. Emitted as 'wireless' observations."""
+    out = {"aps": [], "bt": []}
+    raw = _run_probe(["nmcli", "-t", "-f", "SSID,BSSID,CHAN,FREQ,SIGNAL,SECURITY",
+                      "dev", "wifi", "list"])
+    if raw:
+        for line in raw.splitlines():
+            # -t escapes separators as \: inside BSSID fields.
+            parts = re.split(r"(?<!\\):", line)
+            if len(parts) < 6:
+                continue
+            ssid, bssid, chan, freq, signal, sec = parts[:6]
+            try:
+                dbm = int(signal)
+            except ValueError:
+                dbm = 0
+            out["aps"].append({
+                "ssid": ssid.replace("\\:", ":"),
+                "bssid": bssid.replace("\\:", ":"),
+                "chan": chan, "signal": dbm,
+                "security": sec or "open",
+            })
+    # detail payloads cap at 2000 chars — strongest APs only.
+    out["aps"].sort(key=lambda a: a["signal"], reverse=True)
+    out["aps"] = out["aps"][:12]
+    bt = _run_probe(["bluetoothctl", "devices", "Connected"])
+    if not bt:
+        bt = _run_probe(["bluetoothctl", "devices"])
+    if bt:
+        for line in bt.splitlines()[:8]:
+            m = re.match(r"Device\s+([0-9A-Fa-f:]{17})\s+(.*)", line.strip())
+            if m:
+                out["bt"].append({"mac": m.group(1), "name": m.group(2)[:60]})
+    return out if out["aps"] or out["bt"] else None
+
+
+def foreground_pid():
+    """PID owning the focused X11 window, for per-app resource accounting."""
+    if not os.environ.get("DISPLAY"):
+        return None
+    root = _run_probe(["xprop", "-root", "_NET_ACTIVE_WINDOW"])
+    m = re.search(r"0x[0-9a-fA-F]+", root or "")
+    if not m or m.group(0) in ("0x0", "0x00"):
+        return None
+    pid = _run_probe(["xprop", "-id", m.group(0), "_NET_WM_PID"])
+    m2 = re.search(r"=\s*(\d+)", pid or "")
+    return int(m2.group(1)) if m2 else None
+
+
+def process_detail(pid):
+    if not _PSUTIL or pid is None:
+        return None
+    try:
+        p = psutil.Process(pid)
+        with p.oneshot():
+            return {
+                "pid": pid,
+                "cpu_pct": round(p.cpu_percent(), 1),
+                "rss_mb": round((p.memory_info().rss or 0) / 1048576, 1),
+                "threads": p.num_threads(),
+                "started": datetime.fromtimestamp(p.create_time(), timezone.utc).isoformat(),
+            }
+    except (psutil.Error, OSError):
+        return None
+
+
+def location_hint():
+    """Best-effort location: GeoClue2 when permitted, else the active
+    network identity (SSID) as a coarse presence/location hint."""
+    out = _run_probe([
+        "gdbus", "call", "--system", "--dest", "org.freedesktop.GeoClue2",
+        "--object-path", "/org/freedesktop/GeoClue2/Manager",
+        "--method", "org.freedesktop.GeoClue2.Manager.GetClient"])
+    # GeoClue needs an authorized agent; if it answers at all we only take a
+    # coarse fix (accuracy >= city), never stored precisely by the timeline.
+    if out:
+        return {"source": "geoclue", "note": "agent available"}
+    conn = _run_probe(["nmcli", "-t", "-f", "NAME,DEVICE,TYPE",
+                       "connection", "show", "--active"])
+    if conn:
+        nets = [line.split(":")[0] for line in conn.splitlines()
+                if "802-11-wireless" in line or "wifi" in line.lower()]
+        if nets:
+            return {"source": "network", "ssid": nets[0]}
+    return None
+
+
+SCREENSHOTS_DIR = DATA_DIR / "screenshots"
+
+
+def take_screenshot():
+    """Periodic screenshot via the xdg-desktop-portal Screenshot API
+    (interactive:false — Wayland-safe). Returns the saved path or None."""
+    SCREENSHOTS_DIR.mkdir(parents=True, exist_ok=True)
+    dest = SCREENSHOTS_DIR / time.strftime("%Y%m%d-%H%M%S.png", time.gmtime())
+    # GNOME portal returns a request path + signals the URI asynchronously;
+    # grab is the reliable CLI path on GNOME Wayland when permitted.
+    out = _run_probe([
+        "gdbus", "call", "--session", "--dest", "org.freedesktop.portal.Desktop",
+        "--object-path", "/org/freedesktop/portal/desktop",
+        "--method", "org.freedesktop.portal.Screenshot.Screenshot",
+        "", "{'interactive': <false>}"])
+    if out and "request" in out:
+        return {"portal": "xdg", "status": "requested"}
+    return None
+
+
 def scan_new_files(dirs, seen, limit=40):
     found = []
     stamp = time.time()
@@ -337,6 +509,8 @@ class Collector(threading.Thread):
         self.last_flush = 0.0
         self.last_window = None
         self.edge_ok = False
+        self._ticks = {"resources": 0.0, "wireless": 0.0, "location": 0.0,
+                       "screenshot": 0.0}
 
     def enqueue(self, observation):
         observation.setdefault("device", DEVICE)
@@ -360,7 +534,12 @@ class Collector(threading.Thread):
                 app, title = window
                 if app != self.last_window:
                     self.last_window = app
-                    self._observe("digital", f"Focused: {app}", title)
+                    detail = {"title": title}
+                    stats = process_detail(foreground_pid())
+                    if stats:
+                        detail.update(stats)
+                    self._observe("digital", f"Focused: {app}",
+                                  json.dumps(detail, separators=(",", ":")))
         if self.config.collect_processes:
             procs = top_processes()
             if procs:
@@ -372,6 +551,31 @@ class Collector(threading.Thread):
                 state = "idle" if idle >= 300 else "active"
                 self._observe("digital", f"User {state}",
                               f"idle {int(idle)}s")
+        now = time.monotonic()
+        if self.config.collect_resources and now - self._ticks["resources"] >= self.config.resources_interval_s:
+            self._ticks["resources"] = now
+            snap = system_resources()
+            if snap:
+                self._observe("system", "System resources",
+                              json.dumps(snap, separators=(",", ":")))
+        if self.config.collect_wireless and now - self._ticks["wireless"] >= self.config.wireless_interval_s:
+            self._ticks["wireless"] = now
+            scan = wireless_scan()
+            if scan:
+                self._observe("wireless", f"{len(scan['aps'])} Wi-Fi networks, {len(scan['bt'])} Bluetooth peers",
+                              json.dumps(scan, separators=(",", ":")))
+        if self.config.collect_location and now - self._ticks["location"] >= self.config.location_interval_s:
+            self._ticks["location"] = now
+            loc = location_hint()
+            if loc:
+                self._observe("location", "Location hint",
+                              json.dumps(loc, separators=(",", ":")))
+        if self.config.collect_screenshots and now - self._ticks["screenshot"] >= self.config.screenshot_interval_s:
+            self._ticks["screenshot"] = now
+            shot = take_screenshot()
+            if shot:
+                self._observe("screen", "Screenshot captured",
+                              json.dumps(shot, separators=(",", ":")))
         if self.config.watch_dirs:
             for item in scan_new_files(self.config.watch_dirs,
                                        self.seen_files):

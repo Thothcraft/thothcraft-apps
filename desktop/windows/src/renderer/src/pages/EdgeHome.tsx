@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { cn } from '../lib/utils'
-import { auth, onAuthStateChanged } from '../lib/firebase'
+import { auth } from '../lib/firebase'
+import { useAuth } from '../hooks/useAuth'
 import { useAppState } from '../state/appState'
+import { navRoutes } from '../routes/manifest'
 import { HubChatPanel } from '../components/home/hub/HubChatPanel'
 
 type Observation = { id: string; kind: string; device: string; label: string; detail?: string }
@@ -15,6 +18,8 @@ const displayTime = (date: string): string =>
 
 export default function EdgeHome(): React.JSX.Element {
   const { chat } = useAppState()
+  const { user } = useAuth()
+  const navigate = useNavigate()
   const [timeline, setTimeline] = useState<Timeline>()
   const [status, setStatus] = useState('Connecting')
   const [end, setEnd] = useState<number>()
@@ -56,21 +61,21 @@ export default function EdgeHome(): React.JSX.Element {
         running = false
       }
     }
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      ++ownerRevision
-      setTimeline(undefined)
-      setSelection(undefined)
-      setDraft('')
-      setStatus(user ? 'Connecting' : 'Sign in to view the timeline')
-      void refresh()
-    })
+    ++ownerRevision
+    // Resetting before refetch on user/window change is the point of this
+    // effect — mirrors the previous auth-subscription reset path.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTimeline(undefined)
+    setSelection(undefined)
+    setDraft('')
+    setStatus(user ? 'Connecting' : 'Sign in to view the timeline')
+    void refresh()
     const timer = window.setInterval(() => void refresh(), 10_000)
     return () => {
       controller.abort()
-      unsubscribe()
       window.clearInterval(timer)
     }
-  }, [end])
+  }, [end, user])
 
   const selected = timeline?.minutes.find((item) => item.minute === selection)
   const minutes = [...(timeline?.minutes ?? [])].reverse()
@@ -111,6 +116,22 @@ export default function EdgeHome(): React.JSX.Element {
             Chat
           </button>
         </header>
+        {/* Panel navigation — this app has no sidebar; Home is the hub and
+            every other panel only carries a "Home" pill back, so the edge
+            dashboard needs its own strip to reach them. */}
+        <nav aria-label="Panels" className="flex flex-wrap items-center gap-2">
+          {navRoutes()
+            .filter((entry) => entry.path !== '/home')
+            .map((entry) => (
+              <button
+                key={entry.id}
+                className={controls}
+                onClick={() => entry.path && navigate(entry.path)}
+              >
+                {entry.nav?.label}
+              </button>
+            ))}
+        </nav>
         <div className="flex flex-wrap items-center gap-2">
           <button className={controls} onClick={() => move(-ONE_HOUR)}>
             Previous hour
