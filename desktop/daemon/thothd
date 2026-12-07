@@ -148,8 +148,11 @@ class EdgeClient:
         url = urllib.parse.urlsplit(self.config.edge_url)
         if url.scheme != "http" or not url.hostname:
             raise RuntimeError("edge_url must be an http URL")
+        # Model endpoints can take minutes; the edge's own LLM timeout is the
+        # ceiling. A 30s cutoff here turned every slow completion into a
+        # spurious "edge unreachable".
         conn = http.client.HTTPConnection(
-            url.hostname, url.port or 80, timeout=30)
+            url.hostname, url.port or 80, timeout=180)
         out_headers = {
             "Content-Type": "application/json",
             "Accept": "application/json",

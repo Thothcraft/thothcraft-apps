@@ -70,6 +70,8 @@ const router = createRouter({
         reject(err);
       }
     }),
+  // Route failover replays calls with fresh credentials for the new route.
+  refreshToken: () => token(),
 });
 
 // Client facade: every method resolves the live route at call time, so all
@@ -153,6 +155,17 @@ async function authed(fn) {
   try {
     return await fn(await token());
   } catch (err) {
+    // A credentials failure on a non-daemon route while the daemon is
+    // configured usually means the probe blinked — force one re-resolve;
+    // if the daemon is back, retry there (it injects its own key).
+    if (err instanceof EdgeBrainError && err.kind === "credentials") {
+      const s = await getSettings().catch(() => null);
+      const route = await router.resolve().catch(() => null);
+      if (s?.connectionDaemon !== false && route && route.route !== "daemon") {
+        const next = await router.resolve(true).catch(() => null);
+        if (next?.route === "daemon") return await fn(await token());
+      }
+    }
     if (
       err instanceof EdgeBrainError &&
       err.kind === "credentials" &&
@@ -160,6 +173,13 @@ async function authed(fn) {
     ) {
       await clearSession();
       return await fn(await token({ refresh: true }));
+    }
+    // Tag auth failures with the route that produced them — a 401 through
+    // the daemon means the injected key was rejected; a 401 on direct
+    // means the session/key is stale.
+    if (err instanceof EdgeBrainError && err.kind === "credentials") {
+      const route = await router.resolve().catch(() => null);
+      if (route?.route) err.message += ` [route: ${route.route}]`;
     }
     throw err;
   }

@@ -340,8 +340,8 @@ export function stripControlMarkers(text) {
     // Degenerate leaks with no pipes at all: `assistantfinal>**Hi!**`,
     // `assistantfinal thoth-automation{…}`
     return s
-      .replace(/^assistant\s*final\s*answer[>}\s]*/, "")
-      .replace(/^assistant\s*final[>}\s]*/, "")
+      .replace(/^assistantfinal\s*answer(?![a-z])[>}\s]*/, "")
+      .replace(/^assistantfinal(?![a-z])[>}\s]*/, "")
       .replace(/^[a-z|]*final[>}]/, "")
       .trim();
   // The model sometimes emits malformed tokens (`<|start|assistantfinal|}`),
@@ -352,6 +352,9 @@ export function stripControlMarkers(text) {
   while ((m = OPEN_RE.exec(s))) end = m.index + m[0].length;
   return (end >= 0 ? s.slice(end) : s)
     .replace(/<\|[a-zA-Z|]*[>}]?/g, "")
+    .replace(/^assistant\s*final\s*answer(?=[>}\sA-Z"]|$)/i, "")
+    .replace(/^assistant\s*final(?=[>}\sA-Z"]|$)/i, "")
+    .replace(/^[>}\s]+/, "")
     .trim();
 }
 

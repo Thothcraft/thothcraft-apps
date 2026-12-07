@@ -485,9 +485,11 @@ Available ops and their fields:
   wait    {ms} or {selector}       shot   {}
 Rules: use the exact op names and field names above — never "actions",
 "action", "open_url" or other invented keys. Prefer specific CSS selectors
-(ids, names, placeholders). After each plan runs, results arrive as a user
-message; emit the next plan, or — once the goal is met — a plain-text final
-answer with NO plan block.
+(ids, names, placeholders). If the task names a page or site you must emit
+a plan first — never answer from memory about a page you haven't visited.
+After each plan runs, results arrive as a user message; emit the next
+plan, or — once the goal is met — a plain-text final answer with NO plan
+block.
 The Chrome Web Store blocks all scripting — on store pages only goto works;
 navigate for the user, never try to click there.`;
 
@@ -553,25 +555,35 @@ async function browseTurn() {
   );
   if (!plan?.ok) {
     // A malformed plan attempt gets nudged back for another try; plain
-    // prose is the final answer and ends the loop.
+    // prose is the final answer and ends the loop. Exception: a
+    // browse-bearing goal that never produced a plan — the model answered
+    // from memory instead of actually going anywhere.
     const looksLikePlan =
       /thoth-automation|```|"(?:steps|actions|cmd|plan|tool_calls?)"/.test(
         text,
       );
-    if (looksLikePlan && browseRound < MAX_BROWSE_ROUNDS) {
+    const skippedBrowsing =
+      !looksLikePlan && browseRound === 0 && /https?:\/\//.test(browseGoal || "");
+    if ((looksLikePlan || skippedBrowsing) && browseRound < MAX_BROWSE_ROUNDS) {
       browseRound++;
-      msg(
-        "sys",
-        `Plan not usable${plan?.reason ? ` — ${plan.reason}` : ""}; retrying…`,
-      );
       browseMessages.push({
         role: "user",
-        content:
-          `Your reply was not a valid plan${plan?.reason ? ` (${plan.reason})` : ""}. ` +
-          "Reply with ONLY the fenced ```thoth-automation JSON plan — " +
-          'key "steps", each step {"op":...} using ops goto/click/type/' +
-          "press/scroll/extract/wait/shot — or a plain-text final answer.",
+        content: skippedBrowsing
+          ? "You haven't browsed yet — you answered from memory. Emit the " +
+            "fenced ```thoth-automation plan NOW — " +
+            'key "steps", each step {"op":...} using ops goto/click/type/' +
+            "press/scroll/extract/wait/shot."
+          : `Your reply was not a valid plan${plan?.reason ? ` (${plan.reason})` : ""}. ` +
+            "Reply with ONLY the fenced ```thoth-automation JSON plan — " +
+            'key "steps", each step {"op":...} using ops goto/click/type/' +
+            "press/scroll/extract/wait/shot — or a plain-text final answer.",
       });
+      msg(
+        "sys",
+        skippedBrowsing
+          ? "Model answered without browsing — nudging it to emit a plan…"
+          : `Plan not usable${plan?.reason ? ` — ${plan.reason}` : ""}; retrying…`,
+      );
       sending = true;
       els.send.disabled = true;
       return browseTurn();

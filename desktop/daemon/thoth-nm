@@ -43,7 +43,7 @@ def write_message(payload):
 def ask_daemon(frame):
     try:
         conn = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-        conn.settimeout(60)
+        conn.settimeout(300)
         conn.connect(str(SOCKET_PATH))
         conn.sendall(frame + b"\n")
         buf = b""

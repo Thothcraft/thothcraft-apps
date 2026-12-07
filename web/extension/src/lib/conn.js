@@ -80,15 +80,38 @@ function directFetch(endpoint) {
 
 function daemonFetch(nativeSend) {
   return async (url, init = {}) => {
-    const reply = await nativeSend(DAEMON_HOST, {
+    const send = nativeSend(DAEMON_HOST, {
       type: "api_request",
       method: (init.method || "GET").toUpperCase(),
       path: `/${urlPath(url)}`,
       headers: init.headers || {},
       body: init.body !== undefined ? init.body : null,
     });
-    if (!reply || typeof reply.status !== "number") {
+    // Honor the caller's AbortSignal — without it a client timeout fires
+    // but the request silently continues to the shim's socket timeout.
+    const reply = init.signal
+      ? await Promise.race([
+          send,
+          new Promise((_, reject) =>
+            init.signal.addEventListener(
+              "abort",
+              () => reject(new DOMException("Aborted", "AbortError")),
+              { once: true },
+            ),
+          ),
+        ])
+      : await send;
+    if (!reply) {
       throw new EdgeBrainError("network", "Desktop daemon gave no reply");
+    }
+    if (typeof reply.status !== "number") {
+      // The daemon answered but the edge didn't — the request was proxied
+      // and failed upstream. That is a brain error, not a route death:
+      // failing over would just hit the same brain on a different path.
+      throw new EdgeBrainError(
+        "unavailable",
+        `Desktop daemon: ${reply.error || "edge request failed"}`,
+      );
     }
     return responseShim(reply);
   };
@@ -127,6 +150,7 @@ export function createRouter({
   getIdToken, // () => Promise<string>  — Firebase ID token
   fetchImpl,
   nativeSend, // (host, msg) => Promise<reply> — wraps chrome.runtime.sendNativeMessage
+  refreshToken, // () => Promise<string> — re-mint credentials for the new route
 } = {}) {
   const direct = fetchImpl || ((...args) => fetch(...args));
   let resolved = null; // { route, client, detail, at }
@@ -139,17 +163,23 @@ export function createRouter({
       Date.now() < daemonDownUntil
     )
       return null;
-    try {
-      const reply = await withTimeout(
-        nativeSend(DAEMON_HOST, { type: "ping" }),
-        PROBE_TIMEOUT_MS,
-        "daemon ping",
-      );
-      if (!reply || reply.ok === false) return null;
-      return { detail: "desktop daemon" };
-    } catch {
-      return null;
+    // Two quick attempts — a daemon mid-request can drop a transient probe,
+    // and we don't want one blip to forfeit the preferred route.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const reply = await withTimeout(
+          nativeSend(DAEMON_HOST, { type: "ping" }),
+          PROBE_TIMEOUT_MS,
+          "daemon ping",
+        );
+        if (!reply || reply.ok === false) return null;
+        return { detail: "desktop daemon" };
+      } catch {
+        if (attempt === 0)
+          await new Promise((r) => setTimeout(r, 300));
+      }
     }
+    return null;
   }
 
   async function probeDirect(settings) {
@@ -196,8 +226,16 @@ export function createRouter({
 
   async function resolve(force = false) {
     const now = Date.now();
-    if (!force && resolved && now - resolved.at < ROUTE_TTL_MS) return resolved;
     const settings = await getSettings();
+    // When the daemon is configured but lost the probe, recheck it sooner
+    // than the normal TTL — a cold-start hiccup shouldn't stick for 45s.
+    const ttl =
+      resolved &&
+      resolved.route !== "daemon" &&
+      settings?.connectionDaemon !== false
+        ? Math.min(ROUTE_TTL_MS, 10_000)
+        : ROUTE_TTL_MS;
+    if (!force && resolved && now - resolved.at < ttl) return resolved;
 
     if (await probeDaemon(settings)) {
       resolved = {
@@ -252,6 +290,27 @@ export function createRouter({
           try {
             return await v.apply(target, args);
           } catch (err) {
+            // A credentials failure on a non-daemon route while the daemon
+            // is configured usually means the probe blinked (cold start,
+            // busy daemon) — force one re-resolve and retry on the daemon
+            // before surfacing a sign-in error.
+            if (
+              err?.kind === "credentials" &&
+              refreshToken &&
+              nativeSend &&
+              resolved?.route !== "daemon"
+            ) {
+              const s = await getSettings().catch(() => null);
+              if (s && s.connectionDaemon !== false) {
+                resolved = null;
+                const next = await resolve(true).catch(() => null);
+                if (next?.route === "daemon" && next.client) {
+                  if (typeof args[0] === "string")
+                    args[0] = await refreshToken();
+                  return next.client[prop](...args);
+                }
+              }
+            }
             if (err?.kind !== "network") throw err;
             // A daemon that pings but drops requests would win the re-probe
             // again — cool it down so the retry lands on a different route.
@@ -259,6 +318,11 @@ export function createRouter({
             resolved = null;
             const next = await resolve(true);
             if (!next.client || next.client === target) throw err;
+            // Credentials are route-specific (daemon injects its own, so
+            // callers pass ""). Re-mint before replaying on the new route —
+            // otherwise a daemon's "" token reaches the direct edge → 401.
+            if (refreshToken && typeof args[0] === "string")
+              args[0] = await refreshToken();
             return next.client[prop](...args);
           }
         };
