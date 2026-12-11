@@ -482,7 +482,7 @@ Available ops and their fields:
   goto    {url}                    click  {selector}
   type    {selector, value}        press  {key, selector?}
   scroll  {selector?}              extract{selector?, attr?}
-  wait    {ms} or {selector}       shot   {}
+  wait    {ms} or {selector}
 Rules: use the exact op names and field names above — never "actions",
 "action", "open_url" or other invented keys. Prefer specific CSS selectors
 (ids, names, placeholders). If the task names a page or site you must emit
@@ -572,11 +572,11 @@ async function browseTurn() {
           ? "You haven't browsed yet — you answered from memory. Emit the " +
             "fenced ```thoth-automation plan NOW — " +
             'key "steps", each step {"op":...} using ops goto/click/type/' +
-            "press/scroll/extract/wait/shot."
+            "press/scroll/extract/wait."
           : `Your reply was not a valid plan${plan?.reason ? ` (${plan.reason})` : ""}. ` +
             "Reply with ONLY the fenced ```thoth-automation JSON plan — " +
             'key "steps", each step {"op":...} using ops goto/click/type/' +
-            "press/scroll/extract/wait/shot — or a plain-text final answer.",
+            "press/scroll/extract/wait — or a plain-text final answer.",
       });
       msg(
         "sys",
