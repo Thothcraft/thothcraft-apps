@@ -1,0 +1,310 @@
+#!/usr/bin/env python3
+"""thoth-brainlink — headless edge-brain BLE commissioning peripheral.
+
+The shipped brain box has no UI: room1 (its sense partner) finds the
+"thothcraft-brain-*" advert, connects as BLE central, and writes the
+Wi-Fi credentials the phone gave room1 — the exact {ssid,psk} payload
+from the thoth commissioning contract (docs/ble-contract.md §a0630101).
+
+On CONFIGURE we join Wi-Fi via NetworkManager, flip STATUS to
+provisioning→online (or failed:*), and keep the link + advert alive:
+room1 stays connected and re-pushes creds when its own LAN comes back.
+NODE_INFO then hands room1 our HTTP API for the sensory-data handoff.
+"""
+
+import json
+import logging
+import os
+import socket
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+import gi
+gi.require_version("Gio", "2.0")
+gi.require_version("GLib", "2.0")
+from gi.repository import Gio, GLib  # noqa: E402
+
+logging.basicConfig(level=logging.INFO,
+                    format="%(asctime)s brainlink %(message)s")
+log = logging.getLogger("thoth-brainlink")
+
+SVC = "a0630100-01c4-4d1e-9b2f-0011778899aa"
+CH_CONFIGURE = "a0630101-01c4-4d1e-9b2f-0011778899aa"
+CH_STATUS = "a0630102-01c4-4d1e-9b2f-0011778899aa"
+CH_SCAN = "a0630103-01c4-4d1e-9b2f-0011778899aa"
+CH_DEVICE_ID = "a0630104-01c4-4d1e-9b2f-0011778899aa"
+CH_NODE_INFO = "a0630105-01c4-4d1e-9b2f-0011778899aa"
+
+ROOT = "/org/thoth/brainlink"
+SVC_PATH = ROOT + "/svc0"
+ADV_PATH = ROOT + "/adv0"
+BRAIN_PORT = int(os.getenv("THOTH_BRAIN_PORT", "18000"))
+
+# Root (system service, shipped box) keeps state in /var/lib; a user-run
+# dev instance falls back to the XDG state dir.
+STATE_DIR = (Path("/var/lib/thothcraft") if os.geteuid() == 0 else
+             Path(os.getenv("XDG_STATE_HOME",
+                            Path.home() / ".local" / "state")) / "thothcraft")
+LINK_FILE = STATE_DIR / "brainlink.json"
+
+
+def _lan_ip():
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(("10.255.255.255", 1))
+        return s.getsockname()[0]
+    except OSError:
+        return ""
+    finally:
+        s.close()
+
+
+def _device_id():
+    p = STATE_DIR / "device_id"
+    try:
+        return p.read_text().strip()
+    except OSError:
+        import secrets
+        STATE_DIR.mkdir(parents=True, exist_ok=True)
+        did = secrets.token_hex(8)
+        p.write_text(did)
+        return did
+
+
+DEVICE_ID = _device_id()
+LOCAL_NAME = f"thothcraft-brain-{DEVICE_ID[:6]}"
+
+state = {"state": "unprovisioned", "device_id": DEVICE_ID}
+sense_node = {}          # the room1 that wrote our creds
+status_notify = {"on": False}
+
+
+def save_link():
+    try:
+        STATE_DIR.mkdir(parents=True, exist_ok=True)
+        LINK_FILE.write_text(json.dumps(
+            {"state": state, "sense": sense_node}, indent=2))
+    except OSError:
+        pass
+
+
+def node_info():
+    return {"device_id": DEVICE_ID, "name": LOCAL_NAME,
+            "hostname": socket.gethostname(), "ip": _lan_ip(),
+            "port": BRAIN_PORT, "format": "thoth.node/v1",
+            "role": "compute"}
+
+
+def wifi_scan():
+    try:
+        raw = subprocess.run(
+            ["nmcli", "-t", "-f", "SSID,SECURITY,SIGNAL", "dev", "wifi", "list"],
+            capture_output=True, text=True, timeout=15).stdout
+        nets = []
+        for line in raw.splitlines():
+            parts = line.split(":")
+            if len(parts) >= 3 and parts[0]:
+                nets.append({"ssid": parts[0].replace("\\:", ":"),
+                             "security": parts[1], "signal": parts[2]})
+        return nets
+    except Exception:
+        return []
+
+
+def join_wifi(payload):
+    """Apply {ssid,psk} via NetworkManager; keep STATUS honest."""
+    global sense_node
+    ssid, psk = payload.get("ssid"), payload.get("psk") or ""
+    if isinstance(payload.get("node"), dict):
+        sense_node = payload["node"]
+    if not ssid:
+        state["state"] = "failed:bad_payload"
+        notify_status()
+        return
+    state["state"] = "provisioning"
+    notify_status()
+
+    def _go():
+        try:
+            cmd = ["nmcli", "dev", "wifi", "connect", ssid]
+            if psk:
+                cmd += ["password", psk]
+            r = subprocess.run(cmd, capture_output=True, text=True,
+                               timeout=60)
+            if r.returncode == 0:
+                state["state"] = "online"
+                state["ip"] = _lan_ip()
+                log.info("wifi online: %s", state["ip"])
+            else:
+                state["state"] = "failed:" + (r.stderr or r.stdout or
+                                              "wifi_not_found").strip()[:60]
+                log.info("wifi join failed: %s", state["state"])
+        except Exception as exc:
+            state["state"] = f"failed:{exc}"
+        save_link()
+        notify_status()
+
+    threading.Thread(target=_go, daemon=True).start()
+
+
+# ---------------- GDBus plumbing ----------------
+
+XML = """<node>
+  <interface name="org.freedesktop.DBus.ObjectManager">
+    <method name="GetManagedObjects">
+      <arg type="a{oa{sa{sv}}}" direction="out"/>
+    </method>
+  </interface>
+</node>"""
+
+conn = None
+objs = {}  # path -> (interface, props dict)
+
+
+def reg_obj(path, iface, props):
+    objs[path] = (iface, props)
+    xml = f"""<node><interface name="{iface}">
+      {"".join(f'<property name="{k}" type="{v[0]}" access="read"/>'
+               for k, v in props.items())}
+      <method name="ReadValue"><arg type="a{{sv}}" direction="in"/>
+        <arg type="ay" direction="out"/></method>
+      <method name="WriteValue"><arg type="ay" direction="in"/>
+        <arg type="a{{sv}}" direction="in"/></method>
+      <method name="StartNotify"/><method name="StopNotify"/>
+      <signal name="PropertiesChanged"/>
+    </interface></node>"""
+    info = Gio.DBusNodeInfo.new_for_xml(xml).interfaces[0]
+    conn.register_object(path, info, method_call, get_prop, None)
+    return info
+
+
+def method_call(_c, _s, path, iface, method, params, _inv):
+    inv = _inv
+    try:
+        if path == ROOT and method == "GetManagedObjects":
+            out = {}
+            for p, (i, props) in objs.items():
+                out[p] = {i: {k: GLib.Variant(t, v)
+                              for k, (t, v) in props.items()}}
+            inv.return_value(GLib.Variant("(a{oa{sa{sv}}})", (out,)))
+            return
+        uuid = objs.get(path, (None, {}))[1].get("UUID", ("s", ""))[1]
+        if method == "ReadValue":
+            inv.return_value(GLib.Variant("(ay)", (read_char(uuid),)))
+        elif method == "WriteValue":
+            data = bytes(params.get_child_value(0).get_data_as_bytes()
+                         if hasattr(params.get_child_value(0),
+                                    'get_data_as_bytes')
+                         else params.get_child_value(0).unpack())
+            write_char(uuid, data)
+            inv.return_value(None)
+        elif method == "StartNotify":
+            status_notify["on"] = True
+            inv.return_value(None)
+        elif method == "StopNotify":
+            status_notify["on"] = False
+            inv.return_value(None)
+        else:
+            inv.return_value(None)
+    except Exception as exc:
+        inv.return_error_literal(Gio.dbus_error_quark(), 0, str(exc))
+
+
+def get_prop(_c, _s, path, iface, prop):
+    _iface, props = objs.get(path, (None, {}))
+    t, v = props.get(prop, ("s", ""))
+    return GLib.Variant(t, v)
+
+
+def read_char(uuid):
+    if uuid == CH_STATUS:
+        return json.dumps(state).encode()
+    if uuid == CH_SCAN:
+        return json.dumps(wifi_scan()).encode()
+    if uuid == CH_DEVICE_ID:
+        return DEVICE_ID.encode()
+    if uuid == CH_NODE_INFO:
+        return json.dumps(node_info()).encode()
+    return b""
+
+
+def write_char(uuid, data):
+    if uuid != CH_CONFIGURE:
+        return
+    try:
+        payload = json.loads(data.decode())
+    except Exception:
+        return
+    log.info("configure write from %s", sense_node.get("name") or "room1")
+    join_wifi(payload)
+
+
+def notify_status():
+    save_link()
+    if not (conn and status_notify["on"]):
+        return
+    try:
+        conn.emit_signal(
+            None, SVC_PATH + "/char1",
+            "org.freedesktop.DBus.Properties", "PropertiesChanged",
+            GLib.Variant("(sa{sv}as)", (
+                "org.bluez.GattCharacteristic1",
+                {"Value": GLib.Variant("ay", read_char(CH_STATUS))}, [])))
+    except Exception:
+        pass
+
+
+def on_bus(connection, _name):
+    global conn
+    conn = connection
+    reg_obj(ROOT, "org.freedesktop.DBus.ObjectManager", {})
+    reg_obj(SVC_PATH, "org.bluez.GattService1",
+            {"UUID": ("s", SVC), "Primary": ("b", True)})
+    for i, (uuid, flags) in enumerate([
+            (CH_CONFIGURE, ["write"]), (CH_STATUS, ["read", "notify"]),
+            (CH_SCAN, ["read"]), (CH_DEVICE_ID, ["read"]),
+            (CH_NODE_INFO, ["read"])]):
+        reg_obj(f"{SVC_PATH}/char{i}", "org.bluez.GattCharacteristic1",
+                {"UUID": ("s", uuid), "Service": ("o", SVC_PATH),
+                 "Flags": ("as", flags)})
+    reg_obj(ADV_PATH, "org.bluez.LEAdvertisement1",
+            {"Type": ("s", "peripheral"), "LocalName": ("s", LOCAL_NAME),
+             "ServiceUUIDs": ("as", [SVC])})
+    adapter = "/org/bluez/hci0"
+    props = Gio.DBusProxy.new_sync(
+        conn, 0, None, "org.bluez", adapter,
+        "org.freedesktop.DBus.Properties", None)
+    for prop, val in (("Powered", True), ("Discoverable", True),
+                      ("DiscoverableTimeout", 0)):
+        try:
+            props.call_sync("Set", GLib.Variant(
+                "(ssv)", ("org.bluez.Adapter1", prop,
+                          GLib.Variant("b" if isinstance(val, bool) else "u",
+                                       val))), 0, -1, None)
+        except Exception as exc:
+            log.debug("adapter %s failed: %s", prop, exc)
+    try:
+        conn.call_sync("org.bluez", adapter, "org.bluez.GattManager1",
+                       "RegisterApplication",
+                       GLib.Variant("(oa{sv})", (ROOT, {})), None, 0, -1, None)
+        log.info("gatt application registered")
+    except Exception as exc:
+        log.info("RegisterApplication failed: %s", exc)
+    try:
+        conn.call_sync("org.bluez", adapter, "org.bluez.LEAdvertisingManager1",
+                       "RegisterAdvertisement",
+                       GLib.Variant("(oa{sv})", (ADV_PATH, {})), None, 0, -1, None)
+    except Exception as exc:
+        log.info("advertisement failed: %s", exc)
+    log.info("advertising %s — waiting for room1", LOCAL_NAME)
+
+
+if __name__ == "__main__":
+    save_link()
+    Gio.bus_own_name(Gio.BusType.SYSTEM, "org.thoth.brainlink",
+                     Gio.BusNameOwnerFlags.NONE,
+                     on_bus, None, None)
+    GLib.MainLoop().run()

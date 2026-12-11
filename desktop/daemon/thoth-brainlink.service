@@ -1,0 +1,12 @@
+[Unit]
+Description=Thothcraft brainlink — headless BLE commissioning peripheral for the edge brain
+After=bluetooth.service
+Wants=bluetooth.service
+
+[Service]
+ExecStart=/usr/local/lib/thothcraft/thoth-brainlink
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
