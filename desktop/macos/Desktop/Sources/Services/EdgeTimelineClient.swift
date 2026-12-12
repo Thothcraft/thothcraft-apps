@@ -36,6 +36,43 @@ struct EdgeTimelineClient {
     let text: String
   }
 
+  struct FileEndpoint: Decodable, Identifiable, Sendable {
+    let id: String
+    let name: String
+    let url: String
+    let token: String
+    let label: String?
+  }
+
+  struct LocalTask: Decodable, Identifiable, Sendable {
+    struct Input: Codable, Sendable {
+      let name: String
+      var path: String? = nil
+      var endpoint: String? = nil
+      var text: String? = nil
+    }
+
+    let taskId: String
+    let prompt: String
+    let createdAt: TimeInterval
+    let inputs: [Input]
+    let state: String
+    let model: String?
+    let files: [String]
+    var id: String { taskId }
+    var created: Date { Date(timeIntervalSince1970: createdAt) }
+  }
+
+  struct TimelineObservation: Encodable, Sendable {
+    let id: String
+    let ts: String
+    let kind: String
+    let device: String
+    let label: String
+    var detail: String? = nil
+    var sourceId: String? = nil
+  }
+
   enum Failure: LocalizedError {
     case credentials, malformedResponse, unavailable
 
@@ -108,6 +145,74 @@ struct EdgeTimelineClient {
     guard String(data: data, encoding: .utf8)?.split(whereSeparator: \.isNewline).contains(where: {
       $0.hasPrefix("done: ")
     }) == true else { throw Failure.unavailable }
+  }
+
+  func devices(token: String) async throws -> [String] {
+    struct Devices: Decodable { let devices: [DeviceName] }
+    struct DeviceName: Decodable { let name: String?; let deviceId: String? }
+    let data = try await request("v1/devices", token: token)
+    return try Self.decoder().decode(Devices.self, from: data).devices.compactMap {
+      $0.name ?? $0.deviceId
+    }
+  }
+
+  func fileEndpoints(token: String) async throws -> [FileEndpoint] {
+    struct Endpoints: Decodable { let endpoints: [FileEndpoint] }
+    let data = try await request("v2/files/endpoints", token: token)
+    return try Self.decoder().decode(Endpoints.self, from: data).endpoints
+  }
+
+  func tasks(token: String) async throws -> [LocalTask] {
+    struct Tasks: Decodable { let tasks: [LocalTask] }
+    let data = try await request("v1/local-tasks", token: token)
+    return try Self.decoder().decode(Tasks.self, from: data).tasks
+  }
+
+  @discardableResult
+  func runTask(token: String, prompt: String, inputs: [LocalTask.Input]) async throws -> String {
+    struct Run: Encodable { let prompt: String; let inputs: [LocalTask.Input] }
+    struct Started: Decodable { let taskId: String }
+    let data = try await request(
+      "v1/local-tasks/run", token: token, body: Run(prompt: prompt, inputs: inputs), timeout: 30)
+    return try Self.decoder().decode(Started.self, from: data).taskId
+  }
+
+  /// Reads a file through a registered file endpoint (e.g. task artifacts under `tasks/`).
+  func readTaskFile(endpoint: FileEndpoint, path: String) async throws -> String {
+    guard var parts = URLComponents(string: endpoint.url + "/files/read")
+    else { throw Failure.malformedResponse }
+    parts.queryItems = [URLQueryItem(name: "path", value: path)]
+    guard let url = parts.url else { throw Failure.malformedResponse }
+    var request = URLRequest(url: url, timeoutInterval: 20)
+    request.setValue("Bearer \(endpoint.token)", forHTTPHeaderField: "Authorization")
+    let (data, response) = try await session.data(for: request)
+    let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+    guard (200..<300).contains(status) else { throw Failure.unavailable }
+    return String(decoding: data, as: UTF8.self)
+  }
+
+  /// Ingests collector observations into the unified timeline.
+  func ingestObservations(token: String, observations: [TimelineObservation]) async throws {
+    struct Body: Encodable { let observations: [TimelineObservation] }
+    _ = try await request(
+      "v1/local/timeline/observations", token: token, body: Body(observations: observations),
+      timeout: 20)
+  }
+
+  /// Sends WAV audio to the Edge whisper and returns the transcript text.
+  func transcribe(token: String, wav: Data) async throws -> String {
+    struct Result: Decodable { let text: String? }
+    let url = endpoint.appendingPathComponent("v1/edge/transcribe")
+    var request = URLRequest(url: url, timeoutInterval: 60)
+    request.httpMethod = "POST"
+    request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+    request.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")
+    request.httpBody = wav
+    let (data, response) = try await session.data(for: request)
+    let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+    if status == 401 { throw Failure.credentials }
+    guard (200..<300).contains(status) else { throw Failure.unavailable }
+    return try Self.decoder().decode(Result.self, from: data).text ?? ""
   }
 
   private func request(

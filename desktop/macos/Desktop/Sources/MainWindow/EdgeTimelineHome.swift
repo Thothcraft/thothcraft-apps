@@ -20,7 +20,10 @@ struct EdgeTimelineHome: View {
     let end: Date?
   }
 
+  enum SidePane { case chat, tasks }
+
   let client: EdgeTimelineClient?
+  @StateObject private var fleet = EdgeFleetBridge()
   @State private var accessKey = ""
   @State private var token = ""
   @State private var connecting = false
@@ -30,12 +33,21 @@ struct EdgeTimelineHome: View {
   @State private var rangeStart: Date?
   @State private var minutes = 60
   @State private var end: Date?
-  @State private var chatOpen = false
+  @State private var sidePane: SidePane?
   @State private var attachSelection = false
   @State private var chatMessages: [EdgeTimelineClient.ChatMessage] = []
   @State private var draft = ""
   @State private var sending = false
   @State private var chatError: String?
+  @State private var tasks: [EdgeTimelineClient.LocalTask] = []
+  @State private var tasksError: String?
+  @State private var selectedTaskID: String?
+  @State private var taskResult: String?
+  @State private var taskPrompt = ""
+  @State private var taskInputName = ""
+  @State private var taskInputEndpoint = ""
+  @State private var fileEndpoints: [EdgeTimelineClient.FileEndpoint] = []
+  @State private var runningTask = false
 
   init(endpoint: String) {
     client = EdgeTimelineClient(endpoint: endpoint)
@@ -71,13 +83,21 @@ struct EdgeTimelineHome: View {
       } else if token.isEmpty {
         signIn
       } else {
-        HSplitView {
-          timelinePane
-            .frame(minWidth: 440, maxWidth: .infinity)
-          if chatOpen {
-            chatPane
+        VStack(spacing: 0) {
+          fleetBar
+          HSplitView {
+            timelinePane
+              .frame(minWidth: 440, maxWidth: .infinity)
+            if let sidePane {
+              Group {
+                switch sidePane {
+                case .chat: chatPane
+                case .tasks: tasksPane
+                }
+              }
               .frame(minWidth: 295, idealWidth: 370)
               .transition(.move(edge: .trailing))
+            }
           }
         }
       }
@@ -94,18 +114,80 @@ struct EdgeTimelineHome: View {
         try? await Task.sleep(for: .seconds(5))
       } while !Task.isCancelled
     }
-    .task(id: chatOpen && !token.isEmpty) {
-      if chatOpen, !token.isEmpty { await reloadMessages(token) }
+    .task(id: sidePane == .chat && !token.isEmpty) {
+      if sidePane == .chat, !token.isEmpty { await reloadMessages(token) }
+    }
+    .task(id: sidePane == .tasks && !token.isEmpty) {
+      guard sidePane == .tasks, !token.isEmpty else { return }
+      let owner = token
+      repeat {
+        await reloadTasks(owner)
+        try? await Task.sleep(for: .seconds(5))
+      } while !Task.isCancelled && sidePane == .tasks && token == owner
     }
     .onEscapeKey(priority: .content) {
-      guard chatOpen else { return false }
-      chatOpen = false
+      guard sidePane != nil else { return false }
+      sidePane = nil
       return true
     }
+    .task {
+      // Seeded deployments (THOTH_EDGE_ACCESS_KEY in the bundle env) sign in
+      // without showing the access-key screen.
+      guard token.isEmpty, accessKey.isEmpty,
+        let seeded = getenv("THOTH_EDGE_ACCESS_KEY")
+      else { return }
+      accessKey = String(cString: seeded).trimmingCharacters(in: .whitespacesAndNewlines)
+      connect()
+    }
+  }
+
+  private var fleetBar: some View {
+    ScrollView(.horizontal, showsIndicators: false) {
+      HStack(spacing: OmiSpacing.md) {
+        if let logoURL = Bundle.resourceBundle.url(forResource: "thoth-mark", withExtension: "png"),
+          let mark = NSImage(contentsOf: logoURL)
+        {
+          Image(nsImage: mark)
+            .resizable()
+            .aspectRatio(contentMode: .fit)
+            .frame(width: 18, height: 18)
+            .accessibilityLabel("Thothcraft")
+        }
+        ForEach(fleet.fleet(brainConnected: !token.isEmpty && failure == nil)) { member in
+          HStack(spacing: OmiSpacing.xs) {
+            Circle()
+              .fill(member.isOnline ? Ink.listeningGreen : Ink.secondary)
+              .frame(width: 7, height: 7)
+            Image(systemName: member.role.icon)
+            Text(member.role.label)
+            if let detail = member.detail {
+              Text(detail).inkStyle(.prose, color: Ink.secondary)
+            }
+          }
+          .scaledFont(size: OmiType.caption)
+          .accessibilityElement(children: .ignore)
+          .accessibilityLabel("\(member.role.label) \(member.isOnline ? "online" : "offline")")
+        }
+        if fleet.necklaceStreaming {
+          Text("recording").inkStyle(.prose, color: Ink.errorRed)
+        }
+      }
+      .padding(.horizontal, OmiSpacing.lg)
+      .padding(.vertical, OmiSpacing.sm)
+    }
+    .accessibilityIdentifier("edge-fleet-bar")
   }
 
   private var signIn: some View {
     VStack(alignment: .leading, spacing: OmiSpacing.md) {
+      if let logoURL = Bundle.resourceBundle.url(forResource: "thoth-mark", withExtension: "png"),
+        let mark = NSImage(contentsOf: logoURL)
+      {
+        Image(nsImage: mark)
+          .resizable()
+          .aspectRatio(contentMode: .fit)
+          .frame(width: 44, height: 44)
+      }
       Text("Connect to Edge Brain").inkStyle(.firstTitle)
       SecureField("Edge access key", text: $accessKey).onSubmit(connect)
       if let failure { Text(failure).foregroundStyle(Ink.errorRed) }
@@ -127,8 +209,16 @@ struct EdgeTimelineHome: View {
           }
           Spacer()
           Button("Disconnect", action: disconnect).buttonStyle(OmiButtonStyle(.secondary, size: .compact))
-          Button(chatOpen ? "Hide Chat" : "Open Chat") {
-            OmiMotion.withGated(.easeInOut(duration: 0.2)) { chatOpen.toggle() }
+          Button(sidePane == .tasks ? "Hide Tasks" : "Tasks") {
+            OmiMotion.withGated(.easeInOut(duration: 0.2)) {
+              sidePane = sidePane == .tasks ? nil : .tasks
+            }
+          }
+          .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
+          Button(sidePane == .chat ? "Hide Chat" : "Open Chat") {
+            OmiMotion.withGated(.easeInOut(duration: 0.2)) {
+              sidePane = sidePane == .chat ? nil : .chat
+            }
           }
           .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
         }
@@ -248,7 +338,7 @@ struct EdgeTimelineHome: View {
         .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
         Button("Use in Chat") {
           attachSelection = true
-          OmiMotion.withGated(.easeInOut(duration: 0.2)) { chatOpen = true }
+          OmiMotion.withGated(.easeInOut(duration: 0.2)) { sidePane = .chat }
         }
         .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
       }
@@ -286,7 +376,7 @@ struct EdgeTimelineHome: View {
       HStack {
         Text("Chat").inkStyle(.firstTitle)
         Spacer()
-        DismissButton { chatOpen = false }
+        DismissButton { sidePane = nil }
       }
       ScrollView {
         LazyVStack(alignment: .leading, spacing: OmiSpacing.md) {
@@ -319,6 +409,139 @@ struct EdgeTimelineHome: View {
     .accessibilityIdentifier("edge-timeline-chat")
   }
 
+  private var tasksPane: some View {
+    VStack(alignment: .leading, spacing: OmiSpacing.md) {
+      HStack {
+        Text("Tasks").inkStyle(.firstTitle)
+        Spacer()
+        DismissButton { sidePane = nil }
+      }
+      VStack(alignment: .leading, spacing: OmiSpacing.sm) {
+        TextField("Ask the Edge agent to do something", text: $taskPrompt)
+          .onSubmit(runTask)
+        HStack {
+          TextField("Input file (optional)", text: $taskInputName)
+          if !fileEndpoints.isEmpty {
+            Picker("From", selection: $taskInputEndpoint) {
+              Text("Brain disk").tag("")
+              ForEach(fileEndpoints) { endpoint in
+                Text(endpoint.label ?? endpoint.name).tag(endpoint.name)
+              }
+            }
+            .fixedSize()
+          }
+        }
+        Button(runningTask ? "Starting…" : "Run Task", action: runTask)
+          .buttonStyle(OmiButtonStyle(.primary, size: .compact))
+          .disabled(
+            runningTask || taskPrompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+      }
+      if let tasksError { Text(tasksError).foregroundStyle(Ink.errorRed) }
+      ScrollView {
+        LazyVStack(alignment: .leading, spacing: OmiSpacing.sm) {
+          ForEach(tasks) { task in
+            VStack(alignment: .leading, spacing: OmiSpacing.xs) {
+              HStack {
+                Circle()
+                  .fill(taskStateColor(task.state))
+                  .frame(width: 7, height: 7)
+                Text(task.state.capitalized).inkStyle(.prose, color: Ink.secondary)
+                Spacer()
+                if let model = task.model, !model.isEmpty {
+                  Text(model).inkStyle(.prose, color: Ink.secondary)
+                }
+              }
+              Text(task.prompt).lineLimit(3).textSelection(.enabled)
+              if selectedTaskID == task.id, let taskResult {
+                Divider()
+                Text(taskResult).textSelection(.enabled)
+              } else if !task.files.isEmpty {
+                Button("Show result") { loadTaskResult(task) }
+                  .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
+              }
+            }
+            .padding(OmiSpacing.sm)
+            .background(Ink.rowFill, in: RoundedRectangle(cornerRadius: 8))
+          }
+        }
+      }
+    }
+    .padding(OmiSpacing.lg)
+    .accessibilityIdentifier("edge-timeline-tasks")
+  }
+
+  private func taskStateColor(_ state: String) -> Color {
+    switch state {
+    case "done": return Ink.listeningGreen
+    case "running": return Ink.accent
+    case "failed": return Ink.errorRed
+    default: return Ink.secondary
+    }
+  }
+
+  private func reloadTasks(_ ownerToken: String) async {
+    guard let client else { return }
+    do {
+      let list = try await client.tasks(token: ownerToken)
+      let eps = fileEndpoints.isEmpty
+        ? (try? await client.fileEndpoints(token: ownerToken)) ?? [] : fileEndpoints
+      if !Task.isCancelled, token == ownerToken {
+        tasks = list.sorted { $0.createdAt > $1.createdAt }
+        fileEndpoints = eps
+        tasksError = nil
+      }
+    } catch {
+      if !Task.isCancelled, token == ownerToken { tasksError = "Unable to load tasks." }
+    }
+  }
+
+  private func runTask() {
+    let prompt = taskPrompt.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard let client, !runningTask, !prompt.isEmpty else { return }
+    let ownerToken = token
+    var inputs: [EdgeTimelineClient.LocalTask.Input] = []
+    let fileName = taskInputName.trimmingCharacters(in: .whitespacesAndNewlines)
+    if !fileName.isEmpty {
+      inputs.append(.init(name: fileName, endpoint: taskInputEndpoint.isEmpty ? nil : taskInputEndpoint))
+    }
+    runningTask = true
+    tasksError = nil
+    Task {
+      defer { if token == ownerToken { runningTask = false } }
+      do {
+        _ = try await client.runTask(token: ownerToken, prompt: prompt, inputs: inputs)
+        if token == ownerToken { taskPrompt = "" }
+        try? await Task.sleep(for: .seconds(1))
+        await reloadTasks(ownerToken)
+      } catch {
+        if token == ownerToken { tasksError = "Edge Brain could not start the task." }
+      }
+    }
+  }
+
+  private func loadTaskResult(_ task: EdgeTimelineClient.LocalTask) {
+    let ownerToken = token
+    Task {
+      // Task artifacts live in the endpoint that serves the brain's workspace.
+      for endpoint in fileEndpoints {
+        for file in task.files where file == "result.md" || file.hasSuffix(".md") {
+          if let text = try? await client?.readTaskFile(
+            endpoint: endpoint, path: "tasks/\(task.taskId)/\(file)") {
+            if !Task.isCancelled, token == ownerToken {
+              selectedTaskID = task.id
+              taskResult = text
+            }
+            return
+          }
+        }
+      }
+      if !Task.isCancelled, token == ownerToken {
+        selectedTaskID = task.id
+        taskResult = "Result files exist on the Edge Brain (\(task.files.joined(separator: ", "))) but could not be fetched."
+      }
+    }
+  }
+
   private func connect() {
     guard let client, !connecting, !accessKey.isEmpty else { return }
     connecting = true
@@ -328,6 +551,9 @@ struct EdgeTimelineHome: View {
       do {
         token = try await client.signIn(secret: accessKey)
         accessKey = ""
+        EdgeFleetBridge.currentClient = client
+        EdgeFleetBridge.currentToken = token
+        fleet.start()
       } catch {
         failure = "Unable to connect. Check the Edge Brain address and access key."
       }
@@ -339,13 +565,20 @@ struct EdgeTimelineHome: View {
     snapshot = nil
     selected = nil
     rangeStart = nil
-    chatOpen = false
+    sidePane = nil
     attachSelection = false
     chatMessages = []
     draft = ""
     failure = nil
     chatError = nil
     sending = false
+    tasks = []
+    tasksError = nil
+    selectedTaskID = nil
+    taskResult = nil
+    EdgeFleetBridge.currentClient = nil
+    EdgeFleetBridge.currentToken = nil
+    fleet.stop()
   }
 
   private func refreshTimeline(_ query: TimelineQuery) async {
@@ -355,6 +588,9 @@ struct EdgeTimelineHome: View {
       guard !Task.isCancelled, self.query == query else { return }
       snapshot = latest
       failure = nil
+      fleet.noteTimelineDevices(latest.minutes.flatMap { minute in
+        minute.observations.map { ($0.device, minute.minute) }
+      })
       if selectedMinute == nil {
         selected = latest.minutes.first(where: { !$0.observations.isEmpty })?.minute ?? latest.minutes.first?.minute
         rangeStart = nil

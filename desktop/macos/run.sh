@@ -895,6 +895,24 @@ update_app_desktop_api_url() {
         echo "OMI_DESKTOP_API_URL=$EFFECTIVE_API_URL" >> "$env_file"
     fi
     substep "OMI_DESKTOP_API_URL=$EFFECTIVE_API_URL"
+    # Local build shim: the edge profile reads THOTH_EDGE_URL from the bundle
+    # env (open launches via launchd — shell exports don't propagate).
+    if [ "${OMI_THOTHCRAFT_EDGE:-0}" = "1" ]; then
+        if grep -q "^THOTH_EDGE_URL=" "$env_file"; then
+            sed -i '' "s|^THOTH_EDGE_URL=.*|THOTH_EDGE_URL=$EFFECTIVE_API_URL|" "$env_file"
+        else
+            echo "THOTH_EDGE_URL=$EFFECTIVE_API_URL" >> "$env_file"
+        fi
+        # Preserve the operator-seeded edge access key across rebuilds:
+        # env var wins, else carry forward from the installed bundle's .env.
+        local edge_key="${THOTH_EDGE_ACCESS_KEY:-}"
+        if [ -z "$edge_key" ] && [ -f "/Applications/$APP_NAME.app/Contents/Resources/.env" ]; then
+            edge_key=$(grep "^THOTH_EDGE_ACCESS_KEY=" "/Applications/$APP_NAME.app/Contents/Resources/.env" | head -1 | cut -d= -f2-)
+        fi
+        if [ -n "$edge_key" ] && ! grep -q "^THOTH_EDGE_ACCESS_KEY=" "$env_file"; then
+            echo "THOTH_EDGE_ACCESS_KEY=$edge_key" >> "$env_file"
+        fi
+    fi
 }
 
 rewrite_bundled_dylib_load_path() {
@@ -1264,7 +1282,7 @@ if [ "$FAST_BUNDLE" = "1" ]; then
     rewrite_bundled_dylib_load_path "$PATCHED_BINARY" "libwebp.7.dylib"
     mv -f "$PATCHED_BINARY" "$APP_PATH/Contents/MacOS/$BINARY_NAME"
     step "Embedding App Intents metadata..."
-    ./scripts/embed-app-intents-metadata.sh Desktop "$APP_PATH" Debug "$(uname -m)"
+    ./scripts/embed-app-intents-metadata.sh Desktop "$APP_PATH" Debug "$(uname -m)" --expect-absent
     if [ "$LOCAL_PROFILE" = true ]; then
         EFFECTIVE_API_URL="$OMI_DESKTOP_API_URL"
         omi_write_local_profile_env "$APP_PATH/Contents/Resources/.env"
@@ -1323,7 +1341,7 @@ mkdir -p "$APP_BUNDLE/Contents/Frameworks"
 substep "Copying binary ($(du -h "Desktop/.build/debug/$BINARY_NAME" 2>/dev/null | cut -f1))"
 cp -f "Desktop/.build/debug/$BINARY_NAME" "$APP_BUNDLE/Contents/MacOS/$BINARY_NAME"
 substep "Embedding App Intents metadata"
-./scripts/embed-app-intents-metadata.sh Desktop "$APP_BUNDLE" Debug "$(uname -m)"
+./scripts/embed-app-intents-metadata.sh Desktop "$APP_BUNDLE" Debug "$(uname -m)" --expect-absent
 
 substep "Adding rpath for Frameworks"
 install_name_tool -add_rpath "@executable_path/../Frameworks" "$APP_BUNDLE/Contents/MacOS/$BINARY_NAME" 2>/dev/null || true
@@ -1484,6 +1502,10 @@ fi # end non-local .env.app merge
 
 copy_app_icon() {
     local icon_source="$SCRIPT_DIR/omi_icon.icns"
+    # Local build shim: thothcraft edge bundles ship the Thothcraft mark.
+    if [ "${OMI_THOTHCRAFT_EDGE:-0}" = "1" ] && [ -s "$SCRIPT_DIR/thoth_icon.icns" ]; then
+        icon_source="$SCRIPT_DIR/thoth_icon.icns"
+    fi
     if [ ! -s "$icon_source" ]; then
         echo "ERROR: missing app icon at $icon_source" >&2
         return 1

@@ -150,30 +150,32 @@ struct OMIApp: App {
   }
 
   var body: some Scene {
-    if let endpoint = EdgeDesktopProfile.endpoint {
-      Window("Edge Brain", id: "edge-home") {
-        EdgeTimelineHome(endpoint: endpoint)
-          .withFontScaling()
-          .frame(minWidth: 760, minHeight: 500)
-      }
-      .defaultSize(width: 1100, height: 700)
-    } else {
-      standardScene
-    }
+    // Local build shim: Xcode 26.3's SceneBuilder has no conditional support;
+    // the edge/standard branch lives inside the Window's ViewBuilder instead.
+    standardScene
   }
 
   private var standardScene: some Scene {
     let _ = Self.registerOpenMainWindowHandler(openWindow)
+    let edgeEndpoint = EdgeDesktopProfile.endpoint
 
     // Main desktop window - same view for both modes, sidebar hidden in rewind mode
-    return Window(Self.currentWindowTitle, id: "main") {
-      DesktopHomeView()
-        .environmentObject(appState)
-        .withFontScaling()
-        .overlay(alignment: .bottomTrailing) { WhatsNewToastOverlay() }
+    return Window(edgeEndpoint != nil ? "Edge Brain" : Self.currentWindowTitle, id: edgeEndpoint != nil ? "edge-home" : "main") {
+      if let endpoint = edgeEndpoint {
+        EdgeTimelineHome(endpoint: endpoint)
+          .withFontScaling()
+          .frame(minWidth: 760, minHeight: 500)
+      } else {
+        DesktopHomeView()
+          .environmentObject(appState)
+          .withFontScaling()
+          .overlay(alignment: .bottomTrailing) { WhatsNewToastOverlay() }
+      }
     }
     .windowStyle(.hiddenTitleBar)  // fullSizeContentView: the top bar occupies the title-bar band.
-    .defaultSize(width: defaultWindowSize.width, height: defaultWindowSize.height)
+    .defaultSize(
+      width: edgeEndpoint != nil ? 1100 : defaultWindowSize.width,
+      height: edgeEndpoint != nil ? 700 : defaultWindowSize.height)
     .commands {
       CommandGroup(after: .textFormatting) {
         Button("Increase Font Size") {
@@ -976,8 +978,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
   /// mark, then the application's own branded icon. These are identity
   /// fallbacks; waveform remains reserved for active listening UI only.
   @MainActor private func omiMenuBarIcon() -> NSImage {
+    let edgeIcon: NSImage? =
+      EdgeDesktopProfile.endpoint != nil
+      ? OmiBrandMarkAsset.templateImage(named: "thoth_menu_bar_icon")
+      : nil
     let icon =
-      OmiBrandMarkAsset.templateImage(named: "omi_menu_bar_icon")
+      edgeIcon
+      ?? OmiBrandMarkAsset.templateImage(named: "omi_menu_bar_icon")
       ?? OmiBrandMarkAsset.templateImage()
       ?? NSApp.applicationIconImage
       ?? generatedOmiMenuBarFallback()

@@ -29,7 +29,7 @@ derive_omi_app_config() {
             return 1
         fi
         case "$app_slug" in
-            omi-*) ;;
+            omi-* | thothcraft | thoth-*) ;;
             *)
                 echo "ERROR: named OMI_APP_NAME values must use the omi- prefix (got '$app_name' -> '$app_slug')" >&2
                 return 1
