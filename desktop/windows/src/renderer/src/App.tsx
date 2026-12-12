@@ -6,6 +6,7 @@ import { Login } from './pages/Login'
 import { AppChrome } from './components/layout/AppChrome'
 import { MainViews } from './components/layout/MainViews'
 import { TitleBar } from './components/layout/TitleBar'
+import { DevicesStatusIcon } from './components/layout/DevicesStatusIcon'
 import { Spinner } from './components/ui/Spinner'
 import { DbRecoveryNotice } from './components/ui/DbRecoveryNotice'
 import { DegradedModeNotice } from './components/ui/DegradedModeNotice'
@@ -119,7 +120,7 @@ function AppShellInner(): React.JSX.Element {
   return (
     <div className="app-canvas flex h-full min-h-0 flex-col">
       {/* Native-caption drag strip (Window Controls Overlay). */}
-      <TitleBar onHome={isHome} />
+      <TitleBar onHome={isHome} leading={<DevicesStatusIcon />} />
       {/* Only renders when omi.db was found corrupt and repaired at startup. */}
       <DbRecoveryNotice />
       {/* Only renders during a backend 429 storm; self-clears on recovery. */}

@@ -1,0 +1,6 @@
+{
+  "changes": [
+    "The desktop app can now discover and pair with your Edge Brain on the local network from the Devices page — one pairing verifies your account as the brain's owner and persists the link.",
+    "A connected-devices icon now sits at the top-left of the window (like the Android app): a green dot shows when your fleet — Edge Brain or Room1 — is reachable, and clicking it opens the Devices page."
+  ]
+}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Bluetooth, Link2, Loader2, RefreshCw, Unlink, Watch } from 'lucide-react'
+import { Bluetooth, BrainCircuit, Link2, Loader2, RefreshCw, Unlink, Watch } from 'lucide-react'
 import { PageHeader } from '../components/layout/PageHeader'
 import { Card } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
@@ -18,6 +18,14 @@ import {
   type BleDevices,
   type Room1Config
 } from '../lib/room1'
+import {
+  brainHealth,
+  clearBrain,
+  findBrain,
+  loadBrain,
+  pairBrain,
+  type BrainConfig
+} from '../lib/brain'
 
 const POLL_MS = 5000
 
@@ -40,6 +48,9 @@ export function Devices(): React.JSX.Element {
   const [linked, setLinked] = useState<boolean | undefined>()
   const [dev, setDev] = useState<BleDevices>({ known: [], seen_now: [], links: [] })
   const [busy, setBusy] = useState<string | undefined>()
+  const [brain, setBrain] = useState<BrainConfig | undefined>(() => loadBrain())
+  const [brainOnline, setBrainOnline] = useState<boolean | undefined>()
+  const [brainPairing, setBrainPairing] = useState(false)
 
   const refresh = useCallback(async (c: Room1Config): Promise<boolean> => {
     try {
@@ -60,6 +71,32 @@ export function Devices(): React.JSX.Element {
     const t = setInterval(() => void refresh(cfg), POLL_MS)
     return () => clearInterval(t)
   }, [cfg, refresh])
+
+  useEffect(() => {
+    if (!brain) return
+    void brainHealth(brain).then(setBrainOnline)
+    const t = setInterval(() => void brainHealth(brain).then(setBrainOnline), POLL_MS)
+    return () => clearInterval(t)
+  }, [brain])
+
+  const doPairBrain = async (): Promise<void> => {
+    setBrainPairing(true)
+    try {
+      const found = brain ?? (await findBrain())
+      if (!found) {
+        toast('No Edge Brain found on this network', { tone: 'error' })
+        return
+      }
+      const paired = await pairBrain(found)
+      setBrain(paired)
+      setBrainOnline(true)
+      toast(`Paired to Edge Brain at ${paired.host}:${paired.port}`, { tone: 'success' })
+    } catch (e) {
+      toast(`Couldn't pair: ${(e as Error).message}`, { tone: 'error' })
+    } finally {
+      setBrainPairing(false)
+    }
+  }
 
   // Seamless discovery: no config → probe the LAN for the node and link
   // through the signed-in account; unreachable config → re-probe and heal
@@ -155,6 +192,51 @@ export function Devices(): React.JSX.Element {
       <PageHeader title="Devices" subtitle="Your Thothcraft fleet — Room1 and wearables" />
       <div className="flex-1 overflow-y-auto px-6 pb-8 lg:px-10">
         <div className="mx-auto flex max-w-3xl flex-col gap-4">
+          <Card>
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex min-w-0 items-center gap-3">
+                <BrainCircuit className="h-5 w-5 shrink-0 text-white/60" />
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium text-white">Edge Brain</span>
+                    {brainOnline === true && (
+                      <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] text-emerald-300">
+                        online
+                      </span>
+                    )}
+                    {brainOnline === false && (
+                      <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] text-white/50">
+                        unreachable
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1 text-xs text-white/50">
+                    {brain
+                      ? `${brain.host}:${brain.port}${brain.account ? ` — ${brain.account}` : ''}`
+                      : 'Searching the network for the Edge Brain…'}
+                  </p>
+                </div>
+              </div>
+              {brain ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    clearBrain()
+                    setBrain(undefined)
+                    setBrainOnline(undefined)
+                  }}
+                >
+                  <Unlink className="h-3.5 w-3.5" /> Unpair
+                </Button>
+              ) : (
+                <Button size="sm" loading={brainPairing} onClick={() => void doPairBrain()}>
+                  <Link2 className="h-3.5 w-3.5" /> Pair
+                </Button>
+              )}
+            </div>
+          </Card>
+
           <Card>
             <div className="flex items-center justify-between gap-4">
               <div className="min-w-0">

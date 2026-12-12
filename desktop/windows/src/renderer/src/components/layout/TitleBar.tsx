@@ -9,7 +9,8 @@
 // is centered well clear of the strip.
 export function TitleBar({
   variant = 'block',
-  onHome = false
+  onHome = false,
+  leading
 }: {
   variant?: 'block' | 'overlay'
   // The authed shell's block strip sits directly above the active route. On Home
@@ -24,20 +25,30 @@ export function TitleBar({
   // the overlay variant (login/onboarding) never does, so its full-bleed screens
   // keep a transparent strip.
   onHome?: boolean
+  // Optional interactive content anchored at the strip's left edge (e.g. the
+  // connected-devices status icon). Rendered as a sibling of the aria-hidden
+  // drag surface — never inside it — and marked no-drag so clicks don't start
+  // a window move.
+  leading?: React.ReactNode
 }): React.JSX.Element {
   const seamlessHome = variant === 'block' && onHome
   return (
     <div
-      aria-hidden
       className={
-        variant === 'block' ? 'h-9 w-full shrink-0' : 'fixed inset-x-0 top-0 z-[90] h-9'
+        variant === 'block' ? 'relative h-9 w-full shrink-0' : 'fixed inset-x-0 top-0 z-[90] h-9'
       }
-      style={
-        {
-          WebkitAppRegion: 'drag',
-          ...(seamlessHome ? { background: 'var(--home-paper)' } : null)
-        } as React.CSSProperties
-      }
-    />
+    >
+      <div
+        aria-hidden
+        className="absolute inset-0"
+        style={
+          {
+            WebkitAppRegion: 'drag',
+            ...(seamlessHome ? { background: 'var(--home-paper)' } : null)
+          } as React.CSSProperties
+        }
+      />
+      {leading}
+    </div>
   )
 }
