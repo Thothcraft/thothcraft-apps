@@ -107,8 +107,8 @@ struct EdgeTimelineHome: View {
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(Ink.surface)
     .onAppear { publishEdgeSnapshot() }
-    .onChange(of: token.isEmpty) { _ in publishEdgeSnapshot() }
-    .onChange(of: sidePane) { _ in publishEdgeSnapshot() }
+    .onChange(of: token.isEmpty) { publishEdgeSnapshot() }
+    .onChange(of: sidePane) { publishEdgeSnapshot() }
     .task(id: query) {
       let current = query
       guard !current.token.isEmpty else { return }
