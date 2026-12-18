@@ -58,13 +58,13 @@ final class ThothWatchService: NSObject, ObservableObject {
     }
   }
 
-  private static let imuService = CBUUID(string: "32403790-0000-1000-7450-bf445e5829a2")
-  private static let imuChar = CBUUID(string: "32403791-0000-1000-7450-bf445e5829a2")
-  private static let disService = CBUUID(string: "180A")
-  private static let fwRevChar = CBUUID(string: "2A26")
-  private static let basService = CBUUID(string: "180F")
-  private static let batteryChar = CBUUID(string: "2A19")
-  private static let namePrefixes = ["thothcraft-watch", "thothWatch", "InfiniTime", "Pinetime"]
+  private nonisolated static let imuService = CBUUID(string: "32403790-0000-1000-7450-bf445e5829a2")
+  private nonisolated static let imuChar = CBUUID(string: "32403791-0000-1000-7450-bf445e5829a2")
+  private nonisolated static let disService = CBUUID(string: "180A")
+  private nonisolated static let fwRevChar = CBUUID(string: "2A26")
+  private nonisolated static let basService = CBUUID(string: "180F")
+  private nonisolated static let batteryChar = CBUUID(string: "2A19")
+  private nonisolated static let namePrefixes = ["thothcraft-watch", "thothWatch", "InfiniTime", "Pinetime"]
 
   private var central: CBCentralManager!
   private var peripheral: CBPeripheral?
