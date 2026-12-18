@@ -106,6 +106,9 @@ struct EdgeTimelineHome: View {
     .padding(.top, OmiSpacing.xl)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(Ink.surface)
+    .onAppear { publishEdgeSnapshot() }
+    .onChange(of: token.isEmpty) { _ in publishEdgeSnapshot() }
+    .onChange(of: sidePane) { _ in publishEdgeSnapshot() }
     .task(id: query) {
       let current = query
       guard !current.token.isEmpty else { return }
@@ -696,6 +699,50 @@ struct EdgeTimelineHome: View {
         failure = "Unable to connect. Check the Edge Brain address and access key."
       }
     }
+  }
+
+  /// Edge mode renders this view instead of `DesktopHomeView`, which is the
+  /// only other snapshot publisher — without this the automation bridge would
+  /// report the initial `launching`/`isRestoringAuth` values forever.
+  private func publishEdgeSnapshot() {
+    guard DesktopAutomationLaunchOptions.isEnabled else { return }
+    DesktopAutomationStateStore.shared.update(
+      DesktopAutomationSnapshot(
+        bridgeEnabled: true,
+        bridgePort: DesktopAutomationLaunchOptions.port,
+        bundleIdentifier: Bundle.main.bundleIdentifier ?? "unknown",
+        appState: token.isEmpty ? "sign-in" : "ready",
+        selectedTab: sidePane == .tasks ? "tasks" : (sidePane == .chat ? "chat" : "timeline"),
+        selectedTabIndex: nil,
+        selectedSettingsSection: nil,
+        highlightedSettingId: nil,
+        homeMode: nil,
+        shellVariant: DesktopAutomationSnapshot.singleShellVariant,
+        chatFirstRoute: "edge",
+        visibleChatFirstRoute: "edge",
+        pendingFocusKind: nil,
+        acknowledgedFocusKind: nil,
+        focusedEntityID: nil,
+        isFocusedEntityAcknowledged: false,
+        showsPrimarySidebar: false,
+        isSidebarCollapsed: false,
+        hasCompletedOnboarding: true,
+        isSignedIn: !token.isEmpty,
+        accountUserID: nil,
+        accountEmail: nil,
+        isRestoringAuth: false,
+        isAppActive: NSApp.isActive,
+        mainWindowTitle: "Edge Brain",
+        floatingBarVisible: false,
+        askOmiOpen: false,
+        askOmiFocused: false,
+        floatingBarFrame: nil,
+        floatingBarVoiceListening: false,
+        floatingBarVoiceDictating: false,
+        floatingBarVoiceResponseActive: false,
+        floatingBarUsesNotchIsland: false,
+        updatedAt: ISO8601DateFormatter().string(from: Date())
+      ))
   }
 
   private func disconnect() {
