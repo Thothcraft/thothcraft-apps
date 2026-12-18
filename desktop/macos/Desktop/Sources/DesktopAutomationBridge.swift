@@ -5128,7 +5128,9 @@ final class DesktopAutomationBridge: @unchecked Sendable {
         window = NSApp.windows.first(where: { $0.title == "Omi — Task thread scenario" && $0.isVisible })
       } else {
         window = NSApp.windows.first(where: { window in
-          window.title.lowercased().hasPrefix("omi") || window.isMainWindow || window.isKeyWindow
+          let title = window.title.lowercased()
+          return title.hasPrefix("omi") || title.hasPrefix("edge brain")
+            || window.isMainWindow || window.isKeyWindow
         })
       }
 
