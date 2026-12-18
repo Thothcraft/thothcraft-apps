@@ -323,6 +323,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
 
     // Load bundle .env before AuthState/Firebase so local harness env is visible to getenv().
     BundleEnvironment.loadIfNeeded()
+    DesktopAutomationBridge.shared.startIfNeeded()
     if EdgeDesktopProfile.endpoint != nil { return }
 
     DesktopAutomationBridge.shared.startIfNeeded()
