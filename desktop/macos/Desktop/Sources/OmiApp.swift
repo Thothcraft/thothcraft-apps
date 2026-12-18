@@ -248,7 +248,8 @@ struct OMIApp: App {
   }
 
   private static func registerOpenMainWindowHandler(_ openWindow: OpenWindowAction) {
-    AppDelegate.openMainWindow = { openWindow(id: "main") }
+    let id = EdgeDesktopProfile.endpoint != nil ? "edge-home" : "main"
+    AppDelegate.openMainWindow = { openWindow(id: id) }
   }
 }
 
@@ -330,7 +331,17 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
     // Load bundle .env before AuthState/Firebase so local harness env is visible to getenv().
     BundleEnvironment.loadIfNeeded()
     DesktopAutomationBridge.shared.startIfNeeded()
-    if EdgeDesktopProfile.endpoint != nil { return }
+    if EdgeDesktopProfile.endpoint != nil {
+      // Edge profile skips the Omi startup tail (onboarding, capture, sync), but
+      // the thoth status item and the Edge Brain window are still required.
+      // The scene's openWindow handler is registered when SwiftUI evaluates the
+      // body — after didFinishLaunching — so both must defer a tick.
+      DispatchQueue.main.async {
+        self.setupMenuBar()
+        Self.openMainWindow?()
+      }
+      return
+    }
 
     DesktopAutomationBridge.shared.startIfNeeded()
     DesktopAutomationWindowPresentation.installIfNeeded()
