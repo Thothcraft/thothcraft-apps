@@ -239,12 +239,19 @@ final class EdgeFleetBridge: ObservableObject {
     }
     let wav = ChatVideoSampler.wavHeader(pcmBytes: bytes.count, sampleRate: UInt32(sampleRate)) + bytes
     do {
-      let text = try await Self.currentClient?.transcribe(token: token, wav: wav) ?? ""
-      let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+      let result = try await Self.currentClient?.transcribe(
+        token: token, wav: wav, device: "Necklace")
+      let trimmed = (result?.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
       guard !trimmed.isEmpty else { return }
       lastTranscript = trimmed
+      // The brain keeps the raw WAV under the conversation id — the marker
+      // lets timeline clients resolve playback via GET v1/edge/audio/{id}.
+      var detail = trimmed
+      if let audioId = result?.conversationId, !audioId.isEmpty {
+        detail += "\nAudio: \(audioId)"
+      }
       postObservation(
-        kind: "audio", device: "necklace", label: "Transcript", detail: trimmed)
+        kind: "audio", device: "necklace", label: "Transcript", detail: detail)
     } catch {
       logger.debug("Edge transcribe failed: \(error.localizedDescription)")
     }

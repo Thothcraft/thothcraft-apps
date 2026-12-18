@@ -240,10 +240,16 @@ struct EdgeTimelineClient {
       timeout: 20)
   }
 
-  /// Sends WAV audio to the Edge whisper and returns the transcript text.
-  func transcribe(token: String, wav: Data) async throws -> String {
-    struct Result: Decodable { let text: String? }
-    let url = endpoint.appendingPathComponent("v1/edge/transcribe")
+  struct Transcription: Decodable {
+    let text: String?
+    let conversationId: String?
+  }
+
+  /// Sends WAV audio to the Edge whisper and returns the transcript text
+  /// plus the id of the stored recording (GET v1/edge/audio/{id}).
+  func transcribe(token: String, wav: Data, device: String = "Desktop") async throws -> Transcription {
+    var url = endpoint.appendingPathComponent("v1/edge/transcribe")
+    url.append(queryItems: [URLQueryItem(name: "device", value: device)])
     var request = URLRequest(url: url, timeoutInterval: 60)
     request.httpMethod = "POST"
     request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
@@ -253,7 +259,7 @@ struct EdgeTimelineClient {
     let status = (response as? HTTPURLResponse)?.statusCode ?? 0
     if status == 401 { throw Failure.credentials }
     guard (200..<300).contains(status) else { throw Failure.unavailable }
-    return try Self.decoder().decode(Result.self, from: data).text ?? ""
+    return try Self.decoder().decode(Transcription.self, from: data)
   }
 
   private func request(
