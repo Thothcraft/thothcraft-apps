@@ -258,6 +258,26 @@ export class EdgeBrainClient {
     });
   }
 
+  // -- browser jobs -----------------------------------------------------------
+
+  /** Claim the next browser job queued on the Edge (long-poll). */
+  browserJobNext(token, { wait = 25, device = "chrome" } = {}) {
+    return this.json(
+      `v1/browser-jobs/next?wait=${wait}&device=${encodeURIComponent(device)}`,
+      { token, timeout: wait * 1000 + 10_000 },
+    );
+  }
+
+  /** Report a browser job's outcome back to the Edge. */
+  browserJobResult(token, jobId, result) {
+    return this.json(`v1/browser-jobs/${encodeURIComponent(jobId)}/result`, {
+      token,
+      method: "POST",
+      body: result,
+      timeout: 30_000,
+    });
+  }
+
   // -- smart home -----------------------------------------------------------
 
   devices(token) {

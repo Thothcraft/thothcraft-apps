@@ -34,7 +34,7 @@ test("install wires menus, alarms and idle sensing", () => {
   assert.ok(names.includes("idle.setDetectionInterval"));
   assert.deepEqual(
     chrome._calls.filter((c) => c[0] === "alarms.create").map((c) => c[1]),
-    ["thoth-spool-flush", "thoth-context-poll"],
+    ["thoth-spool-flush", "thoth-context-poll", "thoth-browser-jobs"],
   );
   assert.equal(
     chrome._calls.filter((c) => c[0] === "contextMenus.create").length,

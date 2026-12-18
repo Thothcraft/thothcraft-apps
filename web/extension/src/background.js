@@ -10,6 +10,7 @@
  */
 
 import {
+  EdgeBrainClient,
   EdgeBrainError,
   normalizeEndpoint,
   attachBlock,
@@ -42,6 +43,7 @@ import {
 
 const FLUSH_ALARM = "thoth-spool-flush";
 const POLL_ALARM = "thoth-context-poll";
+const BROWSER_JOBS_ALARM = "thoth-browser-jobs";
 const IDLE_SECONDS = 90;
 const TEXT_FILE_RE =
   /\.(txt|md|markdown|csv|tsv|json|jsonl|log|xml|yaml|yml|html|py|js|ts|sql|sh|c|cpp|h|ino|toml)$/i;
@@ -94,6 +96,8 @@ const METHOD_PASSTHROUGH = [
   "actuate",
   "transcribe",
   "speak",
+  "browserJobNext",
+  "browserJobResult",
 ];
 
 function client() {
@@ -111,7 +115,6 @@ function client() {
 async function direct() {
   const s = settings || (await getSettings());
   if (!_directClient || _directClient.endpoint !== s.endpoint) {
-    const { EdgeBrainClient } = await import("./lib/edge-client.js");
     _directClient = new EdgeBrainClient(s.endpoint);
   }
   return _directClient;
@@ -460,6 +463,82 @@ async function onDownloadChanged(delta) {
     await notify("Knowledge base", `${name} sent to Edge Brain`);
   } catch (err) {
     console.warn("thoth: document aggregation failed", err.message);
+  }
+}
+
+// --------------------------------------------------------------------------
+// Browser jobs — work the Edge Brain queues for THIS browser (no agent-side
+// browser, no ssh). The extension claims a job, drives an inactive tab and
+// reports the result back. The job's tab stays open so the user can see the
+// page the agent fetched.
+// --------------------------------------------------------------------------
+
+async function pollBrowserJobs() {
+  try {
+    const { job } = await authed((tok) =>
+      client().browserJobNext(tok, {
+        wait: 0,
+        device: settings?.deviceName || "chrome",
+      }),
+    );
+    if (!job) return;
+    const result = await runBrowserJob(job).catch((err) => ({
+      ok: false,
+      error: String(err?.message || err),
+    }));
+    await authed((tok) => client().browserJobResult(tok, job.id, result));
+  } catch (err) {
+    console.warn("thoth: browser job poll failed", err.message);
+  }
+}
+
+async function runBrowserJob(job) {
+  const tab = await chrome.tabs.create({ active: false });
+  const step = async (fn, args) => {
+    const [out] = await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      func: fn,
+      args,
+    });
+    return out?.result;
+  };
+  const waitLoaded = async () => {
+    for (let i = 0; i < 60; i++) {
+      const t = await chrome.tabs.get(tab.id);
+      if (t?.status === "complete") return;
+      await new Promise((r) => setTimeout(r, 500));
+    }
+  };
+  let text = "";
+  let title = "";
+  try {
+    for (const s of job.ops || []) {
+      switch (s.op) {
+        case "goto":
+          await chrome.tabs.update(tab.id, { url: s.url });
+          await waitLoaded();
+          break;
+        case "wait":
+          await new Promise((r) =>
+            setTimeout(r, Math.min(s.ms || 1000, 15_000)));
+          break;
+        case "extract_text": {
+          await waitLoaded();
+          const out = await step(extractPageText, []);
+          text = out?.url
+            ? `${out.url}\n=====\n${out.text || ""}`
+            : out?.text || "";
+          title = out?.title || title;
+          break;
+        }
+        default:
+          break;
+      }
+    }
+    const final = await chrome.tabs.get(tab.id);
+    return { ok: true, url: final.url || "", title: final.title || title, text };
+  } catch (err) {
+    return { ok: false, error: String(err?.message || err), url: "", text };
   }
 }
 
@@ -1054,6 +1133,7 @@ chrome.runtime.onInstalled.addListener(async () => {
   chrome.idle.setDetectionInterval(IDLE_SECONDS);
   chrome.alarms.create(FLUSH_ALARM, { periodInMinutes: 1 });
   chrome.alarms.create(POLL_ALARM, { periodInMinutes: 5 });
+  chrome.alarms.create(BROWSER_JOBS_ALARM, { periodInMinutes: 0.5 });
   settings = await getSettings();
   rebuildTracker(settings);
 });
@@ -1171,6 +1251,7 @@ chrome.downloads.onChanged.addListener(onDownloadChanged);
 chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name === FLUSH_ALARM) await flushSpool();
   else if (alarm.name === POLL_ALARM) await pollContext();
+  else if (alarm.name === BROWSER_JOBS_ALARM) await pollBrowserJobs();
 });
 
 // Top-level init — does not rely on onInstalled firing (alarms.create with an
@@ -1179,6 +1260,8 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 chrome.idle.setDetectionInterval(IDLE_SECONDS);
 chrome.alarms.create(FLUSH_ALARM, { periodInMinutes: 1 });
 chrome.alarms.create(POLL_ALARM, { periodInMinutes: 5 });
+chrome.alarms.create(BROWSER_JOBS_ALARM, { periodInMinutes: 0.5 });
+pollBrowserJobs();
 getSettings().then(async (s) => {
   settings = s;
   if (!tracker) rebuildTracker(s);
