@@ -208,7 +208,9 @@ struct AFMSystemContextWindow: AFMContextWindowProviding {
       }
       switch SystemLanguageModel.default.availability {
       case .available:
-        return SystemLanguageModel.default.contextSize
+        // Local build shim: `contextSize` requires the pinned Xcode 26.6 SDK;
+        // on Xcode 26.3 return nil so callers take the 4096-token fallback.
+        return nil
       case .unavailable:
         return nil
       @unknown default:
