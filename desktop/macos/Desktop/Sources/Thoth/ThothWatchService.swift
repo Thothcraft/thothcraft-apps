@@ -129,17 +129,18 @@ extension ThothWatchService: CBCentralManagerDelegate {
     advertisementData: [String: Any],
     rssi: NSNumber
   ) {
+    // Extract the Sendable facts on the delegate queue before hopping actors.
+    let name =
+      (advertisementData[CBAdvertisementDataLocalNameKey] as? String) ?? peripheral.name ?? ""
+    let serviceHit =
+      ((advertisementData[CBAdvertisementDataServiceUUIDsKey] as? [CBUUID]) ?? [])
+      .contains(Self.imuService)
+    let nameHit = Self.namePrefixes.contains { name.hasPrefix($0) }
+    guard nameHit || serviceHit else { return }
+    let display = name.isEmpty ? "thoth watch" : name
+
     Task { @MainActor in
       guard enabled, self.peripheral == nil else { return }
-      let name =
-        (advertisementData[CBAdvertisementDataLocalNameKey] as? String) ?? peripheral.name ?? ""
-      let services =
-        (advertisementData[CBAdvertisementDataServiceUUIDsKey] as? [CBUUID]) ?? []
-      let nameHit = Self.namePrefixes.contains { name.hasPrefix($0) }
-      let serviceHit = services.contains(Self.imuService)
-      guard nameHit || serviceHit else { return }
-
-      let display = name.isEmpty ? "thoth watch" : name
       self.peripheral = peripheral
       state = .connecting(name: display)
       peripheral.delegate = self

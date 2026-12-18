@@ -39,12 +39,16 @@ final class ThothEdgeSession: ObservableObject {
       phase = .ready
       return
     }
-    if let key = EdgeDesktopProfile.accessKey {
-      accessKey = key
-      connect()
-    } else {
-      phase = .needsKey
+    BundleEnvironment.loadIfNeeded()
+    if let seeded = getenv("THOTH_EDGE_ACCESS_KEY") {
+      let key = String(cString: seeded).trimmingCharacters(in: .whitespacesAndNewlines)
+      if !key.isEmpty {
+        accessKey = key
+        connect()
+        return
+      }
     }
+    phase = .needsKey
   }
 
   func signIn(key: String) {
