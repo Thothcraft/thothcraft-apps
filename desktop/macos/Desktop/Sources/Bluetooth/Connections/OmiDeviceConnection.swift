@@ -33,6 +33,37 @@ final class OmiDeviceConnection: BaseDeviceConnection {
     }
   }
 
+  // MARK: - Audio
+
+  /// Omi firmware prepends a 3-byte header to every audio notification —
+  /// [packet_id u16 LE, fragment_index] — the decoder must only see the
+  /// payload. Mirrors app `BleDeviceSource.headerSize`.
+  private static let audioHeaderSize = 3
+
+  override func getAudioStream() -> AsyncThrowingStream<Data, Error> {
+    let rawStream = transport.getCharacteristicStream(
+      serviceUUID: DeviceUUIDs.Omi.mainService,
+      characteristicUUID: DeviceUUIDs.Omi.audioDataStream
+    )
+
+    return AsyncThrowingStream { continuation in
+      let forwardingTask = Task {
+        do {
+          for try await packet in rawStream {
+            guard packet.count > Self.audioHeaderSize else { continue }
+            continuation.yield(packet.dropFirst(Self.audioHeaderSize))
+          }
+          continuation.finish()
+        } catch {
+          continuation.finish(throwing: error)
+        }
+      }
+      continuation.onTermination = { @Sendable _ in
+        forwardingTask.cancel()
+      }
+    }
+  }
+
   // MARK: - Camera (OpenGlass)
 
   override func hasPhotoStreaming() async -> Bool {
