@@ -828,8 +828,13 @@ final class DesktopAutomationActionRegistry {
       guard let endpoint = EdgeDesktopProfile.endpoint else {
         return ["error": "edge profile not active (THOTH_EDGE_URL unset or production bundle)"]
       }
-      guard let key = EdgeDesktopProfile.accessKey else {
+      BundleEnvironment.loadIfNeeded()
+      guard let rawKey = getenv("THOTH_EDGE_ACCESS_KEY") else {
         return ["error": "THOTH_EDGE_ACCESS_KEY unset"]
+      }
+      let key = String(cString: rawKey).trimmingCharacters(in: .whitespacesAndNewlines)
+      guard !key.isEmpty else {
+        return ["error": "THOTH_EDGE_ACCESS_KEY empty"]
       }
       guard let prompt = params["prompt"], !prompt.isEmpty else {
         throw DesktopAutomationActionError.invalidParams("prompt is required")
