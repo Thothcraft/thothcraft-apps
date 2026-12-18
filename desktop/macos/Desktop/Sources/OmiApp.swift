@@ -272,6 +272,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
   private var windowObservers: [NSObjectProtocol] = []
   private var userDefaultsObserver: NSObjectProtocol?
   private var statusBarItem: NSStatusItem?
+  private let thothStatusBar = ThothStatusBarController()
   private var screenCaptureSwitch: NSSwitch?
   private var audioRecordingSwitch: NSSwitch?
   private var relaunchOnLoginSuppressedForOnboarding = false
@@ -963,6 +964,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
 
     statusBarItem.menu = menu
     menu.delegate = self
+
+    // Edge profile: the thoth status item becomes the "dot" — left-click
+    // opens the popover, right-click keeps the classic menu.
+    if EdgeDesktopProfile.endpoint != nil, let button = statusBarItem.button {
+      thothStatusBar.install(on: statusBarItem, menu: menu, button: button)
+      log("AppDelegate: [MENUBAR] thoth popover installed on status item")
+    }
     log("AppDelegate: [MENUBAR] Menu bar setup completed - icon visible in status bar")
 
     // Verify the status item is valid

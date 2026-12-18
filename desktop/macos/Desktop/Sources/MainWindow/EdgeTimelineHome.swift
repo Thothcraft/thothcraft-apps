@@ -24,6 +24,7 @@ struct EdgeTimelineHome: View {
 
   let client: EdgeTimelineClient?
   @StateObject private var fleet = EdgeFleetBridge()
+  @ObservedObject private var watch = ThothWatchService.shared
   @State private var accessKey = ""
   @State private var token = ""
   @State private var connecting = false
@@ -278,10 +279,15 @@ struct EdgeTimelineHome: View {
               Button {
                 selected = minute.minute
               } label: {
-                Text(OmiDateFormat.time(minute.minute))
-                  .lineLimit(1).minimumScaleFactor(0.75)
-                  .frame(width: cellWidth, height: 28)
-                  .background(minute.minute == selected ? Ink.wash : Color.clear, in: Capsule())
+                VStack(spacing: 2) {
+                  Text(OmiDateFormat.time(minute.minute))
+                    .lineLimit(1).minimumScaleFactor(0.75)
+                  if minute.minute == timeline.first?.minute && end == nil {
+                    Circle().fill(Ink.accent).frame(width: 4, height: 4)
+                  }
+                }
+                .frame(width: cellWidth, height: 28)
+                .background(minute.minute == selected ? Ink.accent.opacity(0.14) : Color.clear, in: Capsule())
               }
               .buttonStyle(.plain)
               .accessibilityLabel("\(OmiDateFormat.timestamp(minute.minute)), \(minute.status)")
@@ -307,11 +313,16 @@ struct EdgeTimelineHome: View {
           }
           ForEach(lanes, id: \.self) { lane in
             GridRow {
-              Text(lane.capitalized)
-                .lineLimit(1).frame(width: laneWidth, alignment: .leading)
+              HStack(spacing: OmiSpacing.xs) {
+                Circle().fill(laneColor(lane)).frame(width: 5, height: 5)
+                Text(lane.capitalized)
+                  .lineLimit(1)
+              }
+              .frame(width: laneWidth, alignment: .leading)
               ForEach(timeline) { minute in
+                let hit = minute.observations.contains(where: { $0.kind == lane })
                 Capsule()
-                  .fill(minute.observations.contains(where: { $0.kind == lane }) ? Ink.primary : Ink.wash)
+                  .fill(hit ? laneColor(lane) : Ink.wash)
                   .frame(width: cellWidth, height: 5)
                   .accessibilityHidden(true)
               }
@@ -379,16 +390,13 @@ struct EdgeTimelineHome: View {
         DismissButton { sidePane = nil }
       }
       ScrollView {
-        LazyVStack(alignment: .leading, spacing: OmiSpacing.md) {
+        LazyVStack(alignment: .leading, spacing: OmiSpacing.sm) {
           ForEach(chatMessages) { message in
-            VStack(alignment: .leading, spacing: OmiSpacing.xs) {
-              Text(message.sender == "human" ? "You" : "Edge Brain")
-                .inkStyle(.prose, color: Ink.secondary)
-              Text(message.text).textSelection(.enabled)
-            }
+            chatBubble(message)
           }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, OmiSpacing.xs)
       }
       if let selection {
         Toggle(
@@ -398,6 +406,12 @@ struct EdgeTimelineHome: View {
         .toggleStyle(OmiToggleStyle())
       }
       if let chatError { Text(chatError).foregroundStyle(Ink.errorRed) }
+      if sending {
+        HStack(spacing: OmiSpacing.xs) {
+          ProgressView().controlSize(.small)
+          Text("Thoth is thinking…").inkStyle(.prose, color: Ink.secondary)
+        }
+      }
       HStack {
         TextField("Ask Edge Brain", text: $draft).onSubmit(send)
         Button(sending ? "Working…" : "Send", action: send)
@@ -407,6 +421,26 @@ struct EdgeTimelineHome: View {
     }
     .padding(OmiSpacing.lg)
     .accessibilityIdentifier("edge-timeline-chat")
+  }
+
+  private func chatBubble(_ message: EdgeTimelineClient.ChatMessage) -> some View {
+    let isUser = message.sender == "human"
+    return HStack {
+      if isUser { Spacer(minLength: 32) }
+      VStack(alignment: .leading, spacing: 2) {
+        Text(isUser ? "You" : "Thoth")
+          .scaledFont(size: OmiType.caption)
+          .foregroundStyle(Ink.secondary)
+        Text(message.text)
+          .textSelection(.enabled)
+          .padding(.horizontal, OmiSpacing.sm)
+          .padding(.vertical, OmiSpacing.xs)
+          .background(
+            isUser ? Ink.accent.opacity(0.14) : Ink.rowFill,
+            in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+      }
+      if !isUser { Spacer(minLength: 32) }
+    }
   }
 
   private var tasksPane: some View {
@@ -431,37 +465,23 @@ struct EdgeTimelineHome: View {
             .fixedSize()
           }
         }
-        Button(runningTask ? "Starting…" : "Run Task", action: runTask)
-          .buttonStyle(OmiButtonStyle(.primary, size: .compact))
-          .disabled(
-            runningTask || taskPrompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        HStack(spacing: OmiSpacing.sm) {
+          Button(runningTask ? "Starting…" : "Run Task", action: runTask)
+            .buttonStyle(OmiButtonStyle(.primary, size: .compact))
+            .disabled(
+              runningTask || taskPrompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+          if runningTask {
+            ProgressView().controlSize(.small)
+          }
+        }
       }
+      .padding(OmiSpacing.sm)
+      .background(Ink.rowFill, in: RoundedRectangle(cornerRadius: 10))
       if let tasksError { Text(tasksError).foregroundStyle(Ink.errorRed) }
       ScrollView {
         LazyVStack(alignment: .leading, spacing: OmiSpacing.sm) {
           ForEach(tasks) { task in
-            VStack(alignment: .leading, spacing: OmiSpacing.xs) {
-              HStack {
-                Circle()
-                  .fill(taskStateColor(task.state))
-                  .frame(width: 7, height: 7)
-                Text(task.state.capitalized).inkStyle(.prose, color: Ink.secondary)
-                Spacer()
-                if let model = task.model, !model.isEmpty {
-                  Text(model).inkStyle(.prose, color: Ink.secondary)
-                }
-              }
-              Text(task.prompt).lineLimit(3).textSelection(.enabled)
-              if selectedTaskID == task.id, let taskResult {
-                Divider()
-                Text(taskResult).textSelection(.enabled)
-              } else if !task.files.isEmpty {
-                Button("Show result") { loadTaskResult(task) }
-                  .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
-              }
-            }
-            .padding(OmiSpacing.sm)
-            .background(Ink.rowFill, in: RoundedRectangle(cornerRadius: 8))
+            taskCard(task)
           }
         }
       }
@@ -470,12 +490,130 @@ struct EdgeTimelineHome: View {
     .accessibilityIdentifier("edge-timeline-tasks")
   }
 
-  private func taskStateColor(_ state: String) -> Color {
+  private func taskCard(_ task: EdgeTimelineClient.LocalTask) -> some View {
+    let open = selectedTaskID == task.id
+    return VStack(alignment: .leading, spacing: OmiSpacing.xs) {
+      HStack(spacing: OmiSpacing.xs) {
+        taskStateBadge(task.state)
+        Text(Self.relativeAge(task.created))
+          .inkStyle(.prose, color: Ink.secondary)
+        Spacer()
+        if let model = task.model, !model.isEmpty {
+          Text(model).inkStyle(.prose, color: Ink.secondary)
+        }
+      }
+      Text(task.prompt).lineLimit(open ? 10 : 3).textSelection(.enabled)
+      if open {
+        if task.state == "failed" {
+          Button("Run again") {
+            taskPrompt = task.prompt
+            runTask()
+          }
+          .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
+        }
+        if !task.files.isEmpty {
+          ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: OmiSpacing.xs) {
+              ForEach(task.files, id: \.self) { name in
+                Button {
+                  loadTaskFile(task, name: name)
+                } label: {
+                  Label(name, systemImage: "doc.text")
+                    .lineLimit(1)
+                }
+                .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
+              }
+            }
+          }
+        }
+        if let taskResult {
+          Divider()
+          ScrollView {
+            Text(taskResult)
+              .textSelection(.enabled)
+              .frame(maxWidth: .infinity, alignment: .leading)
+          }
+          .frame(maxHeight: 320)
+        }
+      } else if !task.files.isEmpty {
+        Text("\(task.files.count) file\(task.files.count == 1 ? "" : "s")")
+          .inkStyle(.prose, color: Ink.secondary)
+      }
+    }
+    .padding(OmiSpacing.sm)
+    .background(Ink.rowFill, in: RoundedRectangle(cornerRadius: 8))
+    .contentShape(Rectangle())
+    .onTapGesture {
+      if open {
+        selectedTaskID = nil
+        taskResult = nil
+      } else {
+        loadTaskResult(task)
+      }
+    }
+  }
+
+  private func taskStateBadge(_ state: String) -> some View {
+    let (icon, color) = taskStateAppearance(state)
+    return HStack(spacing: 4) {
+      Image(systemName: icon)
+      Text(state.capitalized)
+    }
+    .scaledFont(size: OmiType.caption)
+    .foregroundStyle(color)
+    .padding(.horizontal, 7)
+    .padding(.vertical, 3)
+    .background(color.opacity(0.12), in: Capsule())
+    .accessibilityLabel("Task \(state)")
+  }
+
+  private func taskStateAppearance(_ state: String) -> (String, Color) {
     switch state {
-    case "done": return Ink.listeningGreen
-    case "running": return Ink.accent
-    case "failed": return Ink.errorRed
-    default: return Ink.secondary
+    case "done": return ("checkmark.circle.fill", Ink.listeningGreen)
+    case "running": return ("arrow.triangle.2.circlepath", Ink.accent)
+    case "failed": return ("exclamationmark.circle.fill", Ink.errorRed)
+    default: return ("clock", Ink.secondary)
+    }
+  }
+
+  private func taskStateColor(_ state: String) -> Color {
+    taskStateAppearance(state).1
+  }
+
+  /// Semantic lane colors — the observation kind is categorical data, so each
+  /// gets a fixed system-semantic hue (like Screen Time categories).
+  private func laneColor(_ kind: String) -> Color {
+    switch kind {
+    case "digital": return Ink.accent
+    case "audio": return Ink.listeningGreen
+    case "imu", "sensor": return Color(nsColor: .systemOrange)
+    case "compute": return Color(nsColor: .systemPurple)
+    case "social": return Color(nsColor: .systemPink)
+    default: return Ink.primary
+    }
+  }
+
+  private static func relativeAge(_ date: Date) -> String {
+    let age = Date().timeIntervalSince(date)
+    if age < 60 { return "just now" }
+    if age < 3600 { return "\(Int(age / 60)) min ago" }
+    if age < 86400 { return "\(Int(age / 3600)) hr ago" }
+    return date.formatted(date: .abbreviated, time: .shortened)
+  }
+
+  private func loadTaskFile(_ task: EdgeTimelineClient.LocalTask, name: String) {
+    let ownerToken = token
+    Task {
+      for endpoint in fileEndpoints {
+        if let text = try? await client?.readTaskFile(
+          endpoint: endpoint, path: "tasks/\(task.taskId)/\(name)") {
+          if !Task.isCancelled, token == ownerToken {
+            selectedTaskID = task.id
+            taskResult = text
+          }
+          return
+        }
+      }
     }
   }
 

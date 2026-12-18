@@ -87,6 +87,9 @@ final class EdgeFleetBridge: ObservableObject {
         try? await Task.sleep(for: .seconds(30))
       }
     }
+    // Auto-own the watch's single BLE link whenever the phone isn't holding
+    // it — the watch advertises only while free.
+    ThothWatchService.shared.setEnabled(true)
   }
 
   func stop() {
@@ -115,7 +118,13 @@ final class EdgeFleetBridge: ObservableObject {
     }
     members.append(EdgeFleetMember(role: .necklace, link: necklaceLink, detail: necklace?.displayName))
     for role in [EdgeFleetRole.watch, .earbuds] {
-      members.append(EdgeFleetMember(role: role, link: wearableLink(role)))
+      let detail: String?
+      if role == .watch {
+        detail = ThothWatchService.shared.detailLabel
+      } else {
+        detail = nil
+      }
+      members.append(EdgeFleetMember(role: role, link: wearableLink(role), detail: detail))
     }
     return members
   }
@@ -134,6 +143,9 @@ final class EdgeFleetBridge: ObservableObject {
     case .earbuds: hints = ["earbuds", "buds", "pinebuds"]
     default: return .offline
     }
+    // The watch owns a live GATT link through ThothWatchService — that trumps
+    // advertisement presence for its fleet dot.
+    if role == .watch, ThothWatchService.shared.isConnected { return .connected }
     let bleMatch = discovered.contains { d in
       let name = d.displayName.lowercased()
       return hints.contains(where: name.contains)
