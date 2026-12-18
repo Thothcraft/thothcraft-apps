@@ -78,6 +78,11 @@ class AuthState: ObservableObject {
       // Harness-owned emulator auth replaces any persisted cloud session.
       self.sessionPhase = .restoring
       self.userEmail = nil
+    } else if EdgeDesktopProfile.endpoint != nil {
+      // Edge profile: the brain session is minted from the access key inside
+      // EdgeTimelineHome/ThothEdgeSession — no Firebase restore to wait on.
+      self.sessionPhase = .signedOut
+      self.userEmail = nil
     } else {
       // `auth_isSignedIn` is only a restore hint. Never expose authenticated UI
       // until AuthService has validated a usable credential for this launch.
