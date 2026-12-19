@@ -50,7 +50,8 @@ async function request(
   path: string,
   params?: Record<string, string>,
   body?: string,
-  contentType?: string
+  contentType?: string,
+  asText = false
 ): Promise<{ status: number; data: unknown }> {
   if (typeof window !== 'undefined' && window.omi?.filesFetch) {
     const res = await window.omi.filesFetch({
@@ -67,7 +68,7 @@ async function request(
       err.status = res.status
       throw err
     }
-    return { status: res.status, data: res.body ? JSON.parse(res.body) : null }
+    return { status: res.status, data: asText ? res.body : res.body ? JSON.parse(res.body) : null }
   }
   const { status, data } = await axios
     .create({
@@ -75,7 +76,14 @@ async function request(
       headers: { Authorization: `Bearer ${ep.token}` },
       timeout: 15_000
     })
-    .request({ method, url: path, params, data: body, headers: contentType ? { 'Content-Type': contentType } : {} })
+    .request({
+      method,
+      url: path,
+      params,
+      data: body,
+      responseType: asText ? 'text' : 'json',
+      headers: contentType ? { 'Content-Type': contentType } : {}
+    })
   return { status, data }
 }
 
@@ -96,9 +104,8 @@ export async function roots(ep: FileEndpoint): Promise<FileRoot[]> {
     // which only serves /files?path=) still get a browseable top level.
     // A connection failure re-throws — that device is offline, not rootless.
     const status =
-      (e as { status?: number })?.status ??
-      (axios.isAxiosError(e) ? e.response?.status : undefined)
-    if (status === undefined) throw e
+      (e as { status?: number })?.status ?? (axios.isAxiosError(e) ? e.response?.status : undefined)
+    if (status !== 404 && status !== 405 && status !== 501) throw e
     return [{ id: '/', name: '/', path: '/' }]
   }
 }
@@ -106,18 +113,19 @@ export async function roots(ep: FileEndpoint): Promise<FileRoot[]> {
 export async function listDir(ep: FileEndpoint, path: string): Promise<FileEntry[]> {
   const { data } = await getJson(ep, '/files', { path })
   // The mac bridge returns {type:'dir'|'file'} instead of {dir:boolean}.
-  return ((data as { entries?: (FileEntry & { type?: string })[] })?.entries ?? []).map(
-    (e) => ({ ...e, dir: e.dir === true || e.type === 'dir' })
-  )
+  return ((data as { entries?: (FileEntry & { type?: string })[] })?.entries ?? []).map((e) => ({
+    ...e,
+    dir: e.dir === true || e.type === 'dir'
+  }))
 }
 
 export async function readFile(ep: FileEndpoint, path: string): Promise<string> {
-  const { data } = await getJson(ep, '/files/read', { path })
+  const { data } = await request(ep, 'GET', '/files/read', { path }, undefined, undefined, true)
   return typeof data === 'string' ? data : String(data)
 }
 
 export async function writeFile(ep: FileEndpoint, path: string, body: string): Promise<void> {
-  await request(ep, 'PUT', '/files/write', { path }, body, 'text/plain; charset=utf-8')
+  await request(ep, 'PUT', '/files/write', { path }, body, 'text/plain; charset=utf-8', true)
 }
 
 export async function mkdir(ep: FileEndpoint, path: string): Promise<void> {

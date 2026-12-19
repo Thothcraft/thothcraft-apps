@@ -6,6 +6,7 @@ import { useSettingsSearch } from '../components/settings/searchContext'
 import { SettingsTabRail } from '../components/settings/SettingsTabRail'
 import { SettingsTabPanel } from '../components/settings/SettingsTabPanel'
 import { VISIBLE_SETTINGS_TABS, type SettingsTabId } from '../components/settings/tabs'
+import { EdgeSettings } from '../components/edge/EdgeSettings'
 import { GeneralTab } from '../components/settings/tabs/GeneralTab'
 import { RewindTab } from '../components/settings/tabs/RewindTab'
 import { NotificationsTab } from '../components/settings/tabs/NotificationsTab'
@@ -23,6 +24,7 @@ import { Memories } from './Memories'
 // management UI), so it isn't a simple searchable settings panel — it's handled
 // separately below and is intentionally absent from this map.
 const TAB_COMPONENTS: Partial<Record<SettingsTabId, () => React.JSX.Element>> = {
+  workspace: EdgeSettings,
   general: GeneralTab,
   agents: AgentsTab,
   transcription: TranscriptionTab,
@@ -37,7 +39,7 @@ const TAB_COMPONENTS: Partial<Record<SettingsTabId, () => React.JSX.Element>> = 
 }
 
 function SettingsInner(): React.JSX.Element {
-  const [active, setActive] = useState<SettingsTabId>('general')
+  const [active, setActive] = useState<SettingsTabId>(VISIBLE_SETTINGS_TABS[0].id)
   const { query, setQuery } = useSettingsSearch()
   const navigate = useNavigate()
   const { key } = useLocation()
@@ -64,10 +66,13 @@ function SettingsInner(): React.JSX.Element {
   useEffect(
     () =>
       onSettingsTabRequest((tab) => {
-        setActive(tab)
+        setActive(
+          VISIBLE_SETTINGS_TABS.some((t) => t.id === tab) ? tab : VISIBLE_SETTINGS_TABS[0].id
+        )
+        setQuery('')
         consumeSettingsTabRequest()
       }),
-    []
+    [setQuery]
   )
 
   return (
@@ -90,7 +95,7 @@ function SettingsInner(): React.JSX.Element {
           <Memories />
         </div>
       ) : (
-        <div className="flex-1 overflow-y-auto px-8 py-8 lg:px-12">
+        <div className="min-w-0 flex-1 overflow-y-auto px-8 py-8 lg:px-12">
           <div className="mx-auto max-w-2xl">
             {/* All panels stay mounted (so search can see every row); each shows when
                 it's the active tab, or when a search matches one of its rows. */}

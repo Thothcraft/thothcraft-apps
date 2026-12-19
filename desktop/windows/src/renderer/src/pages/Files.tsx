@@ -1,3 +1,4 @@
+import { FileBrowser } from '../components/edge/FileBrowser'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Tree, type TreeApi } from 'react-arborist'
 import { FileText, Folder, FolderOpen, RefreshCw } from 'lucide-react'
@@ -33,6 +34,10 @@ function fmtSize(n: number): string {
 }
 
 export function Files(): React.JSX.Element {
+  return import.meta.env.VITE_THOTHCRAFT_EDGE === '1' ? <FileBrowser /> : <LegacyFiles />
+}
+
+function LegacyFiles(): React.JSX.Element {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const active = pathname === '/files'

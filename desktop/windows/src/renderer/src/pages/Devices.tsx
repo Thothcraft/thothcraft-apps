@@ -1,3 +1,5 @@
+import { useLocation } from 'react-router-dom'
+import { DeviceDetail } from '../components/edge/DeviceDetail'
 import { useCallback, useEffect, useState } from 'react'
 import { Bluetooth, Link2, Loader2, RefreshCw, Unlink, Watch } from 'lucide-react'
 import { PageHeader } from '../components/layout/PageHeader'
@@ -32,6 +34,17 @@ function kindIcon(kind: string): React.JSX.Element {
 }
 
 export function Devices(): React.JSX.Element {
+  const { pathname, search } = useLocation()
+  const params = new URLSearchParams(search)
+  const name = params.get('device')
+  if (pathname === '/devices' && name) {
+    return <DeviceDetail key={search} name={name} id={params.get('id')} />
+  }
+  if (import.meta.env.VITE_THOTHCRAFT_EDGE === '1' && pathname !== '/devices') return <></>
+  return <DeviceSetup />
+}
+
+function DeviceSetup(): React.JSX.Element {
   const [cfg, setCfg] = useState<Room1Config | undefined>(() => loadRoom1())
   // Prefilled 'room1.local' only resolves on networks with mDNS — leaving the
   // field empty makes the manual-IP fallback (the reliable path) obvious.

@@ -1,3 +1,4 @@
+import { DayTimeline } from '../components/edge/DayTimeline'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import ReactECharts from 'echarts-for-react'
 import type { EChartsOption, SeriesOption } from 'echarts'
@@ -67,6 +68,10 @@ const RANGE_OPTIONS = [
 ]
 
 export function Timeline(): React.JSX.Element {
+  return import.meta.env.VITE_THOTHCRAFT_EDGE === '1' ? <DayTimeline /> : <LegacyTimeline />
+}
+
+function LegacyTimeline(): React.JSX.Element {
   const { pathname } = useLocation()
   const active = pathname === '/timeline'
   const [minutes, setMinutes] = useState<Minute[]>([])

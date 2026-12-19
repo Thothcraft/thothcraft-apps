@@ -19,7 +19,7 @@ export function SettingsTabRail(props: {
 }): React.JSX.Element {
   const { active, onSelect, query, onQuery, onBack } = props
   return (
-    <nav className="flex w-60 shrink-0 flex-col gap-1 border-r border-white/10 px-3 py-6">
+    <nav className="flex w-52 shrink-0 flex-col overflow-y-auto lg:w-60 gap-1 border-r border-white/10 px-3 py-6">
       <button
         onClick={onBack}
         className={cn(

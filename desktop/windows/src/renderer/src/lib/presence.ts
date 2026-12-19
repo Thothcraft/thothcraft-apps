@@ -14,7 +14,17 @@ import { omiApi } from './apiClient'
 
 export type PresenceKind = 'app' | 'iot' | 'extension'
 
-export interface PresenceDevice {
+export interface RegisteredHardware {
+  id?: string
+  platform?: string
+  software_version?: string
+  capabilities?: string[]
+  sensors?: { id: string; type: string; online?: boolean; sample_rate?: number }[]
+}
+
+export interface PresenceDevice extends RegisteredHardware {
+  endpoint?: string
+  observedOnly?: boolean
   name: string
   kind: PresenceKind
   online: boolean
@@ -27,12 +37,11 @@ export interface PresenceDevice {
 }
 
 interface DevicesResponse {
-  devices?: {
+  devices?: (RegisteredHardware & {
     name?: string
-    platform?: string
     online?: boolean
     last_seen?: string
-  }[]
+  })[]
 }
 
 interface EndpointsResponse {
@@ -40,6 +49,8 @@ interface EndpointsResponse {
 }
 
 interface TimelineObservation {
+  ts?: string
+  kind?: string
   device?: string
   label?: string
 }
@@ -79,20 +90,29 @@ export async function getPresence(): Promise<PresenceDevice[]> {
   const [devicesRes, endpointsRes, timelineRes] = await Promise.allSettled([
     omiApi.get<DevicesResponse>('/v1/devices'),
     omiApi.get<EndpointsResponse>('/v2/files/endpoints'),
-    omiApi.get<TimelineResponse>('/v1/local/timeline', { params: { limit: 15 } })
+    omiApi.get<TimelineResponse>('/v1/local/timeline', { params: { minutes: 15 } })
   ])
 
+  if ([devicesRes, endpointsRes, timelineRes].every((r) => r.status === 'rejected')) {
+    throw new Error('Device inventory unavailable')
+  }
   const devices = devicesRes.status === 'fulfilled' ? (devicesRes.value.data?.devices ?? []) : []
   const endpoints =
     endpointsRes.status === 'fulfilled' ? (endpointsRes.value.data?.endpoints ?? []) : []
-  const minutes =
-    timelineRes.status === 'fulfilled' ? (timelineRes.value.data?.minutes ?? []) : []
+  const minutes = timelineRes.status === 'fulfilled' ? (timelineRes.value.data?.minutes ?? []) : []
 
   // Last-seen activity + freshest label per device name from the timeline.
+  const lastEvent = new Map<string, string>()
   const recentActivity = new Map<string, string>()
   for (const minute of minutes) {
     for (const obs of minute.observations ?? []) {
-      if (obs.device && !recentActivity.has(obs.device)) {
+      if (obs.kind === 'note.pin') continue
+      if (
+        obs.device &&
+        (!recentActivity.has(obs.device) ||
+          Date.parse(obs.ts ?? '') > Date.parse(lastEvent.get(obs.device) ?? ''))
+      ) {
+        if (obs.ts) lastEvent.set(obs.device, obs.ts)
         recentActivity.set(obs.device, obs.label ?? 'active')
       }
     }
@@ -103,8 +123,9 @@ export async function getPresence(): Promise<PresenceDevice[]> {
 
   const push = (d: PresenceDevice): void => {
     const key = d.name.toLowerCase()
-    const prev = out.find((x) => x.name.toLowerCase() === key)
+    const prev = out.find((x) => x.name.toLowerCase() === key && (!d.id || x.id === d.id))
     if (prev) {
+      prev.endpoint ??= d.endpoint
       prev.online ||= d.online
       prev.activity ??= d.activity
       prev.lastSeen ??= d.lastSeen
@@ -119,6 +140,11 @@ export async function getPresence(): Promise<PresenceDevice[]> {
     const name = d.name ?? 'unknown'
     push({
       name,
+      id: d.id,
+      platform: d.platform,
+      software_version: d.software_version,
+      capabilities: d.capabilities,
+      sensors: d.sensors,
       kind: EXTENSION_HINTS.test(name) ? 'extension' : 'iot',
       online: !!d.online,
       activity: recentActivity.get(name),
@@ -136,6 +162,7 @@ export async function getPresence(): Promise<PresenceDevice[]> {
     push({
       name,
       kind: 'app',
+      endpoint: e.name,
       online: probeResults[i] ?? false,
       activity: recentActivity.get(name),
       lastSeen: e.updated_at
@@ -149,7 +176,9 @@ export async function getPresence(): Promise<PresenceDevice[]> {
     push({
       name,
       kind: EXTENSION_HINTS.test(name) ? 'extension' : 'iot',
-      online: true,
+      online: false,
+      observedOnly: true,
+      lastSeen: lastEvent.get(name),
       activity
     })
   }

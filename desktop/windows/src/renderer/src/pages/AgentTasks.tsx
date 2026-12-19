@@ -1,3 +1,4 @@
+import { TaskDesk } from '../components/edge/TaskDesk'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Loader2, Plus, RefreshCw, X } from 'lucide-react'
 import { PageHeader } from '../components/layout/PageHeader'
@@ -22,7 +23,13 @@ const POLL_MS = 4000
 
 function StateChip({ state }: { state: string }): React.JSX.Element {
   const color =
-    state === 'done' ? '#3fbf5f' : state === 'failed' ? '#e5534b' : state === 'running' ? '#e8a33d' : '#888'
+    state === 'done'
+      ? '#3fbf5f'
+      : state === 'failed'
+        ? '#e5534b'
+        : state === 'running'
+          ? '#e8a33d'
+          : '#888'
   return (
     <span
       style={{
@@ -39,7 +46,13 @@ function StateChip({ state }: { state: string }): React.JSX.Element {
   )
 }
 
-function TaskDetail({ task, onClose }: { task: LocalTask; onClose: () => void }): React.JSX.Element {
+function TaskDetail({
+  task,
+  onClose
+}: {
+  task: LocalTask
+  onClose: () => void
+}): React.JSX.Element {
   const [result, setResult] = useState('')
   const [imageUrl, setImageUrl] = useState('')
   const [errorText, setErrorText] = useState('')
@@ -78,7 +91,9 @@ function TaskDetail({ task, onClose }: { task: LocalTask; onClose: () => void })
           <X size={16} />
         </button>
       </div>
-      {imageUrl && <img src={imageUrl} alt="task artifact" style={{ maxWidth: '100%', marginTop: 12 }} />}
+      {imageUrl && (
+        <img src={imageUrl} alt="task artifact" style={{ maxWidth: '100%', marginTop: 12 }} />
+      )}
       {errorText && (
         <pre style={{ whiteSpace: 'pre-wrap', color: '#e5534b', fontSize: 12, marginTop: 12 }}>
           {errorText}
@@ -107,6 +122,10 @@ function TaskDetail({ task, onClose }: { task: LocalTask; onClose: () => void })
 }
 
 export function AgentTasks(): React.JSX.Element {
+  return import.meta.env.VITE_THOTHCRAFT_EDGE === '1' ? <TaskDesk /> : <LegacyAgentTasks />
+}
+
+function LegacyAgentTasks(): React.JSX.Element {
   const [prompt, setPrompt] = useState('')
   const [inputs, setInputs] = useState<LocalTaskInput[]>([])
   const [tasks, setTasks] = useState<LocalTask[]>([])
@@ -128,7 +147,9 @@ export function AgentTasks(): React.JSX.Element {
 
   useEffect(() => {
     refresh()
-    listFileEndpoints().then(setEndpoints).catch(() => {})
+    listFileEndpoints()
+      .then(setEndpoints)
+      .catch(() => {})
     const listPoll = setInterval(refresh, 8000)
     return () => {
       clearInterval(listPoll)
@@ -207,7 +228,9 @@ export function AgentTasks(): React.JSX.Element {
         placeholder="e.g. find a figure in the attached paper and reproduce it"
         style={{ width: '100%', resize: 'vertical' }}
       />
-      <div style={{ display: 'flex', gap: 8, marginTop: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+      <div
+        style={{ display: 'flex', gap: 8, marginTop: 8, alignItems: 'center', flexWrap: 'wrap' }}
+      >
         <input
           value={brainName}
           onChange={(e) => setBrainName(e.target.value)}
@@ -246,7 +269,10 @@ export function AgentTasks(): React.JSX.Element {
         </label>
       </div>
       {inputs.map((i, idx) => (
-        <div key={`${i.name}-${idx}`} style={{ display: 'flex', gap: 8, marginTop: 4, fontSize: 13 }}>
+        <div
+          key={`${i.name}-${idx}`}
+          style={{ display: 'flex', gap: 8, marginTop: 4, fontSize: 13 }}
+        >
           <span style={{ flex: 1 }}>
             {i.name}
             {i.endpoint
@@ -257,7 +283,10 @@ export function AgentTasks(): React.JSX.Element {
                   ? ' (uploaded)'
                   : ' (find on brain)'}
           </span>
-          <button onClick={() => setInputs((v) => v.filter((_, j) => j !== idx))} disabled={!!runningId}>
+          <button
+            onClick={() => setInputs((v) => v.filter((_, j) => j !== idx))}
+            disabled={!!runningId}
+          >
             <X size={14} />
           </button>
         </div>

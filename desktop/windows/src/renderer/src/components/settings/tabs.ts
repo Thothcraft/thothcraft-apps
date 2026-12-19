@@ -1,5 +1,6 @@
 import {
   Settings as SettingsIcon,
+  PanelsTopLeft,
   History,
   ShieldCheck,
   CircleUserRound,
@@ -15,6 +16,7 @@ import {
 } from 'lucide-react'
 
 export type SettingsTabId =
+  | 'workspace'
   | 'general'
   | 'memories'
   | 'agents'
@@ -52,6 +54,22 @@ export const SETTINGS_TABS: { id: SettingsTabId; label: string; Icon: LucideIcon
 
 // The rail and the panel map both render from this — hidden tabs get neither an
 // entry nor a mounted panel, so their dead IPC calls never fire.
-export const VISIBLE_SETTINGS_TABS = IS_EDGE
-  ? SETTINGS_TABS.filter((t) => !EDGE_HIDDEN_TABS.has(t.id))
+const EDGE_LABELS: Partial<Record<SettingsTabId, string>> = {
+  general: 'Capture and chat',
+  memories: 'Memory',
+  agents: 'Agent tools',
+  transcription: 'Voice and language',
+  rewind: 'Screen history',
+  privacy: 'Capture privacy',
+  advanced: 'Data and indexing'
+}
+
+export const VISIBLE_SETTINGS_TABS: typeof SETTINGS_TABS = IS_EDGE
+  ? [
+      { id: 'workspace', label: 'Thothcraft', Icon: PanelsTopLeft },
+      ...SETTINGS_TABS.filter((t) => !EDGE_HIDDEN_TABS.has(t.id)).map((t) => ({
+        ...t,
+        label: EDGE_LABELS[t.id] ?? t.label
+      }))
+    ]
   : SETTINGS_TABS
