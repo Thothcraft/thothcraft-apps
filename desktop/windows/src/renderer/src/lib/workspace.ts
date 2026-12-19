@@ -22,7 +22,7 @@ export function dayBounds(key: string): { start: number; end: number } {
 
 export function dayRequests(key: string, now: number): { end: string; minutes: number }[] {
   const range = dayBounds(key)
-  const requests = []
+  const requests: { end: string; minutes: number }[] = []
   let end = Math.min(range.end, (Math.floor(now / MINUTE) + 1) * MINUTE)
   while (end > range.start) {
     const minutes = Math.min(1440, (end - range.start) / MINUTE)
