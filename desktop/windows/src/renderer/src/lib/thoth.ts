@@ -96,7 +96,8 @@ function subscribe(fn: () => void): () => void {
   if (!thothEnabled) return () => {}
   listeners.add(fn)
   if (!unbind) {
-    unbind = auth.onAuthStateChanged((user) => {
+    unbind = auth.onAuthStateChanged((signedIn) => {
+      const user = signedIn ?? auth.currentUser
       watch?.abort()
       publish(null)
       if (user) {
@@ -104,6 +105,10 @@ function subscribe(fn: () => void): () => void {
         void follow(watch.signal)
       }
     })
+    if (!watch && auth.currentUser) {
+      watch = new AbortController()
+      void follow(watch.signal)
+    }
   }
   return () => {
     listeners.delete(fn)
@@ -111,6 +116,7 @@ function subscribe(fn: () => void): () => void {
       unbind?.()
       unbind = undefined
       watch?.abort()
+      watch = undefined
       state = null
     }
   }
@@ -179,4 +185,12 @@ export async function sendThoth(token: string, id: string, text: string, signal:
       }
     }
   }))
+}
+
+export async function delegateThoth(prompt: string): Promise<{ task_id: string; state: string }> {
+  return (await omiApi.post('/v1/thoth/runs', { prompt, plugin: 'coding', source: 'desktop' })).data
+}
+
+export async function askThoth(text: string): Promise<void> {
+  await omiApi.post('/v1/thoth/turns', { turn_id: crypto.randomUUID(), source: 'desktop', text })
 }
