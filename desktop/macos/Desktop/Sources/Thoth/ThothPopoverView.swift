@@ -7,11 +7,15 @@ import SwiftUI
 struct ThothPopoverView: View {
   @ObservedObject var session: ThothEdgeSession
   @ObservedObject var watch: ThothWatchService
+  @ObservedObject var rooms: ThothRoomNodeService = .shared
   var openApp: () -> Void
   var openSettings: () -> Void
 
   @State private var draft = ""
   @State private var keyField = ""
+  @State private var roomSSID = ""
+  @State private var roomPSK = ""
+  @State private var roomProvisionOpen = false
   @FocusState private var askFocused: Bool
 
   var body: some View {
@@ -21,6 +25,10 @@ struct ThothPopoverView: View {
       askSection
       Divider().opacity(0.4)
       watchSection
+      if !rooms.nodes.isEmpty || rooms.link != .idle {
+        Divider().opacity(0.4)
+        roomSection
+      }
       Divider().opacity(0.4)
       tasksSection
       Divider().opacity(0.4)
@@ -31,6 +39,7 @@ struct ThothPopoverView: View {
     .onAppear {
       session.start()
       if watch.enabled == false { watch.setEnabled(true) }
+      if rooms.enabled == false { rooms.setEnabled(true) }
       askFocused = session.phase == .ready
     }
   }
@@ -197,6 +206,88 @@ struct ThothPopoverView: View {
     if let firmware = watch.firmware { parts.append("fw \(firmware)") }
     if watch.imuPackets > 0 { parts.append("IMU live") }
     return parts.isEmpty ? "Connected" : parts.joined(separator: " · ")
+  }
+
+  // MARK: - Room nodes
+
+  private var roomSection: some View {
+    VStack(alignment: .leading, spacing: OmiSpacing.xs) {
+      ForEach(rooms.nodes) { node in
+        HStack(spacing: OmiSpacing.sm) {
+          Image(systemName: "sensor.tag.radiowaves.forward.fill")
+            .font(.system(size: 14))
+            .foregroundStyle(
+              rooms.activeName == node.name ? Color.accentColor : .secondary)
+            .frame(width: 22)
+          VStack(alignment: .leading, spacing: 1) {
+            Text(node.name).font(.system(size: 12.5, weight: .medium))
+            Text(nodeSubtitle(node))
+              .font(.system(size: 11)).foregroundStyle(.secondary)
+          }
+          Spacer()
+          if rooms.activeName == node.name, rooms.link != .idle {
+            Button("Close") { rooms.disconnect() }
+              .buttonStyle(.bordered).controlSize(.mini)
+          } else {
+            Button("Set up") { rooms.connect(to: node); roomProvisionOpen = true }
+              .buttonStyle(.borderedProminent).controlSize(.mini)
+          }
+        }
+      }
+      if rooms.link != .idle {
+        roomLinkRow
+      }
+      if roomProvisionOpen, rooms.link != .idle {
+        VStack(spacing: 6) {
+          TextField("Wi-Fi name (SSID)", text: $roomSSID)
+            .textFieldStyle(.roundedBorder)
+          SecureField("Wi-Fi password", text: $roomPSK)
+            .textFieldStyle(.roundedBorder)
+          HStack {
+            Button("Join network") {
+              rooms.provision(ssid: roomSSID, psk: roomPSK)
+            }
+            .buttonStyle(.borderedProminent).controlSize(.small)
+            .disabled(roomSSID.trimmingCharacters(in: .whitespaces).isEmpty)
+            Spacer()
+            Button("Skip") { roomProvisionOpen = false }
+              .buttonStyle(.plain).controlSize(.small)
+          }
+        }
+        .padding(8)
+        .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 8))
+      }
+    }
+    .padding(.horizontal, OmiSpacing.md)
+    .padding(.vertical, OmiSpacing.sm)
+  }
+
+  private var roomLinkRow: some View {
+    HStack(spacing: 5) {
+      let (label, color): (String, Color) = {
+        switch rooms.link {
+        case .online: return ("room online", .green)
+        case .provisioning: return ("joining Wi-Fi…", .orange)
+        case .connecting: return ("linking…", .orange)
+        case .connected: return ("linked — ready to provision", .orange)
+        case .failed(let why): return (why, .red)
+        case .idle: return ("", .secondary)
+        }
+      }()
+      Circle().fill(color).frame(width: 6, height: 6)
+      Text(label).font(.system(size: 11)).foregroundStyle(.secondary)
+      Spacer()
+      if let base = rooms.apiBase {
+        Text(base).font(.system(size: 10)).foregroundStyle(.tertiary)
+      }
+    }
+  }
+
+  private func nodeSubtitle(_ node: ThothRoomNodeService.Node) -> String {
+    var parts: [String] = []
+    if node.unprovisioned { parts.append("unprovisioned") }
+    parts.append("\(node.rssi) dBm")
+    return parts.joined(separator: " · ")
   }
 
   // MARK: - Tasks

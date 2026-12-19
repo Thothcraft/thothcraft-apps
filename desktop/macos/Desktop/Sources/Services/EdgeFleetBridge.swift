@@ -90,12 +90,17 @@ final class EdgeFleetBridge: ObservableObject {
     // Auto-own the watch's single BLE link whenever the phone isn't holding
     // it — the watch advertises only while free.
     ThothWatchService.shared.setEnabled(true)
+    // Same lifecycle for room nodes: discover thothcraft-room*/thoth-setup-*
+    // beacons for app-side commissioning (per docs/ble-contract.md the app,
+    // not the brain, is the room node's client).
+    ThothRoomNodeService.shared.setEnabled(true)
   }
 
   func stop() {
     scanTask?.cancel()
     scanTask = nil
     manager.stopScanning()
+    ThothRoomNodeService.shared.setEnabled(false)
     linkTask?.cancel()
     linkTask = nil
   }

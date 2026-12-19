@@ -20,11 +20,12 @@ struct EdgeTimelineHome: View {
     let end: Date?
   }
 
-  enum SidePane { case chat, tasks }
+  enum SidePane { case chat, tasks, files }
 
   let client: EdgeTimelineClient?
   @StateObject private var fleet = EdgeFleetBridge()
   @ObservedObject private var watch = ThothWatchService.shared
+  @ObservedObject private var rooms = ThothRoomNodeService.shared
   @State private var accessKey = ""
   @State private var token = ""
   @State private var connecting = false
@@ -48,7 +49,17 @@ struct EdgeTimelineHome: View {
   @State private var taskInputName = ""
   @State private var taskInputEndpoint = ""
   @State private var fileEndpoints: [EdgeTimelineClient.FileEndpoint] = []
+  @State private var taskInputs: [EdgeTimelineClient.LocalTask.Input] = []
   @State private var runningTask = false
+  @State private var filesEndpointName = ""
+  @State private var filesPath = "/"
+  @State private var filesEntries: [EdgeTimelineClient.FileEntry] = []
+  @State private var filesLoading = false
+  @State private var filesError: String?
+  @State private var previewName: String?
+  @State private var reportConfig: EdgeTimelineClient.ReportConfig?
+  @State private var showReportSettings = false
+  @State private var previewData: Data?
 
   init(endpoint: String) {
     client = EdgeTimelineClient(endpoint: endpoint)
@@ -94,6 +105,7 @@ struct EdgeTimelineHome: View {
                 switch sidePane {
                 case .chat: chatPane
                 case .tasks: tasksPane
+                case .files: filesPane
                 }
               }
               .frame(minWidth: 295, idealWidth: 370)
@@ -128,6 +140,15 @@ struct EdgeTimelineHome: View {
         await reloadTasks(owner)
         try? await Task.sleep(for: .seconds(5))
       } while !Task.isCancelled && sidePane == .tasks && token == owner
+    }
+    .task(id: sidePane == .files && !token.isEmpty) {
+      guard sidePane == .files, !token.isEmpty else { return }
+      await loadFileEndpoints(token)
+      if let ep = selectedFilesEndpoint { await browse(ep, path: filesPath) }
+    }
+    .task(id: showReportSettings) {
+      guard showReportSettings, !token.isEmpty else { return }
+      reportConfig = try? await client?.reportConfig(token: token)
     }
     .onEscapeKey(priority: .content) {
       guard sidePane != nil else { return false }
@@ -171,6 +192,17 @@ struct EdgeTimelineHome: View {
           .scaledFont(size: OmiType.caption)
           .accessibilityElement(children: .ignore)
           .accessibilityLabel("\(member.role.label) \(member.isOnline ? "online" : "offline")")
+        }
+        if !rooms.nodes.isEmpty || rooms.link != .idle {
+          HStack(spacing: OmiSpacing.xs) {
+            Circle()
+              .fill(rooms.link == .online ? Ink.listeningGreen : Ink.secondary)
+              .frame(width: 7, height: 7)
+            Image(systemName: "sensor.tag.radiowaves.forward.fill")
+            Text("Room")
+            Text(rooms.detailLabel).inkStyle(.prose, color: Ink.secondary)
+          }
+          .scaledFont(size: OmiType.caption)
         }
         if fleet.necklaceStreaming {
           Text("recording").inkStyle(.prose, color: Ink.errorRed)
@@ -216,6 +248,12 @@ struct EdgeTimelineHome: View {
           Button(sidePane == .tasks ? "Hide Tasks" : "Tasks") {
             OmiMotion.withGated(.easeInOut(duration: 0.2)) {
               sidePane = sidePane == .tasks ? nil : .tasks
+            }
+          }
+          .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
+          Button(sidePane == .files ? "Hide Files" : "Files") {
+            OmiMotion.withGated(.easeInOut(duration: 0.2)) {
+              sidePane = sidePane == .files ? nil : .files
             }
           }
           .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
@@ -324,10 +362,16 @@ struct EdgeTimelineHome: View {
               .frame(width: laneWidth, alignment: .leading)
               ForEach(timeline) { minute in
                 let hit = minute.observations.contains(where: { $0.kind == lane })
-                Capsule()
-                  .fill(hit ? laneColor(lane) : Ink.wash)
-                  .frame(width: cellWidth, height: 5)
-                  .accessibilityHidden(true)
+                Button {
+                  if hit { selected = minute.minute }
+                } label: {
+                  Capsule()
+                    .fill(hit ? laneColor(lane) : Ink.wash)
+                    .frame(width: cellWidth, height: 5)
+                }
+                .buttonStyle(.plain)
+                .disabled(!hit)
+                .accessibilityLabel("\(lane) at \(OmiDateFormat.timestamp(minute.minute))")
               }
             }
           }
@@ -363,6 +407,9 @@ struct EdgeTimelineHome: View {
       ForEach(minute.observations, id: \.displayID) { item in
         VStack(alignment: .leading, spacing: OmiSpacing.xs) {
           Text(item.label).textSelection(.enabled)
+          if let detail = item.detail, !detail.isEmpty {
+            Text(detail).textSelection(.enabled).inkStyle(.prose, color: Ink.secondary)
+          }
           Text("\(item.device) · \(item.kind)" + (item.confidence.map {
             " · \($0.formatted(.percent.precision(.fractionLength(0)))) confidence"
           } ?? ""))
@@ -374,7 +421,18 @@ struct EdgeTimelineHome: View {
 
   private var contextReport: some View {
     VStack(alignment: .leading, spacing: OmiSpacing.sm) {
-      Text("Context Report").inkStyle(.firstTitle)
+      HStack {
+        Text("Context Report").inkStyle(.firstTitle)
+        Spacer()
+        Button {
+          showReportSettings.toggle()
+        } label: {
+          Image(systemName: "gearshape")
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Report template settings")
+        .popover(isPresented: $showReportSettings) { reportSettings }
+      }
       if let report = visibleReport {
         Text("\(OmiDateFormat.timestamp(report.start)) · \(report.status.capitalized)")
           .inkStyle(.prose, color: Ink.secondary)
@@ -382,6 +440,62 @@ struct EdgeTimelineHome: View {
       } else {
         Text("No reports in this window").inkStyle(.prose, color: Ink.secondary)
       }
+    }
+  }
+
+  /// The report template the edge agent fills: which context fields to cover
+  /// and how often. Stored per-owner on the brain (`report-config`).
+  private var reportSettings: some View {
+    VStack(alignment: .leading, spacing: OmiSpacing.sm) {
+      Text("Report template").inkStyle(.firstTitle)
+      if let config = reportConfig {
+        Picker("Every", selection: Binding(
+          get: { config.intervalMinutes },
+          set: { saveReportConfig(interval: $0, fields: nil) }
+        )) {
+          ForEach([10, 15, 30, 60, 360, 720, 1440], id: \.self) { minutes in
+            Text(minutes < 60 ? "\(minutes) min" : "\(minutes / 60) hr").tag(minutes)
+          }
+        }
+        .fixedSize()
+        Text("Fields").inkStyle(.prose, color: Ink.secondary)
+        ForEach(Array(config.catalog.keys.sorted()), id: \.self) { field in
+          Toggle(config.catalog[field] ?? field, isOn: Binding(
+            get: { config.fields.contains(field) },
+            set: { on in
+              var next = config.fields
+              if on, !next.contains(field) { next.append(field) }
+              if !on { next.removeAll { $0 == field } }
+              saveReportConfig(interval: nil, fields: next)
+            }
+          ))
+          .toggleStyle(OmiToggleStyle())
+        }
+        Toggle("Cross-context insights", isOn: Binding(
+          get: { config.fields.contains("insights") },
+          set: { on in
+            var next = config.fields
+            if on, !next.contains("insights") { next.append("insights") }
+            if !on { next.removeAll { $0 == "insights" } }
+            saveReportConfig(interval: nil, fields: next)
+          }
+        ))
+        .toggleStyle(OmiToggleStyle())
+      } else {
+        Text("Loading template…").inkStyle(.prose, color: Ink.secondary)
+      }
+    }
+    .padding(OmiSpacing.lg)
+    .frame(width: 340)
+  }
+
+  private func saveReportConfig(interval: Int?, fields: [String]?) {
+    let owner = token
+    Task {
+      guard let updated = try? await client?.putReportConfig(
+        token: owner, intervalMinutes: interval, fields: fields)
+      else { return }
+      if token == owner { reportConfig = updated }
     }
   }
 
@@ -456,6 +570,29 @@ struct EdgeTimelineHome: View {
       VStack(alignment: .leading, spacing: OmiSpacing.sm) {
         TextField("Ask the Edge agent to do something", text: $taskPrompt)
           .onSubmit(runTask)
+        if !taskInputs.isEmpty {
+          ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: OmiSpacing.xs) {
+              ForEach(Array(taskInputs.enumerated()), id: \.offset) { index, input in
+                HStack(spacing: 4) {
+                  Image(systemName: "paperclip")
+                  Text(input.endpoint.map { "\($0):\(input.name)" } ?? input.name)
+                    .lineLimit(1)
+                  Button {
+                    taskInputs.remove(at: index)
+                  } label: {
+                    Image(systemName: "xmark")
+                  }
+                  .buttonStyle(.plain)
+                }
+                .scaledFont(size: OmiType.caption)
+                .padding(.horizontal, 7)
+                .padding(.vertical, 3)
+                .background(Ink.rowFill, in: Capsule())
+              }
+            }
+          }
+        }
         HStack {
           TextField("Input file (optional)", text: $taskInputName)
           if !fileEndpoints.isEmpty {
@@ -467,6 +604,15 @@ struct EdgeTimelineHome: View {
             }
             .fixedSize()
           }
+          Button("Add") {
+            let name = taskInputName.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !name.isEmpty else { return }
+            taskInputs.append(.init(
+              name: name, endpoint: taskInputEndpoint.isEmpty ? nil : taskInputEndpoint))
+            taskInputName = ""
+          }
+          .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
+          .disabled(taskInputName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
         HStack(spacing: OmiSpacing.sm) {
           Button(runningTask ? "Starting…" : "Run Task", action: runTask)
@@ -556,6 +702,200 @@ struct EdgeTimelineHome: View {
     }
   }
 
+  private var selectedFilesEndpoint: EdgeTimelineClient.FileEndpoint? {
+    fileEndpoints.first(where: { $0.name == filesEndpointName }) ?? fileEndpoints.first
+  }
+
+  private var filesPane: some View {
+    VStack(alignment: .leading, spacing: OmiSpacing.md) {
+      HStack {
+        Text("Files").inkStyle(.firstTitle)
+        Spacer()
+        DismissButton { sidePane = nil }
+      }
+      if fileEndpoints.isEmpty {
+        Text(filesError ?? "No device file servers published yet.")
+          .inkStyle(.prose, color: Ink.secondary)
+      } else {
+        Picker("Device", selection: Binding(
+          get: { filesEndpointName.isEmpty ? (fileEndpoints.first?.name ?? "") : filesEndpointName },
+          set: { name in
+            filesEndpointName = name
+            filesPath = "/"
+            filesEntries = []
+            previewName = nil
+            previewData = nil
+            if let endpoint = selectedFilesEndpoint {
+              Task { await browse(endpoint, path: "/") }
+            }
+          }
+        )) {
+          ForEach(fileEndpoints) { endpoint in
+            Text(endpoint.label ?? endpoint.name).tag(endpoint.name)
+          }
+        }
+        .fixedSize()
+        HStack {
+          Button { Task { await goUp() } } label: { Image(systemName: "arrow.up") }
+            .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
+            .disabled(filesPath.isEmpty || filesPath == "/")
+          TextField("/", text: $filesPath).onSubmit(reloadDir)
+          Button("Go", action: reloadDir)
+            .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
+        }
+        if let filesError { Text(filesError).foregroundStyle(Ink.errorRed) }
+        if filesLoading { ProgressView().controlSize(.small) }
+        ScrollView {
+          LazyVStack(alignment: .leading, spacing: 0) {
+            ForEach(filesEntries) { entry in
+              fileRow(entry)
+            }
+          }
+        }
+        .frame(maxHeight: .infinity)
+        if let previewName {
+          Divider()
+          VStack(alignment: .leading, spacing: OmiSpacing.xs) {
+            HStack {
+              Text(previewName).lineLimit(1)
+              Spacer()
+              Button("Open", action: openPreview)
+                .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
+              Button("Use as task input", action: addPreviewToTask)
+                .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
+            }
+            ScrollView {
+              Text(previewText).textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(maxHeight: 200)
+          }
+        }
+      }
+    }
+    .padding(OmiSpacing.lg)
+    .accessibilityIdentifier("edge-timeline-files")
+  }
+
+  private func fileRow(_ entry: EdgeTimelineClient.FileEntry) -> some View {
+    Button {
+      guard let endpoint = selectedFilesEndpoint else { return }
+      let full = joinPath(filesPath, entry.name)
+      if entry.dir {
+        Task { await browse(endpoint, path: full) }
+      } else {
+        Task { await preview(endpoint, path: full, name: entry.name) }
+      }
+    } label: {
+      HStack(spacing: OmiSpacing.xs) {
+        Image(systemName: entry.dir ? "folder" : "doc")
+        Text(entry.name).lineLimit(1)
+        Spacer()
+        if !entry.dir, let size = entry.size {
+          Text(ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file))
+            .inkStyle(.prose, color: Ink.secondary)
+        }
+      }
+      .padding(.vertical, 4)
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+  }
+
+  private func joinPath(_ base: String, _ name: String) -> String {
+    let root = base.hasSuffix("/") ? String(base.dropLast()) : base
+    return (root.isEmpty ? "" : root) + "/" + name
+  }
+
+  private func parentPath(_ path: String) -> String {
+    var trimmed = path.hasSuffix("/") ? String(path.dropLast()) : path
+    guard let slash = trimmed.lastIndex(of: "/"), slash > trimmed.startIndex else { return "/" }
+    trimmed = String(trimmed[..<slash])
+    return trimmed
+  }
+
+  private func loadFileEndpoints(_ ownerToken: String) async {
+    guard let client else { return }
+    let eps = (try? await client.fileEndpoints(token: ownerToken)) ?? []
+    if !Task.isCancelled, token == ownerToken {
+      fileEndpoints = eps
+      if filesEndpointName.isEmpty { filesEndpointName = eps.first?.name ?? "" }
+    }
+  }
+
+  private func browse(_ endpoint: EdgeTimelineClient.FileEndpoint, path: String) async {
+    guard let client else { return }
+    filesLoading = true
+    do {
+      let entries = try await client.listDir(endpoint: endpoint, path: path)
+      if !Task.isCancelled {
+        filesEntries = entries.sorted { ($0.dir ? 0 : 1, $0.name) < ($1.dir ? 0 : 1, $1.name) }
+        filesPath = path
+        filesError = nil
+        previewName = nil
+        previewData = nil
+      }
+    } catch {
+      if !Task.isCancelled { filesError = "This device is unreachable right now." }
+    }
+    if !Task.isCancelled { filesLoading = false }
+  }
+
+  private func reloadDir() {
+    guard let endpoint = selectedFilesEndpoint else { return }
+    let path = filesPath.isEmpty ? "/" : filesPath
+    Task { await browse(endpoint, path: path) }
+  }
+
+  private func goUp() async {
+    guard let endpoint = selectedFilesEndpoint else { return }
+    await browse(endpoint, path: parentPath(filesPath))
+  }
+
+  private var previewText: String {
+    guard let data = previewData else { return "" }
+    // Binary payloads (PDFs, images) get a size notice instead of mojibake.
+    if data.prefix(4096).contains(0) {
+      return "Binary file — \(ByteCountFormatter.string(fromByteCount: Int64(data.count), countStyle: .file)). Use Open to view it."
+    }
+    return String(decoding: data, as: UTF8.self)
+  }
+
+  private func preview(_ endpoint: EdgeTimelineClient.FileEndpoint, path: String, name: String) async {
+    guard let client else { return }
+    filesLoading = true
+    do {
+      let data = try await client.fileData(endpoint: endpoint, path: path)
+      if !Task.isCancelled {
+        previewName = path
+        previewData = data
+        filesError = nil
+      }
+    } catch {
+      if !Task.isCancelled { filesError = "Could not read \(name)." }
+    }
+    if !Task.isCancelled { filesLoading = false }
+  }
+
+  private func openPreview() {
+    guard let path = previewName, let data = previewData else { return }
+    let name = URL(fileURLWithPath: path).lastPathComponent
+    let target = FileManager.default.temporaryDirectory.appendingPathComponent("thoth-edge-\(name)")
+    do {
+      try data.write(to: target)
+      NSWorkspace.shared.open(target)
+    } catch {
+      filesError = "Could not open \(name)."
+    }
+  }
+
+  private func addPreviewToTask() {
+    guard let path = previewName, let endpoint = selectedFilesEndpoint else { return }
+    let name = URL(fileURLWithPath: path).lastPathComponent
+    taskInputs.append(.init(name: name, path: path, endpoint: endpoint.name))
+    OmiMotion.withGated(.easeInOut(duration: 0.2)) { sidePane = .tasks }
+  }
+
   private func taskStateBadge(_ state: String) -> some View {
     let (icon, color) = taskStateAppearance(state)
     return HStack(spacing: 4) {
@@ -640,7 +980,7 @@ struct EdgeTimelineHome: View {
     let prompt = taskPrompt.trimmingCharacters(in: .whitespacesAndNewlines)
     guard let client, !runningTask, !prompt.isEmpty else { return }
     let ownerToken = token
-    var inputs: [EdgeTimelineClient.LocalTask.Input] = []
+    var inputs = taskInputs
     let fileName = taskInputName.trimmingCharacters(in: .whitespacesAndNewlines)
     if !fileName.isEmpty {
       inputs.append(.init(name: fileName, endpoint: taskInputEndpoint.isEmpty ? nil : taskInputEndpoint))
@@ -651,7 +991,7 @@ struct EdgeTimelineHome: View {
       defer { if token == ownerToken { runningTask = false } }
       do {
         _ = try await client.runTask(token: ownerToken, prompt: prompt, inputs: inputs)
-        if token == ownerToken { taskPrompt = "" }
+        if token == ownerToken { taskPrompt = ""; taskInputs = [] }
         try? await Task.sleep(for: .seconds(1))
         await reloadTasks(ownerToken)
       } catch {
@@ -712,7 +1052,7 @@ struct EdgeTimelineHome: View {
         bridgePort: DesktopAutomationLaunchOptions.port,
         bundleIdentifier: Bundle.main.bundleIdentifier ?? "unknown",
         appState: token.isEmpty ? "sign-in" : "ready",
-        selectedTab: sidePane == .tasks ? "tasks" : (sidePane == .chat ? "chat" : "timeline"),
+        selectedTab: sidePane == .tasks ? "tasks" : (sidePane == .chat ? "chat" : (sidePane == .files ? "files" : "timeline")),
         selectedTabIndex: nil,
         selectedSettingsSection: nil,
         highlightedSettingId: nil,
@@ -761,6 +1101,14 @@ struct EdgeTimelineHome: View {
     tasksError = nil
     selectedTaskID = nil
     taskResult = nil
+    taskInputs = []
+    filesEndpointName = ""
+    filesPath = "/"
+    filesEntries = []
+    filesError = nil
+    previewName = nil
+    previewData = nil
+    reportConfig = nil
     EdgeFleetBridge.currentClient = nil
     EdgeFleetBridge.currentToken = nil
     fleet.stop()

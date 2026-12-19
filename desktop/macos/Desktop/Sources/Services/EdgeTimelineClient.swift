@@ -8,6 +8,7 @@ struct EdgeTimelineClient {
         let kind: String
         let device: String
         let label: String
+        let detail: String?
         let confidence: Double?
       }
 
@@ -61,6 +62,36 @@ struct EdgeTimelineClient {
     let files: [String]
     var id: String { taskId }
     var created: Date { Date(timeIntervalSince1970: createdAt) }
+  }
+
+  struct FileEntry: Decodable, Identifiable, Sendable {
+    let name: String
+    let dir: Bool
+    let size: Double?
+    let mtime: Double?
+    var id: String { name }
+
+    private enum CodingKeys: String, CodingKey { case name, dir, type, size, mtime }
+
+    init(from decoder: Decoder) throws {
+      let container = try decoder.container(keyedBy: CodingKeys.self)
+      name = try container.decode(String.self, forKey: .name)
+      // Servers disagree on the shape: the desktop file server sends
+      // {dir:true} while the mac bridge sends {type:"dir"}.
+      if let flag = try? container.decode(Bool.self, forKey: .dir) {
+        dir = flag
+      } else {
+        dir = (try? container.decode(String.self, forKey: .type)) == "dir"
+      }
+      size = (try? container.decodeIfPresent(Double.self, forKey: .size)) ?? nil
+      mtime = (try? container.decodeIfPresent(Double.self, forKey: .mtime)) ?? nil
+    }
+  }
+
+  struct ReportConfig: Decodable, Sendable {
+    let intervalMinutes: Int
+    let fields: [String]
+    let catalog: [String: String]
   }
 
   struct TimelineObservation: Encodable, Sendable {
@@ -220,16 +251,52 @@ struct EdgeTimelineClient {
 
   /// Reads a file through a registered file endpoint (e.g. task artifacts under `tasks/`).
   func readTaskFile(endpoint: FileEndpoint, path: String) async throws -> String {
-    guard var parts = URLComponents(string: endpoint.url + "/files/read")
-    else { throw Failure.malformedResponse }
-    parts.queryItems = [URLQueryItem(name: "path", value: path)]
+    let data = try await endpointRequest(
+      endpoint, path: "/files/read", query: [URLQueryItem(name: "path", value: path)])
+    return String(decoding: data, as: UTF8.self)
+  }
+
+  /// Lists a directory on a registered file endpoint (`{url}/files?path=`).
+  func listDir(endpoint: FileEndpoint, path: String) async throws -> [FileEntry] {
+    struct Listing: Decodable { let entries: [FileEntry]? }
+    let data = try await endpointRequest(
+      endpoint, path: "/files", query: [URLQueryItem(name: "path", value: path)])
+    return try Self.decoder().decode(Listing.self, from: data).entries ?? []
+  }
+
+  /// Downloads raw file bytes from an endpoint (`{url}/files/read?path=`).
+  func fileData(endpoint: FileEndpoint, path: String) async throws -> Data {
+    try await endpointRequest(
+      endpoint, path: "/files/read", query: [URLQueryItem(name: "path", value: path)])
+  }
+
+  /// The owner's report template (which context fields the agent fills, cadence).
+  func reportConfig(token: String) async throws -> ReportConfig {
+    let data = try await request("v1/local/timeline/report-config", token: token)
+    return try Self.decoder().decode(ReportConfig.self, from: data)
+  }
+
+  /// Persists a report template; nil fields/interval keep their current values.
+  func putReportConfig(token: String, intervalMinutes: Int?, fields: [String]?) async throws -> ReportConfig {
+    struct Body: Encodable { let intervalMinutes: Int?; let fields: [String]? }
+    let data = try await request(
+      "v1/local/timeline/report-config", token: token,
+      body: Body(intervalMinutes: intervalMinutes, fields: fields), method: "PUT")
+    return try Self.decoder().decode(ReportConfig.self, from: data)
+  }
+
+  private func endpointRequest(
+    _ endpoint: FileEndpoint, path: String, query: [URLQueryItem]
+  ) async throws -> Data {
+    guard var parts = URLComponents(string: endpoint.url + path) else { throw Failure.malformedResponse }
+    parts.queryItems = query
     guard let url = parts.url else { throw Failure.malformedResponse }
-    var request = URLRequest(url: url, timeoutInterval: 20)
+    var request = URLRequest(url: url, timeoutInterval: 30)
     request.setValue("Bearer \(endpoint.token)", forHTTPHeaderField: "Authorization")
     let (data, response) = try await session.data(for: request)
     let status = (response as? HTTPURLResponse)?.statusCode ?? 0
     guard (200..<300).contains(status) else { throw Failure.unavailable }
-    return String(decoding: data, as: UTF8.self)
+    return data
   }
 
   /// Ingests collector observations into the unified timeline.
@@ -264,7 +331,7 @@ struct EdgeTimelineClient {
 
   private func request(
     _ path: String, token: String? = nil, query: [URLQueryItem] = [],
-    body: (any Encodable)? = nil, timeout: TimeInterval = 10
+    body: (any Encodable)? = nil, method: String? = nil, timeout: TimeInterval = 10
   ) async throws -> Data {
     guard var parts = URLComponents(url: endpoint.appendingPathComponent(path), resolvingAgainstBaseURL: false)
     else { throw Failure.malformedResponse }
@@ -275,7 +342,7 @@ struct EdgeTimelineClient {
     if let body {
       let encoder = JSONEncoder()
       encoder.keyEncodingStrategy = .convertToSnakeCase
-      request.httpMethod = "POST"
+      request.httpMethod = method ?? "POST"
       request.setValue("application/json", forHTTPHeaderField: "Content-Type")
       request.httpBody = try encoder.encode(body)
     }
