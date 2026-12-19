@@ -455,7 +455,120 @@ $("tasks-auto-dismiss").addEventListener("click", () => {
 // Chat
 // --------------------------------------------------------------------------
 
+// Scope is deliberately local to this panel and starts private on each open.
+let personal = false;
+let generation = 0;
+let cursor = 0;
+let pollTimer;
+let personalRun = null;
+let syncing = false;
+let source = "browser";
+
+function track(id) {
+  personalRun = id;
+  $("thoth-stop").hidden = !id;
+  els.send.disabled = !!id;
+}
+async function syncPersonal(epoch, snapshot = false) {
+  if (!personal || epoch !== generation || syncing) return;
+  syncing = true;
+  try {
+    const result = snapshot ? await call("thothSnapshot") : await call("thothEvents", {after:cursor});
+    if (!personal || epoch !== generation) return;
+    if (!result.ok) {
+      $("thoth-status").textContent = result.error || "Offline";
+      return;
+    }
+    if (snapshot) {
+      const { turns, seq, presence } = result.data;
+      source = result.data.source || "browser";
+      cursor = seq;
+      $("thoth-status").textContent = "Edge Brain · " + presence;
+      els.messages.replaceChildren();
+      track(null);
+      for (const turn of turns.slice(-20)) {
+        if (turn.question) { const row = msg("u", turn.question); row.id = "user-" + turn.turn_id; }
+        if (turn.answer) msg("a", turn.answer);
+        if (["queued","streaming"].includes(turn.status) && turn.source === source) track(turn.turn_id);
+        if (["error","interrupted"].includes(turn.status)) msg("sys",turn.status);
+      }
+      return;
+    }
+    let reload = false;
+    for (const ev of result.data.events) {
+      if (ev.seq <= cursor) continue;
+      cursor = ev.seq;
+      if (ev.type === "turn.accepted") {
+        if (!document.getElementById("user-" + ev.turn_id)) {
+          const row = msg("u", ev.data.text); row.id = "user-" + ev.turn_id;
+        }
+      } else if (ev.type === "presence") {
+        $("thoth-status").textContent = "Edge Brain · " + ev.data.value;
+      } else if (ev.type === "turn.delta") {
+        let row = document.getElementById("stream-" + ev.turn_id);
+        if (!row) {
+          row = msg("a", "", { pending:true });
+          row.id = "stream-" + ev.turn_id;
+        }
+        row.textContent += ev.data.text;
+      } else if (["proactive","thread.cleared","turn.done","turn.error","turn.interrupted"].includes(ev.type)) {
+        reload = true;
+      }
+    }
+    if (reload) {
+      syncing = false;
+      await syncPersonal(epoch, true);
+    }
+  } finally {
+    syncing = false;
+  }
+}
+$("thoth-thread").addEventListener("change", async (event) => {
+  if (sending) { event.target.value = personal ? "main" : "browser"; return; }
+  const epoch = ++generation;
+  personal = event.target.value === "main";
+  clearInterval(pollTimer);
+  track(null);
+  pendingAutomation = null;
+  els.automationBox.hidden = true;
+  browseMessages = null;
+  els.input.value = "";
+  els.messages.replaceChildren();
+  $("thoth-personal").hidden = !personal;
+  els.model.disabled = personal;
+  els.attTabs.disabled = personal;
+  els.attMemory.disabled = personal;
+  els.attPage.checked = false;
+  if (!personal) return loadHistory();
+  $("thoth-status").textContent = "Connecting…";
+  cursor = -1;
+  await syncPersonal(epoch, true);
+  if (epoch === generation) pollTimer = setInterval(() => syncPersonal(epoch, cursor < 0), 1000);
+});
+$("thoth-stop").addEventListener("click", async () => {
+  if (personalRun) await call("thothStop", {turnId:personalRun});
+});
+$("thoth-share").addEventListener("click", async () => {
+  if (!personal) return;
+  const {data} = await call("page");
+  if (!data?.url || !personal || !confirm("Send up to 4,000 characters from " + new URL(data.url).hostname + " to your Edge Brain?")) return;
+  const result = await call("thothShare", {url:data.url,tabId:data.tabId,id:crypto.randomUUID()});
+  if (personal) msg("sys", result.ok ? "Page shared with Thoth" : result.error);
+});
 async function send(text) {
+  if (personal) {
+    if (personalRun || !text.trim() || cursor < 0) return;
+    const id = crypto.randomUUID();
+    const epoch = generation;
+    track(id);
+    const row = msg("u",text); row.id = "user-" + id;
+    const result = await call("thothSend", {text:text.trim(),turnId:id,withPage:els.attPage.checked});
+    if (epoch === generation && !result.ok) {
+      track(null);
+      msg("sys",result.error || "Offline");
+    }
+    return;
+  }
   if (sending || !text.trim()) return;
   browseGoal = text.trim(); // the agent loop works toward this
   browseRound = 0;
@@ -645,7 +758,9 @@ async function reply(text) {
 }
 
 async function loadHistory() {
+  const epoch = generation;
   const { ok, data } = await call("history");
+  if (personal || generation !== epoch) return;
   if (!ok || !Array.isArray(data)) return;
   for (const m of data.slice(-20)) {
     const text =

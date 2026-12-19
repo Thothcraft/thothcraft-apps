@@ -1,3 +1,4 @@
+import { ThothPresence } from '../components/edge/ThothPresence'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { cn } from '../lib/utils'
@@ -99,6 +100,7 @@ export default function EdgeHome(): React.JSX.Element {
   return (
     <div className="flex h-full overflow-hidden text-home-ink">
       <main className="min-w-0 flex-1 space-y-6 overflow-y-auto p-6">
+        <ThothPresence />
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-semibold">Timeline</h1>

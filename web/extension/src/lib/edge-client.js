@@ -58,7 +58,7 @@ export class EdgeBrainClient {
   ) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeout);
-    const init = { method, headers: { ...headers }, signal: controller.signal };
+    const init = { method, headers: { ...headers }, signal: controller.signal, redirect: "error" };
     if (token) init.headers.Authorization = `Bearer ${token}`;
     if (body !== undefined) {
       if (body instanceof FormData || body instanceof Blob) {
@@ -159,6 +159,25 @@ export class EdgeBrainClient {
   }
 
   // -- chat ---------------------------------------------------------------
+
+  thoth(token, text, turnId, context, source = "browser") {
+    return this.json("v1/thoth/turns", {
+      token, method: "POST",
+      body: { turn_id: turnId, source, thread_id: "main", text, context },
+    });
+  }
+
+  thothEvents(token, after) {
+    const params = new URLSearchParams({ poll: "true", after: String(after) });
+    return this.json("v1/thoth/events?" + params, { token });
+  }
+
+  shareForResearch(token, content, id) {
+    return this.json("v1/thoth/observations", {
+      token, method: "POST",
+      body: { id, kind: "page", source: "browser", content, significant: true },
+    });
+  }
 
   /** Shared transcript the app/hub also read. */
   messages(token, { limit = 30, chatSessionId = "browser" } = {}) {

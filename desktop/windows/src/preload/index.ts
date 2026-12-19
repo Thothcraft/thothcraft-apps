@@ -674,6 +674,7 @@ const omi: OmiBridgeApi = {
     return () => ipcRenderer.removeListener('voice:planeReset', listener)
   },
   // --- Tray + lifecycle (Phase 1) ---
+  thothPresence: (state) => ipcRenderer.send('tray:thoth', state),
   trayReportState: (state) => ipcRenderer.send('tray:state', state),
   onTrayToggleListening: (cb: () => void) => {
     const listener = (): void => cb()

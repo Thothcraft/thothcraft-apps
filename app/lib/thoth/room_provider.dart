@@ -104,27 +104,18 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
   String get token => _token;
   RoomClient get client => _client ??= RoomClient(baseUrl: baseUrl, token: _token, relay: _relay);
 
-  /// Earbud voice-chat loop (SSE → mic → /voice/turn → TTS). Starts when the
-  /// node is reachable; owned here so its lifetime matches the connection.
+  /// All voice entry points share the phone's gateway connection.
   VoiceTurnService get voice {
-    if (_voice == null || _voiceClient != _client) {
-      final old = _voice;
-      _voice = VoiceTurnService(client);
-      _voiceClient = _client;
-      _voice!.start();
-      if (old != null) unawaited(old.stop());
-    }
+    _voice = VoiceTurnService.instance;
+    _voice!.attach(_relay == null && isConfigured ? client : null);
     return _voice!;
   }
-
-  RoomClient? _voiceClient;
 
   void _resetClient() {
     _client?.dispose();
     _client = null;
     final old = _voice;
     _voice = null;
-    _voiceClient = null;
     if (old != null) unawaited(old.stop());
   }
 
@@ -269,7 +260,7 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
       // Reachable — keep the earbud voice-chat loop subscribed to node
       // events. Skipped under relay: SSE can't ride the request/response
       // tunnel, so the stream would just reconnect-spam.
-      if (_relay == null) voice;
+      voice;
     } on RoomApiException {
       if (++_consecutiveFailures >= 3) {
         connected = false;

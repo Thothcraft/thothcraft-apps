@@ -16,6 +16,7 @@ import 'package:omi/gen/pigeon_communicator.g.dart';
 import 'package:omi/services/bridges/ble_bridge.dart';
 import 'package:omi/services/services.dart';
 import 'package:omi/utils/logger.dart';
+import 'package:omi/thoth/voice_turn_service.dart';
 
 class BudsLink {
   BudsLink._();
@@ -189,6 +190,17 @@ class BudsLink {
     // <BIBBH seq, tick_ms, side, gesture, action
     if (v.length < 9) return;
     final bd = ByteData.sublistView(v);
+    final gesture = bd.getUint8(6);
+    final voice = VoiceTurnService.instance;
+    if (gesture == 2) {
+      if (voice.sessionOpen) {
+        voice.interrupt();
+      } else {
+        unawaited(voice.open(source: 'mobile:pinebuds'));
+      }
+    } else if (gesture == 4 && voice.sessionOpen) {
+      unawaited(voice.close());
+    }
     _emit({
       'schema': 'wearable.gesture.v1',
       'source_id': 'phone:buds',

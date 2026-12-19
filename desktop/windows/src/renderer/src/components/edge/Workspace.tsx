@@ -7,6 +7,7 @@ import {
   RefreshCw
 } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { ThothPresence } from './ThothPresence'
 import './workspace.css'
 
 const pages = [
@@ -46,6 +47,7 @@ export function Workspace({
             ))}
           </nav>
         </header>
+        <ThothPresence />
         {children}
       </main>
     </div>

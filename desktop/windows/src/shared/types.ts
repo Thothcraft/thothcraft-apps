@@ -1205,6 +1205,7 @@ export type OmiBridgeApi = {
   onVoicePlaneReset: (cb: (payload: { trigger: string }) => void) => () => void
   // --- Tray + lifecycle (Phase 1) ---
   /** Report the current listening state so main drives the tray icon/menu/tooltip. */
+  thothPresence?: (state: string) => void
   trayReportState: (state: TrayListeningState) => void
   /** Tray Pause/Resume clicked — flip the continuousRecording pref, then report
    *  the new state via trayReportState. Returns an unsubscribe fn. */

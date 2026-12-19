@@ -10,6 +10,7 @@ import 'package:omi/env/env.dart';
 import 'package:omi/pages/chat/chat_route.dart';
 import 'package:omi/pages/chat/page.dart';
 import 'package:omi/thoth/widgets/echarts_timeline.dart';
+import 'package:omi/thoth/widgets/thoth_presence.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/utils/off_ui_isolate.dart';
 import 'package:omi/widgets/home_bottom_bar.dart';
@@ -402,6 +403,7 @@ class _EdgeTimelineHomeState extends State<EdgeTimelineHome> with WidgetsBinding
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(16, 4, 16, homeChatBarClearance(context)),
         children: [
+          const ThothPresence(),
           Row(
             children: [
               Expanded(child: Text(l10n.activity, style: Theme.of(context).textTheme.headlineSmall)),

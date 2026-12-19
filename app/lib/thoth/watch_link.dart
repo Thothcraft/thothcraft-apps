@@ -65,6 +65,20 @@ class WatchImuLink {
   String? get peripheralUuid => _uuid;
   DateTime? get lastSampleAt => _lastSampleAt;
 
+  /// Explicitly selected finding via PineTime's existing Alert Notification Service.
+  Future<void> showThoth(String text) async {
+    final uuid = _uuid;
+    if (uuid == null || !connected) throw StateError('Watch not connected');
+    final bytes = <int>[0, 1, 0];
+    for (final rune in ('Thoth: $text').runes) {
+      final encoded = utf8.encode(String.fromCharCode(rune));
+      if (bytes.length + encoded.length > 120) break;
+      bytes.addAll(encoded);
+    }
+    await _api.writeCharacteristic(uuid, '00001811-0000-1000-8000-00805f9b34fb',
+      '00002a46-0000-1000-8000-00805f9b34fb', Uint8List.fromList(bytes));
+  }
+
   /// Connect + subscribe motion notifications on [uuid].
   Future<void> connect(String uuid) async {
     await disconnect();

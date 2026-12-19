@@ -847,6 +847,36 @@ const api = {
     return authed((tok) => client().chatCompletions(tok, { messages: msgs }));
   },
 
+  thothSnapshot: async () => authed(async (token) => {
+    const value = await client().json("v1/thoth/state", { token });
+    return { seq: value.seq, turns: value.turns, presence: value.presence,
+      source: settings?.browserDeviceId ? "browser:" + settings.browserDeviceId.slice(0,80) : "browser" };
+  }),
+  thothEvents: async ({ after }) => authed((token) => client().thothEvents(token, after)),
+  thothSend: async ({ text, turnId, withPage }) => {
+    let context;
+    if (withPage) {
+      const tab = await activeTab();
+      if (!tab || tab.incognito || isRestrictedUrl(tab.url)) throw Error("Page unavailable");
+      const page = await pageContext(tab);
+      context = { title: page?.title || "", excerpt: (page?.text || "").slice(0, 5000) };
+    }
+    return authed((token) => client().thoth(token, text, turnId, context,
+      settings?.browserDeviceId ? "browser:" + settings.browserDeviceId.slice(0,80) : "browser"));
+  },
+  thothStop: async ({ turnId }) => authed((token) => client().json("v1/thoth/interrupt", {
+    token, method: "POST", body: { turn_id: turnId },
+  })),
+  thothShare: async ({ tabId, id, url }) => {
+    const tab = await activeTab();
+    if (!tab || tab.incognito || tab.id !== tabId || tab.url !== url || isRestrictedUrl(tab.url))
+      throw Error("Page changed. Review the selected page again.");
+    const page = await pageContext(tab);
+    if (!page?.text || page.url !== url) throw Error("No shareable page text");
+    return authed((token) => client().shareForResearch(token,
+      [page.title, page.text].join("\n").slice(0, 4000), id));
+  },
+
   history: async () => authed((tok) => client().messages(tok, { limit: 30 })),
 
   timeline: async ({ minutes }) =>
@@ -1094,6 +1124,8 @@ async function refreshBadge() {
 }
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (String(message?.type).startsWith("thoth") &&
+      _sender.url !== chrome.runtime.getURL("src/sidepanel/panel.html")) return false;
   const fn = api[message?.type];
   if (!fn) return false;
   fn(message)

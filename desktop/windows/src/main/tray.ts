@@ -3,7 +3,7 @@
 // main window, and owns the only real Quit affordance. Pure presentation logic
 // (icon/tooltip/menu label per state) lives in trayState.ts; this file is the
 // Electron wiring.
-import { Tray, Menu, nativeImage, type NativeImage } from 'electron'
+import { Tray, Menu, ipcMain, nativeImage, type NativeImage } from 'electron'
 import idleIconPath from '../../resources/tray/idle.ico?asset'
 import listeningIconPath from '../../resources/tray/listening.ico?asset'
 import pausedIconPath from '../../resources/tray/paused.ico?asset'
@@ -35,6 +35,13 @@ export interface TrayDeps {
 
 let tray: Tray | null = null
 let deps: TrayDeps | null = null
+let thoth = ''
+function onThoth(_event: Electron.IpcMainEvent, value: unknown): void {
+  if (typeof value === 'string' && ['available','starting','reasoning','degraded','offline'].includes(value)) {
+    thoth = value
+    render()
+  }
+}
 let currentState: TrayState = 'idle'
 let updateReady = false
 // Reflects screenAnalysisEnabled for the "Screen Analysis" checkbox. Pushed in via
@@ -59,6 +66,8 @@ function iconFor(state: TrayState): NativeImage {
 }
 
 export function createTray(d: TrayDeps): Tray {
+  ipcMain.removeListener('tray:thoth', onThoth)
+  ipcMain.on('tray:thoth', onThoth)
   deps = d
   tray = new Tray(iconFor(currentState))
   // Left-click toggles the main window (standard Windows tray behavior).
@@ -76,7 +85,7 @@ function render(): void {
   const d = deps
   const p = describeTray(currentState, { updateReady })
   tray.setImage(iconFor(currentState))
-  tray.setToolTip(p.tooltip)
+  tray.setToolTip(thoth ? p.tooltip + ' · Thoth ' + thoth + ' · Edge Brain' : p.tooltip)
   // TrayDeps is a superset of TrayMenuActions, so it satisfies the pure builder's
   // action interface directly.
   tray.setContextMenu(
@@ -129,6 +138,7 @@ export function isTrayCreated(): boolean {
 }
 
 export function destroyTray(): void {
+  ipcMain.removeListener('tray:thoth', onThoth)
   if (tray && !tray.isDestroyed()) tray.destroy()
   tray = null
   deps = null

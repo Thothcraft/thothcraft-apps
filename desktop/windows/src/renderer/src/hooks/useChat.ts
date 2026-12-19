@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { sendThoth, thothEnabled, useThoth } from '../lib/thoth'
 import { auth } from '../lib/firebase'
 import { invalidateConversationsCache } from '../lib/pageCache'
 import { gatherLocalContext } from '../lib/localAgent'
@@ -196,6 +197,13 @@ export type UseChat = {
  * Home mount / app launch).
  */
 export function useChat(): UseChat {
+  const thoth = useThoth()
+  const sharedHistory: ChatMsg[] | undefined = thoth?.turns.flatMap((turn) => {
+    const items: ChatMsg[] = []
+    if (turn.question) items.push({id:turn.turn_id + '-u',role:'user',content:turn.question})
+    if (turn.answer) items.push({id:turn.turn_id + '-a',role:'assistant',content:turn.answer})
+    return items
+  })
   const mode = getPreferences().chatHistoryMode
 
   const [history, setHistory] = useState<ChatMsg[]>([])
@@ -1035,7 +1043,7 @@ export function useChat(): UseChat {
     if ((!text.trim() && getPendingAttachments().length === 0) || sendingRef.current) return
     // Pre-send quota gate (Mac AgentBridge.quotaExceeded parity). A signed-out
     // user has no quota to gate; fail-open so a forced-reauth can't lock the send.
-    if (!opts?.edge && auth.currentUser) {
+    if (!thothEnabled && !opts?.edge && auth.currentUser) {
       const verdict = await mainChatQuotaGate.check()
       if (verdict.blocked) {
         showUsageLimit('chat')
@@ -1092,7 +1100,7 @@ export function useChat(): UseChat {
       content: text,
       ...(sentAttachments && sentAttachments.length ? { attachments: sentAttachments } : {})
     }
-    const baseHistory = history
+    const baseHistory = sharedHistory ?? history
     // Show the user's message immediately, BEFORE the (potentially ~2s) action-
     // planner snapshot+LLM round-trip, so the chat never appears to hang. The
     // planner then decides: park a plan, surface an error, or fall through to chat.
@@ -1100,7 +1108,7 @@ export function useChat(): UseChat {
 
     // Delegated coding-agent tasks take precedence over the UI-automation
     // planner and normal chat; tryAgentTask owns the latch when it handles one.
-    if (!opts?.edge && (await tryAgentTask(text, baseHistory, userMsg))) return
+    if (!thothEnabled && !opts?.edge && (await tryAgentTask(text, baseHistory, userMsg))) return
 
     // Desktop automation planner runs BEFORE the pi_mono engine branch: with
     // pi_mono the default chat engine, a keyword-action message ("just do X in
@@ -1108,7 +1116,7 @@ export function useChat(): UseChat {
     // kernel. tryPlan no-ops (returns {kind:'chat'}) when automation isn't
     // enabled/consented or the text doesn't look like an action, so a plain
     // message falls straight through to the pi_mono branch below.
-    const verdict = opts?.edge ? { kind: 'chat' as const } : await tryPlan(text)
+    const verdict = thothEnabled || opts?.edge ? { kind: 'chat' as const } : await tryPlan(text)
     if (verdict.kind === 'planned') {
       // Consent + execution happen in a NATIVE Windows dialog (main process), so
       // this works the same from the main window and the floating overlay. We
@@ -1151,7 +1159,7 @@ export function useChat(): UseChat {
     // through to legacy: the kernel prompt has no PromptBlock/file_ids equivalent
     // yet (§6 out of scope), so a message carrying attachments keeps using
     // /v2/messages.
-    if (!opts?.edge && engineRef.current === 'pi_mono' && sendFileIds.length === 0) {
+    if (!thothEnabled && !opts?.edge && engineRef.current === 'pi_mono' && sendFileIds.length === 0) {
       return tryKernelChat(baseHistory, userMsg, fromVoice, opts?.idempotencyKey)
     }
 
@@ -1226,7 +1234,7 @@ export function useChat(): UseChat {
       //     message is actually about the screen, so it doesn't bloat answers. This
       //     is an instant hot-cache read, so normal messages don't pay a capture cost;
       //   • local KG/file context — apps/projects/tech the chat is grounded in.
-      const [screenContext, localContext] = opts?.edge ? [] : await Promise.all([
+      const [screenContext, localContext] = thothEnabled || opts?.edge ? [] : await Promise.all([
         readCurrentScreen(),
         gatherLocalContext(userMsg.content)
       ])
@@ -1241,7 +1249,11 @@ export function useChat(): UseChat {
       const messagesUrl = sendAppId
         ? `${OMI_BASE}/v2/messages?app_id=${encodeURIComponent(sendAppId)}`
         : `${OMI_BASE}/v2/messages`
+      const turnId = opts?.idempotencyKey || crypto.randomUUID()
       const doFetch = (): Promise<Response> => {
+        if (thothEnabled && !sendFileIds.length && !opts?.edge?.context) {
+          return sendThoth(token || '', turnId, userMsg.content, ac.signal)
+        }
         const headers = {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
@@ -1249,10 +1261,11 @@ export function useChat(): UseChat {
         }
         const request = fetch(messagesUrl, {
           method: 'POST',
-          headers: opts?.edge ? headers : withByokHeadersIfActive(headers),
-          ...(opts?.edge ? { redirect: 'error' as const } : {}),
+          headers: thothEnabled || opts?.edge ? headers : withByokHeadersIfActive(headers),
+          ...(thothEnabled || opts?.edge ? { redirect: 'error' as const } : {}),
           body: JSON.stringify({
             text: textToSend,
+            ...(thothEnabled ? { turn_id: turnId, source: 'desktop' } : {}),
             ...(sendFileIds.length ? { file_ids: sendFileIds } : {}),
             ...(opts?.edge?.context ? { context: opts.edge.context } : {})
           }),
@@ -1753,7 +1766,7 @@ export function useChat(): UseChat {
   }
 
   return {
-    history,
+    history: !sending && sharedHistory ? sharedHistory : history,
     sending,
     quotaCheckSeq,
     speaking,
