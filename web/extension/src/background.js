@@ -314,6 +314,20 @@ async function notify(title, message, id) {
 
 async function pollContext() {
   try {
+    const cursor = await getState("thothNotifyCursor");
+    if (Number.isInteger(cursor) && settings?.notifications !== false) {
+      const batch = await authed((token) => client().thothEvents(token, cursor));
+      for (const event of batch.events || []) {
+        if (event.type === "proactive" && event.data?.target === "browser") {
+          await notify("Thoth", "New finding on Edge Brain", "thoth-proactive-" + event.seq);
+        }
+        await setState("thothNotifyCursor", event.seq);
+      }
+    }
+  } catch (_) {
+    // Existing timeline/room notifications remain independent.
+  }
+  try {
     // Newly completed Edge context reports → notify the summary.
     const timeline = await authed((tok) =>
       client().timeline(tok, { minutes: 30 }),
@@ -847,6 +861,15 @@ const api = {
     return authed((tok) => client().chatCompletions(tok, { messages: msgs }));
   },
 
+  thothSelect: async ({ enabled }) => {
+    if (enabled !== true) {
+      await setState("thothNotifyCursor", null);
+      return {};
+    }
+    const value = await authed((token) => client().json("v1/thoth/state", { token }));
+    await setState("thothNotifyCursor", value.seq);
+    return {};
+  },
   thothSnapshot: async () => authed(async (token) => {
     const value = await client().json("v1/thoth/state", { token });
     return { seq: value.seq, turns: value.turns, presence: value.presence,

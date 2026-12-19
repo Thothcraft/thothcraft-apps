@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -9,6 +11,8 @@ import 'package:omi/backend/http/shared.dart';
 import 'package:omi/backend/schema/gen/messages_wire.g.dart' as wire;
 import 'package:omi/backend/schema/message.dart';
 import 'package:omi/env/env.dart';
+import 'package:omi/env/environment_profile.dart';
+import 'package:omi/thoth/thoth_gateway.dart';
 import 'package:omi/services/chat_video_sampler.dart';
 import 'package:omi/services/device_tools/device_tool_dispatcher.dart';
 import 'package:omi/utils/logger.dart';
@@ -280,8 +284,26 @@ Stream<ServerMessageChunk> sendMessageStreamServer(
   } catch (_) {
     // Omit time_zone when device timezone is unavailable so chat send is not blocked.
   }
+  final personalThoth = Env.profile == AppEnvironmentProfile.thoth &&
+      (chatSessionId == null || chatSessionId == 'main');
+  String? turnId;
+  if (personalThoth) {
+    final random = Random.secure();
+    turnId = List.generate(16, (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
+  }
+  var finished = false;
+  if (turnId != null && cancelSignal != null) {
+    unawaited(cancelSignal.then((_) async {
+      if (finished) return;
+      try {
+        await ThothGateway.call('interrupt', body: {'turn_id': turnId});
+      } catch (_) {}
+    }));
+  }
   final dispatcher = DeviceToolDispatcher();
   final body = <String, dynamic>{
+    if (turnId != null) 'turn_id': turnId,
+    if (turnId != null) 'source': 'mobile',
     'text': text,
     'file_ids': filesId,
     'device_tools': await dispatcher.declaredToolNames(),
@@ -289,33 +311,37 @@ Stream<ServerMessageChunk> sendMessageStreamServer(
     if (context != null) 'context': context.toJson(),
   };
 
-  await for (var line in makeStreamingApiCall(
-    url: url,
-    headers: const {'X-Omi-Chat-Failure-Protocol': '1'},
-    body: jsonEncode(body),
-    seams: seams,
-    cancelSignal: cancelSignal,
-  )) {
-    if (_isIgnorableStreamFrame(line)) continue;
-    if (line.startsWith('error:402:')) {
-      yield ServerMessageChunk(messageId, line.substring('error:402:'.length), MessageChunkType.error,
-          errorCode: 'quota_exceeded');
-      return;
-    }
-    var messageChunk = parseMessageChunk(line, messageId);
-    if (messageChunk != null) {
-      // A device tool request is handled here rather than surfaced to the chat
-      // UI: the server is still waiting on this turn, and the visible result is
-      // the reply it produces once the tool comes back.
-      if (messageChunk.type == MessageChunkType.tool) {
-        await dispatcher.handleFrame(messageChunk.text);
-        continue;
+  try {
+    await for (var line in makeStreamingApiCall(
+      url: url,
+      headers: const {'X-Omi-Chat-Failure-Protocol': '1'},
+      body: jsonEncode(body),
+      seams: seams,
+      cancelSignal: cancelSignal,
+    )) {
+      if (_isIgnorableStreamFrame(line)) continue;
+      if (line.startsWith('error:402:')) {
+        yield ServerMessageChunk(messageId, line.substring('error:402:'.length), MessageChunkType.error,
+            errorCode: 'quota_exceeded');
+        return;
       }
-      yield messageChunk;
-    } else {
-      yield ServerMessageChunk.failedMessage();
-      return;
+      var messageChunk = parseMessageChunk(line, messageId);
+      if (messageChunk != null) {
+        // A device tool request is handled here rather than surfaced to the chat
+        // UI: the server is still waiting on this turn, and the visible result is
+        // the reply it produces once the tool comes back.
+        if (messageChunk.type == MessageChunkType.tool) {
+          await dispatcher.handleFrame(messageChunk.text);
+          continue;
+        }
+        yield messageChunk;
+      } else {
+        yield ServerMessageChunk.failedMessage();
+        return;
+      }
     }
+  } finally {
+    finished = true;
   }
 }
 

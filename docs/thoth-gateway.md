@@ -26,3 +26,9 @@ personal history; reconnect/replay with the same ID; browser private isolation;
 earbud interrupt while receiving speech; watch finding forwarding; Brain
 restart and disabled persona autonomy. Hardware and app release builds are
 not validated by the gateway unit tests.
+
+
+The direct Thoth gateway currently requires a direct trusted Edge connection.
+The existing cloud proxy is request/response, not the new SSE/audio transport;
+released mobile builds pinned to the cloud need secure relay integration.
+For now use the existing supported debug Edge profile for device testing.

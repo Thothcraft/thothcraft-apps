@@ -527,6 +527,7 @@ $("thoth-thread").addEventListener("change", async (event) => {
   if (sending) { event.target.value = personal ? "main" : "browser"; return; }
   const epoch = ++generation;
   personal = event.target.value === "main";
+  void call("thothSelect", {enabled:personal});
   clearInterval(pollTimer);
   track(null);
   pendingAutomation = null;
