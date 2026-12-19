@@ -5,63 +5,65 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Background ramp — ported from macOS OmiColors (neutral hues).
+        // Background ramp — CSS-var backed so the day theme
+        // (html[data-theme='day'] token overrides in globals.css) flips every
+        // utility without touching components.
         bg: {
-          primary: '#0f0f0f',
-          secondary: '#1a1a1a',
-          tertiary: '#252525',
-          quaternary: '#343438',
-          raised: '#1f1f22'
+          primary: 'var(--bg-primary)',
+          secondary: 'var(--bg-secondary)',
+          tertiary: 'var(--bg-tertiary)',
+          quaternary: 'var(--bg-quaternary)',
+          raised: 'var(--bg-raised)'
         },
         // 4-tier text hierarchy (macOS values).
         text: {
-          primary: '#ffffff',
-          secondary: '#e5e5e5',
-          tertiary: '#b0b0b0',
-          quaternary: '#888888'
+          primary: 'var(--text-primary)',
+          secondary: 'var(--text-secondary)',
+          tertiary: 'var(--text-tertiary)',
+          quaternary: 'var(--text-quaternary)'
         },
         // Hairlines.
         line: {
-          DEFAULT: 'rgba(255, 255, 255, 0.09)',
-          strong: 'rgba(255, 255, 255, 0.16)'
+          DEFAULT: 'var(--border)',
+          strong: 'var(--border-strong)'
         },
         // Status (macOS values).
-        success: '#10b981',
-        warning: '#f59e0b',
-        error: '#ef4444',
-        info: '#3b82f6',
+        success: 'var(--success)',
+        warning: 'var(--warning)',
+        error: 'var(--error)',
+        info: 'var(--info)',
         // Mac-parity palette (INV-UI-1 Windows carve-out, ruling B 2026-07-14).
         // Purple ports as-is from macOS OmiColors; NEW named tokens for
         // Hub/chat/brain-graph surfaces — not consumed yet, --accent stays white.
         purple: {
-          primary: '#8b5cf6',
-          secondary: '#a855f7',
-          accent: '#7c3aed',
-          light: '#d946ef'
+          primary: 'var(--purple-primary)',
+          secondary: 'var(--purple-secondary)',
+          accent: 'var(--purple-accent)',
+          light: 'var(--purple-light)'
         },
-        userBubble: '#43389f',
-        // Transcript speaker-bubble backgrounds (6-color dark set).
+        userBubble: 'var(--user-bubble)',
+        // Transcript speaker-bubble backgrounds (6-color set).
         speaker: {
-          1: '#2d3748',
-          2: '#1e3a5f',
-          3: '#2d4a3e',
-          4: '#4a3728',
-          5: '#3d2e4a',
-          6: '#4a3a2d'
+          1: 'var(--speaker-1)',
+          2: 'var(--speaker-2)',
+          3: 'var(--speaker-3)',
+          4: 'var(--speaker-4)',
+          5: 'var(--speaker-5)',
+          6: 'var(--speaker-6)'
         },
         // HomePalette — redesigned-Home (Hub) surface tokens (macOS DashboardPage).
         home: {
-          paper: '#050505',
-          panel: '#0b0c0d',
-          tile: '#141416',
-          tileHover: '#1d1a24',
-          ink: '#f0ece3',
-          secondary: '#c7c3b9',
-          muted: '#7d786e',
-          faint: '#5c5954',
-          hairline: '#28282c',
-          green: '#2bc761',
-          stageGlow: '#7a4df2'
+          paper: 'var(--home-paper)',
+          panel: 'var(--home-panel)',
+          tile: 'var(--home-tile)',
+          tileHover: 'var(--home-tile-hover)',
+          ink: 'var(--home-ink)',
+          secondary: 'var(--home-secondary)',
+          muted: 'var(--home-muted)',
+          faint: 'var(--home-faint)',
+          hairline: 'var(--home-hairline)',
+          green: 'var(--home-green)',
+          stageGlow: 'var(--home-stage-glow)'
         }
       },
       // Radius scale — macOS OmiChrome (window/card/section/control/chip).

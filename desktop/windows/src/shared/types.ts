@@ -960,6 +960,29 @@ export type OmiBridgeApi = {
   gmailSessionVerify: () => Promise<GmailSessionStatus>
   gmailSessionFetch: (query?: string, maxResults?: number) => Promise<GmailSessionFetchResult>
   gmailSessionDisconnect: () => Promise<GmailSessionStatus>
+  // Multi Google account connector — each account owns a persistent session
+  // partition; connect opens a per-account Google sign-in window.
+  googleAccountsList: () => Promise<GoogleAccountInfo[]>
+  googleAccountsConnect: (args: {
+    accountId?: string
+    hintEmail?: string
+  }) => Promise<GoogleAccountConnectResult>
+  googleAccountsDisconnect: (accountId: string) => Promise<void>
+  googleAccountsRename: (accountId: string, label: string) => Promise<void>
+  // Drive session reads over an account's partition. search returns candidate
+  // files for the user to approve; download writes into a NEW ~/Desktop folder.
+  driveSearch: (accountId: string, query: string, maxResults?: number) => Promise<DriveSearchResult>
+  driveDownload: (
+    accountId: string,
+    fileId: string,
+    destDirName: string,
+    mimeType?: string,
+    nameHint?: string
+  ) => Promise<DriveDownloadResult>
+  // List a ~/Desktop/<name> folder (verification step).
+  localfsListDesktopDir: (dirName: string) => Promise<LocalDirListing>
+  // Reveal a ~/Desktop/<name> folder in the system file manager.
+  localfsOpenDesktopDir: (dirName: string) => Promise<void>
   // X (Twitter) connector — main runs the poll; the renderer relays the session.
   xStatus: (session: XConnectorSession) => Promise<XStatus>
   xConnect: (session: XConnectorSession) => Promise<XRunState>
@@ -1000,6 +1023,18 @@ export type OmiBridgeApi = {
   // --- Track 4 --- per-line OCR bounding boxes (normalized 0..1) for the
   // on-image search highlight overlay in the Rewind frame viewer.
   rewindFrameOcrLines: (frameId: number) => Promise<OcrLine[]>
+  /** LAN file-server proxy: {method} {url}{path}?{params} through main's
+   *  net.fetch — remote device bridges don't send CORS/PNA headers, so the
+   *  renderer's own fetch can't reach them. Returns {status, body}. */
+  filesFetch: (args: {
+    url: string
+    token?: string
+    method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
+    path: string
+    params?: Record<string, string>
+    body?: string
+    contentType?: string
+  }) => Promise<{ status: number; body: string }>
   rewindGetSettings: () => Promise<RewindSettings>
   rewindSetSettings: (next: RewindSettings) => Promise<RewindSettings>
   rewindPruneNow: () => Promise<number>
@@ -1963,6 +1998,52 @@ export type GmailSessionFetchResult = {
   source?: string
   error?: string
 }
+
+// --- Multi Google account connector + Drive session reads ---
+// Same Option-B credential model as the Gmail connector: each account owns a
+// persistent partition (cookies only — no OAuth client). The Drive calls replay
+// the Drive web app's own endpoints over those cookies.
+
+export type GoogleAccountInfo = {
+  id: string
+  label: string
+  email?: string
+  connected: boolean
+  addedAt?: number
+  message?: string
+}
+
+export type GoogleAccountConnectResult = {
+  connected: boolean
+  account?: GoogleAccountInfo
+  message?: string
+}
+
+export type DriveFileInfo = {
+  id: string
+  name: string
+  mimeType?: string
+  size?: number
+  modifiedTime?: string
+}
+
+export type DriveSearchResult = {
+  ok: boolean
+  files: DriveFileInfo[]
+  error?: string
+}
+
+export type DriveDownloadResult = {
+  ok: boolean
+  path?: string
+  name?: string
+  bytes?: number
+  error?: string
+}
+
+export type LocalDirListing =
+  | { ok: true; files: { name: string; size: number }[] }
+  | { ok: false; error: string }
 
 // --- X (Twitter) connector (main runs the flow; renderer relays the session) ---
 

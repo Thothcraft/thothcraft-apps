@@ -38,6 +38,7 @@ import { AppCrashScreen } from './components/ui/AppCrashScreen'
 import { scrubEventPii } from '../../shared/sentryScrub'
 import { isSecondaryWindow } from './lib/windowRole'
 import { initFontScale } from './lib/fontScale'
+import { initTheme } from './lib/theme'
 
 // Renderer-side crash reporting. Only initializes when a DSN is configured, so
 // dev builds (and any build without the env var) stay entirely offline. Emails
@@ -61,6 +62,10 @@ const IS_PRIMARY_WINDOW = !isSecondaryWindow()
 // transformers). Splits the startup headline into "bundle download + eval" vs
 // "render + first paint".
 if (IS_PRIMARY_WINDOW) window.omi?.perfMark('renderer:eval')
+
+// Apply the persisted color theme before first render — every window (the bar/
+// toast/capture windows share the token set, so they follow the same attribute).
+initTheme()
 
 // Apply the persisted UI font scale and register the Ctrl+font shortcuts before
 // first render — main window only (secondary windows are visually exempt).

@@ -1,6 +1,13 @@
-/// Runs file-assisted tasks on the local Brain and saves results to a chosen device folder.
+/// Runs file-assisted agent tasks on the local Brain. Tasks are
+/// fire-and-forget: the server returns a task_id, the agent (codex with
+/// tools) works in ~/Thothcraft/tasks/<id>/, and this page polls /status
+/// for a live activity line — same card visible from every client.
+library;
+
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -18,81 +25,67 @@ class LocalFileTaskPage extends StatefulWidget {
   State<LocalFileTaskPage> createState() => _LocalFileTaskPageState();
 }
 
-class _Location {
-  const _Location(this.source, this.root, this.path, {this.size = 0});
-  final FileSource source;
-  final FileRoot root;
-  final String path;
-  final int size;
-  String get display => '${source.name} / ${root.name}${path.isEmpty ? '' : ' / $path'}';
-}
-
 class _Input {
-  const _Input(this.name, this.text, this.bytes);
+  const _Input({required this.name, this.text = '', this.path = ''});
   final String name;
   final String text;
-  final List<int> bytes;
+  final String path;
+  String get display =>
+      path.isNotEmpty ? '$name  ($path)' : (text.isNotEmpty ? '$name  (uploaded)' : '$name  (find on brain)');
 }
 
 class _LocalFileTaskPageState extends State<LocalFileTaskPage> {
   final _prompt = TextEditingController();
   final _inputs = <_Input>[];
   late Future<List<FileSource>> _sources;
-  _Location? _destination;
-  bool _busy = false;
+  List<Map<String, dynamic>> _tasks = const [];
+  String? _runningId;
+  String _activity = '';
   String? _error;
-  String? _result;
-  String? _jobFolder;
-  bool _saved = false;
-  List<_Input> _completedInputs = const [];
+  Timer? _poll;
+
+  Uri get _base => Uri.parse(Env.apiBaseUrl ?? '');
 
   @override
   void initState() {
     super.initState();
     _sources = _fileSources(context.read<RoomProvider>());
+    _refresh();
   }
 
   @override
   void dispose() {
+    _poll?.cancel();
     _prompt.dispose();
     super.dispose();
   }
 
-  Future<void> _pick({required bool folder}) async {
+  Future<void> _refresh() async {
+    try {
+      final r = await makeApiCall(
+          url: _base.resolve('/v1/local-tasks').toString(), method: 'GET', headers: const {}, body: '', signOutOn401: false);
+      if (r?.statusCode == 200 && mounted) {
+        setState(() => _tasks = (jsonDecode(r!.body)['tasks'] as List).whereType<Map<String, dynamic>>().toList());
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _pickDeviceFile() async {
     try {
       final sources = await _sources;
       if (!mounted) return;
       final choice = await showDialog<_Location>(
         context: context,
-        builder: (_) => _SourcePicker(sources: sources, folder: folder),
+        builder: (_) => _SourcePicker(sources: sources),
       );
       if (choice == null || !mounted) return;
-      if (folder) {
-        setState(() => _destination = choice);
-      } else {
-        if (choice.size > 50000) throw FileSourceException('Choose a text file up to 50 KB.');
-        final bytes = await choice.source.read(choice.root.id, choice.path);
-        _addInput(p.posix.basename(choice.path), bytes);
-      }
+      if (choice.size > 50000) throw FileSourceException('Choose a text file up to 50 KB.');
+      final bytes = await choice.source.read(choice.root.id, choice.path);
+      final data = utf8.decode(bytes);
+      setState(() => _inputs.add(_Input(name: p.posix.basename(choice.path), text: data)));
     } catch (e) {
       if (mounted) setState(() => _error = '$e');
     }
-  }
-
-  void _addInput(String name, List<int> bytes) {
-    if (_inputs.length >= 16 ||
-        bytes.length > 50000 ||
-        _inputs.fold<int>(0, (n, i) => n + i.text.length) + bytes.length > 100000) {
-      throw FileSourceException('Up to 16 text files, 50 KB per file and 100 KB total.');
-    }
-    final data = utf8.decode(bytes);
-    if (data.contains('\u0000') || name != p.basename(name) || name.contains('\\') || name == '.' || name == '..') {
-      throw FileSourceException('Choose readable UTF-8 text files.');
-    }
-    if (_inputs.any((input) => input.name == name)) {
-      throw FileSourceException('An input named $name is already selected.');
-    }
-    if (mounted) setState(() => _inputs.add(_Input(name, data, bytes)));
   }
 
   Future<void> _pickPhoneFile() async {
@@ -101,49 +94,64 @@ class _LocalFileTaskPageState extends State<LocalFileTaskPage> {
       final file = result?.files.single;
       if (file?.path == null) return;
       if (file!.size > 50000) throw FileSourceException('Choose a text file up to 50 KB.');
-      _addInput(file.name, await File(file.path!).readAsBytes());
+      final data = utf8.decode(await File(file.path!).readAsBytes());
+      setState(() => _inputs.add(_Input(name: file.name, text: data)));
     } catch (e) {
       if (mounted) setState(() => _error = '$e');
     }
   }
 
+  Future<void> _addBrainFile() async {
+    final name = TextEditingController();
+    final path = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('File on the edge brain'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(
+              controller: name,
+              decoration: const InputDecoration(
+                  labelText: 'File name', hintText: 'paper.pdf — the agent locates it')),
+          TextField(
+              controller: path,
+              decoration: const InputDecoration(
+                  labelText: 'Full host path (optional)', hintText: '/home/gad/Downloads/paper.pdf')),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Add')),
+        ],
+      ),
+    );
+    if (ok != true || name.text.trim().isEmpty) return;
+    setState(() => _inputs.add(_Input(name: name.text.trim(), path: path.text.trim())));
+  }
+
   Future<void> _run() async {
     final prompt = _prompt.text.trim();
-    if (prompt.isEmpty || _destination == null) {
-      setState(() => _error = 'Enter a prompt and select a working folder.');
+    if (prompt.isEmpty) {
+      setState(() => _error = 'Enter a task prompt.');
       return;
     }
     setState(() {
-      _busy = true;
       _error = null;
-      _result = null;
-      _saved = false;
+      _runningId = '';
+      _activity = 'starting…';
     });
     try {
-      final endpoint = Uri.parse(Env.apiBaseUrl ?? '');
-      final address = InternetAddress.tryParse(endpoint.host);
-      final octets = address?.rawAddress;
-      final privateV4 = octets != null &&
-          octets.length == 4 &&
-          (octets[0] == 10 ||
-              octets[0] == 127 ||
-              (octets[0] == 172 && octets[1] >= 16 && octets[1] <= 31) ||
-              (octets[0] == 192 && octets[1] == 168));
-      if (!['http', 'https'].contains(endpoint.scheme) ||
-          !(privateV4 || address?.isLoopback == true || endpoint.host.endsWith('.local'))) {
-        throw FileSourceException('Connect the app to the local Brain before sending files.');
-      }
       final response = await makeApiCall(
-        url: endpoint.resolve('/v1/local-tasks/run').toString(),
+        url: _base.resolve('/v1/local-tasks/run').toString(),
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
           'prompt': prompt,
           'inputs': [
-            for (final input in _inputs) {'name': input.name, 'text': input.text}
+            for (final i in _inputs)
+              { 'name': i.name, if (i.text.isNotEmpty) 'text': i.text, if (i.path.isNotEmpty) 'path': i.path }
           ],
         }),
-        timeout: const Duration(seconds: 120),
+        timeout: const Duration(seconds: 30),
         retries: 0,
         retryServerErrors: false,
         signOutOn401: false,
@@ -151,95 +159,192 @@ class _LocalFileTaskPageState extends State<LocalFileTaskPage> {
       if (response == null) throw FileSourceException('The local Brain did not respond.');
       final body = jsonDecode(response.body) as Map;
       if (response.statusCode != 200) throw FileSourceException('${body['detail'] ?? 'Local model unavailable'}');
-      final result = body['content'];
-      if (result is! String || result.isEmpty) throw FileSourceException('The local model returned no result.');
-      _result = result;
-      _completedInputs = List.of(_inputs);
-      _jobFolder = 'task-${DateTime.now().microsecondsSinceEpoch}';
-      await _save();
+      _runningId = '${body['task_id']}';
+      _refresh();
+      _poll?.cancel();
+      _poll = Timer.periodic(const Duration(seconds: 4), (_) => _pollStatus());
     } catch (e) {
       if (mounted) setState(() => _error = '$e');
-    } finally {
-      if (mounted) setState(() => _busy = false);
     }
   }
 
-  Future<void> _save() async {
-    final destination = _destination!;
-    final root = destination.root.id;
-    final dir = p.posix.join(destination.path, _jobFolder!);
-    final inputs = p.posix.join(dir, 'inputs');
-    final outputs = p.posix.join(dir, 'outputs');
-    final source = destination.source;
-    await source.mkdir(root, dir);
-    await source.mkdir(root, inputs);
-    await source.mkdir(root, outputs);
-    for (final input in _completedInputs) {
-      await source.write(root, p.posix.join(inputs, input.name), input.bytes);
-    }
-    await source.write(root, p.posix.join(outputs, 'result.md'), utf8.encode(_result!));
-    if (mounted) setState(() => _saved = true);
-  }
-
-  Future<void> _retrySave() async {
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
+  Future<void> _pollStatus() async {
+    final id = _runningId;
+    if (id == null || id.isEmpty) return;
     try {
-      await _save();
-    } catch (e) {
-      if (mounted) setState(() => _error = '$e');
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+      final r = await makeApiCall(
+          url: _base.resolve('/v1/local-tasks/$id/status').toString(),
+          method: 'GET', headers: const {}, body: '', signOutOn401: false);
+      if (r?.statusCode != 200 || !mounted) return;
+      final st = jsonDecode(r!.body) as Map;
+      setState(() => _activity = '${st['activity'] ?? ''}');
+      if (st['state'] == 'done' || st['state'] == 'failed') {
+        _poll?.cancel();
+        _runningId = null;
+        _refresh();
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _openTask(Map<String, dynamic> task) async {
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => _TaskDetail(task: task, base: _base),
+    );
+  }
+
+  Widget _stateChip(String state) {
+    final (label, color) = switch (state) {
+      'done' => ('done', Colors.green),
+      'failed' => ('failed', Colors.red),
+      'running' => ('running', Colors.orange),
+      _ => (state, Colors.grey),
+    };
+    return Chip(label: Text(label, style: const TextStyle(fontSize: 12)), side: BorderSide(color: color));
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('New local task')),
+        appBar: AppBar(title: const Text('Edge tasks'), actions: [
+          IconButton(icon: const Icon(Icons.refresh), onPressed: _refresh),
+        ]),
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [
             TextField(
                 controller: _prompt,
-                enabled: !_busy,
+                enabled: _runningId == null,
                 maxLines: 4,
-                decoration: const InputDecoration(labelText: 'Prompt')),
-            const SizedBox(height: 16),
+                decoration: const InputDecoration(
+                    labelText: 'Task prompt',
+                    hintText: 'e.g. find a figure in the attached paper and reproduce it')),
+            const SizedBox(height: 12),
             Wrap(spacing: 8, children: [
-              OutlinedButton(onPressed: _busy ? null : _pickPhoneFile, child: const Text('Add phone file')),
-              OutlinedButton(
-                  onPressed: _busy ? null : () => _pick(folder: false), child: const Text('Add device or Drive file')),
+              OutlinedButton.icon(
+                  onPressed: _runningId != null ? null : _addBrainFile,
+                  icon: const Icon(Icons.dns_outlined),
+                  label: const Text('Brain file')),
+              OutlinedButton.icon(
+                  onPressed: _runningId != null ? null : _pickDeviceFile,
+                  icon: const Icon(Icons.devices_other),
+                  label: const Text('Device file')),
+              OutlinedButton.icon(
+                  onPressed: _runningId != null ? null : _pickPhoneFile,
+                  icon: const Icon(Icons.smartphone),
+                  label: const Text('Phone file')),
             ]),
             for (final input in _inputs)
               ListTile(
-                title: Text(input.name),
+                dense: true,
+                leading: const Icon(Icons.attach_file),
+                title: Text(input.display),
                 trailing: IconButton(
-                  tooltip: 'Remove input',
-                  onPressed: _busy ? null : () => setState(() => _inputs.remove(input)),
+                  onPressed: _runningId != null ? null : () => setState(() => _inputs.remove(input)),
                   icon: const Icon(Icons.close),
                 ),
               ),
-            ListTile(
-              leading: const Icon(Icons.folder_open),
-              title: const Text('Working folder'),
-              subtitle: Text(_destination?.display ?? 'Select an app, device, or mounted Drive folder'),
-              onTap: _busy ? null : () => _pick(folder: true),
+            const SizedBox(height: 8),
+            FilledButton(
+              onPressed: _runningId != null ? null : _run,
+              child: Text(_runningId != null ? 'Running…' : 'Run on edge brain'),
             ),
-            FilledButton(onPressed: _busy ? null : _run, child: Text(_busy ? 'Working…' : 'Run on local Brain')),
-            if (_error != null) Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-            if (_result != null) ...[
-              if (_saved)
-                Text('Saved in ${_destination!.display} / $_jobFolder')
-              else
-                OutlinedButton(onPressed: _busy ? null : _retrySave, child: const Text('Retry saving files')),
-              const SizedBox(height: 12),
-              SelectableText(_result!),
+            if (_runningId != null) ...[
+              const SizedBox(height: 8),
+              Row(children: [
+                const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+                const SizedBox(width: 8),
+                Expanded(child: Text(_activity, maxLines: 2, overflow: TextOverflow.ellipsis)),
+              ]),
             ],
+            if (_error != null) Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            const Divider(height: 32),
+            Text('Tasks', style: Theme.of(context).textTheme.titleMedium),
+            for (final task in _tasks)
+              Card(
+                child: ListTile(
+                  title: Text('${task['prompt']}', maxLines: 2, overflow: TextOverflow.ellipsis),
+                  subtitle: Text(
+                      '${task['task_id']} · ${(task['files'] as List?)?.length ?? 0} files · ${task['model'] ?? ''}'),
+                  trailing: _stateChip('${task['state']}'),
+                  onTap: () => _openTask(task),
+                ),
+              ),
           ],
         ),
       );
+}
+
+class _TaskDetail extends StatefulWidget {
+  const _TaskDetail({required this.task, required this.base});
+  final Map<String, dynamic> task;
+  final Uri base;
+
+  @override
+  State<_TaskDetail> createState() => _TaskDetailState();
+}
+
+class _TaskDetailState extends State<_TaskDetail> {
+  String _result = '';
+  Uint8List? _image;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final id = widget.task['task_id'];
+    try {
+      final r = await makeApiCall(
+          url: widget.base.resolve('/v1/local-tasks/$id/file?path=result.md').toString(),
+          method: 'GET', headers: const {}, body: '', signOutOn401: false);
+      if (r?.statusCode == 200 && mounted) setState(() => _result = utf8.decode(r!.bodyBytes));
+    } catch (_) {}
+    final png = (widget.task['files'] as List?)?.whereType<String>().firstWhere(
+          (f) => f.endsWith('.png'),
+          orElse: () => '',
+        );
+    if (png != null && png.isNotEmpty) {
+      try {
+        final r = await makeApiCall(
+            url: widget.base.resolve('/v1/local-tasks/$id/file?path=$png').toString(),
+            method: 'GET', headers: const {}, body: '', signOutOn401: false);
+        if (r?.statusCode == 200 && mounted) setState(() => _image = r!.bodyBytes);
+      } catch (_) {}
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.7,
+        builder: (context, scroll) => ListView(
+          controller: scroll,
+          padding: const EdgeInsets.all(16),
+          children: [
+            Text('${widget.task['prompt']}', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text('${widget.task['task_id']} · ${widget.task['state']}',
+                style: Theme.of(context).textTheme.bodySmall),
+            const Divider(height: 24),
+            if (_image != null) ...[Image.memory(_image!), const SizedBox(height: 12)],
+            if (_result.isNotEmpty) SelectableText(_result),
+            const Divider(height: 24),
+            Text('Files', style: Theme.of(context).textTheme.titleSmall),
+            for (final f in (widget.task['files'] as List?) ?? []) Text('$f', style: const TextStyle(fontSize: 12)),
+          ],
+        ),
+      );
+}
+
+class _Location {
+  const _Location(this.source, this.root, this.path, {this.size = 0});
+  final FileSource source;
+  final FileRoot root;
+  final String path;
+  final int size;
 }
 
 Future<List<FileSource>> _fileSources(RoomProvider room) async {
@@ -270,9 +375,8 @@ Future<List<FileSource>> _fileSources(RoomProvider room) async {
 }
 
 class _SourcePicker extends StatefulWidget {
-  const _SourcePicker({required this.sources, required this.folder});
+  const _SourcePicker({required this.sources});
   final List<FileSource> sources;
-  final bool folder;
 
   @override
   State<_SourcePicker> createState() => _SourcePickerState();
@@ -293,7 +397,7 @@ class _SourcePickerState extends State<_SourcePicker> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: Text(widget.folder ? 'Choose working folder' : 'Choose input file'),
+        title: const Text('Choose input file'),
         content: SizedBox(
           width: 400,
           height: 330,
@@ -313,10 +417,9 @@ class _SourcePickerState extends State<_SourcePicker> {
                       builder: (context, snapshot) => _pickerList(
                           snapshot,
                           (root) => ListTile(
-                                enabled: root.mounted && (!widget.folder || !root.readOnly),
+                                enabled: root.mounted,
                                 title: Text(root.name),
-                                onTap:
-                                    root.mounted && (!widget.folder || !root.readOnly) ? () => _open(root, '') : null,
+                                onTap: root.mounted ? () => _open(root, '') : null,
                               )),
                     )
                   : FutureBuilder<List<FileEntry>>(
@@ -326,12 +429,9 @@ class _SourcePickerState extends State<_SourcePicker> {
                         return ListTile(
                           leading: Icon(entry.dir ? Icons.folder_outlined : Icons.description_outlined),
                           title: Text(entry.name),
-                          enabled: entry.dir || !widget.folder,
                           onTap: entry.dir
                               ? () => _open(_root!, path)
-                              : widget.folder
-                                  ? null
-                                  : () => Navigator.pop(context, _Location(_source!, _root!, path, size: entry.size)),
+                              : () => Navigator.pop(context, _Location(_source!, _root!, path, size: entry.size)),
                         );
                       }),
                     ),
@@ -351,11 +451,6 @@ class _SourcePickerState extends State<_SourcePicker> {
                       }
                     }),
                 child: const Text('Up')),
-          if (widget.folder && _root != null)
-            FilledButton(
-              onPressed: () => Navigator.pop(context, _Location(_source!, _root!, _path)),
-              child: const Text('Use folder'),
-            ),
         ],
       );
 }

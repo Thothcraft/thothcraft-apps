@@ -16,9 +16,26 @@ import {
   gmailSessionDisconnect
 } from '../integrations/gmailSession'
 import { translateToGlosses, defaultSignOpts } from '../integrations/signLanguage'
+import {
+  connectGoogleAccount,
+  disconnectGoogleAccount,
+  listGoogleAccounts,
+  renameGoogleAccount
+} from '../integrations/googleAccounts'
+import {
+  searchDriveFiles,
+  downloadDriveFile,
+  listDesktopDir,
+  openDesktopDir
+} from '../integrations/driveSession'
 import type {
   GmailSessionStatus,
   GmailSessionFetchResult,
+  GoogleAccountInfo,
+  GoogleAccountConnectResult,
+  DriveSearchResult,
+  DriveDownloadResult,
+  LocalDirListing,
   TranslationResult
 } from '../../shared/types'
 
@@ -73,6 +90,53 @@ export function registerIntegrationsHandlers(): void {
   ipcMain.handle(
     'integrations:gmailSession:disconnect',
     async (): Promise<GmailSessionStatus> => gmailSessionDisconnect()
+  )
+
+  // --- Multi Google accounts. Same Option-B model as the Gmail connector but
+  // one persistent partition PER account; Drive reads replay the Drive web
+  // app's endpoints over the account's own cookie jar. ---
+  ipcMain.handle(
+    'integrations:googleAccounts:list',
+    async (): Promise<GoogleAccountInfo[]> => listGoogleAccounts()
+  )
+  ipcMain.handle(
+    'integrations:googleAccounts:connect',
+    async (_e, args: { accountId?: string; hintEmail?: string }): Promise<GoogleAccountConnectResult> =>
+      connectGoogleAccount(args ?? {})
+  )
+  ipcMain.handle(
+    'integrations:googleAccounts:disconnect',
+    async (_e, accountId: string): Promise<void> => disconnectGoogleAccount(accountId)
+  )
+  ipcMain.handle(
+    'integrations:googleAccounts:rename',
+    async (_e, accountId: string, label: string): Promise<void> =>
+      renameGoogleAccount(accountId, label)
+  )
+  ipcMain.handle(
+    'integrations:drive:search',
+    async (_e, accountId: string, query: string, maxResults?: number): Promise<DriveSearchResult> =>
+      searchDriveFiles(accountId, query, maxResults)
+  )
+  ipcMain.handle(
+    'integrations:drive:download',
+    async (
+      _e,
+      accountId: string,
+      fileId: string,
+      destDirName: string,
+      mimeType?: string,
+      nameHint?: string
+    ): Promise<DriveDownloadResult> =>
+      downloadDriveFile(accountId, fileId, destDirName, mimeType, nameHint)
+  )
+  ipcMain.handle(
+    'integrations:localfs:listDesktopDir',
+    async (_e, dirName: string): Promise<LocalDirListing> => listDesktopDir(dirName)
+  )
+  ipcMain.handle(
+    'integrations:localfs:openDesktopDir',
+    async (_e, dirName: string): Promise<void> => openDesktopDir(dirName)
   )
 
   // --- X (Twitter) connector. The renderer relays { apiBase, token } per call; the

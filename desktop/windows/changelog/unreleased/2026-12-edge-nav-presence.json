@@ -1,0 +1,6 @@
+{
+  "changes": [
+    "Edge build now surfaces only Home / Timeline / Tasks / Files in the hub nav — the agent-task runner is what the Tasks entry opens.",
+    "New device-presence pill (top-left on Home, next to the Home pill elsewhere) shows which of your machines, IoT devices, and extensions are online and what they're doing."
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "changes": [
+    "Added a light \"day\" theme with a toggle in the top bar, plus improved dark-theme text contrast.",
+    "Added multi Google account sign-in under Settings → Integrations — connect several accounts, each with its own session.",
+    "Added a Drive → Desktop routine on the Tasks page: the agent searches your Drive, you approve the found files in a chat-style run card, then it downloads them to a new Desktop folder and verifies the result."
+  ]
+}

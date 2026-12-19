@@ -30,6 +30,7 @@ import { registerCaptureBridge } from './ipc/captureBridge'
 import { registerSoak } from './soak'
 import { createCaptureWindow, getCaptureWindow, getCaptureWc } from './captureWindow'
 import { registerFileIndexHandlers } from './ipc/fileIndex'
+import { registerFilesProxyHandlers } from './ipc/filesProxy'
 import { cancelStartupRescan } from './fileIndex/indexer'
 import { registerMemoryImportHandlers } from './ipc/memoryImport'
 import { registerMemoryExportHandlers } from './ipc/memoryExport'
@@ -581,6 +582,13 @@ function createWindow(): BrowserWindow {
   mainWindow.on('close', (e) => {
     if (!isQuitting()) {
       e.preventDefault()
+      // GNOME Wayland has no usable tray surface (StatusNotifier needs an
+      // extension most sessions lack) — a hidden window is orphaned for good.
+      // Match the macOS edge app: closing the window quits the app.
+      if (import.meta.env.VITE_THOTHCRAFT_EDGE === '1' && process.platform === 'linux') {
+        quitApp()
+        return
+      }
       mainWindow.hide()
       maybeShowCloseToTrayNotice()
     }
@@ -692,6 +700,15 @@ app.whenReady().then(async () => {
   // and structurally cannot fire before createWindow below, so this always wins.
   electronApp.setAppUserModelId('com.thothcraft.app')
 
+  // GNOME/Wayland resolves a window's taskbar/dock icon by matching its
+  // Wayland app_id (or X11 WM_CLASS) to an installed <name>.desktop file.
+  // Unpackaged dev launches otherwise surface as generic "electron" with no
+  // icon. Name the association after the thothcraft.desktop entry
+  // (~/.local/share/applications/thothcraft.desktop, StartupWMClass=thothcraft).
+  if (process.platform === 'linux') {
+    ;(app as { setDesktopName?: (name: string) => void }).setDesktopName?.('thothcraft.desktop')
+  }
+
   // Default open or close DevTools by F12 in development
   // and ignore CommandOrControl + R in production.
   // see https://github.com/alex8088/electron-toolkit/tree/master/packages/utils
@@ -783,13 +800,17 @@ app.whenReady().then(async () => {
   // buttons blend on Home while every other route keeps the app-base tone. `onHome`
   // is the renderer's only input; height/symbol stay fixed at the creation values.
   ipcMain.on('chrome:titleBarSurface', (_e, onHome: boolean) =>
-    withMainWindow((win) =>
+    withMainWindow((win) => {
+      // setTitleBarOverlay is Windows/Linux-only (the WCO caption cluster); on
+      // macOS titleBarStyle:'hidden' provides native traffic lights and there
+      // is no overlay to recolor — calling it throws TypeError at startup.
+      if (typeof win.setTitleBarOverlay !== 'function') return
       win.setTitleBarOverlay({
         color: onHome ? HOME_BG_HEX : APP_BG_HEX,
         symbolColor: WCO_SYMBOL_HEX,
         height: 36
       })
-    )
+    })
   )
   // Dev-only bench IPC (bench:echo round-trip). Tree-shaken from packaged main.
   if (import.meta.env.DEV) devBench.registerBenchIpc()
@@ -872,6 +893,7 @@ app.whenReady().then(async () => {
   // byte counters to userData/soak.jsonl for the 8h idle-soak verification.
   registerSoak()
   registerFileIndexHandlers()
+  registerFilesProxyHandlers()
   registerLocalGraphHandlers()
   registerMemoryImportHandlers()
   registerMemoryExportHandlers()

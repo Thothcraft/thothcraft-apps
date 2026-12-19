@@ -199,6 +199,27 @@ const omi: OmiBridgeApi = {
   gmailSessionFetch: (query?: string, maxResults?: number) =>
     ipcRenderer.invoke('integrations:gmailSession:fetch', query, maxResults),
   gmailSessionDisconnect: () => ipcRenderer.invoke('integrations:gmailSession:disconnect'),
+  // --- Multi Google accounts + Drive session reads ---
+  googleAccountsList: () => ipcRenderer.invoke('integrations:googleAccounts:list'),
+  googleAccountsConnect: (args: { accountId?: string; hintEmail?: string }) =>
+    ipcRenderer.invoke('integrations:googleAccounts:connect', args),
+  googleAccountsDisconnect: (accountId: string) =>
+    ipcRenderer.invoke('integrations:googleAccounts:disconnect', accountId),
+  googleAccountsRename: (accountId: string, label: string) =>
+    ipcRenderer.invoke('integrations:googleAccounts:rename', accountId, label),
+  driveSearch: (accountId: string, query: string, maxResults?: number) =>
+    ipcRenderer.invoke('integrations:drive:search', accountId, query, maxResults),
+  driveDownload: (
+    accountId: string,
+    fileId: string,
+    destDirName: string,
+    mimeType?: string,
+    nameHint?: string
+  ) => ipcRenderer.invoke('integrations:drive:download', accountId, fileId, destDirName, mimeType, nameHint),
+  localfsListDesktopDir: (dirName: string) =>
+    ipcRenderer.invoke('integrations:localfs:listDesktopDir', dirName),
+  localfsOpenDesktopDir: (dirName: string) =>
+    ipcRenderer.invoke('integrations:localfs:openDesktopDir', dirName),
   // --- X (Twitter) connector. Session ({apiBase, token}) is relayed per call; the
   // connect run lives in main and streams progress via onXProgress. ---
   xStatus: (session: XConnectorSession): Promise<XStatus> =>
@@ -338,6 +359,17 @@ const omi: OmiBridgeApi = {
   rewindFrameImage: (imagePath: string) => ipcRenderer.invoke('rewind:frameImage', imagePath),
   // --- Track 4 --- per-line OCR boxes for the on-image search highlight overlay
   rewindFrameOcrLines: (frameId: number) => ipcRenderer.invoke('rewind:frameOcrLines', frameId),
+  // LAN device file-server proxy (main's net.fetch — remote servers don't send
+  // CORS/PNA headers, so renderer fetch can't reach them).
+  filesFetch: (args: {
+    url: string
+    token?: string
+    method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
+    path: string
+    params?: Record<string, string>
+    body?: string
+    contentType?: string
+  }) => ipcRenderer.invoke('files:fetch', args),
   rewindGetSettings: () => ipcRenderer.invoke('rewind:getSettings'),
   rewindSetSettings: (next: RewindSettings) => ipcRenderer.invoke('rewind:setSettings', next),
   rewindPruneNow: () => ipcRenderer.invoke('rewind:pruneNow'),

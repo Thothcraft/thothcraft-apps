@@ -1,0 +1,129 @@
+import { useEffect, useState } from 'react'
+import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
+import { Laptop, MonitorSmartphone, Puzzle, Radio } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+import { getPresence } from '../../lib/presence'
+import type { PresenceDevice, PresenceKind } from '../../lib/presence'
+import { cn } from '../../lib/utils'
+
+// Top-left device presence for the edge build: one pill showing how many of the
+// user's machines/IoT are reachable, opening to a per-device list — name, what
+// it is (app / IoT / extension), whether it's online, what it's doing (latest
+// timeline observation), and which device it rides on when known.
+//
+// Same pill geometry as PageChromeBar's Home button so the two read as a row.
+
+const KIND_ICON: Record<PresenceKind, LucideIcon> = {
+  app: Laptop,
+  iot: Radio,
+  extension: Puzzle
+}
+
+const KIND_LABEL: Record<PresenceKind, string> = {
+  app: 'app',
+  iot: 'IoT',
+  extension: 'extension'
+}
+
+function kindIcon(d: PresenceDevice): LucideIcon {
+  if (d.kind === 'iot' && /phone|android|mac|book|desktop|laptop/i.test(d.name)) {
+    return MonitorSmartphone
+  }
+  return KIND_ICON[d.kind]
+}
+
+export function DevicePresence(): React.JSX.Element | null {
+  const [devices, setDevices] = useState<PresenceDevice[] | null>(null)
+
+  useEffect(() => {
+    let live = true
+    const refresh = (): void => {
+      getPresence()
+        .then((d) => {
+          if (live) setDevices(d)
+        })
+        .catch(() => {})
+    }
+    refresh()
+    const t = setInterval(refresh, 30_000)
+    return () => {
+      live = false
+      clearInterval(t)
+    }
+  }, [])
+
+  if (!devices) return null
+
+  const online = devices.filter((d) => d.online)
+  const anyOnline = online.length > 0
+
+  return (
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger asChild>
+        <button
+          type="button"
+          title="Connected devices"
+          aria-label="Connected devices"
+          className={cn(
+            'glass-subtle focus-ring inline-flex select-none items-center gap-[7px] rounded-full',
+            'border border-[var(--glass-border)] px-[11px] py-[7px] text-[12px] font-semibold',
+            'transition-colors',
+            anyOnline
+              ? 'text-[color:var(--success)] hover:text-white'
+              : 'text-[color:var(--text-secondary)] hover:text-white'
+          )}
+        >
+          <span
+            className={cn(
+              'h-[7px] w-[7px] shrink-0 rounded-full',
+              anyOnline ? 'bg-[color:var(--success)]' : 'bg-[color:var(--text-secondary)]/60'
+            )}
+          />
+          {online.length}/{devices.length}
+        </button>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content
+          align="start"
+          sideOffset={8}
+          className="z-50 w-[260px] rounded-xl border border-home-hairline bg-home-panel p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.5)]"
+        >
+          {devices.map((d) => {
+            const Icon = kindIcon(d)
+            return (
+              <div
+                key={d.name}
+                className="flex items-center gap-2 rounded-lg px-[9px] py-[7px] text-[13px] text-home-ink"
+              >
+                <Icon className="h-[13px] w-[13px] shrink-0 text-home-secondary" strokeWidth={2.5} />
+                <div className="min-w-0 flex-1">
+                  <div className="truncate font-medium">{d.name}</div>
+                  <div className="truncate text-[11px] text-home-secondary">
+                    {KIND_LABEL[d.kind]}
+                    {d.via ? ` via ${d.via}` : ''}
+                    {d.online && d.activity ? ` — ${d.activity}` : ''}
+                    {!d.online && d.lastSeen
+                      ? ` — last seen ${new Date(d.lastSeen).toLocaleString()}`
+                      : ''}
+                  </div>
+                </div>
+                <span
+                  className={cn(
+                    'h-[7px] w-[7px] shrink-0 rounded-full',
+                    d.online ? 'bg-[color:var(--success)]' : 'bg-[color:var(--text-secondary)]/40'
+                  )}
+                  title={d.online ? 'online' : 'offline'}
+                />
+              </div>
+            )
+          })}
+          {devices.length === 0 && (
+            <div className="px-[9px] py-[7px] text-[12px] text-home-secondary">
+              No devices registered
+            </div>
+          )}
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
+  )
+}

@@ -47,14 +47,14 @@
 
     /* Hairlines. macOS draws #3A3940 at ~0.28 over dark panels; over this
        ramp the equivalent finished strokes are: */
-    --border: rgba(255, 255, 255, 0.09);
-    --border-strong: rgba(255, 255, 255, 0.16);
+    --border: rgba(255, 255, 255, 0.11);
+    --border-strong: rgba(255, 255, 255, 0.2);
 
     /* Text hierarchy (4 tiers, macOS values). */
     --text-primary: #ffffff;
     --text-secondary: #e5e5e5;
-    --text-tertiary: #b0b0b0;
-    --text-quaternary: #888888;
+    --text-tertiary: #b8b8b8;
+    --text-quaternary: #999999;
 
     /* Accent: white/neutral system (INV-UI-1 — never purple). Filled accent
        surfaces (toggles-on, send button, lit keycaps) pair the white fill
@@ -838,4 +838,230 @@
       opacity: 1;
     }
   }
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   DAY THEME — html[data-theme='day']
+   A light variant of the same design tokens. Two mechanisms:
+     1. Token overrides — every component styled with var(--*) flips for free.
+     2. Utility remapping — surfaces that use literal Tailwind white/* / black
+        utilities (pre-token code) get scoped overrides mapping them to
+        black-alpha equivalents. Alphas are nudged up for contrast on light.
+   These rules live OUTSIDE @layer so they beat Tailwind's utilities layer, and
+   the html[data-theme] attribute selector outranks the bare class either way.
+   ════════════════════════════════════════════════════════════════════════════ */
+
+html[data-theme='day'] {
+  /* Background ramp — light inversion of the dark ramp. */
+  --bg-primary: #f3f3f5;
+  --bg-secondary: #fafafa;
+  --bg-tertiary: #e9e9ec;
+  --bg-quaternary: #dcdce1;
+  --bg-raised: #ffffff;
+
+  /* Hairlines must stay visible on light — darker alphas. */
+  --border: rgba(0, 0, 0, 0.12);
+  --border-strong: rgba(0, 0, 0, 0.2);
+
+  /* Text hierarchy — inverted, with contrast tightened (WCAG-ish targets). */
+  --text-primary: #16161a;
+  --text-secondary: #33333a;
+  --text-tertiary: #4e4e57;
+  --text-quaternary: #6a6a73;
+
+  /* Accent flips: dark fill + light content (the inverse of the night accent). */
+  --accent: #1f1f26;
+  --accent-contrast: #ffffff;
+
+  /* Status hues darkened so they keep ≥3:1 on light backgrounds. */
+  --success: #0a8f52;
+  --warning: #b45309;
+  --error: #d32f2f;
+  --info: #1d4ed8;
+
+  /* Glass — light glass over the light canvas. */
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.55);
+  --glass-bg-strong: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(0, 0, 0, 0.1);
+  --glass-border-strong: rgba(0, 0, 0, 0.16);
+  --glass-highlight: rgba(255, 255, 255, 0.8);
+
+  --nav-sel: rgba(0, 0, 0, 0.06);
+  --surface: var(--bg-secondary);
+
+  /* Mac-parity purple ramp stays hue-true; darken the light end. */
+  --purple-light: #b93be0;
+  --user-bubble: #4c46a8;
+
+  /* Speaker bubbles — pastel set (dark set reads as mud on light). */
+  --speaker-1: #d7dee9;
+  --speaker-2: #c4d7ec;
+  --speaker-3: #cde3d8;
+  --speaker-4: #e8dcc4;
+  --speaker-5: #e0d3e9;
+  --speaker-6: #e8dcc9;
+
+  /* Home palette — paper-bright. */
+  --home-paper: #f6f5f2;
+  --home-panel: #fbfaf7;
+  --home-tile: #ffffff;
+  --home-tile-hover: #f0eef5;
+  --home-ink: #201d17;
+  --home-secondary: #4a463f;
+  --home-muted: #6f6a60;
+  --home-faint: #8a857b;
+  --home-hairline: #e3e3e6;
+  --home-green: #12a150;
+  --home-paper-rgb: 246 245 242;
+}
+
+/* Base page + selection + scrollbar under day. */
+html[data-theme='day'],
+html[data-theme='day'] body,
+html[data-theme='day'] #root {
+  color: rgba(0, 0, 0, 0.88);
+}
+html[data-theme='day'] ::selection {
+  background: rgba(0, 0, 0, 0.18);
+  color: #000;
+}
+html[data-theme='day'] *:hover::-webkit-scrollbar-thumb,
+html[data-theme='day'] .scroll-region:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.22);
+}
+html[data-theme='day'] ::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(0, 0, 0, 0.36);
+}
+
+/* ── Utility remapping ───────────────────────────────────────────────────────
+   text-white[/α] → near-black at a comparable visual weight. */
+html[data-theme='day'] .text-white { color: #16161a; }
+html[data-theme='day'] .text-white\/95 { color: rgba(0, 0, 0, 0.92); }
+html[data-theme='day'] .text-white\/90 { color: rgba(0, 0, 0, 0.88); }
+html[data-theme='day'] .text-white\/85 { color: rgba(0, 0, 0, 0.8); }
+html[data-theme='day'] .text-white\/80 { color: rgba(0, 0, 0, 0.76); }
+html[data-theme='day'] .text-white\/75 { color: rgba(0, 0, 0, 0.7); }
+html[data-theme='day'] .text-white\/70 { color: rgba(0, 0, 0, 0.66); }
+html[data-theme='day'] .text-white\/65 { color: rgba(0, 0, 0, 0.6); }
+html[data-theme='day'] .text-white\/60 { color: rgba(0, 0, 0, 0.56); }
+html[data-theme='day'] .text-white\/55 { color: rgba(0, 0, 0, 0.52); }
+html[data-theme='day'] .text-white\/50 { color: rgba(0, 0, 0, 0.48); }
+html[data-theme='day'] .text-white\/45 { color: rgba(0, 0, 0, 0.44); }
+html[data-theme='day'] .text-white\/40 { color: rgba(0, 0, 0, 0.4); }
+html[data-theme='day'] .text-white\/35 { color: rgba(0, 0, 0, 0.36); }
+html[data-theme='day'] .text-white\/30 { color: rgba(0, 0, 0, 0.32); }
+html[data-theme='day'] .text-white\/25 { color: rgba(0, 0, 0, 0.28); }
+html[data-theme='day'] .text-white\/20 { color: rgba(0, 0, 0, 0.24); }
+
+/* State variants of the above. */
+html[data-theme='day'] .hover\:text-white:hover { color: #000; }
+html[data-theme='day'] .hover\:text-white\/90:hover { color: rgba(0, 0, 0, 0.88); }
+html[data-theme='day'] .hover\:text-white\/80:hover { color: rgba(0, 0, 0, 0.76); }
+html[data-theme='day'] .hover\:text-white\/75:hover { color: rgba(0, 0, 0, 0.7); }
+html[data-theme='day'] .hover\:text-white\/70:hover { color: rgba(0, 0, 0, 0.66); }
+html[data-theme='day'] .hover\:text-white\/60:hover { color: rgba(0, 0, 0, 0.56); }
+html[data-theme='day'] .group:hover .group-hover\:text-white\/70,
+html[data-theme='day'] .group-hover\:text-white\/70 { color: rgba(0, 0, 0, 0.66); }
+html[data-theme='day'] .group:hover .group-hover\:text-white\/50,
+html[data-theme='day'] .group-hover\:text-white\/50 { color: rgba(0, 0, 0, 0.48); }
+
+/* Placeholders. */
+html[data-theme='day'] .placeholder\:text-white\/40::placeholder { color: rgba(0, 0, 0, 0.42); }
+html[data-theme='day'] .placeholder\:text-white\/35::placeholder { color: rgba(0, 0, 0, 0.38); }
+html[data-theme='day'] .placeholder\:text-white\/30::placeholder { color: rgba(0, 0, 0, 0.34); }
+
+/* bg-white is the accent fill (paired with text-black) — flip it to the dark
+   fill and text-black to its light content, preserving the pairing. */
+html[data-theme='day'] .bg-white { background-color: #232330; }
+html[data-theme='day'] .hover\:bg-white:hover { background-color: #141419; }
+html[data-theme='day'] .hover\:bg-white\/90:hover { background-color: rgba(20, 20, 25, 0.92); }
+html[data-theme='day'] .text-black { color: #f5f5f7; }
+
+/* Translucent white fills → translucent black fills. */
+html[data-theme='day'] .bg-white\/5 { background-color: rgba(0, 0, 0, 0.045); }
+html[data-theme='day'] .bg-white\/10 { background-color: rgba(0, 0, 0, 0.065); }
+html[data-theme='day'] .bg-white\/15 { background-color: rgba(0, 0, 0, 0.09); }
+html[data-theme='day'] .bg-white\/20 { background-color: rgba(0, 0, 0, 0.12); }
+html[data-theme='day'] .bg-white\/25 { background-color: rgba(0, 0, 0, 0.16); }
+html[data-theme='day'] .hover\:bg-white\/5:hover { background-color: rgba(0, 0, 0, 0.05); }
+html[data-theme='day'] .hover\:bg-white\/10:hover { background-color: rgba(0, 0, 0, 0.075); }
+html[data-theme='day'] .hover\:bg-white\/15:hover { background-color: rgba(0, 0, 0, 0.1); }
+html[data-theme='day'] .hover\:bg-white\/20:hover { background-color: rgba(0, 0, 0, 0.13); }
+html[data-theme='day'] .disabled\:bg-white\/15:disabled { background-color: rgba(0, 0, 0, 0.09); }
+
+/* Solid black fills → light surfaces. */
+html[data-theme='day'] .bg-black { background-color: #ffffff; }
+
+/* border-white[/α] → black hairlines (slightly stronger than the fills so
+   strokes stay legible). */
+html[data-theme='day'] .border-white { border-color: rgba(0, 0, 0, 0.24); }
+html[data-theme='day'] .border-white\/5 { border-color: rgba(0, 0, 0, 0.05); }
+html[data-theme='day'] .border-white\/10 { border-color: rgba(0, 0, 0, 0.1); }
+html[data-theme='day'] .border-white\/15 { border-color: rgba(0, 0, 0, 0.14); }
+html[data-theme='day'] .border-white\/20 { border-color: rgba(0, 0, 0, 0.17); }
+html[data-theme='day'] .border-white\/25 { border-color: rgba(0, 0, 0, 0.2); }
+html[data-theme='day'] .border-white\/30 { border-color: rgba(0, 0, 0, 0.24); }
+html[data-theme='day'] .border-white\/40 { border-color: rgba(0, 0, 0, 0.3); }
+html[data-theme='day'] .border-white\/45 { border-color: rgba(0, 0, 0, 0.34); }
+html[data-theme='day'] .border-white\/50 { border-color: rgba(0, 0, 0, 0.38); }
+html[data-theme='day'] .border-white\/60 { border-color: rgba(0, 0, 0, 0.44); }
+html[data-theme='day'] .hover\:border-white:hover { border-color: rgba(0, 0, 0, 0.3); }
+html[data-theme='day'] .hover\:border-white\/20:hover { border-color: rgba(0, 0, 0, 0.2); }
+html[data-theme='day'] .hover\:border-white\/45:hover { border-color: rgba(0, 0, 0, 0.36); }
+html[data-theme='day'] .focus\:border-white\/25:focus { border-color: rgba(0, 0, 0, 0.24); }
+html[data-theme='day'] .focus\:border-white\/30:focus { border-color: rgba(0, 0, 0, 0.28); }
+html[data-theme='day'] .focus\:border-white\/40:focus { border-color: rgba(0, 0, 0, 0.34); }
+html[data-theme='day'] .focus\:border-white\/50:focus { border-color: rgba(0, 0, 0, 0.4); }
+html[data-theme='day'] .focus\:border-white\/60:focus { border-color: rgba(0, 0, 0, 0.46); }
+html[data-theme='day'] .ring-white\/40 { --tw-ring-color: rgba(0, 0, 0, 0.3); }
+html[data-theme='day'] .divide-white > * + * { border-color: rgba(0, 0, 0, 0.12); }
+
+/* The shared component classes carry their own literal whites. */
+html[data-theme='day'] .btn-primary {
+  color: rgba(0, 0, 0, 0.85);
+  border-color: rgba(0, 0, 0, 0.16);
+  background: rgba(0, 0, 0, 0.06);
+}
+html[data-theme='day'] .btn-primary:hover {
+  background: rgba(0, 0, 0, 0.1);
+  border-color: rgba(0, 0, 0, 0.22);
+}
+html[data-theme='day'] .btn-danger {
+  color: rgba(0, 0, 0, 0.8);
+  border-color: rgba(0, 0, 0, 0.14);
+  background: rgba(255, 255, 255, 0.6);
+}
+html[data-theme='day'] .btn-danger:hover {
+  background: rgba(255, 255, 255, 0.85);
+  color: #000;
+}
+html[data-theme='day'] .btn-ghost {
+  color: rgba(0, 0, 0, 0.68);
+  border-color: rgba(0, 0, 0, 0.12);
+  background: rgba(0, 0, 0, 0.03);
+}
+html[data-theme='day'] .btn-ghost:hover {
+  color: #000;
+  border-color: rgba(0, 0, 0, 0.2);
+  background: rgba(0, 0, 0, 0.06);
+}
+html[data-theme='day'] .input-field {
+  color: #16161a;
+  border-color: rgba(0, 0, 0, 0.12);
+  background: rgba(0, 0, 0, 0.035);
+}
+html[data-theme='day'] .input-field:focus {
+  border-color: rgba(0, 0, 0, 0.24);
+  background: rgba(0, 0, 0, 0.05);
+}
+html[data-theme='day'] .glass-subtle {
+  border-color: rgba(0, 0, 0, 0.08);
+}
+html[data-theme='day'] .surface-card-interactive:hover {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(0, 0, 0, 0.14);
+}
+html[data-theme='day'] .section-label {
+  color: rgba(0, 0, 0, 0.5);
 }

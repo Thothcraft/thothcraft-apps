@@ -150,30 +150,33 @@ struct OMIApp: App {
   }
 
   var body: some Scene {
-    if let endpoint = EdgeDesktopProfile.endpoint {
-      Window("Edge Brain", id: "edge-home") {
-        EdgeTimelineHome(endpoint: endpoint)
-          .withFontScaling()
-          .frame(minWidth: 760, minHeight: 500)
-      }
-      .defaultSize(width: 1100, height: 700)
-    } else {
-      standardScene
-    }
+    standardScene
   }
 
   private var standardScene: some Scene {
     let _ = Self.registerOpenMainWindowHandler(openWindow)
 
-    // Main desktop window - same view for both modes, sidebar hidden in rewind mode
-    return Window(Self.currentWindowTitle, id: "main") {
-      DesktopHomeView()
-        .environmentObject(appState)
-        .withFontScaling()
-        .overlay(alignment: .bottomTrailing) { WhatsNewToastOverlay() }
+    // Main desktop window - same view for both modes, sidebar hidden in rewind mode.
+    // SceneBuilder has no conditional support, so the edge profile switches the
+    // window's root content instead of declaring a separate scene.
+    return Window(EdgeDesktopProfile.endpoint != nil ? "Edge Brain" : Self.currentWindowTitle, id: "main") {
+      Group {
+        if let endpoint = EdgeDesktopProfile.endpoint {
+          EdgeTimelineHome(endpoint: endpoint)
+            .withFontScaling()
+            .frame(minWidth: 760, minHeight: 500)
+        } else {
+          DesktopHomeView()
+            .environmentObject(appState)
+            .withFontScaling()
+            .overlay(alignment: .bottomTrailing) { WhatsNewToastOverlay() }
+        }
+      }
     }
     .windowStyle(.hiddenTitleBar)  // fullSizeContentView: the top bar occupies the title-bar band.
-    .defaultSize(width: defaultWindowSize.width, height: defaultWindowSize.height)
+    .defaultSize(
+      width: EdgeDesktopProfile.endpoint != nil ? 1100 : defaultWindowSize.width,
+      height: EdgeDesktopProfile.endpoint != nil ? 700 : defaultWindowSize.height)
     .commands {
       CommandGroup(after: .textFormatting) {
         Button("Increase Font Size") {
@@ -321,6 +324,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
 
     // Load bundle .env before AuthState/Firebase so local harness env is visible to getenv().
     BundleEnvironment.loadIfNeeded()
+    DesktopAutomationBridge.shared.startIfNeeded()
     if EdgeDesktopProfile.endpoint != nil { return }
 
     DesktopAutomationBridge.shared.startIfNeeded()

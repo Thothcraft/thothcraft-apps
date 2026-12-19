@@ -18,6 +18,11 @@ import {
   type GmailReaderDeps
 } from './gmailSessionReader'
 import { hasGoogleAuthCookies, buildGmailLoginUrl } from './gmailSessionParse'
+import {
+  CHROME_UA,
+  installChromeIdentityOnWindow,
+  installGoogleSessionHeaders
+} from './chromeCompat'
 import { installContextMenu } from '../contextMenu'
 import type { GmailSessionStatus, GmailSessionFetchResult } from '../../shared/types'
 
@@ -25,11 +30,11 @@ import type { GmailSessionStatus, GmailSessionFetchResult } from '../../shared/t
 // cookie store under userData — we never touch DPAPI or another app's profile.
 const PARTITION = 'persist:omi-gmail'
 
-// A genuine desktop Chrome UA. Google blocks logins from "embedded" user agents
-// (disallowed_useragent), so both the login window and the feed requests present as
-// desktop Chrome on Windows — this is the Option B mitigation.
-const CHROME_UA =
-  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36'
+// A genuine desktop Chrome UA — derived from the live Chromium version and paired
+// with matching client-hint headers (see chromeCompat.ts). Google blocks logins
+// from stale/mismatched embedded user agents ("this browser or app may not be
+// secure"), so both the login window and the feed requests present as the same
+// desktop Chrome — this is the Option B mitigation.
 
 // The sign-in URL is built per-call by buildGmailLoginUrl (adds login_hint when the
 // signed-in Thothcraft email is known) — see gmailSessionParse.ts.
@@ -38,7 +43,9 @@ const LOGIN_TIMEOUT_MS = 5 * 60_000
 const HTTP_TIMEOUT_MS = 30_000
 
 function getGmailSession(): Session {
-  return session.fromPartition(PARTITION)
+  const ses = session.fromPartition(PARTITION)
+  installGoogleSessionHeaders(ses)
+  return ses
 }
 
 /** Cookie names applicable to Gmail in our partition (used to detect a signed-in session). */
@@ -124,7 +131,7 @@ export function gmailSessionConnect(email?: string): Promise<GmailSessionStatus>
         sandbox: true
       }
     })
-    win.webContents.setUserAgent(CHROME_UA)
+    installChromeIdentityOnWindow(win.webContents)
     // Right-click → Paste, so the user can paste their email/password into Google's
     // form. Chromium-role menu only; exposes nothing of the app to the remote page.
     installContextMenu(win)

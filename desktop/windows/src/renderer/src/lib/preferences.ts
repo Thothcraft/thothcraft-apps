@@ -120,6 +120,10 @@ export type Preferences = {
   // read/write; undefined = 1.0 (default). Set in Settings → General → Font Size
   // and via the Ctrl+= / Ctrl+- / Ctrl+0 shortcuts.
   fontScale?: number
+  // App color theme. 'night' (default) is the macOS dark ramp; 'day' is the
+  // light variant. Applied as html[data-theme] by lib/theme.ts — the token
+  // overrides live in globals.css. Undefined = 'night'.
+  theme?: 'night' | 'day'
   // Realtime-voice provider selection (macOS RealtimeOmniProvider.selectedProvider).
   // 'auto' (default) defers to autoModelSelector's daily quality/speed pick;
   // 'openai'/'gemini' pins a concrete lane. Resolved to a concrete VoiceProvider

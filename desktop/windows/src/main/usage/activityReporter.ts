@@ -12,6 +12,8 @@
 // best-effort (the session may not be relayed yet), events buffer up to a cap
 // and drop on repeated failure rather than growing memory forever.
 import { randomUUID } from 'node:crypto'
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
 import { clipboard } from 'electron'
 import { basename } from 'path'
 import {
@@ -79,6 +81,47 @@ function appName(exePath: string): string {
   return file.replace(/\.(exe|appimage|AppRun)$/i, '')
 }
 
+const execFileAsync = promisify(execFile)
+
+// Cheap resource snapshot for timeline detail: comm → {cpu, memMB} aggregated
+// across processes. `ps` comm truncates at 15 chars — fine for grouping.
+async function processStats(): Promise<Map<string, { cpu: number; memMB: number }>> {
+  const stats = new Map<string, { cpu: number; memMB: number }>()
+  try {
+    const { stdout } = await execFileAsync('ps', ['-eo', 'comm=,%cpu=,rss='], {
+      timeout: 5000
+    })
+    for (const line of stdout.split('\n')) {
+      const parts = line.trim().split(/\s+/)
+      if (parts.length < 3) continue
+      const rss = Number(parts[parts.length - 1])
+      const cpu = Number(parts[parts.length - 2])
+      const name = parts.slice(0, -2).join(' ')
+      if (!name || !Number.isFinite(rss) || !Number.isFinite(cpu)) continue
+      const cur = stats.get(name) ?? { cpu: 0, memMB: 0 }
+      cur.cpu += cpu
+      cur.memMB += rss / 1024
+      stats.set(name, cur)
+    }
+  } catch {
+    /* ps is best-effort — detail is optional */
+  }
+  return stats
+}
+
+function statDetail(
+  stats: Map<string, { cpu: number; memMB: number }>,
+  exePath: string
+): string | undefined {
+  const name = appName(exePath)
+  const hit =
+    stats.get(name) ??
+    stats.get(basename(exePath)) ??
+    [...stats.entries()].find(([k]) => name.startsWith(k) || k.startsWith(name))?.[1]
+  if (!hit) return undefined
+  return `cpu ${hit.cpu.toFixed(1)}% · ${Math.round(hit.memMB)} MB`
+}
+
 function push(ev: Omit<ActivityEvent, 'id'>): void {
   queue.push({ id: randomUUID(), ...ev })
   if (queue.length > QUEUE_CAP) queue.splice(0, queue.length - QUEUE_CAP)
@@ -91,12 +134,24 @@ function sampleForeground(): void {
   if (!exe || exe === lastExe) return
   lastExe = exe
   const title = localBrain ? null : getForegroundWindowTitle()
+  if (localBrain) {
+    void processStats().then((stats) =>
+      push({
+        ts: new Date().toISOString(),
+        device: 'desktop',
+        kind: 'digital',
+        label: `Using ${appName(exe)}`,
+        detail: statDetail(stats, exe)
+      })
+    )
+    return
+  }
   push({
     ts: new Date().toISOString(),
     device: 'desktop',
     kind: 'digital',
     label: `Using ${appName(exe)}`,
-    detail: localBrain ? undefined : title ? `${title.slice(0, DETAIL_CAP)} · ${exe}` : exe
+    detail: title ? `${title.slice(0, DETAIL_CAP)} · ${exe}` : exe
   })
 }
 
@@ -105,6 +160,7 @@ async function sampleBackground(): Promise<void> {
   if (!owner) return
   const running = await listLinuxWindowApplications()
   if (!running || owner !== refreshQueueOwner() || !pollTimer) return
+  const stats = await processStats()
   running.delete(getForegroundExePath() ?? '')
   for (const path of running) {
     if (!lastBackground.has(path)) {
@@ -112,7 +168,8 @@ async function sampleBackground(): Promise<void> {
         ts: new Date().toISOString(),
         device: 'desktop',
         kind: 'digital',
-        label: `Open in background: ${appName(path)}`
+        label: `Open in background: ${appName(path)}`,
+        detail: statDetail(stats, path)
       })
     }
   }

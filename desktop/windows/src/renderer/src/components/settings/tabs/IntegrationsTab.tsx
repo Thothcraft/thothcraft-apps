@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { StickyNote, Inbox, Calendar } from 'lucide-react'
+import { StickyNote, Inbox, Calendar, Cloud } from 'lucide-react'
 import { GoogleCalendarSelectionPanel } from '../GoogleCalendarSelectionPanel'
+import { GoogleAccountsSection } from '../GoogleAccountsSection'
 import { toast } from '../../../lib/toast'
 import { readAndExtractStickyNotes, importStickyMemories } from '../../../lib/stickyNotesImport'
 import { toastImportTally } from '../../../lib/importToast'
@@ -129,6 +130,14 @@ export function IntegrationsTab(): React.JSX.Element {
 
   return (
     <>
+      <SettingRow
+        icon={Cloud}
+        title="Google accounts"
+        subtitle="Connect multiple Google accounts — each signs in inside its own Thothcraft window, then Drive search and file moves use that account's session."
+        keywords="google account drive multi sign in"
+      >
+        <GoogleAccountsSection />
+      </SettingRow>
       <SettingRow
         icon={Calendar}
         title="Google Calendar"

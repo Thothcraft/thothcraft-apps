@@ -810,6 +810,41 @@ final class DesktopAutomationActionRegistry {
       return nil
     }
 
+    // Edge dev profile: enqueue a local agent task through the app's own
+    // EdgeTimelineClient so the card lands in the same /v1/local-tasks list the
+    // EdgeTimelineHome tasks pane polls.
+    register(
+      name: "edge_run_local_task",
+      effects: [.networkOrModel, .remoteWrite],
+      summary:
+        "Sign in to the edge brain and enqueue a local agent task (edge-profile bundles only)",
+      params: ["prompt", "file"],
+      category: "app_control",
+      sideEffects: ["creates an agent task on the edge brain"],
+      examples: [
+        "./scripts/omi-ctl action edge_run_local_task prompt='Summarize the pdf' file=paper.pdf"
+      ]
+    ) { params in
+      guard let endpoint = EdgeDesktopProfile.endpoint else {
+        return ["error": "edge profile not active (THOTH_EDGE_URL unset or production bundle)"]
+      }
+      guard let key = EdgeDesktopProfile.accessKey else {
+        return ["error": "THOTH_EDGE_ACCESS_KEY unset"]
+      }
+      guard let prompt = params["prompt"], !prompt.isEmpty else {
+        throw DesktopAutomationActionError.invalidParams("prompt is required")
+      }
+      guard let client = EdgeTimelineClient(endpoint: endpoint) else {
+        return ["error": "invalid edge endpoint"]
+      }
+      let token = try await client.signIn(secret: key)
+      let taskId = try await client.runTask(
+        token: token,
+        prompt: prompt,
+        inputNames: params["file"].map { [$0] } ?? [])
+      return ["task_id": taskId, "endpoint": endpoint]
+    }
+
     // Posts a real keyDown+keyUp pair through the app's own event queue, so local
     // NSEvent monitors and SwiftUI key equivalents see it exactly like a physical
     // keypress — lets a headless harness drive keyboard navigation without

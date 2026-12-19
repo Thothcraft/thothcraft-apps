@@ -14,6 +14,7 @@ import { HubConnectPanel } from './HubConnectPanel'
 import { preloadHubConnectContent } from './hubConnectSlot'
 import { getHubHomeWidgets } from './hubHomeWidgetsSlot'
 import { useHubStats } from './useHubStats'
+import { DevicePresence } from '../../layout/DevicePresence'
 import { nextStage, isPanelMode } from './hubStage'
 import type { HomeStageEvent, HomeStageMode } from './hubStage'
 
@@ -58,6 +59,8 @@ const PANEL_MAX_HEIGHT = 640
 // its 58px glyphs plus the glow's optical room. Used to place the wordmark at the
 // stage's true vertical centre, exactly as Mac does.
 const WORDMARK_H = 76
+
+const IS_EDGE = import.meta.env.VITE_THOTHCRAFT_EDGE === '1'
 
 export function HomeHub(): React.JSX.Element {
   const { chat } = useAppState()
@@ -187,6 +190,20 @@ export function HomeHub(): React.JSX.Element {
       </div>
 
       <div
+        className="pointer-events-none absolute inset-x-0 top-0 z-10 mx-auto flex justify-start"
+        style={{
+          maxWidth: STAGE_MAX,
+          paddingLeft: SIDE_INSET,
+          paddingRight: SIDE_INSET,
+          paddingTop: 26
+        }}
+      >
+        <div className="pointer-events-auto">
+          <DevicePresence />
+        </div>
+      </div>
+
+      <div
         className="mx-auto flex h-full flex-col"
         style={{
           maxWidth: STAGE_MAX,
@@ -285,9 +302,11 @@ export function HomeHub(): React.JSX.Element {
                 {homeWidgets && (
                   <div className="mb-[14px] w-full">{createElement(homeWidgets)}</div>
                 )}
-                <div className="mb-[14px] w-full">
-                  <HubStatRibbon counts={stats} />
-                </div>
+                {!IS_EDGE && (
+                  <div className="mb-[14px] w-full">
+                    <HubStatRibbon counts={stats} />
+                  </div>
+                )}
                 <div className="mb-[14px] w-full">
                   <HubPanelsRibbon />
                 </div>

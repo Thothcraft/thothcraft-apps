@@ -4,10 +4,26 @@ import SwiftUI
 
 enum EdgeDesktopProfile {
   static var endpoint: String? {
-    guard AppBuild.isNamedDevelopmentBundle else { return nil }
+    guard AppBuild.isNamedDevelopmentBundle else {
+      log("EdgeDesktopProfile: not a named development bundle — edge disabled")
+      return nil
+    }
     BundleEnvironment.loadIfNeeded()
-    guard let raw = getenv("THOTH_EDGE_URL") else { return nil }
-    return String(cString: raw).trimmingCharacters(in: .whitespacesAndNewlines)
+    guard let raw = getenv("THOTH_EDGE_URL") else {
+      log("EdgeDesktopProfile: THOTH_EDGE_URL not set — edge disabled")
+      return nil
+    }
+    let value = String(cString: raw).trimmingCharacters(in: .whitespacesAndNewlines)
+    log("EdgeDesktopProfile: edge endpoint \(value)")
+    return value
+  }
+
+  /// Optional pre-provisioned local access key — skips manual sign-in on
+  /// LAN/edge clients where typing the key isn't practical (headless boxes).
+  static var accessKey: String? {
+    guard let raw = getenv("THOTH_EDGE_ACCESS_KEY") else { return nil }
+    let key = String(cString: raw).trimmingCharacters(in: .whitespacesAndNewlines)
+    return key.isEmpty ? nil : key
   }
 }
 
@@ -36,6 +52,17 @@ struct EdgeTimelineHome: View {
   @State private var draft = ""
   @State private var sending = false
   @State private var chatError: String?
+
+  @State private var tasksOpen = true
+  @State private var tasks: [EdgeTimelineClient.LocalTask] = []
+  @State private var taskPrompt = ""
+  @State private var taskFileName = ""
+  @State private var taskInputs: [String] = []
+  @State private var runningTaskId = ""
+  @State private var taskActivity = ""
+  @State private var taskError: String?
+  @State private var openTaskId = ""
+  @State private var openTaskResult = ""
 
   init(endpoint: String) {
     client = EdgeTimelineClient(endpoint: endpoint)
@@ -70,10 +97,21 @@ struct EdgeTimelineHome: View {
           description: Text("Configure HTTPS or an SSH-forwarded localhost URL."))
       } else if token.isEmpty {
         signIn
+          .onAppear {
+            if let key = EdgeDesktopProfile.accessKey, accessKey.isEmpty, token.isEmpty {
+              accessKey = key
+              connect()
+            }
+          }
       } else {
         HSplitView {
           timelinePane
             .frame(minWidth: 440, maxWidth: .infinity)
+          if tasksOpen {
+            tasksPane
+              .frame(minWidth: 320, idealWidth: 400)
+              .transition(.move(edge: .trailing))
+          }
           if chatOpen {
             chatPane
               .frame(minWidth: 295, idealWidth: 370)
@@ -96,6 +134,14 @@ struct EdgeTimelineHome: View {
     }
     .task(id: chatOpen && !token.isEmpty) {
       if chatOpen, !token.isEmpty { await reloadMessages(token) }
+    }
+    .task(id: tasksOpen && !token.isEmpty) {
+      guard tasksOpen, !token.isEmpty else { return }
+      let ownerToken = token
+      repeat {
+        await reloadTasks(ownerToken)
+        try? await Task.sleep(for: .seconds(4))
+      } while !Task.isCancelled
     }
     .onEscapeKey(priority: .content) {
       guard chatOpen else { return false }
@@ -127,6 +173,10 @@ struct EdgeTimelineHome: View {
           }
           Spacer()
           Button("Disconnect", action: disconnect).buttonStyle(OmiButtonStyle(.secondary, size: .compact))
+          Button(tasksOpen ? "Hide Tasks" : "Agent Tasks") {
+            OmiMotion.withGated(.easeInOut(duration: 0.2)) { tasksOpen.toggle() }
+          }
+          .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
           Button(chatOpen ? "Hide Chat" : "Open Chat") {
             OmiMotion.withGated(.easeInOut(duration: 0.2)) { chatOpen.toggle() }
           }
@@ -281,6 +331,170 @@ struct EdgeTimelineHome: View {
     }
   }
 
+  private var tasksPane: some View {
+    VStack(alignment: .leading, spacing: OmiSpacing.md) {
+      HStack {
+        Text("Agent Tasks").inkStyle(.firstTitle)
+        Spacer()
+        DismissButton { tasksOpen = false }
+      }
+
+      VStack(alignment: .leading, spacing: OmiSpacing.sm) {
+        TextField("Describe the task for the edge agent", text: $taskPrompt, axis: .vertical)
+          .lineLimit(2...4)
+          .disabled(!runningTaskId.isEmpty)
+        HStack {
+          TextField("File on brain (name only, optional)", text: $taskFileName)
+          Button("Add") {
+            let name = taskFileName.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !name.isEmpty else { return }
+            taskInputs.append(name)
+            taskFileName = ""
+          }
+          .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
+          .disabled(taskFileName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !runningTaskId.isEmpty)
+        }
+        ForEach(taskInputs, id: \.self) { name in
+          HStack {
+            Text(name).inkStyle(.prose, color: Ink.secondary)
+            Spacer()
+            Button {
+              taskInputs.removeAll { $0 == name }
+            } label: {
+              Image(systemName: "xmark")
+            }
+            .buttonStyle(.plain)
+            .disabled(!runningTaskId.isEmpty)
+          }
+        }
+        HStack {
+          Button(runningTaskId.isEmpty ? "Run on edge brain" : "Running…", action: runTask)
+            .buttonStyle(OmiButtonStyle(.primary, size: .compact))
+            .disabled(
+              !runningTaskId.isEmpty
+                || taskPrompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            )
+          if !runningTaskId.isEmpty, !taskActivity.isEmpty {
+            Text(taskActivity)
+              .inkStyle(.prose, color: Ink.secondary)
+              .lineLimit(1)
+              .truncationMode(.middle)
+          }
+        }
+        if let taskError { Text(taskError).foregroundStyle(Ink.errorRed) }
+      }
+
+      ScrollView {
+        LazyVStack(alignment: .leading, spacing: OmiSpacing.sm) {
+          ForEach(tasks) { task in
+            taskCard(task)
+          }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+      }
+    }
+    .padding(OmiSpacing.lg)
+    .accessibilityIdentifier("edge-tasks-pane")
+  }
+
+  private func taskCard(_ task: EdgeTimelineClient.LocalTask) -> some View {
+    VStack(alignment: .leading, spacing: OmiSpacing.xs) {
+      HStack(alignment: .top) {
+        Text(task.prompt).lineLimit(3).textSelection(.enabled)
+        Spacer()
+        Text(task.state)
+          .inkStyle(.prose, color: task.state == "done" ? Ink.primary : task.state == "failed" ? Ink.errorRed : Ink.secondary)
+      }
+      Text("\(task.id) · \(task.files.count) files" + (task.model.map { " · \($0)" } ?? ""))
+        .inkStyle(.prose, color: Ink.secondary)
+      if openTaskId == task.id {
+        if !openTaskResult.isEmpty {
+          Text(openTaskResult).textSelection(.enabled)
+        }
+        if !task.files.isEmpty {
+          Text(task.files.joined(separator: "\n"))
+            .inkStyle(.prose, color: Ink.secondary)
+            .textSelection(.enabled)
+        }
+      }
+    }
+    .padding(OmiSpacing.sm)
+    .background(Ink.wash, in: RoundedRectangle(cornerRadius: 8))
+    .contentShape(Rectangle())
+    .onTapGesture { toggleTaskDetail(task) }
+  }
+
+  private func toggleTaskDetail(_ task: EdgeTimelineClient.LocalTask) {
+    if openTaskId == task.id {
+      openTaskId = ""
+      openTaskResult = ""
+      return
+    }
+    openTaskId = task.id
+    openTaskResult = ""
+    guard task.files.contains("result.md"), let client else { return }
+    let ownerToken = token
+    Task {
+      if let text = try? await client.taskFile(token: ownerToken, taskId: task.id, path: "result.md"),
+        !Task.isCancelled, openTaskId == task.id {
+        openTaskResult = text
+      }
+    }
+  }
+
+  private func reloadTasks(_ ownerToken: String) async {
+    guard let client else { return }
+    do {
+      let latest = try await client.listTasks(token: ownerToken)
+      if !Task.isCancelled, token == ownerToken {
+        tasks = latest.sorted { $0.createdAt > $1.createdAt }
+      }
+    } catch {
+      if !Task.isCancelled, token == ownerToken, tasks.isEmpty {
+        taskError = "Unable to load edge tasks."
+      }
+    }
+  }
+
+  private func runTask() {
+    let prompt = taskPrompt.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard let client, runningTaskId.isEmpty, !prompt.isEmpty else { return }
+    let ownerToken = token
+    let inputNames = taskInputs
+    taskError = nil
+    taskActivity = "starting…"
+    Task {
+      do {
+        let id = try await client.runTask(token: ownerToken, prompt: prompt, inputNames: inputNames)
+        guard !Task.isCancelled, token == ownerToken else { return }
+        runningTaskId = id
+        taskPrompt = ""
+        taskInputs = []
+        await reloadTasks(ownerToken)
+        while !Task.isCancelled, token == ownerToken, runningTaskId == id {
+          do {
+            let status = try await client.taskStatus(token: ownerToken, taskId: id)
+            taskActivity = status.activity
+            if status.state == "done" || status.state == "failed" {
+              runningTaskId = ""
+              taskActivity = ""
+              await reloadTasks(ownerToken)
+              break
+            }
+          } catch {
+            break
+          }
+          try? await Task.sleep(for: .seconds(3))
+        }
+      } catch {
+        if token == ownerToken {
+          taskError = "Edge Brain could not start the task."
+          taskActivity = ""
+        }
+      }
+    }
+  }
+
   private var chatPane: some View {
     VStack(alignment: .leading, spacing: OmiSpacing.md) {
       HStack {
@@ -328,7 +542,9 @@ struct EdgeTimelineHome: View {
       do {
         token = try await client.signIn(secret: accessKey)
         accessKey = ""
+        log("EdgeTimelineHome: signed in")
       } catch {
+        log("EdgeTimelineHome: sign-in failed — \(error)")
         failure = "Unable to connect. Check the Edge Brain address and access key."
       }
     }
@@ -346,6 +562,16 @@ struct EdgeTimelineHome: View {
     failure = nil
     chatError = nil
     sending = false
+    tasksOpen = false
+    tasks = []
+    taskPrompt = ""
+    taskFileName = ""
+    taskInputs = []
+    runningTaskId = ""
+    taskActivity = ""
+    taskError = nil
+    openTaskId = ""
+    openTaskResult = ""
   }
 
   private func refreshTimeline(_ query: TimelineQuery) async {

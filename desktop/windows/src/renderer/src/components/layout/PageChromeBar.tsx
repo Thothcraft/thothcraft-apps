@@ -1,6 +1,10 @@
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { House } from 'lucide-react'
+import { House, Moon, Sun } from 'lucide-react'
 import { HOME_PATH } from '../../routes/manifest'
+import { DevicePresence } from './DevicePresence'
+import { getTheme, setTheme, type AppTheme } from '../../lib/theme'
+import { onPreferencesChange } from '../../lib/preferences'
 
 // The chrome every non-Home page wears: one small "Home" pill, top-left. A port of
 // macOS's PageChromeBar / PageChromeButton (DesktopHomeView.swift:1047-1091), which
@@ -19,6 +23,11 @@ import { HOME_PATH } from '../../routes/manifest'
 // instead. Keep these in sync if PageHeader's padding changes.
 export function PageChromeBar(): React.JSX.Element {
   const navigate = useNavigate()
+  const [theme, setThemeState] = useState<AppTheme>(getTheme())
+
+  useEffect(() => onPreferencesChange((p) => setThemeState(p.theme === 'day' ? 'day' : 'night')), [])
+
+  const toggle = (): void => setTheme(theme === 'day' ? 'night' : 'day')
 
   return (
     <div className="flex h-[34px] shrink-0 items-center px-6 pt-[14px] pb-1 lg:px-10">
@@ -37,6 +46,29 @@ export function PageChromeBar(): React.JSX.Element {
         <House className="h-3 w-3 shrink-0" strokeWidth={2.25} />
         Home
       </button>
+      <div className="ml-2">
+        <DevicePresence />
+      </div>
+      <div className="ml-auto">
+        <button
+          type="button"
+          onClick={toggle}
+          title={theme === 'day' ? 'Switch to night theme' : 'Switch to day theme'}
+          aria-label={theme === 'day' ? 'Switch to night theme' : 'Switch to day theme'}
+          className={
+            'glass-subtle focus-ring inline-flex select-none items-center gap-[7px] rounded-full ' +
+            'border border-[var(--glass-border)] px-[11px] py-[7px] text-[12px] font-semibold ' +
+            'text-[color:var(--text-secondary)] transition-colors ' +
+            'hover:border-[color:var(--success)]/[0.34] hover:text-white'
+          }
+        >
+          {theme === 'day' ? (
+            <Moon className="h-3 w-3 shrink-0" strokeWidth={2.25} />
+          ) : (
+            <Sun className="h-3 w-3 shrink-0" strokeWidth={2.25} />
+          )}
+        </button>
+      </div>
     </div>
   )
 }

@@ -12,6 +12,7 @@ import {
   FileText,
   FolderOpen,
   Radar,
+  Bot,
   MessageSquare
 } from 'lucide-react'
 import { Home } from '../pages/Home'
@@ -29,6 +30,7 @@ import { KnowledgeGraph } from '../pages/KnowledgeGraph'
 import { Timeline } from '../pages/Timeline'
 import { Notes } from '../pages/Notes'
 import { Files } from '../pages/Files'
+import { AgentTasks } from '../pages/AgentTasks'
 import { Room } from '../pages/Room'
 import { Assistant } from '../pages/Assistant'
 import { CONVERSATIONS_PATH } from '../lib/conversations/conversationsPanelActivity'
@@ -99,6 +101,7 @@ const DevicesPanel = memo(Devices)
 const TimelinePanel = memo(Timeline)
 const NotesPanel = memo(Notes)
 const FilesPanel = memo(Files)
+const AgentTasksPanel = memo(AgentTasks)
 const RoomPanel = memo(Room)
 const AssistantPanel = memo(Assistant)
 
@@ -248,6 +251,14 @@ export const routeManifest: RouteEntry[] = [
     escapeToHome: true
   },
   {
+    id: 'agent-tasks',
+    kind: 'panel',
+    path: '/agent-tasks',
+    Component: AgentTasksPanel,
+    nav: { label: 'Agent tasks', Icon: Bot, order: 10 },
+    escapeToHome: true
+  },
+  {
     id: 'room',
     kind: 'panel',
     path: '/room',
@@ -296,11 +307,22 @@ export function panelRoutes(): RouteEntry[] {
   return routeManifest.filter((e) => e.kind === 'panel')
 }
 
-// Nav entries, sorted by their declared order.
+// Nav entries, sorted by their declared order. Edge profile narrows the app to
+// four destinations — Home / Timeline / Tasks (the agent-task runner, not the
+// to-do list) / Files.
 export function navRoutes(): RouteEntry[] {
-  return routeManifest
+  const routes = routeManifest
     .filter((e) => e.nav)
     .sort((a, b) => (a.nav as RouteNav).order - (b.nav as RouteNav).order)
+  if (import.meta.env.VITE_THOTHCRAFT_EDGE !== '1') return routes
+  const EDGE_NAV_PATHS = new Set(['/home', '/timeline', '/agent-tasks', '/files'])
+  return routes
+    .filter((e) => e.path !== undefined && EDGE_NAV_PATHS.has(e.path))
+    .map((e) =>
+      e.path === '/agent-tasks'
+        ? { ...e, nav: { ...e.nav, label: 'Tasks', order: 2 } as RouteNav }
+        : e
+    )
 }
 
 // Destination for a Ctrl+<key> press, or undefined if the key isn't bound.
