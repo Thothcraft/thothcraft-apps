@@ -1,0 +1,7 @@
+{
+  "changes": [
+    "Devices menu lists every thoth node — registered devices, BLE-discovered room nodes and wearables via the brain, and every app that connected — with a hover card for live state and quick actions.",
+    "Watch page can capture labeled IMU calibration windows onto the device timeline and search device events by kind, label or detail.",
+    "Tray shows the Thoth mark with a presence dot (available, reasoning, starting, degraded, offline) on all desktop platforms; macOS menu bar uses the thoth glyph."
+  ]
+}

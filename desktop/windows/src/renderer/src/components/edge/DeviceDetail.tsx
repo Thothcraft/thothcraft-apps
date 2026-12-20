@@ -1,3 +1,4 @@
+import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   ArrowUpRight,
@@ -5,11 +6,13 @@ import {
   Bluetooth,
   Brain,
   Cable,
+  Crosshair,
   Headphones,
   Monitor,
   Puzzle,
   Radar,
   RefreshCw,
+  Search,
   Smartphone,
   Watch,
   type LucideIcon
@@ -47,15 +50,78 @@ const profiles: Record<string, { Icon: LucideIcon; heading: string; filter: RegE
   Sensor: { Icon: Cable, heading: 'Sensor events', filter: /./ }
 }
 
-async function recentActivity(): Promise<TimelineData> {
-  const result = await omiApi.get<TimelineData>('/v1/local/timeline', { params: { minutes: 60 } })
+async function recentActivity(minutes: number): Promise<TimelineData> {
+  const result = await omiApi.get<TimelineData>('/v1/local/timeline', { params: { minutes } })
   return result.data
+}
+
+// A labeled IMU capture lands as one `imu.calibration` observation on the
+// device timeline — searchable like any other event, and the detail payload
+// carries the window refs + axis stats a trainer can replay from.
+async function saveCalibration(
+  device: string,
+  label: string,
+  events: { id: string; ts: string; detail?: string }[]
+): Promise<void> {
+  const samples = events
+    .map((e) => {
+      try {
+        const w = JSON.parse(e.detail ?? '{}') as {
+          rate_hz?: number
+          samples?: number
+          axes?: { x?: number[]; y?: number[]; z?: number[] }
+        }
+        return w.axes ? { ts: e.ts, ...w } : null
+      } catch {
+        return null
+      }
+    })
+    .filter(Boolean) as {
+    ts: string
+    rate_hz?: number
+    samples?: number
+    axes: { x?: number[]; y?: number[]; z?: number[] }
+  }[]
+  const axis = (k: 'x' | 'y' | 'z'): { mean: number; min: number; max: number } | null => {
+    const all = samples.flatMap((s) => s.axes[k] ?? [])
+    if (!all.length) return null
+    const mean = all.reduce((a, b) => a + b, 0) / all.length
+    return {
+      mean: +mean.toFixed(3),
+      min: +Math.min(...all).toFixed(3),
+      max: +Math.max(...all).toFixed(3)
+    }
+  }
+  await omiApi.post('/v1/local/timeline/observations', {
+    observations: [
+      {
+        id: crypto.randomUUID(),
+        ts: new Date().toISOString(),
+        kind: 'imu.calibration',
+        device,
+        label: `calibration: ${label}`,
+        detail: JSON.stringify({
+          label,
+          windows: samples.length,
+          axes: { x: axis('x'), y: axis('y'), z: axis('z') },
+          refs: events.map((e) => e.id).slice(0, 40)
+        }).slice(0, 1990),
+        source_id: 'desktop:calibration'
+      }
+    ]
+  })
 }
 
 export function DeviceDetail({ name, id }: { name: string; id: string | null }): React.JSX.Element {
   const navigate = useNavigate()
+  const [search, setSearch] = useState('')
+  const [hours, setHours] = useState(1)
+  const [calLabel, setCalLabel] = useState('')
+  const [calStart, setCalStart] = useState<number | null>(null)
+  const [calNote, setCalNote] = useState('')
   const fleet = useResource('fleet', getPresence, true, 30_000)
-  const recent = useResource('observations', recentActivity, true, 30_000)
+  const loadRecent = useCallback(() => recentActivity(hours * 60), [hours])
+  const recent = useResource(`observations-${hours}h`, loadRecent, true, 30_000)
   const device = fleet.data?.find((d) => (id ? d.id === id : d.name === name))
   const role = deviceRole(name, device?.platform, device?.kind)
   const profile = profiles[role]
@@ -65,7 +131,42 @@ export function DeviceDetail({ name, id }: { name: string; id: string | null }):
       (event) => event.device.toLowerCase() === name.toLowerCase() && event.kind !== 'note.pin'
     )
     .sort((a, b) => Date.parse(b.ts) - Date.parse(a.ts))
-  const relevant = events.filter((event) => profile.filter.test(event.kind.toLowerCase()))
+  const needle = search.trim().toLowerCase()
+  const searched = needle
+    ? events.filter(
+        (event) =>
+          event.kind.toLowerCase().includes(needle) ||
+          event.label.toLowerCase().includes(needle) ||
+          (event.detail ?? '').toLowerCase().includes(needle)
+      )
+    : events
+  const relevant = searched.filter((event) => profile.filter.test(event.kind.toLowerCase()))
+
+  const imuWindows = (since: number): typeof events =>
+    events.filter((e) => e.kind === 'imu.window' && Date.parse(e.ts) >= since)
+
+  const capture = async (): Promise<void> => {
+    if (calStart === null) {
+      setCalStart(Date.now())
+      setCalNote('Recording… move through the gesture, then stop.')
+      return
+    }
+    const label = calLabel.trim() || 'unlabeled'
+    const captured = imuWindows(calStart)
+    setCalStart(null)
+    if (!captured.length) {
+      setCalNote('No IMU windows in that span — is the watch streaming?')
+      return
+    }
+    setCalNote('Saving…')
+    try {
+      await saveCalibration(name, label, captured)
+      setCalNote(`Saved "${label}" — ${captured.length} window(s)`)
+      recent.retry()
+    } catch {
+      setCalNote('Save failed — the brain rejected the observation.')
+    }
+  }
   const settings = (tab: SettingsTabId): void => {
     requestSettingsTab(tab)
     navigate('/settings')
@@ -162,6 +263,27 @@ export function DeviceDetail({ name, id }: { name: string; id: string | null }):
                 Review capture privacy
               </button>
             )}
+            {role === 'Watch' && (
+              <>
+                <div className="tc-row">
+                  <input
+                    className="tc-input"
+                    placeholder="Calibration label (e.g. walking, still)"
+                    value={calLabel}
+                    onChange={(e) => setCalLabel(e.target.value)}
+                    disabled={calStart !== null}
+                  />
+                  <button
+                    className={'tc-btn' + (calStart !== null ? ' primary' : '')}
+                    onClick={() => void capture()}
+                  >
+                    <Crosshair size={14} />
+                    {calStart === null ? 'Capture' : 'Stop & save'}
+                  </button>
+                </div>
+                {calNote && <small>{calNote}</small>}
+              </>
+            )}
             <button className="tc-btn" onClick={() => navigate('/devices')}>
               <Bluetooth size={14} />
               Room1 and pairing
@@ -195,14 +317,35 @@ export function DeviceDetail({ name, id }: { name: string; id: string | null }):
           <div className="tc-panel">
             <div className="tc-bar">
               <h2>{relevant.length ? profile.heading : 'Recent activity'}</h2>
-              <small>Last hour</small>
+              <select
+                className="tc-input"
+                value={hours}
+                onChange={(e) => setHours(Number(e.target.value))}
+                aria-label="Time range"
+                style={{ width: 'auto' }}
+              >
+                <option value={1}>1h</option>
+                <option value={6}>6h</option>
+                <option value={24}>24h</option>
+              </select>
+            </div>
+            <div className="tc-row">
+              <Search size={14} className="tc-sub" />
+              <input
+                className="tc-input"
+                placeholder="Search events (kind, label, detail)…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
             </div>
             <RequestError {...recent} />
             {!recent.data && !recent.error && <p className="tc-empty">Loading activity…</p>}
-            {recent.data && !events.length && (
-              <p className="tc-empty">No observations in the last hour.</p>
+            {recent.data && !searched.length && (
+              <p className="tc-empty">
+                {needle ? 'Nothing matches.' : 'No observations in range.'}
+              </p>
             )}
-            {(relevant.length ? relevant : events).slice(0, 12).map((event) => (
+            {(relevant.length ? relevant : searched).slice(0, 12).map((event) => (
               <div className="tc-item" key={event.id}>
                 <small>
                   {new Date(event.ts).toLocaleTimeString()} · {laneFor(event.kind)} · {event.kind}

@@ -1,14 +1,17 @@
 // Device presence for the edge build: which of the user's machines and IoT
-// devices are reachable right now. Three sources merge into one list —
+// devices are reachable right now. Four sources merge into one list —
 //
-//   /v1/devices           registered IoT devices + the brain itself (has a real
-//                         online flag and last_seen)
-//   /v2/files/endpoints   devices that publish a file server (app instances on
-//                         mac/linux/phone). We probe each URL — a live /roots
-//                         reply is a stronger online signal than updated_at.
-//   /v1/local/timeline    device names seen producing observations recently;
-//                         catches things that are active but not reachable via
-//                         either API (e.g. a BLE wearable relayed through a host)
+//   /v1/devices              registered IoT devices + the brain itself (has a
+//                            real online flag and last_seen)
+//   /v2/files/endpoints      devices that publish a file server (app instances on
+//                            mac/linux/phone). We probe each URL — a live /roots
+//                            reply is a stronger online signal than updated_at.
+//   /v1/local/compute-link   brainlink's BLE observer: thoth devices seen
+//                            advertising (room nodes, wearables) + the linked
+//                            sense node — surfaces hardware before it registers
+//   /v1/local/timeline       device names seen producing observations recently;
+//                            catches things that are active but not reachable via
+//                            either API (e.g. a BLE wearable relayed through a host)
 import axios from 'axios'
 import { omiApi } from './apiClient'
 
@@ -59,7 +62,16 @@ interface TimelineResponse {
   minutes?: { observations?: TimelineObservation[] }[]
 }
 
+interface ComputeLinkResponse {
+  state?: string
+  sense?: { device_id?: string; name?: string; ip?: string; port?: number; linked?: boolean }
+  seen?: { addr?: string; name?: string; rssi?: number; age_s?: number; last_seen?: number }[]
+}
+
 const EXTENSION_HINTS = /extension|extension-|browser-companion/i
+// CSI boards are infrastructure, not a wearable/node the user interacts with —
+// they never get a presence row.
+const INFRA_HINTS = /esp32|esp-|csi/i
 
 async function probeEndpoint(url: string, token?: string): Promise<boolean> {
   // Any HTTP response (even 404/401) means the file server is reachable —
@@ -87,19 +99,21 @@ async function probeEndpoint(url: string, token?: string): Promise<boolean> {
 }
 
 export async function getPresence(): Promise<PresenceDevice[]> {
-  const [devicesRes, endpointsRes, timelineRes] = await Promise.allSettled([
+  const [devicesRes, endpointsRes, timelineRes, linkRes] = await Promise.allSettled([
     omiApi.get<DevicesResponse>('/v1/devices'),
     omiApi.get<EndpointsResponse>('/v2/files/endpoints'),
-    omiApi.get<TimelineResponse>('/v1/local/timeline', { params: { minutes: 15 } })
+    omiApi.get<TimelineResponse>('/v1/local/timeline', { params: { minutes: 15 } }),
+    omiApi.get<ComputeLinkResponse>('/v1/local/compute-link')
   ])
 
-  if ([devicesRes, endpointsRes, timelineRes].every((r) => r.status === 'rejected')) {
+  if ([devicesRes, endpointsRes, timelineRes, linkRes].every((r) => r.status === 'rejected')) {
     throw new Error('Device inventory unavailable')
   }
   const devices = devicesRes.status === 'fulfilled' ? (devicesRes.value.data?.devices ?? []) : []
   const endpoints =
     endpointsRes.status === 'fulfilled' ? (endpointsRes.value.data?.endpoints ?? []) : []
   const minutes = timelineRes.status === 'fulfilled' ? (timelineRes.value.data?.minutes ?? []) : []
+  const link = linkRes.status === 'fulfilled' ? linkRes.value.data : undefined
 
   // Last-seen activity + freshest label per device name from the timeline.
   const lastEvent = new Map<string, string>()
@@ -138,6 +152,7 @@ export async function getPresence(): Promise<PresenceDevice[]> {
   // Registered devices (brain + IoT). Their online flag is authoritative.
   for (const d of devices) {
     const name = d.name ?? 'unknown'
+    if (INFRA_HINTS.test(name)) continue
     push({
       name,
       id: d.id,
@@ -169,10 +184,39 @@ export async function getPresence(): Promise<PresenceDevice[]> {
     })
   })
 
+  // brainlink's BLE observer — the room node's own row plus every thoth
+  // device advertising nearby. A fresh advert (low age) counts as online;
+  // these are the "defined" IoT nodes even before they register over HTTP.
+  const sense = link?.sense
+  if (sense?.linked && sense.name) {
+    push({
+      name: sense.name,
+      id: sense.device_id,
+      kind: 'iot',
+      online: true,
+      activity: recentActivity.get(sense.name),
+      via: 'brainlink'
+    })
+  }
+  for (const s of link?.seen ?? []) {
+    const name = s.name
+    if (!name || INFRA_HINTS.test(name)) continue
+    const fresh = (s.age_s ?? 9e9) < 120
+    push({
+      name,
+      kind: 'iot',
+      online: fresh,
+      observedOnly: !fresh,
+      activity: recentActivity.get(name) ?? (fresh ? `BLE nearby ${s.rssi ?? '?'}dBm` : undefined),
+      lastSeen: s.last_seen ? new Date(s.last_seen * 1000).toISOString() : undefined,
+      via: 'brainlink'
+    })
+  }
+
   // Timeline devices not claimed by either API (wearables relayed through a
   // host, browser extensions, etc.).
   for (const [name, activity] of recentActivity) {
-    if (seen.has(name.toLowerCase())) continue
+    if (seen.has(name.toLowerCase()) || INFRA_HINTS.test(name)) continue
     push({
       name,
       kind: EXTENSION_HINTS.test(name) ? 'extension' : 'iot',

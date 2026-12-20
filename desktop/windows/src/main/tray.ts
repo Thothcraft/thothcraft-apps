@@ -7,6 +7,11 @@ import { Tray, Menu, ipcMain, nativeImage, type NativeImage } from 'electron'
 import idleIconPath from '../../resources/tray/idle.ico?asset'
 import listeningIconPath from '../../resources/tray/listening.ico?asset'
 import pausedIconPath from '../../resources/tray/paused.ico?asset'
+import thothAvailablePath from '../../resources/tray/thoth-available.png?asset'
+import thothReasoningPath from '../../resources/tray/thoth-reasoning.png?asset'
+import thothStartingPath from '../../resources/tray/thoth-starting.png?asset'
+import thothDegradedPath from '../../resources/tray/thoth-degraded.png?asset'
+import thothOfflinePath from '../../resources/tray/thoth-offline.png?asset'
 import { buildTrayMenuTemplate, describeTray, isTrayState, type TrayState } from './trayState'
 
 export interface TrayDeps {
@@ -37,7 +42,10 @@ let tray: Tray | null = null
 let deps: TrayDeps | null = null
 let thoth = ''
 function onThoth(_event: Electron.IpcMainEvent, value: unknown): void {
-  if (typeof value === 'string' && ['available','starting','reasoning','degraded','offline'].includes(value)) {
+  if (
+    typeof value === 'string' &&
+    ['available', 'starting', 'reasoning', 'degraded', 'offline'].includes(value)
+  ) {
     thoth = value
     render()
   }
@@ -55,13 +63,33 @@ const iconPaths: Record<TrayState, string> = {
   listening: listeningIconPath,
   paused: pausedIconPath
 }
-const iconCache: Partial<Record<TrayState, NativeImage>> = {}
+// Edge builds carry the thoth mark + a presence dot; the listening icon still
+// wins while actually recording since that is the signal that must not be
+// missed. Non-edge builds never see these paths.
+const thothIconPaths: Record<string, string> = {
+  available: thothAvailablePath,
+  reasoning: thothReasoningPath,
+  starting: thothStartingPath,
+  degraded: thothDegradedPath,
+  offline: thothOfflinePath
+}
+const iconCache: Partial<Record<string, NativeImage>> = {}
 
-function iconFor(state: TrayState): NativeImage {
-  const cached = iconCache[state]
+function iconFor(state: TrayState, thothState: string): NativeImage {
+  let path = iconPaths[state]
+  let key: string = state
+  if (
+    import.meta.env.VITE_THOTHCRAFT_EDGE === '1' &&
+    state !== 'listening' &&
+    thothIconPaths[thothState]
+  ) {
+    key = 'thoth-' + thothState
+    path = thothIconPaths[thothState]
+  }
+  const cached = iconCache[key]
   if (cached) return cached
-  const img = nativeImage.createFromPath(iconPaths[state])
-  iconCache[state] = img
+  const img = nativeImage.createFromPath(path)
+  iconCache[key] = img
   return img
 }
 
@@ -69,7 +97,7 @@ export function createTray(d: TrayDeps): Tray {
   ipcMain.removeListener('tray:thoth', onThoth)
   ipcMain.on('tray:thoth', onThoth)
   deps = d
-  tray = new Tray(iconFor(currentState))
+  tray = new Tray(iconFor(currentState, thoth))
   // Left-click toggles the main window (standard Windows tray behavior).
   tray.on('click', () => {
     if (!deps) return
@@ -84,7 +112,7 @@ function render(): void {
   if (!tray || tray.isDestroyed() || !deps) return
   const d = deps
   const p = describeTray(currentState, { updateReady })
-  tray.setImage(iconFor(currentState))
+  tray.setImage(iconFor(currentState, thoth))
   tray.setToolTip(thoth ? p.tooltip + ' · Thoth ' + thoth + ' · Edge Brain' : p.tooltip)
   // TrayDeps is a superset of TrayMenuActions, so it satisfies the pure builder's
   // action interface directly.

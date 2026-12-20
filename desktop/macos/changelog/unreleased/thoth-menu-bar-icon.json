@@ -1,0 +1,5 @@
+{
+  "changes": [
+    "Status bar icon uses the thoth mark (falls back to the Omi mark when the asset is absent)."
+  ]
+}
