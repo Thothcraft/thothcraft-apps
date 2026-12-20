@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { auth } from './firebase'
 import { omiApi } from './apiClient'
+import { getPreferences } from './preferences'
 
 export const thothEnabled = import.meta.env.VITE_THOTHCRAFT_EDGE === '1'
 const base = String(import.meta.env.VITE_OMI_API_BASE).replace(/\/$/, '') + '/v1/thoth'
@@ -36,7 +37,6 @@ let unbind: (() => void) | undefined
 function publish(value: Snapshot | null): void {
   state = value
   listeners.forEach((fn) => fn())
-  window.omi?.thothPresence?.(value?.presence ?? 'offline')
 }
 
 async function* frames(response: Response): AsyncGenerator<Event> {
@@ -68,7 +68,7 @@ type NotifyData = { title?: string; body?: string; level?: string; targets?: str
 function notifyDesktop(event: Event): void {
   const data = event.data as NotifyData
   if (!data.targets?.includes('desktop') || typeof Notification === 'undefined') return
-  if (data.level !== 'action' && !document.hidden) return
+  if (data.level !== 'action' && (!document.hidden || getPreferences().thothQuiet)) return
   const show = (): void => {
     const note = new Notification(data.title ?? 'Thoth', { body: data.body ?? '', tag: 'thoth-' + event.seq })
     note.onclick = () => {
@@ -107,15 +107,16 @@ async function follow(signal: AbortSignal): Promise<void> {
         }
         if (event.type === 'task.step' || event.type === 'task.updated') continue
         if (event.type === 'proactive' && event.data.target === 'desktop' &&
-            document.hidden && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+            !getPreferences().thothQuiet && document.hidden && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
           new Notification(state?.persona.name ?? 'Thoth', { body: 'New finding on Edge Brain', tag: event.turn_id })
         }
         const next = await snapshot()
         if (!signal.aborted) publish(next)
       }
     } catch {
-      if (!signal.aborted) publish(null)
+      // Reconnect with a fresh authoritative snapshot.
     }
+    if (!signal.aborted) publish(null)
     if (!signal.aborted) await new Promise((resolve) => setTimeout(resolve, 3500))
   }
 }
@@ -219,6 +220,6 @@ export async function delegateThoth(prompt: string): Promise<{ task_id: string; 
   return (await omiApi.post('/v1/thoth/runs', { prompt, plugin: 'coding', source: 'desktop' })).data
 }
 
-export async function askThoth(text: string): Promise<void> {
-  await omiApi.post('/v1/thoth/turns', { turn_id: crypto.randomUUID(), source: 'desktop', text })
+export async function askThoth(text: string, turnId = crypto.randomUUID()): Promise<void> {
+  await omiApi.post('/v1/thoth/turns', { turn_id: turnId, source: 'desktop', text })
 }

@@ -1071,6 +1071,8 @@ app.whenReady().then(async () => {
   // Every dep reads through the module-level ref (never a captured instance) so
   // the tray keeps working if the window is ever re-created.
   createTray({
+    ownerWindow: () => mainWindow && !mainWindow.isDestroyed() ? mainWindow.webContents : null,
+    toggleQuiet: () => withMainWindow((win) => win.webContents.send('tray:toggle-quiet')),
     showMainWindow: surfaceMainWindow,
     hideMainWindow: () => withMainWindow((win) => win.hide()),
     isMainWindowVisible: () =>

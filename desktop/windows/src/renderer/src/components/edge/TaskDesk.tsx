@@ -371,7 +371,7 @@ export function TaskDesk(): React.JSX.Element {
   const [query, setQuery] = useState('')
   const queue = useResource('thoth-tasks', listThothTasks, active, 10_000)
   const retryRef = useRef(queue.retry)
-  retryRef.current = queue.retry
+  useEffect(() => { retryRef.current = queue.retry }, [queue.retry])
   // Task events on the brain's stream refresh the queue instantly — the
   // 10 s poll is only a fallback for a dropped stream.
   useEffect(() => {
@@ -382,7 +382,7 @@ export function TaskDesk(): React.JSX.Element {
   const routines = useSyncExternalStore(onRoutineRunsChange, getRoutineRuns)
   const waiting = routines.filter((run) => run.state === 'awaiting-approval').length
   const tasks = queue.data ?? []
-  const selected = tasks.find((task) => task.legacy && task.id === id)
+  const selected = tasks.find((task) => task.id === id)
   const visible = tasks.filter(
     (task) =>
       matchesFilter(task, filter) &&
@@ -435,7 +435,7 @@ export function TaskDesk(): React.JSX.Element {
         </button>
       </div>
       <RequestError {...queue} />
-      {active && selected && (
+      {active && selected?.legacy && (
         <RunView
           key={selected.id}
           task={asLocalTask(selected)}
@@ -445,7 +445,8 @@ export function TaskDesk(): React.JSX.Element {
       {id && !selected && queue.data && (
         <p className="tc-sub">Run {id} is missing from the latest queue.</p>
       )}
-      <TaskGraphs tasks={visible} refresh={queue.retry} onOpenRun={open} />
+      {selected && !selected.legacy && <button className="tc-btn" onClick={() => navigate('/agent-tasks')}>Back to all tasks</button>}
+      <TaskGraphs tasks={selected && !selected.legacy ? [selected] : visible} refresh={queue.retry} onOpenRun={open} />
     </Workspace>
   )
 }

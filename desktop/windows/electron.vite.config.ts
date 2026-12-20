@@ -132,7 +132,8 @@ export default defineConfig({
           index: resolve('src/renderer/index.html'),
           glow: resolve('src/renderer/glow.html'),
           'insight-toast': resolve('src/renderer/insight-toast.html'),
-          capture: resolve('src/renderer/capture.html')
+          capture: resolve('src/renderer/capture.html'),
+          'thoth-tray': resolve('src/renderer/thoth-tray.html')
         }
       }
     },
