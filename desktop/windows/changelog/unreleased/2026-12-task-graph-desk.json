@@ -1,0 +1,6 @@
+{
+  "changes": [
+    "The Tasks page is now one unified surface: start a task from a template (marking, Drive upload, docs/sheets, code changes), free-form text, or file attachments — single-phase and multi-phase tasks live in the same queue across desktop and Mac.",
+    "Tasks update live over the event stream and support full mid-run interaction: pause, resume, retry, answer the agent's questions, and augment a running task with extra instructions."
+  ]
+}

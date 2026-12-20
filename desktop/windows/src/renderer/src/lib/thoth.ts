@@ -60,6 +60,26 @@ async function* frames(response: Response): AsyncGenerator<Event> {
   }
 }
 
+type NotifyData = { title?: string; body?: string; level?: string; targets?: string[] }
+
+// Central persona fan-out: every client receives `notify`; desktop shows the
+// ones targeted at it. "action" items (approvals, questions, sign-ins) always
+// surface, routine ones only when the window is not in front.
+function notifyDesktop(event: Event): void {
+  const data = event.data as NotifyData
+  if (!data.targets?.includes('desktop') || typeof Notification === 'undefined') return
+  if (data.level !== 'action' && !document.hidden) return
+  const show = (): void => {
+    const note = new Notification(data.title ?? 'Thoth', { body: data.body ?? '', tag: 'thoth-' + event.seq })
+    note.onclick = () => {
+      window.focus()
+      location.hash = '#/agent-tasks'
+    }
+  }
+  if (Notification.permission === 'granted') show()
+  else if (Notification.permission !== 'denied') void Notification.requestPermission().then((p) => p === 'granted' && show())
+}
+
 async function follow(signal: AbortSignal): Promise<void> {
   while (!signal.aborted) {
     try {
@@ -78,6 +98,14 @@ async function follow(signal: AbortSignal): Promise<void> {
       for await (const event of frames(events)) {
         if (signal.aborted) return
         if (event.type === 'turn.delta' || event.type === 'turn.reasoning') continue
+        if (event.type === 'notify') {
+          notifyDesktop(event)
+          continue
+        }
+        if (event.type?.startsWith('task.')) {
+          window.dispatchEvent(new CustomEvent('thoth:tasks', { detail: event }))
+        }
+        if (event.type === 'task.step' || event.type === 'task.updated') continue
         if (event.type === 'proactive' && event.data.target === 'desktop' &&
             document.hidden && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
           new Notification(state?.persona.name ?? 'Thoth', { body: 'New finding on Edge Brain', tag: event.turn_id })

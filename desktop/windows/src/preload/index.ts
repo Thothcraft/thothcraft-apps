@@ -205,6 +205,8 @@ const omi: OmiBridgeApi = {
     ipcRenderer.invoke('integrations:googleAccounts:connect', args),
   googleAccountsDisconnect: (accountId: string) =>
     ipcRenderer.invoke('integrations:googleAccounts:disconnect', accountId),
+  googleOAuthCode: (authUrl: string, redirectUri: string) =>
+    ipcRenderer.invoke('integrations:googleOAuthCode', authUrl, redirectUri),
   googleAccountsRename: (accountId: string, label: string) =>
     ipcRenderer.invoke('integrations:googleAccounts:rename', accountId, label),
   driveSearch: (accountId: string, query: string, maxResults?: number) =>

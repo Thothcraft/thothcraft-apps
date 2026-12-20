@@ -968,6 +968,8 @@ export type OmiBridgeApi = {
     hintEmail?: string
   }) => Promise<GoogleAccountConnectResult>
   googleAccountsDisconnect: (accountId: string) => Promise<void>
+  /** Google OAuth consent window that returns the loopback-redirect code (Edge Brain integrations). */
+  googleOAuthCode: (authUrl: string, redirectUri: string) => Promise<{ code?: string; error?: string }>
   googleAccountsRename: (accountId: string, label: string) => Promise<void>
   // Drive session reads over an account's partition. search returns candidate
   // files for the user to approve; download writes into a NEW ~/Desktop folder.

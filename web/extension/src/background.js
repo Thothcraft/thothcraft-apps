@@ -318,6 +318,9 @@ async function pollContext() {
     if (Number.isInteger(cursor) && settings?.notifications !== false) {
       const batch = await authed((token) => client().thothEvents(token, cursor));
       for (const event of batch.events || []) {
+        if (event.type === "notify" && event.data?.targets?.includes("browser")) {
+          await notify(event.data.title || "Thoth", event.data.body || "", "thoth-notify-" + event.seq);
+        }
         if (event.type === "proactive" && event.data?.target === "browser") {
           await notify("Thoth", "New finding on Edge Brain", "thoth-proactive-" + event.seq);
         }

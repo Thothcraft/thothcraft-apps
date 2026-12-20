@@ -349,3 +349,50 @@ export async function renameGoogleAccount(accountId: string, label: string): Pro
   a.label = label.trim() || a.label
   saveRegistry(accounts)
 }
+
+/**
+ * Run a Google OAuth consent page and capture the authorization code from its
+ * loopback redirect (http://127.0.0.1:53682/?code=…) without a local server.
+ * Used by Edge Brain task integrations: the brain owns the token; this window
+ * only relays the one-time code. Reuses the hardened Chrome identity so Google
+ * does not flag the window as an insecure embedded browser.
+ */
+export function googleOAuthCode(authUrl: string, redirectUri: string): Promise<{ code?: string; error?: string }> {
+  const url = new URL(authUrl)
+  if (url.protocol !== 'https:' || url.hostname !== 'accounts.google.com') {
+    return Promise.resolve({ error: 'Not a Google consent URL' })
+  }
+  // Reuse an already signed-in account partition so consent is one click.
+  const signedIn = loadRegistry()[0]
+  const ses = signedIn ? getAccountSession(signedIn.id) : session.fromPartition('persist:omi-google-oauth')
+  installGoogleSessionHeaders(ses)
+  return new Promise((resolve) => {
+    let settled = false
+    const parent = BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0] ?? undefined
+    const win = new BrowserWindow({
+      width: 520, height: 720, parent, show: false, title: 'Connect Google Drive', autoHideMenuBar: true,
+      webPreferences: { session: ses, contextIsolation: true, nodeIntegration: false, sandbox: true }
+    })
+    installChromeIdentityOnWindow(win.webContents)
+    const settle = (r: { code?: string; error?: string }): void => {
+      if (settled) return
+      settled = true
+      clearTimeout(timer)
+      resolve(r)
+      if (!win.isDestroyed()) win.close()
+    }
+    const intercept = (event: Electron.Event, target: string): void => {
+      if (!target.startsWith(redirectUri)) return
+      event.preventDefault()
+      const back = new URL(target)
+      const code = back.searchParams.get('code')
+      settle(code ? { code } : { error: back.searchParams.get('error') ?? 'No code returned' })
+    }
+    win.webContents.on('will-redirect', intercept)
+    win.webContents.on('will-navigate', intercept)
+    win.on('closed', () => settle({ error: 'Window closed' }))
+    const timer = setTimeout(() => settle({ error: 'Timed out' }), LOGIN_TIMEOUT_MS)
+    win.once('ready-to-show', () => win.show())
+    void win.loadURL(authUrl, { userAgent: CHROME_UA })
+  })
+}

@@ -1,5 +1,8 @@
-import { useState } from 'react'
-import { useThoth, savePersona, thothEnabled, delegateThoth, askThoth, type Persona } from '../../lib/thoth'
+import { useCallback, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { createThothTask, listThothTasks } from '../../lib/thothTasks'
+import { useResource } from './useResource'
+import { useThoth, savePersona, thothEnabled, askThoth, type Persona } from '../../lib/thoth'
 
 const tone: Record<string, string> = {
   available: 'bg-emerald-500',
@@ -14,11 +17,13 @@ export function ThothPresence(): React.JSX.Element | null {
   const [text, setText] = useState('')
   const [asTask, setAsTask] = useState(false)
   const [note, setNote] = useState('')
+  const navigate = useNavigate()
+  const loadTasks = useCallback(() => listThothTasks(), [])
+  const graphs = useResource('thoth-dot-tasks', loadTasks, thothEnabled && open, 4000)
   if (!thothEnabled) return null
   const presence = data?.presence ?? 'disconnected'
   const finding = data?.working_context.recent_findings[0]
-  const runs = data?.runs ?? []
-  const active = runs.filter((r) => r.status === 'running' || r.status === 'queued').length
+  const active = (data?.runs ?? []).filter((r) => r.status === 'running' || r.status === 'queued').length
   const pending = data?.turns.some((t) => t.status === 'queued' || t.status === 'streaming')
   const submit = async (): Promise<void> => {
     const value = text.trim()
@@ -26,8 +31,10 @@ export function ThothPresence(): React.JSX.Element | null {
     setText('')
     try {
       if (asTask) {
-        const run = await delegateThoth(value)
-        setNote('Task ' + run.task_id.slice(0, 8) + ' ' + run.state)
+        setNote('Planning…')
+        const task = await createThothTask({ text: value })
+        setNote('Started: ' + task.title)
+        graphs.retry()
       } else {
         await askThoth(value)
         setNote('')
@@ -62,13 +69,24 @@ export function ThothPresence(): React.JSX.Element | null {
                   : t.status !== 'done' && <p className="text-text-tertiary">{t.status === 'error' ? 'Model unavailable' : 'Thinking…'}</p>}
               </div>
             ))}
-            {runs.length > 0 && (
+            {(graphs.data?.length ?? 0) > 0 && (
               <ul className="space-y-1 border-t border-white/10 pt-2 text-xs">
-                {runs.slice(0, 5).map((r) => (
-                  <li key={r.id} className="flex justify-between gap-2" title={r.prompt}>
-                    <span className="truncate">{r.prompt}</span><span className="shrink-0 text-text-tertiary">{r.status}</span>
-                  </li>
-                ))}
+                {graphs.data!.slice(0, 5).map((t) => {
+                  const ask = t.steps.find((x) => x.status === 'waiting')
+                  const step = t.steps.find((x) => x.status === 'running')
+                  return (
+                    <li key={t.id}>
+                      <button type="button" className="flex w-full justify-between gap-2 text-left hover:underline"
+                        onClick={() => { setOpen(false); navigate('/agent-tasks') }}>
+                        <span className="truncate">{t.title}</span>
+                        <span className={'shrink-0 ' + (ask ? 'text-amber-500' : 'text-text-tertiary')}>
+                          {ask ? 'needs you' : t.status} · {t.progress.done}/{t.progress.total}
+                        </span>
+                      </button>
+                      {step?.progress && <small className="block truncate text-text-tertiary">{step.progress}</small>}
+                    </li>
+                  )
+                })}
               </ul>
             )}
           </div>

@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ArrowUpRight, Paperclip, Play, RefreshCw, X } from 'lucide-react'
 import {
   listFileEndpoints,
-  listLocalTasks,
   localTaskStatus,
   readLocalTaskBlob,
   readLocalTaskFile,
@@ -11,8 +10,16 @@ import {
   type LocalTask,
   type LocalTaskInput
 } from '../../lib/localTasks'
+import {
+  createThothTask,
+  listTemplates,
+  listThothTasks,
+  type TaskTemplate,
+  type ThothTask
+} from '../../lib/thothTasks'
 import { getRoutineRuns, onRoutineRunsChange } from '../../lib/taskRoutines'
 import { RoutineLauncher } from '../tasks/RoutineLauncher'
+import { TaskGraphs } from './TaskGraphs'
 import { Workspace, RequestError } from './Workspace'
 import { useResource } from './useResource'
 import { pendingFile } from './taskDraft'
@@ -99,10 +106,13 @@ function TaskComposer({
   onStarted
 }: {
   active: boolean
-  onStarted: (id: string) => void
+  onStarted: (id: string, run: boolean) => void
 }): React.JSX.Element {
   const [prompt, setPrompt] = useState('')
   const [inputs, setInputs] = useState<LocalTaskInput[]>([])
+  const [templates, setTemplates] = useState<TaskTemplate[]>([])
+  const [template, setTemplate] = useState('')
+  const [params, setParams] = useState<Record<string, string>>({})
   const [name, setName] = useState('')
   const [path, setPath] = useState('')
   const [endpoint, setEndpoint] = useState('')
@@ -110,6 +120,10 @@ function TaskComposer({
   const [error, setError] = useState('')
   const navigate = useNavigate()
   const endpoints = useResource('endpoints', listFileEndpoints, active)
+  useEffect(() => {
+    void listTemplates().then(setTemplates).catch(() => {})
+  }, [])
+  const chosen = templates.find((t) => t.id === template)
   const add = useCallback((item: LocalTaskInput) => {
     setInputs((prev) =>
       prev.some(
@@ -132,15 +146,27 @@ function TaskComposer({
     })
   }, [busy, add])
   const run = async (): Promise<void> => {
-    if (busy || !prompt.trim()) return
+    // One surface, three shapes: attached files → a single-phase agent run;
+    // a picked template → its step graph; bare text → the brain plans it.
+    if (busy || (!prompt.trim() && !chosen)) return
     setBusy(true)
     setError('')
     try {
-      const { task_id: id } = await runLocalTask(prompt.trim(), inputs)
-      if (!id) throw new Error('Missing run ID. Check the queue before trying again.')
+      if (inputs.length) {
+        const { task_id: id } = await runLocalTask(
+          prompt.trim() || chosen?.title || 'File task', inputs)
+        if (!id) throw new Error('Missing run ID. Check the queue before trying again.')
+        onStarted(id, true)
+      } else if (chosen) {
+        const task = await createThothTask({ template: chosen.id, params })
+        onStarted(task.id, false)
+      } else {
+        const task = await createThothTask({ text: prompt.trim() })
+        onStarted(task.id, false)
+      }
       setPrompt('')
       setInputs([])
-      onStarted(id)
+      setParams({})
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not start this task.')
     } finally {
@@ -168,15 +194,49 @@ function TaskComposer({
         <h2>Ask Thoth to act</h2>
         <small>Edge Brain</small>
       </div>
-      <textarea
+      <select
         className="tc-input"
-        rows={4}
-        aria-label="Task instructions"
+        aria-label="Task template"
         disabled={busy}
-        placeholder="What should Thoth do?"
-        value={prompt}
-        onChange={(e) => setPrompt(e.target.value)}
-      />
+        value={template}
+        onChange={(e) => {
+          setTemplate(e.target.value)
+          setParams({})
+        }}
+      >
+        <option value="">Describe it — Thoth picks the steps</option>
+        {templates.map((t) => (
+          <option key={t.id} value={t.id}>
+            {t.title}
+          </option>
+        ))}
+      </select>
+      {chosen && (
+        <div className="tc-stack">
+          <small>{chosen.summary}</small>
+          {Object.entries(chosen.params).map(([key, label]) => (
+            <input
+              key={key}
+              className="tc-input"
+              aria-label={key}
+              placeholder={`${key} — ${label}`}
+              value={params[key] ?? ''}
+              onChange={(e) => setParams((prev) => ({ ...prev, [key]: e.target.value }))}
+            />
+          ))}
+        </div>
+      )}
+      {!chosen && (
+        <textarea
+          className="tc-input"
+          rows={4}
+          aria-label="Task instructions"
+          disabled={busy}
+          placeholder="What should Thoth do?"
+          value={prompt}
+          onChange={(e) => setPrompt(e.target.value)}
+        />
+      )}
       {inputs.map((input, index) => (
         <div className="tc-row" key={index}>
           <Paperclip size={13} />
@@ -193,76 +253,82 @@ function TaskComposer({
           </button>
         </div>
       ))}
-      <div className="tc-row">
-        <button className="tc-btn" disabled={busy} onClick={() => navigate('/files')}>
-          <Paperclip size={14} />
-          Browse files
-        </button>
-        <label className="tc-btn">
-          Upload text
-          <input
-            type="file"
-            className="sr-only"
-            disabled={busy}
-            onChange={(e) => {
-              const file = e.target.files?.[0]
-              if (file) void upload(file)
-              e.target.value = ''
-            }}
-          />
-        </label>
-      </div>
-      <details>
-        <summary>Add by name or path</summary>
-        <div className="tc-stack">
-          <select
-            aria-label="Input device"
-            className="tc-input"
-            value={endpoint}
-            onChange={(e) => setEndpoint(e.target.value)}
-          >
-            <option value="">Edge Brain</option>
-            {endpoints.data?.map((ep) => (
-              <option key={ep.name} value={ep.name}>
-                {ep.label || ep.name}
-              </option>
-            ))}
-          </select>
-          <RequestError {...endpoints} />
-          <input
-            aria-label="File name"
-            className="tc-input"
-            placeholder="File name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-          <input
-            aria-label="File path"
-            className="tc-input"
-            placeholder="Path (optional)"
-            value={path}
-            onChange={(e) => setPath(e.target.value)}
-          />
-          <button
-            className="tc-btn"
-            disabled={!name.trim() || busy}
-            onClick={() => {
-              add({
-                name: name.trim(),
-                path: path.trim() || undefined,
-                endpoint: endpoint || undefined
-              })
-              setName('')
-              setPath('')
-            }}
-          >
-            Attach
+      {!chosen && (
+        <div className="tc-row">
+          <button className="tc-btn" disabled={busy} onClick={() => navigate('/files')}>
+            <Paperclip size={14} />
+            Browse files
           </button>
+          <label className="tc-btn">
+            Upload text
+            <input
+              type="file"
+              className="sr-only"
+              disabled={busy}
+              onChange={(e) => {
+                const file = e.target.files?.[0]
+                if (file) void upload(file)
+                e.target.value = ''
+              }}
+            />
+          </label>
+          <details>
+            <summary className="tc-btn">Add by name or path</summary>
+            <div className="tc-stack">
+              <select
+                aria-label="Input device"
+                className="tc-input"
+                value={endpoint}
+                onChange={(e) => setEndpoint(e.target.value)}
+              >
+                <option value="">Edge Brain</option>
+                {endpoints.data?.map((ep) => (
+                  <option key={ep.name} value={ep.name}>
+                    {ep.label || ep.name}
+                  </option>
+                ))}
+              </select>
+              <RequestError {...endpoints} />
+              <input
+                aria-label="File name"
+                className="tc-input"
+                placeholder="File name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+              <input
+                aria-label="File path"
+                className="tc-input"
+                placeholder="Path (optional)"
+                value={path}
+                onChange={(e) => setPath(e.target.value)}
+              />
+              <button
+                className="tc-btn"
+                disabled={!name.trim() || busy}
+                onClick={() => {
+                  add({
+                    name: name.trim(),
+                    path: path.trim() || undefined,
+                    endpoint: endpoint || undefined
+                  })
+                  setName('')
+                  setPath('')
+                }}
+              >
+                Attach
+              </button>
+            </div>
+          </details>
         </div>
-      </details>
-      <button className="tc-btn primary" onClick={run} disabled={busy || !prompt.trim()}>
+      )}
+      <button
+        className="tc-btn primary"
+        onClick={run}
+        disabled={busy || (chosen ? false : !prompt.trim())}
+      >
         <Play size={14} />
-        {busy ? 'Working…' : 'Run on Edge Brain'}
+        {busy ? 'Working…' : chosen ? 'Start ' + chosen.title : inputs.length ? 'Run on Edge Brain' : 'Start task'}
       </button>
       {error && (
         <p className="tc-alert" role="alert">
@@ -275,6 +341,27 @@ function TaskComposer({
 
 const filters = ['All', 'Running', 'Done', 'Failed'] as const
 
+const LIVE = ['queued', 'running', 'waiting', 'paused']
+
+function matchesFilter(task: ThothTask, filter: (typeof filters)[number]): boolean {
+  if (filter === 'All') return true
+  if (filter === 'Running') return LIVE.includes(task.status)
+  if (filter === 'Failed') return task.status === 'failed' || task.status === 'cancelled'
+  return task.status === filter.toLowerCase()
+}
+
+function asLocalTask(task: ThothTask): LocalTask {
+  return {
+    task_id: task.id,
+    prompt: task.title,
+    created_at: task.created,
+    inputs: [],
+    state: LIVE.includes(task.status) ? 'running' : task.status === 'done' ? 'done' : 'failed',
+    model: task.template,
+    files: task.files ?? []
+  }
+}
+
 export function TaskDesk(): React.JSX.Element {
   const { pathname, search } = useLocation()
   const active = pathname === '/agent-tasks'
@@ -282,15 +369,24 @@ export function TaskDesk(): React.JSX.Element {
   const navigate = useNavigate()
   const [filter, setFilter] = useState<(typeof filters)[number]>('All')
   const [query, setQuery] = useState('')
-  const queue = useResource('tasks', listLocalTasks, active, 8000)
+  const queue = useResource('thoth-tasks', listThothTasks, active, 10_000)
+  const retryRef = useRef(queue.retry)
+  retryRef.current = queue.retry
+  // Task events on the brain's stream refresh the queue instantly — the
+  // 10 s poll is only a fallback for a dropped stream.
+  useEffect(() => {
+    const bump = (): void => retryRef.current()
+    window.addEventListener('thoth:tasks', bump)
+    return () => window.removeEventListener('thoth:tasks', bump)
+  }, [])
   const routines = useSyncExternalStore(onRoutineRunsChange, getRoutineRuns)
   const waiting = routines.filter((run) => run.state === 'awaiting-approval').length
   const tasks = queue.data ?? []
-  const selected = tasks.find((task) => task.task_id === id)
+  const selected = tasks.find((task) => task.legacy && task.id === id)
   const visible = tasks.filter(
     (task) =>
-      (filter === 'All' || task.state === filter.toLowerCase()) &&
-      (task.prompt + ' ' + task.task_id).toLowerCase().includes(query.toLowerCase())
+      matchesFilter(task, filter) &&
+      (task.title + ' ' + task.id).toLowerCase().includes(query.toLowerCase())
   )
   const open = (run: string): void => {
     navigate('/agent-tasks?run=' + encodeURIComponent(run))
@@ -301,10 +397,7 @@ export function TaskDesk(): React.JSX.Element {
         <div className="tc-segment">
           {filters.map((label) => (
             <button key={label} aria-pressed={filter === label} onClick={() => setFilter(label)}>
-              {label}{' '}
-              {label === 'All'
-                ? tasks.length
-                : tasks.filter((task) => task.state === label.toLowerCase()).length}
+              {label} {tasks.filter((task) => matchesFilter(task, label)).length}
             </button>
           ))}
         </div>
@@ -312,6 +405,15 @@ export function TaskDesk(): React.JSX.Element {
           Personal tasks <ArrowUpRight size={14} />
         </button>
       </div>
+      <TaskComposer
+        active={active}
+        onStarted={(taskId, isRun) => {
+          setFilter('All')
+          setQuery('')
+          if (isRun) open(taskId)
+          queue.retry()
+        }}
+      />
       <details className="tc-panel" open={waiting > 0}>
         <summary>
           Drive routines · {routines.length}{' '}
@@ -319,67 +421,31 @@ export function TaskDesk(): React.JSX.Element {
         </summary>
         {active && <RoutineLauncher />}
       </details>
-      <div className="tc-split">
-        <TaskComposer
-          active={active}
-          onStarted={(runId) => {
-            setFilter('All')
-            setQuery('')
-            open(runId)
-            queue.retry()
-          }}
+      <div className="tc-row">
+        <input
+          className="tc-input tc-grow"
+          type="search"
+          placeholder="Find a task"
+          aria-label="Find a task"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
         />
-        <section className="tc-stack">
-          {active && selected && (
-            <RunView
-              key={selected.task_id}
-              task={selected}
-              close={() => navigate('/agent-tasks')}
-            />
-          )}
-          {id && !selected && queue.data && (
-            <p className="tc-sub">Run {id} is missing from the latest queue.</p>
-          )}
-          <div className="tc-panel">
-            <div className="tc-row">
-              <input
-                className="tc-input tc-grow"
-                type="search"
-                placeholder="Find a task"
-                aria-label="Find a task"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-              <button className="tc-btn" aria-label="Refresh queue" onClick={queue.retry}>
-                <RefreshCw size={14} />
-              </button>
-            </div>
-            <RequestError {...queue} />
-            {!visible.length && !queue.error && (
-              <p className="tc-empty">{queue.data ? 'No tasks in this view.' : 'Loading tasks…'}</p>
-            )}
-            {visible.map((task) => (
-              <button
-                key={task.task_id}
-                className="tc-line"
-                onClick={() => open(task.task_id)}
-                aria-pressed={task.task_id === id}
-              >
-                <span className="tc-grow">
-                  {task.prompt}
-                  <small style={{ display: 'block' }}>
-                    {new Date(task.created_at * 1000).toLocaleString()} · {task.files?.length ?? 0}{' '}
-                    files
-                  </small>
-                </span>
-                <span className="tc-badge" data-state={task.state}>
-                  {task.state}
-                </span>
-              </button>
-            ))}
-          </div>
-        </section>
+        <button className="tc-btn" aria-label="Refresh queue" onClick={queue.retry}>
+          <RefreshCw size={14} />
+        </button>
       </div>
+      <RequestError {...queue} />
+      {active && selected && (
+        <RunView
+          key={selected.id}
+          task={asLocalTask(selected)}
+          close={() => navigate('/agent-tasks')}
+        />
+      )}
+      {id && !selected && queue.data && (
+        <p className="tc-sub">Run {id} is missing from the latest queue.</p>
+      )}
+      <TaskGraphs tasks={visible} refresh={queue.retry} onOpenRun={open} />
     </Workspace>
   )
 }

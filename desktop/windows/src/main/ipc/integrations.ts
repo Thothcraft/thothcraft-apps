@@ -19,6 +19,7 @@ import { translateToGlosses, defaultSignOpts } from '../integrations/signLanguag
 import {
   connectGoogleAccount,
   disconnectGoogleAccount,
+  googleOAuthCode,
   listGoogleAccounts,
   renameGoogleAccount
 } from '../integrations/googleAccounts'
@@ -103,6 +104,11 @@ export function registerIntegrationsHandlers(): void {
     'integrations:googleAccounts:connect',
     async (_e, args: { accountId?: string; hintEmail?: string }): Promise<GoogleAccountConnectResult> =>
       connectGoogleAccount(args ?? {})
+  )
+  ipcMain.handle(
+    'integrations:googleOAuthCode',
+    async (_e, authUrl: string, redirectUri: string): Promise<{ code?: string; error?: string }> =>
+      googleOAuthCode(String(authUrl), String(redirectUri))
   )
   ipcMain.handle(
     'integrations:googleAccounts:disconnect',
