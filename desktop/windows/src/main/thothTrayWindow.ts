@@ -58,6 +58,7 @@ function finish(result: ThothTrayResult): void {
 function publish(s: ThothTrayState): void {
   if (pending && s.session !== pending.session) finish(failure('Session changed.'))
   if (s.session !== state.session) hide()
+  if (!s.connected && state.connected) ownerWindow()?.send('tray:quick-cancel-voice')
   state = s
   updateIcon(s)
   if (panel && !panel.isDestroyed())
@@ -65,6 +66,7 @@ function publish(s: ThothTrayState): void {
 }
 function hide(): void {
   requestedVisible = false
+  ownerWindow()?.send('tray:quick-cancel-voice')
   if (panel && !panel.isDestroyed()) panel.hide()
 }
 function lock(): void {

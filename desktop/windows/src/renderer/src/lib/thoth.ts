@@ -30,12 +30,14 @@ type Snapshot = {
 }
 type Event = { seq: number; type: string; turn_id: string; data: { text?: string; target?: string } }
 let state: Snapshot | null = null
+let stateOwner: string | null = null
 const listeners = new Set<() => void>()
 let watch: AbortController | undefined
 let unbind: (() => void) | undefined
 
 function publish(value: Snapshot | null): void {
   state = value
+  stateOwner = value ? auth.currentUser?.uid ?? null : null
   listeners.forEach((fn) => fn())
 }
 
@@ -83,8 +85,9 @@ function notifyDesktop(event: Event): void {
 async function follow(signal: AbortSignal): Promise<void> {
   while (!signal.aborted) {
     try {
-      const token = await auth.currentUser?.getIdToken()
-      if (!token || signal.aborted) return
+      const user = auth.currentUser
+      const token = await user?.getIdToken()
+      if (!token || signal.aborted || auth.currentUser?.uid !== user?.uid) return
       const headers = { Authorization: 'Bearer ' + token }
       const snapshot = async (): Promise<Snapshot> => {
         const response = await fetch(base + '/state', { headers, signal, redirect: 'error', cache: 'no-store' })
@@ -92,11 +95,11 @@ async function follow(signal: AbortSignal): Promise<void> {
         return response.json()
       }
       const initial = await snapshot()
-      if (signal.aborted) return
+      if (signal.aborted || auth.currentUser?.uid !== user?.uid) return
       publish(initial)
       const events = await fetch(base + '/events?after=' + initial.seq, { headers, signal, redirect: 'error' })
       for await (const event of frames(events)) {
-        if (signal.aborted) return
+        if (signal.aborted || auth.currentUser?.uid !== user?.uid) return
         if (event.type === 'turn.delta' || event.type === 'turn.reasoning') continue
         if (event.type === 'notify') {
           notifyDesktop(event)
@@ -111,7 +114,7 @@ async function follow(signal: AbortSignal): Promise<void> {
           new Notification(state?.persona.name ?? 'Thoth', { body: 'New finding on Edge Brain', tag: event.turn_id })
         }
         const next = await snapshot()
-        if (!signal.aborted) publish(next)
+        if (!signal.aborted && auth.currentUser?.uid === user?.uid) publish(next)
       }
     } catch {
       // Reconnect with a fresh authoritative snapshot.
@@ -147,12 +150,13 @@ function subscribe(fn: () => void): () => void {
       watch?.abort()
       watch = undefined
       state = null
+      stateOwner = null
     }
   }
 }
 
 export function useThoth(): Snapshot | null {
-  return useSyncExternalStore(subscribe, () => state)
+  return useSyncExternalStore(subscribe, () => stateOwner === auth.currentUser?.uid ? state : null)
 }
 
 export async function savePersona(value: Persona): Promise<Persona> {
@@ -220,6 +224,6 @@ export async function delegateThoth(prompt: string): Promise<{ task_id: string; 
   return (await omiApi.post('/v1/thoth/runs', { prompt, plugin: 'coding', source: 'desktop' })).data
 }
 
-export async function askThoth(text: string, turnId = crypto.randomUUID()): Promise<void> {
-  await omiApi.post('/v1/thoth/turns', { turn_id: turnId, source: 'desktop', text })
+export async function askThoth(text: string, turnId = crypto.randomUUID(), canSend?: () => boolean): Promise<void> {
+  await omiApi.post('/v1/thoth/turns', { turn_id: turnId, source: 'desktop', text }, { __canSend: canSend } as Parameters<typeof omiApi.post>[2])
 }

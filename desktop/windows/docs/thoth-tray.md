@@ -18,6 +18,7 @@ macOS app is not a second implementation of this interface.
 - Quiet mode mutes routine desktop notifications but not action-required ones.
   Mic pause only changes the continuous microphone preference, not other
   sensors or tasks. Full privacy settings remain in the application.
+- Hold the mic button (or hold Space while focused), release to transcribe into the draft, then review before sending. Dictation uses the existing capture window, stops on panel dismissal, account change, disconnect or 30-second limit, and never sends the prompt automatically.
 - Escape/blur dismisses the panel. Lock/suspend hides it; session changes clear
   the owner projection. Native positioning may be compositor-managed on Wayland.
 

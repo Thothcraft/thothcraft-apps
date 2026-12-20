@@ -981,7 +981,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
   /// fallbacks; waveform remains reserved for active listening UI only.
   @MainActor private func omiMenuBarIcon() -> NSImage {
     let icon =
-      OmiBrandMarkAsset.templateImage(named: "omi_menu_bar_icon")
+      OmiBrandMarkAsset.templateImage(named: "thoth_menu_bar_icon")
+      ?? OmiBrandMarkAsset.templateImage(named: "omi_menu_bar_icon")
       ?? OmiBrandMarkAsset.templateImage()
       ?? NSApp.applicationIconImage
       ?? generatedOmiMenuBarFallback()

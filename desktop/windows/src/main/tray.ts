@@ -73,7 +73,7 @@ function iconFor(state: TrayState): NativeImage {
 
 export function createTray(d: TrayDeps): Tray {
   deps = d
-  tray = new Tray(edge ? thothNativeIcon(thothTrayIcon(thoth)) : iconFor(currentState))
+  tray = new Tray(edge && currentState !== 'listening' ? thothNativeIcon(thothTrayIcon(thoth)) : iconFor(currentState))
   if (edge) {
     registerThothTrayPanel({
       owner: d.ownerWindow,
@@ -108,8 +108,8 @@ function render(): void {
   if (!tray || tray.isDestroyed() || !deps) return
   const d = deps
   const p = describeTray(currentState, { updateReady })
-  tray.setImage(edge ? thothNativeIcon(thothTrayIcon(thoth)) : iconFor(currentState))
-  tray.setToolTip(edge ? thothTrayTooltip(thoth) : p.tooltip)
+  tray.setImage(edge && currentState !== 'listening' ? thothNativeIcon(thothTrayIcon(thoth)) : iconFor(currentState))
+  tray.setToolTip(edge ? (currentState === 'listening' ? p.tooltip + ' · ' : '') + thothTrayTooltip(thoth) : p.tooltip)
   // TrayDeps is a superset of TrayMenuActions, so it satisfies the pure builder's
   // action interface directly.
   contextMenu = Menu.buildFromTemplate([

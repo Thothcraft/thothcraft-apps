@@ -67,4 +67,24 @@ describe('Thoth quick panel', () => {
     expect(screen.getByRole('button', { name: 'Send ↑' }).hasAttribute('disabled')).toBe(true)
     expect(screen.queryByText('Mark submission 14')).toBeNull()
   })
+  it('holds to record and inserts the transcript without auto-sending', async () => {
+    const action = bridge({ ok: true, message: 'Listening' })
+    action
+      .mockResolvedValueOnce({ ok: true, message: 'Listening' })
+      .mockResolvedValueOnce({
+        ok: true,
+        message: 'Review dictated text',
+        transcript: 'Mark submission 14'
+      })
+    render(<QuickPanel state={state} />)
+    const mic = screen.getByRole('button', { name: 'Hold to dictate' })
+    fireEvent.keyDown(mic, { key: ' ' })
+    expect(action).toHaveBeenCalledWith({ kind: 'voice-start', session: 'owner' })
+    fireEvent.keyUp(mic, { key: ' ' })
+    await waitFor(() =>
+      expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('Mark submission 14')
+    )
+    expect(action).toHaveBeenLastCalledWith({ kind: 'voice-stop', session: 'owner' })
+    expect(action).toHaveBeenCalledTimes(2)
+  })
 })

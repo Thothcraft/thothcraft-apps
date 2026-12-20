@@ -1,7 +1,15 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { ChevronRight, Laptop, MonitorSmartphone, Puzzle, Radio } from 'lucide-react'
+import {
+  ArrowUpRight,
+  ChevronRight,
+  FolderOpen,
+  Laptop,
+  MonitorSmartphone,
+  Puzzle,
+  Radio
+} from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { getPresence } from '../../lib/presence'
 import type { PresenceDevice, PresenceKind } from '../../lib/presence'
@@ -107,44 +115,119 @@ export function DevicePresence(): React.JSX.Element | null {
         >
           {devices.map((d) => {
             const Icon = kindIcon(d)
+            const detailUrl =
+              '/devices?' +
+              new URLSearchParams(
+                d.id ? { device: d.name, id: d.id } : { device: d.name }
+              ).toString()
             return (
-              <DropdownMenu.Item
-                key={d.id || d.name}
-                onSelect={() =>
-                  navigate(
-                    '/devices?' +
-                      new URLSearchParams(
-                        d.id ? { device: d.name, id: d.id } : { device: d.name }
-                      ).toString()
-                  )
-                }
-                className="flex cursor-pointer outline-none data-[highlighted]:bg-[var(--glass-border)] items-center gap-2 rounded-lg px-[9px] py-[7px] text-[13px] text-home-ink"
-              >
-                <Icon
-                  className="h-[13px] w-[13px] shrink-0 text-home-secondary"
-                  strokeWidth={2.5}
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="truncate font-medium">{d.name}</div>
-                  <div className="truncate text-[11px] text-home-secondary">
-                    {d.observedOnly ? 'Recently seen' : d.online ? 'Online' : 'Offline'} ·{' '}
-                    {KIND_LABEL[d.kind]}
-                    {d.via ? ` via ${d.via}` : ''}
-                    {d.online && d.activity ? ` — ${d.activity}` : ''}
-                    {!d.online && d.lastSeen
-                      ? ` — last seen ${new Date(d.lastSeen).toLocaleString()}`
-                      : ''}
+              // Hover opens the device card in-place (Radix Sub menus open on
+              // pointer entry) — no new window, no navigation until selected.
+              <DropdownMenu.Sub key={d.id || d.name}>
+                <DropdownMenu.SubTrigger
+                  onClick={() => navigate(detailUrl)}
+                  className="flex cursor-pointer outline-none data-[highlighted]:bg-[var(--glass-border)] data-[state=open]:bg-[var(--glass-border)] items-center gap-2 rounded-lg px-[9px] py-[7px] text-[13px] text-home-ink"
+                >
+                  <Icon
+                    className="h-[13px] w-[13px] shrink-0 text-home-secondary"
+                    strokeWidth={2.5}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate font-medium">{d.name}</div>
+                    <div className="truncate text-[11px] text-home-secondary">
+                      {d.observedOnly ? 'Recently seen' : d.online ? 'Online' : 'Offline'} ·{' '}
+                      {KIND_LABEL[d.kind]}
+                      {d.via ? ` via ${d.via}` : ''}
+                      {d.online && d.activity ? ` — ${d.activity}` : ''}
+                      {!d.online && d.lastSeen
+                        ? ` — last seen ${new Date(d.lastSeen).toLocaleString()}`
+                        : ''}
+                    </div>
                   </div>
-                </div>
-                <span
-                  className={cn(
-                    'h-[7px] w-[7px] shrink-0 rounded-full',
-                    d.online ? 'bg-[color:var(--success)]' : 'bg-[color:var(--text-secondary)]/40'
-                  )}
-                  title={d.online ? 'online' : 'offline'}
-                />
-                <ChevronRight size={14} />
-              </DropdownMenu.Item>
+                  <span
+                    className={cn(
+                      'h-[7px] w-[7px] shrink-0 rounded-full',
+                      d.online ? 'bg-[color:var(--success)]' : 'bg-[color:var(--text-secondary)]/40'
+                    )}
+                    title={d.online ? 'online' : 'offline'}
+                  />
+                  <ChevronRight size={14} />
+                </DropdownMenu.SubTrigger>
+                <DropdownMenu.Portal>
+                  <DropdownMenu.SubContent
+                    sideOffset={8}
+                    className="z-50 w-[260px] rounded-xl border border-home-hairline bg-home-panel p-3 text-home-ink shadow-[0_16px_40px_rgba(0,0,0,0.5)]"
+                  >
+                    <div className="flex items-center gap-2">
+                      <Icon className="h-[18px] w-[18px] text-home-secondary" strokeWidth={2} />
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-[13px] font-semibold">{d.name}</div>
+                        <div className="truncate text-[11px] text-home-secondary">
+                          {KIND_LABEL[d.kind]}
+                          {d.platform ? ` · ${d.platform}` : ''}
+                          {d.via ? ` · via ${d.via}` : ''}
+                        </div>
+                      </div>
+                      <span
+                        className={cn(
+                          'h-[8px] w-[8px] shrink-0 rounded-full',
+                          d.online
+                            ? 'bg-[color:var(--success)]'
+                            : 'bg-[color:var(--text-secondary)]/40'
+                        )}
+                      />
+                    </div>
+                    <div className="mt-1.5 text-[12px] text-home-secondary">
+                      {d.observedOnly
+                        ? 'Seen recently — reachability unknown'
+                        : d.online
+                          ? 'Online'
+                          : 'Offline'}
+                      {d.lastSeen ? ` · last seen ${new Date(d.lastSeen).toLocaleString()}` : ''}
+                    </div>
+                    {d.activity && <div className="mt-1 truncate text-[12px]">{d.activity}</div>}
+                    {!!d.capabilities?.length && (
+                      <div className="mt-1.5 flex flex-wrap gap-1">
+                        {d.capabilities.slice(0, 6).map((cap) => (
+                          <span
+                            key={cap}
+                            className="rounded-md bg-[var(--glass-border)] px-1.5 py-0.5 text-[10px] text-home-secondary"
+                          >
+                            {cap}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {!!d.sensors?.length && (
+                      <div className="mt-1 text-[11px] text-home-secondary">
+                        {d.sensors.length} sensor{d.sensors.length === 1 ? '' : 's'} ·{' '}
+                        {d.sensors
+                          .slice(0, 4)
+                          .map((s) => s.type)
+                          .join(', ')}
+                      </div>
+                    )}
+                    <div className="mt-2 flex gap-1.5 border-t border-home-hairline pt-2">
+                      <DropdownMenu.Item
+                        onSelect={() => navigate(detailUrl)}
+                        className="flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg bg-[var(--glass-border)] px-2 py-1.5 text-[12px] outline-none data-[highlighted]:bg-[var(--glass-border)]/70"
+                      >
+                        Open <ArrowUpRight size={12} />
+                      </DropdownMenu.Item>
+                      {d.endpoint && (
+                        <DropdownMenu.Item
+                          onSelect={() =>
+                            navigate('/files?endpoint=' + encodeURIComponent(d.endpoint!))
+                          }
+                          className="flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg bg-[var(--glass-border)] px-2 py-1.5 text-[12px] outline-none data-[highlighted]:bg-[var(--glass-border)]/70"
+                        >
+                          Files <FolderOpen size={12} />
+                        </DropdownMenu.Item>
+                      )}
+                    </div>
+                  </DropdownMenu.SubContent>
+                </DropdownMenu.Portal>
+              </DropdownMenu.Sub>
             )
           })}
           {devices.length === 0 && (

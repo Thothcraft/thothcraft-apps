@@ -33,8 +33,8 @@ export type ThothTask = {
 export type TaskTemplate = { id: string; title: string; summary: string; params: Record<string, string>; steps: string[] }
 export type ControlAction = 'pause' | 'resume' | 'stop' | 'retry' | 'augment' | 'answer' | 'approve'
 
-export async function listThothTasks(): Promise<ThothTask[]> {
-  return (await omiApi.get<{ tasks: ThothTask[] }>('/v1/thoth/tasks')).data.tasks
+export async function listThothTasks(canSend?: () => boolean): Promise<ThothTask[]> {
+  return (await omiApi.get<{ tasks: ThothTask[] }>('/v1/thoth/tasks', { __canSend: canSend } as Parameters<typeof omiApi.get>[1])).data.tasks
 }
 
 export async function listTemplates(): Promise<TaskTemplate[]> {
@@ -45,16 +45,17 @@ export async function createThothTask(body: {
   text?: string
   template?: string
   params?: Record<string, string>
-}): Promise<ThothTask> {
-  return (await omiApi.post<ThothTask>('/v1/thoth/tasks', { ...body, source: 'desktop' }, { timeout: 240_000 })).data
+}, canSend?: () => boolean): Promise<ThothTask> {
+  return (await omiApi.post<ThothTask>('/v1/thoth/tasks', { ...body, source: 'desktop' }, { timeout: 240_000, __canSend: canSend } as Parameters<typeof omiApi.post>[2])).data
 }
 
 export async function controlThothTask(
   id: string,
   action: ControlAction,
-  extra: { text?: string; step?: string; approve?: boolean } = {}
+  extra: { text?: string; step?: string; approve?: boolean } = {},
+  canSend?: () => boolean
 ): Promise<ThothTask> {
-  return (await omiApi.post<ThothTask>(`/v1/thoth/tasks/${encodeURIComponent(id)}/control`, { action, ...extra })).data
+  return (await omiApi.post<ThothTask>(`/v1/thoth/tasks/${encodeURIComponent(id)}/control`, { action, ...extra }, { __canSend: canSend } as Parameters<typeof omiApi.post>[2])).data
 }
 
 export async function googleStatus(): Promise<{ connected: boolean; account: string | null }> {

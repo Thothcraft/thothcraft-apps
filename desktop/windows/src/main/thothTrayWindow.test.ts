@@ -91,6 +91,7 @@ beforeEach(() => {
     anchor: () => ({ x: 0, y: 0, width: 0, height: 0 })
   })
   emit('tray:quick-publish', primary, state)
+  primary.send.mockClear()
 })
 afterEach(() => {
   powerMonitor.emit('unlock-screen')

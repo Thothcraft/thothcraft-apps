@@ -258,3 +258,9 @@ p {
 .th-note {
   color: #a4e0c8;
 }
+
+.th-recording {
+  color: #ffc0b6;
+  border-color: #e18b80;
+  background: #4c2928;
+}

@@ -63,10 +63,10 @@ export function thothTrayTooltip(s: ThothTrayState): string {
 export type ThothTrayAction =
   | { kind: 'ask' | 'delegate'; session: string; text: string }
   | { kind: 'approve'; session: string; request: ThothTrayRequest; approve: boolean }
-  | { kind: 'listen' | 'quiet'; session: string }
+  | { kind: 'listen' | 'quiet' | 'voice-start' | 'voice-stop' | 'voice-cancel'; session: string }
   | { kind: 'app' | 'settings' | 'close' }
   | { kind: 'task'; taskId: string }
-export type ThothTrayResult = { ok: boolean; message: string }
+export type ThothTrayResult = { ok: boolean; message: string; transcript?: string }
 export type ThothTrayCommand = { id: number; action: ThothTrayAction }
 export function sameThothRequest(a: ThothTrayRequest | undefined, b: ThothTrayRequest): boolean {
   return (
@@ -87,8 +87,10 @@ export function trayActionAllowed(state: ThothTrayState, action: ThothTrayAction
       (state.task?.id === action.taskId || state.request?.taskId === action.taskId)
     )
   if (!('session' in action) || !state.session || state.session !== action.session) return false
-  if (action.kind === 'quiet' || action.kind === 'listen') return true
+  if (action.kind === 'quiet' || action.kind === 'listen' || action.kind === 'voice-cancel')
+    return true
   if (!state.connected) return false
+  if (action.kind === 'voice-start' || action.kind === 'voice-stop') return true
   if (action.kind === 'approve')
     return (
       !state.limited &&

@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import {
   THOTH_TRAY_LABEL,
   thothTrayIcon,
   type ThothTrayAction,
-  type ThothTrayState
+  type ThothTrayState,
+  type ThothTrayResult
 } from '../../../../shared/thothTray'
 import '../../styles/thothTray.css'
 
@@ -44,10 +45,57 @@ export function QuickPanel({ state }: { state: ThothTrayState }): React.JSX.Elem
   const [text, setText] = useState('')
   const [mode, setMode] = useState<'ask' | 'delegate'>('ask')
   const [busy, setBusy] = useState(false)
+  const [voicePhase, setVoicePhase] = useState<'idle' | 'listening' | 'transcribing'>('idle')
+  const hold = useRef<Promise<ThothTrayResult> | null>(null)
+  function beginVoice(): void {
+    if (hold.current || busy || !state.connected || voicePhase !== 'idle') return
+    setVoicePhase('listening')
+    setNote('Hold to speak. Release to transcribe.')
+    setError(false)
+    hold.current = window.omi.thothTrayAction({ kind: 'voice-start', session: state.session })
+    void hold.current
+      .then((result) => {
+        if (!result.ok) {
+          hold.current = null
+          setVoicePhase('idle')
+          setNote(result.message)
+          setError(true)
+        }
+      })
+      .catch(() => {
+        hold.current = null
+        setVoicePhase('idle')
+        setNote('Microphone unavailable.')
+        setError(true)
+      })
+  }
+  async function endVoice(cancel = false): Promise<void> {
+    const started = hold.current
+    if (!started) return
+    hold.current = null
+    setVoicePhase('transcribing')
+    try {
+      const start = await started
+      if (!start.ok) throw new Error(start.message)
+      const result = await window.omi.thothTrayAction({
+        kind: cancel ? 'voice-cancel' : 'voice-stop',
+        session: state.session
+      })
+      setNote(result.message)
+      setError(!result.ok)
+      if (result.ok && result.transcript)
+        setText((draft) => (draft + (draft ? ' ' : '') + result.transcript).slice(0, 8000))
+    } catch {
+      setNote('Dictation did not complete.')
+      setError(true)
+    } finally {
+      setVoicePhase('idle')
+    }
+  }
   const [note, setNote] = useState('')
   const [error, setError] = useState(false)
   const action = async (command: ThothTrayAction): Promise<boolean> => {
-    if (busy) return false
+    if (busy || voicePhase !== 'idle') return false
     setBusy(true)
     setNote('')
     setError(false)
@@ -215,11 +263,45 @@ export function QuickPanel({ state }: { state: ThothTrayState }): React.JSX.Elem
           >
             Delegate
           </button>
+          <button
+            type="button"
+            className={voicePhase === 'listening' ? 'th-recording' : ''}
+            disabled={busy || !state.connected || voicePhase === 'transcribing'}
+            aria-label="Hold to dictate"
+            aria-pressed={voicePhase === 'listening'}
+            onPointerDown={(event) => {
+              if (event.button === 0) {
+                event.currentTarget.setPointerCapture?.(event.pointerId)
+                beginVoice()
+              }
+            }}
+            onPointerUp={() => void endVoice()}
+            onPointerCancel={() => void endVoice(true)}
+            onBlur={() => void endVoice(true)}
+            onKeyDown={(event) => {
+              if (event.key === ' ' || event.key === 'Enter') {
+                event.preventDefault()
+                if (!event.repeat) beginVoice()
+              }
+            }}
+            onKeyUp={(event) => {
+              if (event.key === ' ' || event.key === 'Enter') {
+                event.preventDefault()
+                void endVoice()
+              }
+            }}
+          >
+            {voicePhase === 'listening'
+              ? '● Listening'
+              : voicePhase === 'transcribing'
+                ? 'Transcribing…'
+                : 'Hold mic'}
+          </button>
           <div className="th-grow" />
           <button
             className="th-primary"
             type="submit"
-            disabled={busy || !state.connected || !text.trim()}
+            disabled={busy || voicePhase !== 'idle' || !state.connected || !text.trim()}
           >
             {busy ? 'Working…' : 'Send ↑'}
           </button>

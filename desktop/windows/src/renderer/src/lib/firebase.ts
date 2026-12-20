@@ -50,7 +50,7 @@ export const auth = (() => {
 // session, so auth.currentUser is always null and every authed call site
 // (~76 reads) sees signed-out. Shadow the getter so the fake user is
 // visible everywhere. Scoped to the flag — never activates in normal use.
-if (window.omi?.e2eFakeAuth) {
+if (typeof window !== 'undefined' && window.omi?.e2eFakeAuth) {
   const desc = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(auth), 'currentUser')
   const realGet = (desc?.get as (() => unknown) | undefined)?.bind(auth) ?? (() => null)
   Object.defineProperty(auth, 'currentUser', {

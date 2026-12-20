@@ -1215,6 +1215,7 @@ export type OmiBridgeApi = {
   thothTrayResult: (id: number, result: ThothTrayResult) => void
   onThothTrayState: (cb: (state: ThothTrayState) => void) => () => void
   onThothTrayCommand: (cb: (command: ThothTrayCommand) => void) => () => void
+  onThothTrayCancelVoice: (cb: () => void) => () => void
   onTrayToggleQuiet: (cb: () => void) => () => void
   trayReportState: (state: TrayListeningState) => void
   /** Tray Pause/Resume clicked — flip the continuousRecording pref, then report

@@ -371,7 +371,9 @@ export function TaskDesk(): React.JSX.Element {
   const [query, setQuery] = useState('')
   const queue = useResource('thoth-tasks', listThothTasks, active, 10_000)
   const retryRef = useRef(queue.retry)
-  useEffect(() => { retryRef.current = queue.retry }, [queue.retry])
+  useEffect(() => {
+    retryRef.current = queue.retry
+  }, [queue.retry])
   // Task events on the brain's stream refresh the queue instantly — the
   // 10 s poll is only a fallback for a dropped stream.
   useEffect(() => {

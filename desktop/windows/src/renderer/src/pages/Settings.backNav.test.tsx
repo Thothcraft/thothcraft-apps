@@ -18,7 +18,10 @@ vi.mock('../components/settings/SettingsSearchProvider', () => ({
 vi.mock('../components/settings/searchContext', () => ({
   useSettingsSearch: () => ({ query: '', setQuery: () => {} })
 }))
-vi.mock('../components/settings/tabs', () => ({ SETTINGS_TABS: [], VISIBLE_SETTINGS_TABS: [] }))
+vi.mock('../components/settings/tabs', () => {
+  const tabs = [{ id: 'general', label: 'General', Icon: () => null }]
+  return { SETTINGS_TABS: tabs, VISIBLE_SETTINGS_TABS: tabs }
+})
 vi.mock('../components/settings/tabs/GeneralTab', () => ({ GeneralTab: () => null }))
 vi.mock('../components/settings/tabs/RewindTab', () => ({ RewindTab: () => null }))
 vi.mock('../components/settings/tabs/PrivacyTab', () => ({ PrivacyTab: () => null }))

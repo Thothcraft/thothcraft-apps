@@ -128,6 +128,7 @@ describe('route manifest', () => {
       'notes',
       'files',
       'room',
+      'agent-tasks',
       'assistant'
     ])
   })
@@ -146,6 +147,7 @@ describe('route manifest', () => {
       'timeline',
       'notes',
       'files',
+      'agent-tasks',
       'room',
       'assistant'
     ])

@@ -691,9 +691,15 @@ const omi: OmiBridgeApi = {
     ipcRenderer.on('tray:quick-command', listener)
     return () => ipcRenderer.removeListener('tray:quick-command', listener)
   },
+  onThothTrayCancelVoice: (cb) => {
+    const listener = (): void => cb()
+    ipcRenderer.on('tray:quick-cancel-voice', listener)
+    return () => ipcRenderer.removeListener('tray:quick-cancel-voice', listener)
+  },
   onTrayToggleQuiet: (cb) => {
-    ipcRenderer.on('tray:toggle-quiet', cb)
-    return () => ipcRenderer.removeListener('tray:toggle-quiet', cb)
+    const listener = (): void => cb()
+    ipcRenderer.on('tray:toggle-quiet', listener)
+    return () => ipcRenderer.removeListener('tray:toggle-quiet', listener)
   },
   trayReportState: (state) => ipcRenderer.send('tray:state', state),
   onTrayToggleListening: (cb: () => void) => {
