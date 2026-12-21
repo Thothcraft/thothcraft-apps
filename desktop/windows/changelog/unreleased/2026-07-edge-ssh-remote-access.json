@@ -1,0 +1,5 @@
+{
+  "changes": [
+    "Signed-in desktops can now grant the edge brain SSH remote access — a one-time prompt installs the brain's public key, enables the SSH server and registers this machine's endpoint so the brain can run tasks on it."
+  ]
+}

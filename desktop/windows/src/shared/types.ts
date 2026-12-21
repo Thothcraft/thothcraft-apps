@@ -1,4 +1,9 @@
-import type { ThothTrayAction, ThothTrayCommand, ThothTrayResult, ThothTrayState } from './thothTray'
+import type {
+  ThothTrayAction,
+  ThothTrayCommand,
+  ThothTrayResult,
+  ThothTrayState
+} from './thothTray'
 export type SignGloss = {
   gloss: string
   duration: number
@@ -24,6 +29,11 @@ import type {
   McpConnectResult,
   McpCloudConnectorInfo
 } from './mcpExports'
+
+/** Result of a remote-access provisioning attempt (main → renderer). */
+export type RemoteAccessResult =
+  | { ok: true; registered: boolean; sshd: 'enabled' | 'unavailable' }
+  | { ok: false; error: string }
 
 /** Cap for PCM chunks queued while an audio lane is becoming ready (~5s of
  *  16kHz mono int16). Shared by BOTH pre-ready buffers — the renderer's
@@ -970,7 +980,10 @@ export type OmiBridgeApi = {
   }) => Promise<GoogleAccountConnectResult>
   googleAccountsDisconnect: (accountId: string) => Promise<void>
   /** Google OAuth consent window that returns the loopback-redirect code (Edge Brain integrations). */
-  googleOAuthCode: (authUrl: string, redirectUri: string) => Promise<{ code?: string; error?: string }>
+  googleOAuthCode: (
+    authUrl: string,
+    redirectUri: string
+  ) => Promise<{ code?: string; error?: string }>
   googleAccountsRename: (accountId: string, label: string) => Promise<void>
   // Drive session reads over an account's partition. search returns candidate
   // files for the user to approve; download writes into a NEW ~/Desktop folder.
@@ -1382,6 +1395,11 @@ export type OmiBridgeApi = {
   /** Sign-out: drop the backend BYOK enrollment (local keys are cleared via
    *  byokClearAll in the teardown path). Best-effort. */
   byokDeactivate: (token: string) => Promise<void>
+  // --- Edge-brain SSH remote access ---
+  /** Provision remote access: on consent, installs the edge brain's SSH public
+   *  key + enables sshd, then registers this host's SSH endpoint on the brain.
+   *  The Firebase bearer token is relayed from the renderer's session. */
+  remoteAccessProvision: (token: string) => Promise<RemoteAccessResult>
   /** Fires when the BYOK key set or activation changed (any window). Returns an
    *  unsubscribe fn. Carries no key material — reload via byokGetAll. */
   onByokChanged: (cb: () => void) => () => void

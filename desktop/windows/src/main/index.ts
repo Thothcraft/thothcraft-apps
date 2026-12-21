@@ -95,6 +95,7 @@ import { registerAgentCardHandlers } from './ipc/agentCards'
 import { registerVoiceHubHandlers } from './ipc/voiceHub'
 import { registerVoiceToolHandlers } from './ipc/voiceTool'
 import { registerByokHandlers } from './ipc/byok'
+import { registerRemoteAccessHandlers } from './ipc/remoteAccess'
 import { registerMcpExportsHandlers } from './ipc/mcpExports'
 import { registerAuthStoreHandlers } from './ipc/authStore'
 import { registerPiMonoHandlers } from './ipc/pimono'
@@ -998,6 +999,8 @@ app.whenReady().then(async () => {
   registerVoiceToolHandlers()
   // BYOK key management IPC (encrypted-at-rest provider keys for Settings).
   registerByokHandlers()
+  // Edge-brain SSH remote access (consent → brain pubkey + sshd → register).
+  registerRemoteAccessHandlers()
   // "Use omi memory anywhere" MCP export connectors (hosted key + config writers).
   registerMcpExportsHandlers()
   // Firebase auth token store IPC (encrypted-at-rest ID/refresh tokens). Backs the
@@ -1078,7 +1081,7 @@ app.whenReady().then(async () => {
   // Every dep reads through the module-level ref (never a captured instance) so
   // the tray keeps working if the window is ever re-created.
   createTray({
-    ownerWindow: () => mainWindow && !mainWindow.isDestroyed() ? mainWindow.webContents : null,
+    ownerWindow: () => (mainWindow && !mainWindow.isDestroyed() ? mainWindow.webContents : null),
     toggleQuiet: () => withMainWindow((win) => win.webContents.send('tray:toggle-quiet')),
     showMainWindow: surfaceMainWindow,
     hideMainWindow: () => withMainWindow((win) => win.hide()),
