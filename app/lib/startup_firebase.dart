@@ -56,7 +56,9 @@ Future<T> ensureFirebaseApp<T extends Object>({
 
   validateProject(configuredProjectId);
   try {
-    return await initializeApp();
+    final app = await initializeApp();
+    validateProject(projectIdOf(app));
+    return app;
   } on FirebaseException catch (error) {
     if (error.code != _duplicateAppCode) rethrow;
 

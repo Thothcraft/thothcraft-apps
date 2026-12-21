@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
-import { edgeRequest, type ThothState, type Timeline, type Task, type Minute } from '@/lib/thoth-workspace';
+import { edgeRequest, parseState, parseTimeline, parseTasks, stepKey, pendingTurn, type ThothState, type Timeline, type Task, type Minute } from '@/lib/thoth-workspace';
 import CellLogo from '@/components/CellLogo';
 
 type View = 'assistant' | 'timeline' | 'tasks';
@@ -13,7 +13,11 @@ const BTN = 'rounded-md border border-slate-300 px-3 py-2 text-sm font-medium di
 
 export default function ThothWorkspace({ view }: { view: View }) {
   const { user } = useAuth();
-  const token = user?.token ?? '';
+  if (!user) return <p role="status">Sign in to access your workspace.</p>;
+  return <OwnerWorkspace key={JSON.stringify([user.userId, user.username, user.token])} token={user.token} view={view}/>;
+}
+
+function OwnerWorkspace({ view, token }: { view: View; token: string }) {
   const [state, setState] = useState<ThothState | null>(null);
   const [timeline, setTimeline] = useState<Timeline | null>(null);
   const [tasks, setTasks] = useState<Task[] | null>(null);
@@ -26,6 +30,14 @@ export default function ThothWorkspace({ view }: { view: View }) {
   const [revision, setRevision] = useState(0);
   const [updated, setUpdated] = useState(false);
   const [answer, setAnswer] = useState<Record<string, string>>({});
+  const inFlight = useRef(false);
+  const lifecycle = useRef<AbortController | null>(null);
+  const pending = useRef<{ text: string; id: string } | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    lifecycle.current = controller;
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     let active = true, pending = false;
@@ -34,14 +46,13 @@ export default function ThothWorkspace({ view }: { view: View }) {
       if (!active || pending) return;
       pending = true;
       try {
-        const status = await edgeRequest<ThothState>('thoth/state', token, { signal: controller.signal });
-        if (!Array.isArray(status.turns)) throw new Error('Unsupported Edge Brain response.');
+        const status = parseState(await edgeRequest('thoth/state', token, { signal: controller.signal }));
         if (view === 'timeline') {
-          const data = await edgeRequest<Timeline>('local/timeline?minutes=' + range, token, { signal: controller.signal });
+          const data = parseTimeline(await edgeRequest('local/timeline?minutes=' + range, token, { signal: controller.signal }));
           if (active) setTimeline(data);
         } else if (view === 'tasks') {
-          const data = await edgeRequest<{ tasks: Task[] }>('thoth/tasks', token, { signal: controller.signal });
-          if (active) setTasks(data.tasks);
+          const data = parseTasks(await edgeRequest('thoth/tasks', token, { signal: controller.signal }));
+          if (active) setTasks(data);
         }
         if (active) { setState(status); setError(''); setUpdated(true); }
       } catch (e) {
@@ -56,22 +67,37 @@ export default function ThothWorkspace({ view }: { view: View }) {
     return () => { active = false; controller.abort(); window.clearInterval(interval); };
   }, [token, view, range, revision]);
 
-  async function mutate(path: string, body: object, clear = false) {
-    if (!state || busy) return;
+  async function mutate(path: string, body: object, onSuccess?: () => void) {
+    const signal = lifecycle.current?.signal;
+    if (!state || inFlight.current || !signal || signal.aborted) return;
+    inFlight.current = true;
     setBusy(true); setActionError('');
     try {
-      await edgeRequest(path, token, { method: 'POST', body: JSON.stringify(body) });
-      if (clear) setInput('');
-      setRevision(n => n + 1);
-    } catch (e) { setActionError(e instanceof Error ? e.message : 'Request failed'); }
-    finally { setBusy(false); }
+      await edgeRequest(path, token, { method: 'POST', body: JSON.stringify(body), signal });
+      if (!signal.aborted) {
+        onSuccess?.();
+        setRevision(n => n + 1);
+      }
+    } catch (e) {
+      if (!signal.aborted) setActionError(e instanceof Error ? e.message : 'Request failed');
+    } finally {
+      inFlight.current = false;
+      if (!signal.aborted) setBusy(false);
+    }
   }
 
   function send() {
     const text = input.trim();
     if (!text) return;
-    if (view === 'assistant') void mutate('thoth/turns', { turn_id: crypto.randomUUID(), source: 'hub', thread_id: 'main', text }, true);
-    if (view === 'tasks') void mutate('thoth/tasks', { source: 'hub', text }, true);
+    if (inFlight.current) return;
+    if (view === 'assistant') {
+      pending.current = pendingTurn(pending.current, text, () => crypto.randomUUID());
+      void mutate('thoth/turns', { turn_id: pending.current.id, source: 'hub', thread_id: 'main', text }, () => {
+        pending.current = null;
+        setInput('');
+      });
+    }
+    if (view === 'tasks') void mutate('thoth/tasks', { source: 'hub', text }, () => setInput(''));
   }
 
   const minute = timeline?.minutes.find(m => m.minute === selection);
@@ -116,8 +142,9 @@ export default function ThothWorkspace({ view }: { view: View }) {
             {step.needs?.length > 0 && <small>Depends on: {step.needs.map(id => task.steps.find(s => s.id === id)?.title || id).join(', ')}</small>}
             <p className="whitespace-pre-wrap text-sm">{step.progress || step.output}</p>
             {!task.legacy && step.status === 'waiting' && step.ask && <div className="mt-2 space-y-2"><p>{step.ask}</p>
-              {step.kind !== 'approve' && <><input className="w-full rounded border p-2" aria-label="Answer to task" value={answer[step.id] || ''} onChange={e => setAnswer(prev => ({...prev, [step.id]: e.target.value}))}/>
-              <button disabled={busy || !answer[step.id]?.trim()} className={BTN} onClick={() => void mutate('thoth/tasks/' + encodeURIComponent(task.id) + '/control', { action: 'answer', step: step.id, text: answer[step.id] })}>Answer</button></>}
+              {step.kind === 'agent' && <><input className="w-full rounded border p-2" aria-label="Answer to task" value={answer[stepKey(task.id, step.id)] || ''} onChange={e => setAnswer(prev => ({...prev, [stepKey(task.id, step.id)]: e.target.value}))}/>
+              <button disabled={busy || !answer[stepKey(task.id, step.id)]?.trim()} className={BTN} onClick={() => void mutate('thoth/tasks/' + encodeURIComponent(task.id) + '/control', { action: 'answer', step: step.id, text: answer[stepKey(task.id, step.id)] }, () => setAnswer(prev => ({...prev, [stepKey(task.id, step.id)]: ''})))}>Answer</button></>}
+              {step.kind === 'integration' && <p className="text-sm text-slate-500">Connect the requested account in the desktop app. Thoth will verify the connection.</p>}
               {step.kind === 'approve' && <><button disabled={busy} className={BTN} onClick={() => void mutate('thoth/tasks/' + encodeURIComponent(task.id) + '/control', {action:'approve', step:step.id, approve:true})}>Approve</button> <button disabled={busy} className={BTN} onClick={() => void mutate('thoth/tasks/' + encodeURIComponent(task.id) + '/control', {action:'approve', step:step.id, approve:false})}>Decline</button></>}
             </div>}
           </li>)}

@@ -42,7 +42,14 @@ final class FailLoudConfigTests: XCTestCase {
       "auth request URLs must use the guarded key (try requireFirebaseApiKey()), not the raw property")
 
     // Each of the three Firebase endpoints must go through the helper.
-    XCTAssertTrue(src.contains("signInWithCustomToken?key=\\(apiKey)"))
+    guard let brokerStart = src.range(of: "private func exchangeBrokerCredentialForIdToken("),
+      let brokerEnd = src.range(of: "var request = URLRequest(url: url)", range: brokerStart.upperBound..<src.endIndex)
+    else { return XCTFail("Broker Firebase request builder missing") }
+    let broker = String(src[brokerStart.lowerBound..<brokerEnd.lowerBound])
+    XCTAssertTrue(broker.contains("let apiKey = try requireFirebaseApiKey()"))
+    XCTAssertTrue(broker.contains("action = \"signInWithCustomToken\""))
+    XCTAssertTrue(broker.contains("action = \"signInWithIdp\""))
+    XCTAssertTrue(broker.contains("accounts:\\(action)?key=\\(apiKey)"))
     XCTAssertTrue(src.contains("securetoken.googleapis.com/v1/token?key=\\(apiKey)"))
     XCTAssertTrue(src.contains("signInWithIdp?key=\\(apiKey)"))
   }

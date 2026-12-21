@@ -1,0 +1,29 @@
+name: Thoth Hub Checks
+on:
+  pull_request:
+    paths:
+      - 'web/hub/**'
+      - '.github/workflows/thoth-hub-checks.yml'
+  push:
+    paths:
+      - 'web/hub/**'
+      - '.github/workflows/thoth-hub-checks.yml'
+permissions:
+  contents: read
+jobs:
+  hub:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web/hub
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/hub/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npx tsc --noEmit
