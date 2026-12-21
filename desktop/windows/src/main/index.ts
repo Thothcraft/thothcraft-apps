@@ -440,6 +440,13 @@ if (process.platform === 'linux') {
     'WebRTCPipeWireCapturer,PulseaudioLoopbackForScreenShare'
   )
 }
+// macOS: the Metal ANGLE backend composites a blank window on some hosts
+// (observed on arm64; DOM/layout intact, raster output solid). The OpenGL
+// backend paints correctly and keeps WebGL. OMI_ANGLE=metal restores the
+// default on unaffected machines.
+if (process.platform === 'darwin') {
+  app.commandLine.appendSwitch('use-angle', process.env.OMI_ANGLE || 'gl')
+}
 
 const icon = nativeImage.createFromPath(iconPath)
 import {
