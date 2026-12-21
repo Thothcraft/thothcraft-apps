@@ -69,14 +69,20 @@ async function enableSshd(): Promise<void> {
     return
   }
   if (process.platform === 'linux') {
+    // Install openssh-server when missing, then enable it — pkexec raises the
+    // desktop's own auth dialog, so the user's password is the second gate.
     await execFileAsync(
       'pkexec',
       [
         'sh',
         '-c',
-        'systemctl enable --now ssh.service 2>/dev/null || systemctl enable --now sshd.service'
+        'systemctl cat ssh.service sshd.service >/dev/null 2>&1 || ' +
+          '{ command -v apt-get >/dev/null && apt-get install -y openssh-server; } || ' +
+          '{ command -v dnf >/dev/null && dnf install -y openssh-server; } || ' +
+          '{ command -v pacman >/dev/null && pacman -S --noconfirm openssh; }; ' +
+          'systemctl enable --now ssh.service 2>/dev/null || systemctl enable --now sshd.service'
       ],
-      { timeout: 120_000 }
+      { timeout: 300_000 }
     )
     return
   }
