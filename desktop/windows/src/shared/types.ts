@@ -1,3 +1,4 @@
+import type { ThothTrayAction, ThothTrayCommand, ThothTrayResult, ThothTrayState } from './thothTray'
 export type SignGloss = {
   gloss: string
   duration: number
@@ -1207,7 +1208,15 @@ export type OmiBridgeApi = {
   onVoicePlaneReset: (cb: (payload: { trigger: string }) => void) => () => void
   // --- Tray + lifecycle (Phase 1) ---
   /** Report the current listening state so main drives the tray icon/menu/tooltip. */
-  thothPresence?: (state: string) => void
+  thothTrayOpen: () => void
+  thothTrayPublish: (state: ThothTrayState) => void
+  thothTrayGet: () => Promise<ThothTrayState>
+  thothTrayAction: (action: ThothTrayAction) => Promise<ThothTrayResult>
+  thothTrayResult: (id: number, result: ThothTrayResult) => void
+  onThothTrayState: (cb: (state: ThothTrayState) => void) => () => void
+  onThothTrayCommand: (cb: (command: ThothTrayCommand) => void) => () => void
+  onThothTrayCancelVoice: (cb: () => void) => () => void
+  onTrayToggleQuiet: (cb: () => void) => () => void
   trayReportState: (state: TrayListeningState) => void
   /** Tray Pause/Resume clicked — flip the continuousRecording pref, then report
    *  the new state via trayReportState. Returns an unsubscribe fn. */

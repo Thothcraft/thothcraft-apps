@@ -3,18 +3,24 @@
 // main window, and owns the only real Quit affordance. Pure presentation logic
 // (icon/tooltip/menu label per state) lives in trayState.ts; this file is the
 // Electron wiring.
-import { Tray, Menu, ipcMain, nativeImage, type NativeImage } from 'electron'
+import { Tray, Menu, nativeImage, nativeTheme, type NativeImage, type WebContents } from 'electron'
 import idleIconPath from '../../resources/tray/idle.ico?asset'
 import listeningIconPath from '../../resources/tray/listening.ico?asset'
 import pausedIconPath from '../../resources/tray/paused.ico?asset'
-import thothAvailablePath from '../../resources/tray/thoth-available.png?asset'
-import thothReasoningPath from '../../resources/tray/thoth-reasoning.png?asset'
-import thothStartingPath from '../../resources/tray/thoth-starting.png?asset'
-import thothDegradedPath from '../../resources/tray/thoth-degraded.png?asset'
-import thothOfflinePath from '../../resources/tray/thoth-offline.png?asset'
 import { buildTrayMenuTemplate, describeTray, isTrayState, type TrayState } from './trayState'
 
+import { EMPTY_THOTH_TRAY, thothTrayIcon, thothTrayTooltip } from '../shared/thothTray'
+import { thothNativeIcon } from './thothTrayIcons'
+import {
+  registerThothTrayPanel,
+  toggleThothTrayPanel,
+  destroyThothTrayPanel
+} from './thothTrayWindow'
+
+const edge = import.meta.env.VITE_THOTHCRAFT_EDGE === '1'
 export interface TrayDeps {
+  ownerWindow: () => WebContents | null
+  toggleQuiet: () => void
   /** Surface + focus the main window (used by Open Thothcraft / Settings / left-click). */
   showMainWindow: () => void
   /** Hide the main window (left-click when it is already visible). */
@@ -40,16 +46,8 @@ export interface TrayDeps {
 
 let tray: Tray | null = null
 let deps: TrayDeps | null = null
-let thoth = ''
-function onThoth(_event: Electron.IpcMainEvent, value: unknown): void {
-  if (
-    typeof value === 'string' &&
-    ['available', 'starting', 'reasoning', 'degraded', 'offline'].includes(value)
-  ) {
-    thoth = value
-    render()
-  }
-}
+let contextMenu: Menu | null = null
+let thoth = EMPTY_THOTH_TRAY
 let currentState: TrayState = 'idle'
 let updateReady = false
 // Reflects screenAnalysisEnabled for the "Screen Analysis" checkbox. Pushed in via
@@ -63,47 +61,45 @@ const iconPaths: Record<TrayState, string> = {
   listening: listeningIconPath,
   paused: pausedIconPath
 }
-// Edge builds carry the thoth mark + a presence dot; the listening icon still
-// wins while actually recording since that is the signal that must not be
-// missed. Non-edge builds never see these paths.
-const thothIconPaths: Record<string, string> = {
-  available: thothAvailablePath,
-  reasoning: thothReasoningPath,
-  starting: thothStartingPath,
-  degraded: thothDegradedPath,
-  offline: thothOfflinePath
-}
-const iconCache: Partial<Record<string, NativeImage>> = {}
+const iconCache: Partial<Record<TrayState, NativeImage>> = {}
 
-function iconFor(state: TrayState, thothState: string): NativeImage {
-  let path = iconPaths[state]
-  let key: string = state
-  if (
-    import.meta.env.VITE_THOTHCRAFT_EDGE === '1' &&
-    state !== 'listening' &&
-    thothIconPaths[thothState]
-  ) {
-    key = 'thoth-' + thothState
-    path = thothIconPaths[thothState]
-  }
-  const cached = iconCache[key]
+function iconFor(state: TrayState): NativeImage {
+  const cached = iconCache[state]
   if (cached) return cached
-  const img = nativeImage.createFromPath(path)
-  iconCache[key] = img
+  const img = nativeImage.createFromPath(iconPaths[state])
+  iconCache[state] = img
   return img
 }
 
 export function createTray(d: TrayDeps): Tray {
-  ipcMain.removeListener('tray:thoth', onThoth)
-  ipcMain.on('tray:thoth', onThoth)
   deps = d
-  tray = new Tray(iconFor(currentState, thoth))
+  tray = new Tray(edge && currentState !== 'listening' ? thothNativeIcon(thothTrayIcon(thoth)) : iconFor(currentState))
+  if (edge) {
+    registerThothTrayPanel({
+      owner: d.ownerWindow,
+      showApp: d.showMainWindow,
+      anchor: () => tray?.getBounds() ?? { x: 0, y: 0, width: 0, height: 0 },
+      update: (state) => {
+        thoth = state
+        render()
+      }
+    })
+    nativeTheme.on('updated', render)
+  }
   // Left-click toggles the main window (standard Windows tray behavior).
   tray.on('click', () => {
     if (!deps) return
+    if (edge) {
+      toggleThothTrayPanel()
+      return
+    }
     if (deps.isMainWindowVisible()) deps.hideMainWindow()
     else deps.showMainWindow()
   })
+  if (edge && process.platform !== 'linux')
+    tray.on('right-click', () => {
+      if (contextMenu) tray?.popUpContextMenu(contextMenu)
+    })
   render()
   return tray
 }
@@ -112,29 +108,41 @@ function render(): void {
   if (!tray || tray.isDestroyed() || !deps) return
   const d = deps
   const p = describeTray(currentState, { updateReady })
-  tray.setImage(iconFor(currentState, thoth))
-  tray.setToolTip(thoth ? p.tooltip + ' · Thoth ' + thoth + ' · Edge Brain' : p.tooltip)
+  tray.setImage(edge && currentState !== 'listening' ? thothNativeIcon(thothTrayIcon(thoth)) : iconFor(currentState))
+  tray.setToolTip(edge ? (currentState === 'listening' ? p.tooltip + ' · ' : '') + thothTrayTooltip(thoth) : p.tooltip)
   // TrayDeps is a superset of TrayMenuActions, so it satisfies the pure builder's
   // action interface directly.
-  tray.setContextMenu(
-    Menu.buildFromTemplate(
-      buildTrayMenuTemplate(
-        {
-          toggleLabel: p.toggleLabel,
-          screenCaptureEnabled,
-          // Edge builds gate every proactive assistant off — the checkbox would
-          // flip a setting nothing consumes.
-          screenAnalysisAvailable: import.meta.env.VITE_THOTHCRAFT_EDGE !== '1',
-          // setBarEnabled is a no-op on Linux — the persistent bar can't be
-          // parked off-screen on tiling compositors, so the toggle is dead.
-          barAvailable: process.platform === 'win32',
-          // updater.start() gates on win32 — on Linux the item can only fail.
-          updatesAvailable: process.platform === 'win32'
-        },
-        d
-      )
+  contextMenu = Menu.buildFromTemplate([
+    ...(edge
+      ? [
+          { label: 'Thoth quick panel', click: toggleThothTrayPanel },
+          {
+            label: thoth.quiet ? 'Turn quiet mode off' : 'Turn quiet mode on',
+            enabled: !!thoth.session,
+            click: d.toggleQuiet
+          },
+          { type: 'separator' as const }
+        ]
+      : []),
+    ...buildTrayMenuTemplate(
+      {
+        toggleLabel: p.toggleLabel,
+        screenCaptureEnabled,
+        // Edge builds gate every proactive assistant off — the checkbox would
+        // flip a setting nothing consumes.
+        screenAnalysisAvailable: import.meta.env.VITE_THOTHCRAFT_EDGE !== '1',
+        // setBarEnabled is a no-op on Linux — the persistent bar can't be
+        // parked off-screen on tiling compositors, so the toggle is dead.
+        barAvailable: process.platform === 'win32',
+        // updater.start() gates on win32 — on Linux the item can only fail.
+        updatesAvailable: process.platform === 'win32'
+      },
+      d
     )
-  )
+  ])
+  // On macOS an attached context menu can consume the primary click.
+  // Linux StatusNotifier needs the native attached menu for its fallback.
+  if (!edge || process.platform === 'linux') tray.setContextMenu(contextMenu)
 }
 
 /** Update the tray to reflect the renderer's reported listening state. */
@@ -166,7 +174,10 @@ export function isTrayCreated(): boolean {
 }
 
 export function destroyTray(): void {
-  ipcMain.removeListener('tray:thoth', onThoth)
+  if (edge) {
+    nativeTheme.removeListener('updated', render)
+    destroyThothTrayPanel()
+  }
   if (tray && !tray.isDestroyed()) tray.destroy()
   tray = null
   deps = null

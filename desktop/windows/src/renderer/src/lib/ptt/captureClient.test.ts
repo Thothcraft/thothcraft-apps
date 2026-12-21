@@ -163,3 +163,15 @@ describe('startPttCapture drain timeout', () => {
     expect(Array.from(await drainP)).toEqual([])
   })
 })
+
+describe('explicit dictation cancellation', () => {
+  it('disposes a pending IPC capture before readiness', async () => {
+    const abort = new AbortController()
+    const capture = startPttCapture({ signal: abort.signal })
+    const id = lastStartId()
+    abort.abort()
+    await expect(capture).rejects.toThrow('cancelled')
+    expect(commands.at(-1)).toEqual({ type: 'ptt-dispose', captureId: id })
+    expect(evHandlers).toHaveLength(0)
+  })
+})
