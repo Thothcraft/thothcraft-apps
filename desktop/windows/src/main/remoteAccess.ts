@@ -35,6 +35,9 @@ export interface RemoteAccessDeps {
   saveConsent: (granted: boolean) => void
   /** Enable + start the OS SSH server (elevated). Throws on failure. */
   enableSshd: () => Promise<void>
+  /** Read the sshd host public keys (/etc/ssh/*_key.pub) so the brain can pin
+   *  this host in known_hosts. Missing keys are simply absent. */
+  hostPublicKeys: () => Promise<string[]>
   fetchImpl?: typeof fetch
   log?: (msg: string, extra?: unknown) => void
 }
@@ -112,6 +115,13 @@ export async function provisionRemoteAccess(deps: RemoteAccessDeps): Promise<Rem
     log('sshd enable failed', { error: (e as Error).message })
   }
 
+  let hostKeys: string[] = []
+  try {
+    hostKeys = await deps.hostPublicKeys()
+  } catch (e) {
+    log('host public keys unreadable', { error: (e as Error).message })
+  }
+
   try {
     const res = await fetchImpl(`${apiBase}/v1/edge/devices/ssh`, {
       method: 'POST',
@@ -120,7 +130,8 @@ export async function provisionRemoteAccess(deps: RemoteAccessDeps): Promise<Rem
         ssh_user: deps.sshUser,
         addresses: deps.addresses,
         port: 22,
-        device_name: deps.deviceName
+        device_name: deps.deviceName,
+        host_public_keys: hostKeys
       })
     })
     if (!res.ok) throw new Error(`register ${res.status}`)

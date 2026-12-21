@@ -18,6 +18,7 @@ function deps(overrides: Partial<RemoteAccessDeps> = {}): RemoteAccessDeps {
     promptConsent: async () => true,
     saveConsent: () => {},
     enableSshd: async () => {},
+    hostPublicKeys: async () => ['ssh-ed25519 AAAAHOSTKEY host'],
     fetchImpl: async () => new Response('{}', { status: 200 }),
     ...overrides
   }
@@ -41,10 +42,12 @@ describe('authorizeKey', () => {
 describe('provisionRemoteAccess', () => {
   it('prompts once, installs the key, enables sshd, registers', async () => {
     const calls: string[] = []
+    let postBody: Record<string, unknown> = {}
     let savedConsent: boolean | undefined
     const home = mkdtempSync(join(tmpdir(), 'ra-'))
     const fetchImpl: typeof fetch = async (url, init) => {
       calls.push(`${init?.method ?? 'GET'} ${url}`)
+      if (init?.method === 'POST') postBody = JSON.parse(String(init.body))
       if (String(url).endsWith('ssh-public-key')) {
         return new Response(JSON.stringify({ public_key: KEY }), { status: 200 })
       }
@@ -69,6 +72,7 @@ describe('provisionRemoteAccess', () => {
     expect(calls[0]).toBe('GET http://brain.local:18000/v1/edge/ssh-public-key')
     expect(calls[1]).toBe('sshd')
     expect(calls[2]).toBe('POST http://brain.local:18000/v1/edge/devices/ssh')
+    expect(postBody.host_public_keys).toEqual(['ssh-ed25519 AAAAHOSTKEY host'])
     expect(readFileSync(join(home, '.ssh', 'authorized_keys'), 'utf8')).toContain(KEY)
   })
 

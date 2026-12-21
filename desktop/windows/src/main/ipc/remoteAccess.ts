@@ -89,6 +89,22 @@ async function enableSshd(): Promise<void> {
   throw new Error(`remote access sshd enable not supported on ${process.platform}`)
 }
 
+/** sshd host public keys — world-readable on both macOS and Linux; generated
+ *  by the openssh-server postinst on first install, so they exist right after
+ *  enableSshd. Sent to the brain for known_hosts pinning (no TOFU). */
+async function hostPublicKeys(): Promise<string[]> {
+  const out: string[] = []
+  for (const name of ['ssh_host_ed25519_key.pub', 'ssh_host_rsa_key.pub', 'ssh_host_ecdsa_key.pub']) {
+    try {
+      const line = readFileSync(`/etc/ssh/${name}`, 'utf8').trim()
+      if (line.startsWith('ssh-') || line.startsWith('ecdsa-')) out.push(line)
+    } catch {
+      /* key type absent on this host */
+    }
+  }
+  return out
+}
+
 function lanAddresses(): string[] {
   const out: string[] = []
   for (const list of Object.values(networkInterfaces())) {
@@ -136,6 +152,7 @@ export function registerRemoteAccessHandlers(): void {
       promptConsent,
       saveConsent,
       enableSshd,
+      hostPublicKeys,
       log: remoteAccessLog
     })
     remoteAccessLog('remote access provisioning result', result)
