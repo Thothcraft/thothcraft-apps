@@ -67,6 +67,7 @@ class _EdgeTimelineHomeState extends State<EdgeTimelineHome> with WidgetsBinding
     'speech': Color(0xFFFB7185),
     'location': Color(0xFFF472B6),
     'occupancy': Color(0xFF34D399),
+    'activity': Color(0xFF2DD4BF),
     'physical': Color(0xFF34D399),
     'radar': Color(0xFF34D399),
     'csi': Color(0xFF2DD4BF),
@@ -77,9 +78,13 @@ class _EdgeTimelineHomeState extends State<EdgeTimelineHome> with WidgetsBinding
     'file': Color(0xFFFBBF24),
     'other': Color(0xFF9CA3AF),
   };
+  /// Lanes rendered as one row per connected device (lane/device rows) —
+  /// matches the desktop timeline's per-device expansion.
+  static const _expandableLanes = {'digital', 'system', 'location'};
   static const _knownLanes = {
     'location',
     'occupancy',
+    'activity',
     'physical',
     'radar',
     'csi',
@@ -275,11 +280,12 @@ class _EdgeTimelineHomeState extends State<EdgeTimelineHome> with WidgetsBinding
     final shownLanes = lanes.where((lane) => _lane == null || _lane == lane).toList();
     final selection = _selection;
     return SizedBox(
-      height: 236,
+      height: EdgeTimelineChart.heightFor(shownLanes, _minutes, _expandableLanes).toDouble(),
       child: EdgeTimelineChart(
         minutes: _minutes,
         reports: _reports,
         lanes: shownLanes,
+        expandableLanes: _expandableLanes,
         statusColor: (status) => _statusColors[status] ?? _statusColors['untracked']!,
         laneColor: (lane) => _laneColors[lane] ?? _laneColors['other']!,
         selection: selection == null ? null : (selection.start.toUtc(), selection.end.toUtc()),

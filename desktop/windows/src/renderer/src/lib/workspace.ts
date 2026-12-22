@@ -36,6 +36,8 @@ export const lanes = [
   'Voice',
   'Digital',
   'Physical',
+  'Occupancy',
+  'Activity',
   'Location',
   'Calendar',
   'Tasks',
@@ -50,6 +52,8 @@ export function laneFor(kind: string): Lane {
   if (/agent|task|routine/i.test(kind)) return 'Tasks'
   if (/audio|speech|transcript|voice/i.test(kind)) return 'Voice'
   if (/gps|location/i.test(kind)) return 'Location'
+  if (/occupancy/i.test(kind)) return 'Occupancy'
+  if (/activity/i.test(kind)) return 'Activity'
   if (/room|sensor|radar|motion|presence|wearable|physical|wireless|ble\b/i.test(kind))
     return 'Physical'
   if (/browser|digital|screen|file|window|app/i.test(kind)) return 'Digital'
