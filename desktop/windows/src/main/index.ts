@@ -560,7 +560,16 @@ function createWindow(): BrowserWindow {
       // Keep renderer timers running at full rate when the window is minimized/
       // hidden, so Rewind's background screen capture keeps sampling instead of
       // being throttled to ~once/minute by Chromium's background policy.
-      backgroundThrottling: false
+      backgroundThrottling: false,
+      // The window is created show:false and revealed on ready-to-show, which
+      // requires a painted first frame. On some hosts (observed on macOS 26)
+      // the hidden-window surface is invalidated during the first navigation —
+      // the renderer defers all main frames, ready-to-show never fires, and the
+      // window presents an empty surface even if it is later shown (Electron
+      // #54090). Keep painting while hidden so the first frame always lands.
+      // Scoped to darwin: on Windows the window regularly sits hidden in the
+      // tray and always-paint would burn GPU for nothing.
+      ...(process.platform === 'darwin' ? { paintWhenInitiallyHidden: true } : {})
     }
   })
 
@@ -582,6 +591,18 @@ function createWindow(): BrowserWindow {
       mainWindow.show()
       if (process.platform === 'linux') mainWindow.focus()
     }
+  })
+
+  // If the first frame never arrives, ready-to-show never fires and the window
+  // stays invisible forever (see the paintWhenInitiallyHidden note above).
+  // Reveal it a few seconds after the page finishes loading regardless — a
+  // window that shows late beats one that never shows.
+  mainWindow.webContents.once('did-finish-load', () => {
+    setTimeout(() => {
+      if (!mainWindow.isDestroyed() && !mainWindow.isVisible() && !startHidden) {
+        mainWindow.show()
+      }
+    }, 3000)
   })
 
   // Close = hide to tray (Windows stays resident in the tray), unless the app is
