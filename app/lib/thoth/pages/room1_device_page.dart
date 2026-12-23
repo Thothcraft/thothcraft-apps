@@ -133,8 +133,11 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
   }
 
   Widget _statusHeader(RoomProvider room) {
-    final presence = _sensing['presence'];
-    final zone = _sensing['zone'];
+    final live = _lastOk != null &&
+        DateTime.now().difference(_lastOk!).inSeconds <= 15 &&
+        ((_sensing['frames'] as num?)?.toInt() ?? 0) > 0;
+    final presence = live ? _sensing['presence'] : null;
+    final zone = live ? _sensing['zone'] : null;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(OmiSpacing.md),
@@ -194,7 +197,7 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
             crossAxisSpacing: 8,
             childAspectRatio: 1.5,
             children: [
-              for (final z in _zoneOrder) _zoneCell(z, _map(zones[z])),
+              for (final z in _zoneOrder) _zoneCell(z, live ? _map(zones[z]) : const {}),
             ],
             ),
           ),
@@ -207,10 +210,10 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
 
   Widget _zoneCell(String zone, Map<String, dynamic> z) {
     final occupied = z['occupied'] == true;
-    final snr = (z['snr_db'] as num?)?.toDouble() ?? 0.0;
+    final snr = (z['snr_db'] as num?)?.toDouble();
     final th = (z['threshold_db'] as num?)?.toDouble();
-    final margin = th == null ? null : snr - th;
-    final frac = th == null || th <= 0 ? 0.0 : (snr / (th * 2)).clamp(0.0, 1.0);
+    final margin = snr == null || th == null ? null : snr - th;
+    final frac = snr == null || th == null || th <= 0 ? null : (snr / (th * 2)).clamp(0.0, 1.0).toDouble();
     final label = zone
         .split('_')
         .map((p) => p == 'L' ? 'left' : p == 'M' ? 'mid' : p == 'R' ? 'right' : p.toLowerCase())
@@ -226,11 +229,12 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(label, style: OmiType.caption),
         const Spacer(),
-        Text('${snr.toStringAsFixed(1)} dB', style: OmiType.body.copyWith(fontWeight: FontWeight.w700)),
+        Text(snr == null ? '—' : '${snr.toStringAsFixed(1)} dB',
+            style: OmiType.body.copyWith(fontWeight: FontWeight.w700)),
         if (margin != null)
           Text('${margin >= 0 ? '+' : ''}${margin.toStringAsFixed(1)} dB vs threshold', style: OmiType.footnote),
         const SizedBox(height: 4),
-        ClipRRect(
+        if (frac != null) ClipRRect(
           borderRadius: BorderRadius.circular(3),
           child: LinearProgressIndicator(
             value: frac,

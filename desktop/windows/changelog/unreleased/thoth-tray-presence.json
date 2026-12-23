@@ -1,0 +1,5 @@
+{
+  "changes": [
+    "The desktop status icon now reflects Thoth's activity, connectivity and pending requests. Click it to ask or delegate, review approvals, and control microphone capture and quiet mode without opening the main window."
+  ]
+}

@@ -7,7 +7,7 @@
 // stays correct for any code path they still reach.
 
 /** Hash-route prefixes for the secondary (non-main) windows sharing this bundle. */
-export const SECONDARY_HASHES = ['#/bar', '#/insight-toast', '#/capture', '#/glow']
+export const SECONDARY_HASHES = ['#/bar', '#/insight-toast', '#/capture', '#/glow', '#/thoth-tray']
 
 /** True in a secondary (bar / insight-toast / capture / glow) window. */
 export function isSecondaryWindow(hash = window.location.hash): boolean {

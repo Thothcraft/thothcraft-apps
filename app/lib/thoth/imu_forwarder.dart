@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/services/devices/connectors/device_connection.dart';
 import 'package:omi/thoth/room_client.dart';
+import 'package:omi/thoth/imu_outbox.dart';
+import 'package:uuid/uuid.dart';
 import 'package:omi/utils/logger.dart';
 
 /// thothcraft: windows the pendant's 6-axis IMU stream into
@@ -27,7 +29,11 @@ class PendantImuForwarder {
   final List<double> _ys = [];
   final List<double> _zs = [];
   DateTime? _windowStart;
-  bool _posting = false;
+  late final ImuOutbox _outbox = ImuOutbox((obs) async {
+    final client = clientResolver?.call();
+    if (client == null) throw StateError('Room node unavailable');
+    await client.postObservation(obs).timeout(const Duration(seconds: 15));
+  });
 
   static const int _minSamples = 16;
   static const int _windowMs = 2500;
@@ -59,11 +65,11 @@ class PendantImuForwarder {
     _xs.clear();
     _ys.clear();
     _zs.clear();
-    _posting = false;
+    _outbox.clear();
   }
 
   void _onSample(List<double> s) {
-    if (s.length < 3) return;
+    if (s.length < 3 || !s.take(3).every((v) => v.isFinite) || s.take(3).every((v) => v == 0)) return;
     _windowStart ??= DateTime.now();
     _xs.add(s[0]);
     _ys.add(s[1]);
@@ -85,10 +91,12 @@ class PendantImuForwarder {
     final spanMs = DateTime.now().difference(_windowStart!).inMilliseconds;
     final obs = <String, dynamic>{
       'schema': 'imu.window.v1',
+      'observation_id': const Uuid().v4(),
+      'timestamp': _windowStart!.millisecondsSinceEpoch / 1000.0,
       'source_id': 'phone:pendant',
       'subject': SharedPreferencesUtil().necklaceWearMode,
       'value': {
-        'rate_hz': double.parse((n / (spanMs / 1000.0)).toStringAsFixed(1)),
+        'rate_hz': double.parse(((n - 1) / (spanMs / 1000.0)).toStringAsFixed(1)),
         'samples': n,
         'axes': {'x': List.of(_xs), 'y': List.of(_ys), 'z': List.of(_zs)},
       },
@@ -97,13 +105,6 @@ class PendantImuForwarder {
     _xs.clear();
     _ys.clear();
     _zs.clear();
-    if (_posting) return; // one in flight — drop rather than queue
-    final client = clientResolver?.call();
-    if (client == null) return;
-    _posting = true;
-    client.postObservation(obs).catchError((Object e) {
-      Logger.debug('imu window post failed: $e');
-      return <String, dynamic>{};
-    }).whenComplete(() => _posting = false);
+    _outbox.enqueue(obs);
   }
 }

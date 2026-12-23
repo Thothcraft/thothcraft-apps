@@ -64,6 +64,7 @@ describe('Device inventory', () => {
           ]
         }
       })
+      .mockRejectedValueOnce(new Error('older brain without compute-link'))
     bridge.mockResolvedValueOnce({ status: 200, body: '{}' })
     const result = await getPresence()
     expect(result).toHaveLength(2)
@@ -78,7 +79,7 @@ describe('Device inventory', () => {
     expect(omiApi.get).toHaveBeenCalledWith('/v1/local/timeline', { params: { minutes: 15 } })
   })
 
-  it('reports failure when all three sources fail', async () => {
+  it('reports failure when all four sources fail', async () => {
     vi.mocked(omiApi.get).mockRejectedValue(new Error('offline'))
     await expect(getPresence()).rejects.toThrow('unavailable')
   })

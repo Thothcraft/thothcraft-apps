@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { auth } from './firebase'
 import { omiApi } from './apiClient'
+import { getPreferences } from './preferences'
 
 export const thothEnabled = import.meta.env.VITE_THOTHCRAFT_EDGE === '1'
 const base = String(import.meta.env.VITE_OMI_API_BASE).replace(/\/$/, '') + '/v1/thoth'
@@ -29,14 +30,15 @@ type Snapshot = {
 }
 type Event = { seq: number; type: string; turn_id: string; data: { text?: string; target?: string } }
 let state: Snapshot | null = null
+let stateOwner: string | null = null
 const listeners = new Set<() => void>()
 let watch: AbortController | undefined
 let unbind: (() => void) | undefined
 
 function publish(value: Snapshot | null): void {
   state = value
+  stateOwner = value ? auth.currentUser?.uid ?? null : null
   listeners.forEach((fn) => fn())
-  window.omi?.thothPresence?.(value?.presence ?? 'offline')
 }
 
 async function* frames(response: Response): AsyncGenerator<Event> {
@@ -68,7 +70,7 @@ type NotifyData = { title?: string; body?: string; level?: string; targets?: str
 function notifyDesktop(event: Event): void {
   const data = event.data as NotifyData
   if (!data.targets?.includes('desktop') || typeof Notification === 'undefined') return
-  if (data.level !== 'action' && !document.hidden) return
+  if (data.level !== 'action' && (!document.hidden || getPreferences().thothQuiet)) return
   const show = (): void => {
     const note = new Notification(data.title ?? 'Thoth', { body: data.body ?? '', tag: 'thoth-' + event.seq })
     note.onclick = () => {
@@ -83,8 +85,9 @@ function notifyDesktop(event: Event): void {
 async function follow(signal: AbortSignal): Promise<void> {
   while (!signal.aborted) {
     try {
-      const token = await auth.currentUser?.getIdToken()
-      if (!token || signal.aborted) return
+      const user = auth.currentUser
+      const token = await user?.getIdToken()
+      if (!token || signal.aborted || auth.currentUser?.uid !== user?.uid) return
       const headers = { Authorization: 'Bearer ' + token }
       const snapshot = async (): Promise<Snapshot> => {
         const response = await fetch(base + '/state', { headers, signal, redirect: 'error', cache: 'no-store' })
@@ -92,11 +95,11 @@ async function follow(signal: AbortSignal): Promise<void> {
         return response.json()
       }
       const initial = await snapshot()
-      if (signal.aborted) return
+      if (signal.aborted || auth.currentUser?.uid !== user?.uid) return
       publish(initial)
       const events = await fetch(base + '/events?after=' + initial.seq, { headers, signal, redirect: 'error' })
       for await (const event of frames(events)) {
-        if (signal.aborted) return
+        if (signal.aborted || auth.currentUser?.uid !== user?.uid) return
         if (event.type === 'turn.delta' || event.type === 'turn.reasoning') continue
         if (event.type === 'notify') {
           notifyDesktop(event)
@@ -107,15 +110,16 @@ async function follow(signal: AbortSignal): Promise<void> {
         }
         if (event.type === 'task.step' || event.type === 'task.updated') continue
         if (event.type === 'proactive' && event.data.target === 'desktop' &&
-            document.hidden && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+            !getPreferences().thothQuiet && document.hidden && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
           new Notification(state?.persona.name ?? 'Thoth', { body: 'New finding on Edge Brain', tag: event.turn_id })
         }
         const next = await snapshot()
-        if (!signal.aborted) publish(next)
+        if (!signal.aborted && auth.currentUser?.uid === user?.uid) publish(next)
       }
     } catch {
-      if (!signal.aborted) publish(null)
+      // Reconnect with a fresh authoritative snapshot.
     }
+    if (!signal.aborted) publish(null)
     if (!signal.aborted) await new Promise((resolve) => setTimeout(resolve, 3500))
   }
 }
@@ -146,12 +150,13 @@ function subscribe(fn: () => void): () => void {
       watch?.abort()
       watch = undefined
       state = null
+      stateOwner = null
     }
   }
 }
 
 export function useThoth(): Snapshot | null {
-  return useSyncExternalStore(subscribe, () => state)
+  return useSyncExternalStore(subscribe, () => stateOwner === auth.currentUser?.uid ? state : null)
 }
 
 export async function savePersona(value: Persona): Promise<Persona> {
@@ -219,6 +224,6 @@ export async function delegateThoth(prompt: string): Promise<{ task_id: string; 
   return (await omiApi.post('/v1/thoth/runs', { prompt, plugin: 'coding', source: 'desktop' })).data
 }
 
-export async function askThoth(text: string): Promise<void> {
-  await omiApi.post('/v1/thoth/turns', { turn_id: crypto.randomUUID(), source: 'desktop', text })
+export async function askThoth(text: string, turnId = crypto.randomUUID(), canSend?: () => boolean): Promise<void> {
+  await omiApi.post('/v1/thoth/turns', { turn_id: turnId, source: 'desktop', text }, { __canSend: canSend } as Parameters<typeof omiApi.post>[2])
 }
