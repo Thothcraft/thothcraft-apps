@@ -20,6 +20,8 @@ export type PttCapture = {
 }
 
 export type PttCaptureOptions = {
+  /** Cancel even while the capture window is still starting. */
+  signal?: AbortSignal
   /** Tee for each PCM chunk (backfill seed first, then live), in order. */
   onChunk?: (pcm: Int16Array) => void
   /** Tee for each streamed orb loudness frame (the capture window's ~30Hz
@@ -60,6 +62,7 @@ export function rebuildPttMic(): void {
  * start — matching the old in-window behavior the hook relies on.
  */
 export async function startPttCapture(opts: PttCaptureOptions = {}): Promise<PttCapture> {
+  if (opts.signal?.aborted) throw new Error('Capture cancelled')
   const captureId = `ptt-${Date.now()}-${nextId++}`
   let latestBins: number[] = []
   let latestOrbLevel = 0
@@ -82,6 +85,14 @@ export async function startPttCapture(opts: PttCaptureOptions = {}): Promise<Ptt
     let drainPromise: Promise<Int16Array> | null = null
     let onDrained: ((pcm: Int16Array) => void) | null = null
 
+    const cleanup = (): void => {
+      unsub()
+      opts.signal?.removeEventListener('abort', abort)
+    }
+    function abort(): void {
+      capture.dispose()
+      if (!started) reject(new Error('Capture cancelled'))
+    }
     const unsub = window.omi.onCaptureEvent((ev) => {
       switch (ev.type) {
         case 'ptt-chunk':
@@ -104,7 +115,7 @@ export async function startPttCapture(opts: PttCaptureOptions = {}): Promise<Ptt
           break
         case 'ptt-error':
           if (ev.captureId !== captureId) return
-          unsub()
+          cleanup()
           if (!started) reject(new Error(ev.message || 'ptt capture failed'))
           break
         case 'ptt-drained':
@@ -114,7 +125,7 @@ export async function startPttCapture(opts: PttCaptureOptions = {}): Promise<Ptt
         case 'capture-window-restarted':
           // The capture window died mid-hold — abandon this capture. If a drain is
           // waiting, resolve it empty (the hook then discards a silent turn).
-          unsub()
+          cleanup()
           if (!started) reject(new Error('capture window restarted'))
           else onDrained?.(new Int16Array(0))
           break
@@ -122,7 +133,7 @@ export async function startPttCapture(opts: PttCaptureOptions = {}): Promise<Ptt
     })
 
     function markStarted(): void {
-      if (started) return
+      if (started || disposed) return
       started = true
       resolve(capture)
     }
@@ -135,12 +146,12 @@ export async function startPttCapture(opts: PttCaptureOptions = {}): Promise<Ptt
           // restart) — the hook's gate then treats it as a silent/failed turn,
           // rather than hanging until the 25s watchdog.
           const to = setTimeout(() => {
-            unsub()
+            cleanup()
             res(new Int16Array(0))
           }, 2 * DRAIN_MS)
           onDrained = (pcm): void => {
             clearTimeout(to)
-            unsub()
+            cleanup()
             res(pcm)
           }
           window.omi.captureCommand({ type: 'ptt-drain', captureId })
@@ -150,11 +161,16 @@ export async function startPttCapture(opts: PttCaptureOptions = {}): Promise<Ptt
       dispose: (): void => {
         if (disposed) return
         disposed = true
-        unsub()
+        cleanup()
         window.omi.captureCommand({ type: 'ptt-dispose', captureId })
       }
     }
 
+    opts.signal?.addEventListener('abort', abort, { once: true })
+    if (opts.signal?.aborted) {
+      abort()
+      return
+    }
     window.omi.captureCommand({ type: 'ptt-start', captureId, backfillMs: opts.backfillMs ?? 0 })
   })
 }

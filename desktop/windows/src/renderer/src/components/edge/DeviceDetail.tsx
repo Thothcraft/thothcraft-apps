@@ -24,6 +24,7 @@ import type { SettingsTabId } from '../settings/tabs'
 import { deviceRole, laneFor, type TimelineData } from '../../lib/workspace'
 import { Workspace, RequestError } from './Workspace'
 import { DeviceSignals } from './DeviceSignals'
+import { LiveDesktop } from './LiveDesktop'
 import { useResource } from './useResource'
 
 const profiles: Record<string, { Icon: LucideIcon; heading: string; filter: RegExp }> = {
@@ -173,6 +174,7 @@ export function DeviceDetail({ name, id }: { name: string; id: string | null }):
   }
   return (
     <Workspace title={name}>
+      {role === 'Edge Brain' && <LiveDesktop />}
       <RequestError {...fleet} />
       {!fleet.data && !fleet.error && <p className="tc-empty">Checking device…</p>}
       {fleet.data && !device && (

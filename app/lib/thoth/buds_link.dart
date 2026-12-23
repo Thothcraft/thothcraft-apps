@@ -116,7 +116,7 @@ class BudsLink {
       }
       // Same first-attach writes as the node: gateway epoch + the live
       // thothBuds rename (nv-persisted, TWS-syncs to the peer bud).
-      await _writeControl(_epochBytes());
+      if (!await _writeControl(_epochBytes())) throw StateError('Buds epoch write failed');
       try {
         await _api.writeCharacteristic(uuid, charDevName, charDevName, Uint8List.fromList(budsName.codeUnits));
       } catch (_) {}
@@ -128,10 +128,10 @@ class BudsLink {
   }
 
   /// Voice-session feedback on the bud LEDs (idle/listening/processing/speaking).
-  Future<void> setSessionState(String state) async {
+  Future<bool> setSessionState(String state) async {
     final code = _sessionCodes[state];
-    if (code == null || _uuid == null) return;
-    await _writeControl(Uint8List.fromList([_opSessionState, code]));
+    if (code == null || _uuid == null) return false;
+    return _writeControl(Uint8List.fromList([_opSessionState, code]));
   }
 
   Future<void> disconnect() async {
@@ -153,13 +153,16 @@ class BudsLink {
     return bd.buffer.asUint8List();
   }
 
-  Future<void> _writeControl(Uint8List bytes) async {
+  Future<bool> _writeControl(Uint8List bytes) async {
     final uuid = _uuid;
-    if (uuid == null) return;
+    if (uuid == null) return false;
     try {
       await _api.writeCharacteristic(uuid, service, charControl, bytes);
+      return true;
     } catch (e) {
-      Logger.debug('buds control write failed: $e');
+      error = 'buds control write failed: $e';
+      Logger.debug(error!);
+      return false;
     }
   }
 

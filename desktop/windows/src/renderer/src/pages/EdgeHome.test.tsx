@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 
 const mocks = vi.hoisted(() => ({
   user: { getIdToken: async () => 'fixture-token' },
@@ -14,6 +15,7 @@ vi.mock('../lib/firebase', () => ({
     return () => {}
   }
 }))
+vi.mock('../hooks/useAuth', () => ({ useAuth: () => ({ user: mocks.user, loading: false }) }))
 vi.mock('../state/appState', () => ({
   useAppState: () => ({ chat: { history: [], sending: false, send: mocks.send } })
 }))
@@ -53,7 +55,11 @@ it('reads minute evidence and sends the selected UTC minute through the shared c
     })
   })
   vi.stubGlobal('fetch', fetchTimeline)
-  render(<EdgeHome />)
+  render(
+    <MemoryRouter>
+      <EdgeHome />
+    </MemoryRouter>
+  )
   const cell = await screen.findByRole('button', { name: /observed/ })
   expect(fetchTimeline).toHaveBeenCalledWith(
     expect.stringContaining('/v1/local/timeline?minutes=60'),

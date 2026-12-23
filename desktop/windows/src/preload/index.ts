@@ -676,7 +676,31 @@ const omi: OmiBridgeApi = {
     return () => ipcRenderer.removeListener('voice:planeReset', listener)
   },
   // --- Tray + lifecycle (Phase 1) ---
-  thothPresence: (state) => ipcRenderer.send('tray:thoth', state),
+  thothTrayOpen: () => ipcRenderer.send('tray:quick-open'),
+  thothTrayPublish: (state) => ipcRenderer.send('tray:quick-publish', state),
+  thothTrayGet: () => ipcRenderer.invoke('tray:quick-get'),
+  thothTrayAction: (action) => ipcRenderer.invoke('tray:quick-action', action),
+  thothTrayResult: (id, result) => ipcRenderer.send('tray:quick-result', id, result),
+  onThothTrayState: (cb) => {
+    const listener = (_e: Electron.IpcRendererEvent, state: Parameters<typeof cb>[0]): void => cb(state)
+    ipcRenderer.on('tray:quick-state', listener)
+    return () => ipcRenderer.removeListener('tray:quick-state', listener)
+  },
+  onThothTrayCommand: (cb) => {
+    const listener = (_e: Electron.IpcRendererEvent, command: Parameters<typeof cb>[0]): void => cb(command)
+    ipcRenderer.on('tray:quick-command', listener)
+    return () => ipcRenderer.removeListener('tray:quick-command', listener)
+  },
+  onThothTrayCancelVoice: (cb) => {
+    const listener = (): void => cb()
+    ipcRenderer.on('tray:quick-cancel-voice', listener)
+    return () => ipcRenderer.removeListener('tray:quick-cancel-voice', listener)
+  },
+  onTrayToggleQuiet: (cb) => {
+    const listener = (): void => cb()
+    ipcRenderer.on('tray:toggle-quiet', listener)
+    return () => ipcRenderer.removeListener('tray:toggle-quiet', listener)
+  },
   trayReportState: (state) => ipcRenderer.send('tray:state', state),
   onTrayToggleListening: (cb: () => void) => {
     const listener = (): void => cb()

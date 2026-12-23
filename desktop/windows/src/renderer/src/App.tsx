@@ -35,6 +35,7 @@ import { startOutboxSweep, stopOutboxSweep } from './lib/sync/outboxSweep'
 import { useAppLifetimeJobs } from './lib/appLifetimeJobs'
 import { runAnimBench } from './lib/dev/animBench'
 import { InsightToast } from './components/insight/InsightToast'
+import { ThothTrayHost } from './components/tray/ThothTrayHost'
 import { TrayStateHost } from './components/tray/TrayStateHost'
 import { ChatBridgeHost } from './components/chat/ChatBridgeHost'
 import { VoiceHubDriverHost } from './components/chat/VoiceHubDriverHost'
@@ -318,6 +319,7 @@ function App(): React.JSX.Element {
       {/* Tray state reporting + tray-driven pause. Main window only (not the
           overlay/insight-toast windows sharing this bundle). */}
       {!IS_SECONDARY_WINDOW && <TrayStateHost />}
+      {!IS_SECONDARY_WINDOW && import.meta.env.VITE_THOTHCRAFT_EDGE === '1' && <ThothTrayHost />}
       {!IS_SECONDARY_WINDOW && <RecordHotkeyHost />}
       <Routes>
         <Route path="/insight-toast" element={<InsightToast />} />
