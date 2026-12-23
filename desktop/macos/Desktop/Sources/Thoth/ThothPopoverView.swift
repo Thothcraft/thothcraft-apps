@@ -233,6 +233,12 @@ struct ThothPopoverView: View {
               .buttonStyle(.borderedProminent).controlSize(.mini)
           }
         }
+        .contentShape(Rectangle())
+        .onTapGesture {
+          guard rooms.activeName != node.name || rooms.link == .idle else { return }
+          rooms.connect(to: node)
+          roomProvisionOpen = true
+        }
       }
       if rooms.link != .idle {
         roomLinkRow

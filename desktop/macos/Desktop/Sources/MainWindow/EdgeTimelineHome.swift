@@ -307,7 +307,9 @@ struct EdgeTimelineHome: View {
 
   private func minuteGrid(_ snapshot: EdgeTimelineClient.Timeline) -> some View {
     let timeline = Array(snapshot.minutes.reversed())
-    let lanes = Set(timeline.flatMap { $0.observations.map(\.kind) }).sorted()
+    let lanes = EdgeTimelineLanes.rows(timeline.flatMap { minute in
+      minute.observations.map { (kind: $0.kind, device: $0.device) }
+    })
     let laneWidth: CGFloat = 82
     let cellWidth: CGFloat = 46
     let reportStarts = Set(snapshot.reports.map(\.start))
@@ -356,21 +358,26 @@ struct EdgeTimelineHome: View {
             GridRow {
               HStack(spacing: OmiSpacing.xs) {
                 Circle().fill(laneColor(lane)).frame(width: 5, height: 5)
-                Text(lane.capitalized)
+                Text(lane)
                   .lineLimit(1)
               }
               .frame(width: laneWidth, alignment: .leading)
               ForEach(timeline) { minute in
-                let hit = minute.observations.contains(where: { $0.kind == lane })
+                let hits = minute.observations.filter {
+                  EdgeTimelineLanes.row(kind: $0.kind, device: $0.device) == lane
+                }
+                let empty =
+                  hits.contains { EdgeTimelineLanes.occupied(kind: $0.kind, label: $0.label) == false }
+                  && !hits.contains { EdgeTimelineLanes.occupied(kind: $0.kind, label: $0.label) == true }
                 Button {
-                  if hit { selected = minute.minute }
+                  if !hits.isEmpty { selected = minute.minute }
                 } label: {
                   Capsule()
-                    .fill(hit ? laneColor(lane) : Ink.wash)
+                    .fill(hits.isEmpty ? Ink.wash : empty ? laneColor(lane).opacity(0.3) : laneColor(lane))
                     .frame(width: cellWidth, height: 5)
                 }
                 .buttonStyle(.plain)
-                .disabled(!hit)
+                .disabled(hits.isEmpty)
                 .accessibilityLabel("\(lane) at \(OmiDateFormat.timestamp(minute.minute))")
               }
             }
@@ -407,7 +414,16 @@ struct EdgeTimelineHome: View {
       ForEach(minute.observations, id: \.displayID) { item in
         VStack(alignment: .leading, spacing: OmiSpacing.xs) {
           Text(item.label).textSelection(.enabled)
-          if let detail = item.detail, !detail.isEmpty {
+          if let stats = EdgeTimelineLanes.stats(item.detail) {
+            Grid(alignment: .leading, horizontalSpacing: OmiSpacing.md, verticalSpacing: 2) {
+              ForEach(stats.indices, id: \.self) { index in
+                GridRow {
+                  Text(stats[index].key).inkStyle(.prose, color: Ink.secondary)
+                  Text(stats[index].value).monospacedDigit().textSelection(.enabled)
+                }
+              }
+            }
+          } else if let detail = item.detail, !detail.isEmpty {
             Text(detail).textSelection(.enabled).inkStyle(.prose, color: Ink.secondary)
           }
           Text("\(item.device) · \(item.kind)" + (item.confidence.map {
@@ -925,14 +941,17 @@ struct EdgeTimelineHome: View {
 
   /// Semantic lane colors — the observation kind is categorical data, so each
   /// gets a fixed system-semantic hue (like Screen Time categories).
-  private func laneColor(_ kind: String) -> Color {
-    switch kind {
-    case "digital": return Ink.accent
-    case "audio": return Ink.listeningGreen
-    case "imu", "sensor": return Color(nsColor: .systemOrange)
-    case "compute": return Color(nsColor: .systemPurple)
-    case "social": return Color(nsColor: .systemPink)
-    default: return Ink.primary
+  private func laneColor(_ lane: String) -> Color {
+    switch lane.components(separatedBy: " · ").first ?? lane {
+    case "Voice": return Color(hex: 0x91C6FB)
+    case "Digital": return Color(hex: 0xB9A4FF)
+    case "Physical", "Occupancy": return Color(hex: 0x86DFC0)
+    case "Activity": return Color(hex: 0x5EEAD4)
+    case "Location": return Color(hex: 0x8DD5DE)
+    case "Calendar": return Color(hex: 0xEDC295)
+    case "Tasks": return Color(hex: 0xE4A8CC)
+    case "Pins": return Color(hex: 0xFFD776)
+    default: return Color(hex: 0xA3AABD)
     }
   }
 

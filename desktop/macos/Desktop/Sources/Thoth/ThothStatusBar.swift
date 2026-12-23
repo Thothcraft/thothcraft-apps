@@ -1,10 +1,10 @@
 import AppKit
 import SwiftUI
 
-/// Edge-profile status bar behavior: left-click opens the Thoth popover (the
-/// "dot" surface), right-click falls back to the classic app menu. Only
-/// installed when the Edge Brain profile is configured — vanilla bundles keep
-/// the plain NSMenu.
+/// Edge-profile status bar behavior: left-click opens the edge brain's VNC
+/// desktop window (the Thoth popover when unconfigured, or with Option held);
+/// right-click falls back to the classic app menu. Only installed when the
+/// Edge Brain profile is configured — vanilla bundles keep the plain NSMenu.
 @MainActor
 final class ThothStatusBarController: NSObject {
   private weak var statusItem: NSStatusItem?
@@ -27,7 +27,9 @@ final class ThothStatusBarController: NSObject {
   @objc private func clicked(_ sender: NSStatusBarButton) {
     if NSApp.currentEvent?.type == .rightMouseUp {
       showMenu(sender)
-    } else {
+    } else if NSApp.currentEvent?.modifierFlags.contains(.option) == true {
+      togglePopover(sender)
+    } else if !ThothVncWindowController.shared.show() {
       togglePopover(sender)
     }
   }
