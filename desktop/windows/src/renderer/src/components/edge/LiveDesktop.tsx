@@ -33,6 +33,7 @@ export function LiveDesktop(): React.JSX.Element {
   const [connecting, setConnecting] = useState(false)
   const [control, setControl] = useState(false)
   const [controlAvailable, setControlAvailable] = useState(false)
+  const [switchingControl, setSwitchingControl] = useState(false)
   const video = useRef<HTMLVideoElement>(null)
   const peer = useRef<RTCPeerConnection | null>(null)
   const channel = useRef<RTCDataChannel | null>(null)
@@ -77,6 +78,7 @@ export function LiveDesktop(): React.JSX.Element {
     setConnecting(false)
     setControl(false)
     setControlAvailable(false)
+    setSwitchingControl(false)
   }
 
   useEffect(() => {
@@ -120,8 +122,8 @@ export function LiveDesktop(): React.JSX.Element {
       channel.current = input
       input.onclose = () => {
         if (generation.current === rev) {
-          setControl(false)
-          setControlAvailable(false)
+          setMessage('Desktop input channel closed')
+          disconnect()
         }
       }
       p.ontrack = (event) => {
@@ -186,6 +188,31 @@ export function LiveDesktop(): React.JSX.Element {
     }
   }
 
+  async function changeControl(): Promise<void> {
+    const sid = session.current
+    const rev = generation.current
+    if (!sid || switchingControl) return
+    const enabled = !control
+    setSwitchingControl(true)
+    setMessage('')
+    release()
+    if (!enabled) setControl(false)
+    try {
+      const result = await omiApi.post<{ controlling: boolean }>(
+        root + '/viewer/' + encodeURIComponent(sid) + '/control',
+        { enabled }
+      )
+      if (generation.current === rev) setControl(result.data.controlling)
+    } catch {
+      if (generation.current === rev) {
+        setMessage('Control handoff failed; disconnected for safety')
+        disconnect()
+      }
+    } finally {
+      if (generation.current === rev) setSwitchingControl(false)
+    }
+  }
+
   function move(event: React.PointerEvent<HTMLVideoElement>, force = false): boolean {
     const v = video.current
     if (!v || !control) return false
@@ -238,12 +265,10 @@ export function LiveDesktop(): React.JSX.Element {
           <button
             className="tc-btn"
             aria-pressed={control}
-            onClick={() => {
-              release()
-              setControl(!control)
-            }}
+            disabled={switchingControl}
+            onClick={() => void changeControl()}
           >
-            {control ? 'Release control' : 'Take control'}
+            {switchingControl ? 'Switching…' : control ? 'Release control' : 'Take control'}
           </button>
         )}
       </div>
@@ -313,6 +338,7 @@ export function LiveDesktop(): React.JSX.Element {
           }
         }}
       />
+      {connected && !control && <small>View only — Thoth may use the desktop.</small>}
       {control && (
         <small>
           Click the screen to focus the remote keyboard. Release control before returning to your
