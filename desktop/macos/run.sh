@@ -913,7 +913,7 @@ update_app_desktop_api_url() {
             echo "THOTH_EDGE_ACCESS_KEY=$edge_key" >> "$env_file"
         fi
         # Same carry-forward for the status-bar VNC desktop window.
-        for vnc_var in THOTH_VNC_URL THOTH_VNC_PASSWORD; do
+        for vnc_var in THOTH_VNC_URL THOTH_VNC_PASSWORD THOTH_VNC_HTTP; do
             local vnc_val
             vnc_val="${!vnc_var:-}"
             if [ -z "$vnc_val" ] && [ -f "/Applications/$APP_NAME.app/Contents/Resources/.env" ]; then

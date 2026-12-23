@@ -12,9 +12,11 @@ final class ThothStatusBarController: NSObject {
   private let session = ThothEdgeSession()
   private let watch = ThothWatchService.shared
   private var popover: NSPopover?
+  private var hoverWork: DispatchWorkItem?
 
-  /// Rewire the button for split left/right click. `menu` stays attached for
-  /// the right-click path via the standard assign-click-clear trick.
+  /// Rewire the button for split left/right click + hover. `menu` stays
+  /// attached for the right-click path via the standard assign-click-clear
+  /// trick; hover tracking reveals the quick panel (task field + live view).
   func install(on statusItem: NSStatusItem, menu: NSMenu, button: NSStatusBarButton) {
     self.statusItem = statusItem
     self.menu = menu
@@ -22,6 +24,37 @@ final class ThothStatusBarController: NSObject {
     button.target = self
     button.action = #selector(clicked(_:))
     button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+    button.addTrackingArea(NSTrackingArea(
+      rect: .zero,
+      options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+      owner: self, userInfo: nil))
+    hoverButton = button
+  }
+
+  private weak var hoverButton: NSStatusBarButton?
+
+  // Tracking-area callbacks: a short dwell keeps casual passes from flashing
+  // the panel; exiting before it fires cancels the pending show.
+  @objc func mouseEntered(_ event: NSEvent) {
+    let work = DispatchWorkItem { [weak self] in
+      guard let self, let button = self.hoverButton else { return }
+      self.showQuickPanel(button)
+    }
+    hoverWork = work
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.45, execute: work)
+  }
+
+  @objc func mouseExited(_ event: NSEvent) {
+    hoverWork?.cancel()
+    hoverWork = nil
+  }
+
+  private func showQuickPanel(_ sender: NSStatusBarButton) {
+    if ThothQuickPanelController.shared.isAvailable {
+      ThothQuickPanelController.shared.show(relativeTo: sender)
+    } else {
+      togglePopover(sender)
+    }
   }
 
   @objc private func clicked(_ sender: NSStatusBarButton) {
@@ -29,8 +62,8 @@ final class ThothStatusBarController: NSObject {
       showMenu(sender)
     } else if NSApp.currentEvent?.modifierFlags.contains(.option) == true {
       togglePopover(sender)
-    } else if !ThothVncWindowController.shared.show() {
-      togglePopover(sender)
+    } else {
+      showQuickPanel(sender)
     }
   }
 

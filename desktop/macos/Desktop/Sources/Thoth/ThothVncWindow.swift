@@ -26,6 +26,24 @@ enum ThothVncConfig {
     components.queryItems = items
     return components.url
   }
+
+  /// PNG frame endpoint on the thoth-vnc control API (port 5901) — used by
+  /// the quick panel live preview and the computer-use agent alike.
+  /// `THOTH_VNC_HTTP` wins; otherwise derive host from `THOTH_VNC_URL`.
+  static var frameURL: URL? {
+    BundleEnvironment.loadIfNeeded()
+    if let raw = getenv("THOTH_VNC_HTTP"),
+       let url = URL(string: String(cString: raw)) {
+      return url
+    }
+    guard let page = pageURL,
+          var c = URLComponents(url: page, resolvingAgainstBaseURL: false)
+    else { return nil }
+    c.port = 5901
+    c.path = "/frame.png"
+    c.queryItems = [URLQueryItem(name: "scale", value: "2")]
+    return c.url
+  }
 }
 
 @MainActor
