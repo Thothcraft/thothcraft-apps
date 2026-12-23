@@ -36,6 +36,18 @@ final class ThothVncWindowController: NSObject {
 
   var isAvailable: Bool { ThothVncConfig.pageURL != nil }
 
+  /// Whether the remote desktop window is currently on screen.
+  var isShowing: Bool { window?.isVisible == true }
+
+  /// Snapshot for the automation bridge: configured/visible/loaded URL.
+  var snapshot: [String: String] {
+    [
+      "configured": isAvailable ? "true" : "false",
+      "showing": isShowing ? "true" : "false",
+      "url": window.flatMap { webView(in: $0).url?.absoluteString } ?? "",
+    ]
+  }
+
   /// Show (or refocus) the remote desktop window. Returns false when no
   /// endpoint is configured so the caller can fall back to the popover.
   @discardableResult

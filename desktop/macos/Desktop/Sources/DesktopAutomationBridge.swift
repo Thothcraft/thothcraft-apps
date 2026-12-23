@@ -850,6 +850,29 @@ final class DesktopAutomationActionRegistry {
       return ["task_id": taskId, "endpoint": endpoint]
     }
 
+    // Edge dev profile: drive the status-bar VNC desktop window through the
+    // same ThothVncWindowController.show() path the menubar left-click uses —
+    // cursor-free, and the returned snapshot confirms the noVNC page load.
+    register(
+      name: "edge_vnc_window",
+      effects: [.localState],
+      summary:
+        "Show the edge brain VNC desktop window (the status-bar left-click path) and report its state",
+      category: "app_control",
+      surfaces: ["app"],
+      examples: ["./scripts/omi-ctl action edge_vnc_window"]
+    ) { _ in
+      let controller = ThothVncWindowController.shared
+      guard controller.isAvailable else {
+        return [
+          "configured": "false",
+          "error": "THOTH_VNC_URL unset or not a named dev bundle",
+        ]
+      }
+      _ = controller.show()
+      return controller.snapshot
+    }
+
     // Posts a real keyDown+keyUp pair through the app's own event queue, so local
     // NSEvent monitors and SwiftUI key equivalents see it exactly like a physical
     // keypress — lets a headless harness drive keyboard navigation without
