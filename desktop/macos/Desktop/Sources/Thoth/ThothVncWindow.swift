@@ -40,11 +40,16 @@ final class ThothVncWindowController: NSObject {
   var isShowing: Bool { window?.isVisible == true }
 
   /// Snapshot for the automation bridge: configured/visible/loaded URL.
+  /// `alpha`/`frame` expose automation quiet-presentation parking, where the
+  /// window reports visible but is ~invisible and off-screen.
   var snapshot: [String: String] {
     [
       "configured": isAvailable ? "true" : "false",
       "showing": isShowing ? "true" : "false",
       "url": window.flatMap { webView(in: $0).url?.absoluteString } ?? "",
+      "alpha": window.map { String(format: "%.2f", $0.alphaValue) } ?? "",
+      "frame": window.map { NSStringFromRect($0.frame) } ?? "",
+      "presentation": DesktopAutomationWindowPresentation.currentMode.rawValue,
     ]
   }
 
@@ -53,6 +58,10 @@ final class ThothVncWindowController: NSObject {
   @discardableResult
   func show() -> Bool {
     guard let url = ThothVncConfig.pageURL else { return false }
+    // A status-bar click is a real user summon: without this, an app launched
+    // in automation quiet mode would park the window off-screen and nearly
+    // invisible (alpha 0.04, click-through) as soon as it becomes key.
+    DesktopAutomationWindowPresentation.revealForUser()
     let window = self.window ?? makeWindow()
     if webView(in: window).url == nil {
       webView(in: window).load(URLRequest(url: url))

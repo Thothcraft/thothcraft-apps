@@ -46,6 +46,9 @@ final class ThothStatusBarController: NSObject {
       popover.performClose(nil)
       return
     }
+    // Same user-summon rule as the VNC window: quiet presentation would
+    // otherwise park the popover window off-screen and click-through.
+    DesktopAutomationWindowPresentation.revealForUser()
     let popover = popover ?? makePopover()
     session.start()
     popover.show(relativeTo: sender.bounds, of: sender, preferredEdge: .minY)
