@@ -141,6 +141,7 @@ dependencies:
   cryptography: ^2.9.0
   qr_flutter: ^4.1.0
   network_info_plus: ^7.0.0
+  ble_peripheral: ^2.4.0
 
 dependency_overrides:
   js: ^0.7.1

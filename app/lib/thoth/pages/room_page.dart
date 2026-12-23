@@ -1,6 +1,8 @@
 /// Room tab — Room1 node status, live presence/zone/activity predictions,
 /// two-models-per-task switching, tasks, and the calibration entry point.
 library;
+import 'desk_map.dart';
+import "localization_page.dart";
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -47,6 +49,7 @@ class _RoomPageState extends State<RoomPage> {
         padding: const EdgeInsets.all(OmiSpacing.md),
         children: [
           _StatusCard(room: room),
+          DeskMap(room),
           if (!room.connected) ...[
             const SizedBox(height: OmiSpacing.md),
             _ReconnectCard(room: room),
@@ -115,6 +118,7 @@ class _RoomSetupState extends State<_RoomSetup> {
       padding: const EdgeInsets.all(OmiSpacing.lg),
       children: [
         Text('Set up Room1', style: OmiType.title1),
+        DeskMap(room),
         const SizedBox(height: OmiSpacing.sm),
         const Text(
           'Room1 runs sensing, local AI and tasks on your network. '
@@ -650,6 +654,7 @@ class _CalibrationCard extends StatelessWidget {
               child: const Text('Start wizard'),
             ),
           ]),
+          TextButton(onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => LocalizationPage(room))), child: const Text('Radar position')),
           if (cal['active'] == true)
             Text('Session in progress (${cal['kind']}) — open the wizard', style: OmiType.caption),
           if (calInfo is Map) ...[

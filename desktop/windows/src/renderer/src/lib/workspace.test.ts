@@ -5,6 +5,8 @@ import {
   dayRequests,
   deviceRole,
   laneFor,
+  occupiedOf,
+  detailStats,
   MINUTE,
   readableSize,
   shiftDay,
@@ -43,6 +45,25 @@ describe('Edge day navigation', () => {
         laneFor
       )
     ).toEqual(['Digital', 'Voice', 'Physical', 'Location', 'Calendar', 'Tasks', 'Pins', 'System'])
+    expect(['occupancy', 'activity', 'imu.window'].map(laneFor)).toEqual([
+      'Occupancy',
+      'Activity',
+      'Physical'
+    ])
+  })
+
+  it('reads occupancy state and flattens JSON details into statistics', () => {
+    expect(occupiedOf({ kind: 'occupancy', label: 'Room empty' })).toBe(false)
+    expect(occupiedOf({ kind: 'occupancy', label: 'Room occupied' })).toBe(true)
+    expect(occupiedOf({ kind: 'digital', label: 'Room empty' })).toBeNull()
+    expect(
+      detailStats(JSON.stringify({ decision: 'accepted', distance: 1.23456, axes: { x_std_g: 0.0042 } }))
+    ).toEqual([
+      ['decision', 'accepted'],
+      ['distance', '1.235'],
+      ['axes.x std g', '0.004']
+    ])
+    expect(detailStats('motion 10.5Hz n=22')).toBeNull()
   })
 })
 

@@ -145,6 +145,10 @@ class _WatchImuDiagnosticsPageState extends State<WatchImuDiagnosticsPage> {
         if (snapshot.margin case final margin?)
           Text('Label gap: ${margin.toStringAsFixed(2)} / ${active.minMargin.toStringAsFixed(2)} minimum'),
         Text('Consecutive matches: ${snapshot.consecutive} / ${active.consecutiveWindows} required'),
+        Text(snapshot.unworn
+            ? 'Wear: not worn (still ${snapshot.stillSeconds.round()} s)'
+            : 'Wear: worn · still ${snapshot.stillSeconds.round()} s'
+                ' / ${WatchCalibration.unwornAfter.inSeconds} s off-wrist limit'),
         for (final match in snapshot.matches) Text('${match.label}: ${match.distance.toStringAsFixed(3)}'),
         if (counts.isNotEmpty)
           ExpansionTile(

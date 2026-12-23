@@ -85,6 +85,14 @@ class ImuWindow {
 
   static double _mean(List<double> v) => v.reduce((a, b) => a + b) / v.length;
 
+  /// Per-axis standard deviation (g).
+  List<double> get axisStd => [for (final axis in [xs, ys, zs]) _std(axis)];
+
+  static double _std(List<double> v) {
+    final m = _mean(v);
+    return math.sqrt(v.fold<double>(0, (t, x) => t + (x - m) * (x - m)) / v.length);
+  }
+
   bool get usable =>
       samples >= 8 &&
       ys.length == samples &&
@@ -168,6 +176,7 @@ class ImuDiagnostics {
     required this.matches,
     required this.decision,
     required this.consecutive,
+    this.stillSeconds = 0,
   });
 
   final ImuWindow window;
@@ -176,6 +185,10 @@ class ImuDiagnostics {
   final List<WatchPrediction> matches;
   final ImuDecision decision;
   final int consecutive;
+
+  /// Seconds of continuous off-wrist-like stillness (see [WatchCalibration.unwornAfter]).
+  final double stillSeconds;
+  bool get unworn => stillSeconds >= WatchCalibration.unwornAfter.inSeconds;
 
   double get sampleRate => (window.samples - 1) / durationSeconds;
   double? get margin => matches.length >= 2 ? matches[1].distance - matches[0].distance : null;
@@ -326,6 +339,37 @@ class WatchCalibration {
     if (elapsedMs >= windowLen.inMilliseconds) _closeWindow(elapsedMs / 1000);
   }
 
+  // --- wear detection -------------------------------------------------------
+  // A worn wrist never holds a fixed orientation with sensor-floor motion for
+  // minutes (pulse and posture corrections move it). Off-wrist = every window
+  // for [unwornAfter] below [stillStdG] on all axes with the gravity direction
+  // unchanged.
+  static const unwornAfter = Duration(minutes: 2);
+  static const stillStdG = 0.004;
+  static const _stillTiltCos = 0.9995; // ~1.8°
+  double _stillSeconds = 0;
+  List<double>? _stillGravity;
+  double? _lastStillAt;
+
+  bool get unworn => _stillSeconds >= unwornAfter.inSeconds;
+
+  void _trackWear(ImuWindow window, List<double> features) {
+    final gravity = features.sublist(0, 3);
+    final still = window.axisStd.every((v) => v < stillStdG);
+    final anchor = _stillGravity;
+    final sameTilt = anchor != null &&
+        anchor[0] * gravity[0] + anchor[1] * gravity[1] + anchor[2] * gravity[2] >= _stillTiltCos;
+    final last = _lastStillAt;
+    if (!still || (anchor != null && !sameTilt) || (last != null && window.started - last > 5)) {
+      _stillSeconds = 0;
+      _stillGravity = still ? gravity : null;
+    } else {
+      _stillGravity ??= gravity;
+      if (last != null) _stillSeconds += window.started - last;
+    }
+    _lastStillAt = still ? window.started : null;
+  }
+
   void _clearWindow() {
     _wx = [];
     _wy = [];
@@ -368,6 +412,7 @@ class WatchCalibration {
       _recentDecisions.add(decision);
       if (_recentDecisions.length > 30) _recentDecisions.removeAt(0);
     }
+    _trackWear(window, features);
     final diagnostics = ImuDiagnostics(
       window: window,
       durationSeconds: durationSeconds,
@@ -375,6 +420,7 @@ class WatchCalibration {
       matches: matches,
       decision: decision,
       consecutive: _consecutive,
+      stillSeconds: _stillSeconds,
     );
     latestDiagnostics = diagnostics;
     _diagnosticsController.add(diagnostics);

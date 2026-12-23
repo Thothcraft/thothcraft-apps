@@ -7,8 +7,10 @@ import {
   dayBounds,
   dayKey,
   dayRequests,
+  detailStats,
   laneFor,
   lanes,
+  occupiedOf,
   MINUTE,
   shiftDay,
   type Lane,
@@ -91,7 +93,8 @@ function DayChart({
       count: 0,
       lanes: new Set<Lane>(),
       rows: new Set<string>(),
-      first: new Map<string, number>()
+      first: new Map<string, number>(),
+      occupied: null as boolean | null
     }))
     const devices: Partial<Record<Lane, Set<string>>> = {}
     for (const event of events) {
@@ -103,6 +106,8 @@ function DayChart({
         expandableLanes.has(lane) && event.device ? `${lane}/${event.device}` : lane
       bin.lanes.add(lane)
       bin.rows.add(row)
+      // events arrive newest-first: keep the latest state seen in the bin
+      if (bin.occupied === null) bin.occupied = occupiedOf(event)
       bin.first.set(row, t)
       if (expandableLanes.has(lane)) (devices[lane] ??= new Set()).add(event.device)
       if (!layer || lane === layer) bin.count++
@@ -178,8 +183,20 @@ function DayChart({
                   bin.rows.has(row) ? (
                     <button
                       key={index}
-                      style={{ background: colors[lane] }}
-                      title={rowLabel(row) + ' · ' + clock(bin.first.get(row)!)}
+                      style={{
+                        background: colors[lane],
+                        opacity: lane === 'Occupancy' && bin.occupied === false ? 0.3 : undefined
+                      }}
+                      title={
+                        rowLabel(row) +
+                        ' · ' +
+                        clock(bin.first.get(row)!) +
+                        (lane === 'Occupancy' && bin.occupied !== null
+                          ? bin.occupied
+                            ? ' · occupied'
+                            : ' · empty'
+                          : '')
+                      }
                       onClick={() => {
                         setLayer(lane)
                         choose(bin.first.get(row)!)
@@ -209,6 +226,29 @@ function DayChart({
         />
       </div>
     </div>
+  )
+}
+
+function EventDetail({ detail }: { detail: string }): React.JSX.Element {
+  const stats = detailStats(detail)
+  return (
+    <details>
+      <summary>{stats ? 'Details · ' + stats.length + ' values' : 'Details'}</summary>
+      {stats ? (
+        <table className="tc-stats">
+          <tbody>
+            {stats.map(([key, value]) => (
+              <tr key={key}>
+                <th scope="row">{key}</th>
+                <td>{value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p>{detail}</p>
+      )}
+    </details>
   )
 }
 
@@ -518,12 +558,7 @@ export function DayTimeline(): React.JSX.Element {
                   {event.device} · {event.kind}
                   {event.kind === 'note.pin' && ' · ' + event.source_id}
                 </small>
-                {event.detail && (
-                  <details>
-                    <summary>Details</summary>
-                    <p>{event.detail}</p>
-                  </details>
-                )}
+                {event.detail && <EventDetail detail={event.detail} />}
               </div>
               {event.kind === 'task.run' && (
                 <button

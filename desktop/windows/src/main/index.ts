@@ -1,3 +1,4 @@
+import { registerRoomRelay } from './roomRelay'
 import {
   app,
   shell,
@@ -679,6 +680,7 @@ function createWindow(): BrowserWindow {
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
 app.whenReady().then(async () => {
+  registerRoomRelay(() => mainWindow)
   // Lost the single-instance race: this process is already quitting — do no
   // window/service setup, just let it exit and hand off to the first instance.
   if (!gotSingleInstanceLock) return

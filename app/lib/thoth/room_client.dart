@@ -24,6 +24,7 @@ class RoomRelay {
     required this.brainBase,
     required this.deviceId,
     required this.authHeader,
+    this.viaNode,
   });
 
   /// e.g. `https://api.thothcraft.com` — no trailing slash.
@@ -35,6 +36,28 @@ class RoomRelay {
   /// Mints a fresh `Authorization: Bearer ...` header per request (Brain
   /// JWTs expire ~hourly; a stored token would silently die mid-session).
   final Future<String> Function() authHeader;
+
+  /// Off-LAN hop: when set, [brainBase] is the cloud and every request is
+  /// wrapped one envelope deeper — POST `{cloud}/v1/nodes/{viaNode}/api`
+  /// `{method: POST, path: /v1/nodes/{deviceId}/api, body: {method, path,
+  /// body}}` — so it rides cloud → edge uplink → edge's own Room1 relay.
+  /// Null on-LAN: brainBase is the edge itself and one envelope suffices.
+  final String? viaNode;
+}
+
+/// Where node traffic's Brain leg goes: the edge's own URL while it answers,
+/// else the cloud base — its `/v1/nodes/{edge-brain}/api` relays any request
+/// over the edge's uplink tunnel into the local Brain (docs/design.md
+/// off-LAN path). Returns '' when neither is configured.
+Future<String> resolveBrainBase({required String edgeBase, required String cloudAuthBase}) async {
+  final edge = edgeBase.replaceFirst(RegExp(r'/$'), '');
+  if (edge.isNotEmpty) {
+    try {
+      final res = await http.get(Uri.parse('$edge/v1/health')).timeout(const Duration(seconds: 3));
+      if (res.statusCode == 200) return edge;
+    } catch (_) {}
+  }
+  return cloudAuthBase.replaceFirst(RegExp(r'/$'), '');
 }
 
 class RoomApiException implements Exception {
@@ -85,14 +108,22 @@ class RoomClient {
         if (query != null && query.isNotEmpty) {
           fullPath = '$path?${Uri(queryParameters: query).query}';
         }
+        final inner = {'method': method, 'path': fullPath, 'body': body};
+        final via = r.viaNode;
+        final url = via == null
+            ? '${r.brainBase}/v1/nodes/${r.deviceId}/api'
+            : '${r.brainBase}/v1/nodes/$via/api';
+        final payload = via == null
+            ? inner
+            : {'method': 'POST', 'path': '/v1/nodes/${r.deviceId}/api', 'body': inner};
         resp = await _http
             .post(
-              Uri.parse('${r.brainBase}/v1/nodes/${r.deviceId}/api'),
+              Uri.parse(url),
               headers: {
                 'Content-Type': 'application/json',
                 'Authorization': await r.authHeader(),
               },
-              body: jsonEncode({'method': method, 'path': fullPath, 'body': body}),
+              body: jsonEncode(payload),
             )
             .timeout(_timeout);
       } else {
@@ -176,6 +207,17 @@ class RoomClient {
 
   // --- status -------------------------------------------------------------
 
+  Future<Map<String, dynamic>> localization(Map<String, dynamic> body) => _request("POST", "/api/v1/localization", body: body);
+
+  /// Opens (or releases) the radar preview stream that feeds `/api/v1/localization`.
+  Future<void> radar(bool on) async {
+    final descriptors = (await _request('GET', '/api/sensors', query: {'descriptors': '1'}))['descriptors'] as List? ?? [];
+    final ids = descriptors.whereType<Map>().where((d) => d['modality'] == 'radar').map((d) => d['id'] as String);
+    if (ids.isEmpty) throw RoomApiException(404, 'Room1 reports no radar sensor');
+    for (final id in ids) {
+      await _request('POST', '/api/sensors/${Uri.encodeComponent(id)}/${on ? 'start' : 'stop'}');
+    }
+  }
   Future<Map<String, dynamic>> health() => _request('GET', '/api/v1/health');
   Future<Map<String, dynamic>> capabilities() => _request('GET', '/api/v1/capabilities');
   Future<Map<String, dynamic>> aiStatus() => _request('GET', '/api/v1/ai/status');

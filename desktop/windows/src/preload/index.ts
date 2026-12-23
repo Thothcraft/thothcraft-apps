@@ -898,6 +898,14 @@ const omiGlow: OmiGlowApi = {
 
 if (process.contextIsolated) {
   try {
+    contextBridge.exposeInMainWorld('roomRelay', {
+      set: (on: boolean) => ipcRenderer.invoke('room:relay', on),
+      listen: (cb: (s: string) => void) => {
+        const handler = (_: unknown, signal: string): void => cb(signal)
+        ipcRenderer.on('room:signal', handler)
+        return () => { ipcRenderer.removeListener('room:signal', handler) }
+      }
+    })
     contextBridge.exposeInMainWorld('electron', electronAPI)
     contextBridge.exposeInMainWorld('omi', omi)
     contextBridge.exposeInMainWorld('omiOverlay', omiOverlay)
