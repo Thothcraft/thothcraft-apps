@@ -1,10 +1,11 @@
 import AppKit
 import SwiftUI
 
-/// Edge-profile status bar behavior: left-click opens the edge brain's VNC
-/// desktop window (the Thoth popover when unconfigured, or with Option held);
-/// right-click falls back to the classic app menu. Only installed when the
-/// Edge Brain profile is configured — vanilla bundles keep the plain NSMenu.
+/// Edge-profile status bar behavior: hover reveals a task-input field that
+/// enqueues work on the edge brain; left-click shows a small live view of the
+/// edge desktop (clicking it opens the full VNC control window); Option-click
+/// or unconfigured falls back to the Thoth popover; right-click keeps the
+/// classic app menu. Only installed when the Edge Brain profile is configured.
 @MainActor
 final class ThothStatusBarController: NSObject {
   private weak var statusItem: NSStatusItem?
@@ -38,7 +39,9 @@ final class ThothStatusBarController: NSObject {
   @objc func mouseEntered(_ event: NSEvent) {
     let work = DispatchWorkItem { [weak self] in
       guard let self, let button = self.hoverButton else { return }
-      self.showQuickPanel(button)
+      if ThothQuickPanelController.shared.isAvailable {
+        ThothQuickPanelController.shared.showInput(relativeTo: button)
+      }
     }
     hoverWork = work
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.45, execute: work)
@@ -51,7 +54,7 @@ final class ThothStatusBarController: NSObject {
 
   private func showQuickPanel(_ sender: NSStatusBarButton) {
     if ThothQuickPanelController.shared.isAvailable {
-      ThothQuickPanelController.shared.show(relativeTo: sender)
+      ThothQuickPanelController.shared.showPreview(relativeTo: sender)
     } else {
       togglePopover(sender)
     }

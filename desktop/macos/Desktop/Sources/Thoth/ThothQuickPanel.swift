@@ -1,15 +1,17 @@
 import AppKit
 
-/// Edge status-item quick panel. Hovering the menubar icon (or clicking it)
-/// reveals a compact desk: a task field that enqueues work on the edge
-/// brain's local-tasks agent, plus a small live preview of the edge desktop
-/// (PNG stream from the thoth-vnc control API). Clicking the preview opens
-/// the full noVNC control window via ThothVncWindowController.
+/// Edge status-item quick panel, two summons:
+///   hover  → compact task field that enqueues work on the edge brain's
+///            local-tasks agent;
+///   click  → small live view of the edge desktop (PNG stream from the
+///            thoth-vnc control API); clicking the view opens the full
+///            noVNC control window via ThothVncWindowController.
 @MainActor
 final class ThothQuickPanelController: NSObject, NSPopoverDelegate {
   static let shared = ThothQuickPanelController()
 
-  private var popover: NSPopover?
+  private var inputPopover: NSPopover?
+  private var previewPopover: NSPopover?
   private var field: NSTextField?
   private var statusLabel: NSTextField?
   private var imageView: ClickableImageView?
@@ -22,22 +24,34 @@ final class ThothQuickPanelController: NSObject, NSPopoverDelegate {
     ThothVncConfig.frameURL != nil || EdgeDesktopProfile.endpoint != nil
   }
 
-  func show(relativeTo button: NSStatusBarButton) {
-    if popover == nil { popover = makePopover() }
-    guard let popover, !popover.isShown else { return }
-    // Hover/click on the status item is a real user summon.
+  /// Hover summon: task input only.
+  func showInput(relativeTo button: NSStatusBarButton) {
+    previewPopover?.performClose(nil)
+    if inputPopover == nil { inputPopover = makeInputPopover() }
+    guard let popover = inputPopover, !popover.isShown else { return }
+    // Hover on the status item is a real user summon.
+    DesktopAutomationWindowPresentation.revealForUser()
+    popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+    popover.contentViewController?.view.window?.makeFirstResponder(field)
+  }
+
+  /// Click summon: live desktop view.
+  func showPreview(relativeTo button: NSStatusBarButton) {
+    inputPopover?.performClose(nil)
+    if previewPopover == nil { previewPopover = makePreviewPopover() }
+    guard let popover = previewPopover, !popover.isShown else { return }
     DesktopAutomationWindowPresentation.revealForUser()
     popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
     startPolling()
   }
 
-  // MARK: - popover
+  // MARK: - input popover
 
-  private func makePopover() -> NSPopover {
+  private func makeInputPopover() -> NSPopover {
     let controller = NSViewController()
-    let view = NSView(frame: NSRect(x: 0, y: 0, width: 500, height: 330))
+    let view = NSView(frame: NSRect(x: 0, y: 0, width: 500, height: 62))
 
-    let field = NSTextField(frame: NSRect(x: 12, y: 298, width: 476, height: 24))
+    let field = NSTextField(frame: NSRect(x: 12, y: 30, width: 476, height: 24))
     field.placeholderString = "Ask the desktop agent…  (⏎ runs it on the edge brain)"
     field.font = .systemFont(ofSize: 12)
     field.bezelStyle = .roundedBezel
@@ -46,12 +60,23 @@ final class ThothQuickPanelController: NSObject, NSPopoverDelegate {
     self.field = field
 
     let status = NSTextField(labelWithString: "")
-    status.frame = NSRect(x: 12, y: 276, width: 476, height: 16)
+    status.frame = NSRect(x: 12, y: 8, width: 476, height: 16)
     status.font = .systemFont(ofSize: 10)
     status.textColor = .secondaryLabelColor
     self.statusLabel = status
 
-    let image = ClickableImageView(frame: NSRect(x: 10, y: 34, width: 480, height: 236))
+    view.addSubview(field); view.addSubview(status)
+    controller.view = view
+    return makePopover(controller)
+  }
+
+  // MARK: - preview popover
+
+  private func makePreviewPopover() -> NSPopover {
+    let controller = NSViewController()
+    let view = NSView(frame: NSRect(x: 0, y: 0, width: 500, height: 272))
+
+    let image = ClickableImageView(frame: NSRect(x: 10, y: 30, width: 480, height: 232))
     image.imageScaling = .scaleProportionallyUpOrDown
     image.wantsLayer = true
     image.layer?.cornerRadius = 8
@@ -61,15 +86,17 @@ final class ThothQuickPanelController: NSObject, NSPopoverDelegate {
     self.imageView = image
 
     let hint = NSTextField(labelWithString: "click the view for full control")
-    hint.frame = NSRect(x: 10, y: 12, width: 480, height: 16)
+    hint.frame = NSRect(x: 10, y: 8, width: 480, height: 16)
     hint.font = .systemFont(ofSize: 10)
     hint.textColor = .secondaryLabelColor
     hint.alignment = .center
 
-    view.addSubview(field); view.addSubview(status)
     view.addSubview(image); view.addSubview(hint)
     controller.view = view
+    return makePopover(controller)
+  }
 
+  private func makePopover(_ controller: NSViewController) -> NSPopover {
     let popover = NSPopover()
     popover.contentViewController = controller
     popover.behavior = .transient
@@ -106,7 +133,7 @@ final class ThothQuickPanelController: NSObject, NSPopoverDelegate {
 
   private func openControl() {
     pollTimer?.invalidate(); pollTimer = nil
-    popover?.performClose(nil)
+    previewPopover?.performClose(nil)
     _ = ThothVncWindowController.shared.show()
   }
 
