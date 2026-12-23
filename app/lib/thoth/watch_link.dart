@@ -15,8 +15,9 @@ import 'package:omi/backend/http/shared.dart';
 import 'package:omi/env/env.dart';
 import 'package:omi/gen/pigeon_communicator.g.dart';
 import 'package:omi/services/bridges/ble_bridge.dart';
+import 'package:omi/thoth/imu_outbox.dart';
 import 'package:omi/thoth/saved_ble_peers.dart';
-import 'package:omi/utils/logger.dart';
+import 'package:uuid/uuid.dart';
 
 class WatchImuLink {
   WatchImuLink._();
@@ -47,7 +48,11 @@ class WatchImuLink {
   final List<double> _ys = [];
   final List<double> _zs = [];
   DateTime? _windowStart;
-  bool _posting = false;
+  late final ImuOutbox _outbox = ImuOutbox(_postEvidence);
+  int? _lastSeq;
+  int? _firstTick;
+  int? _lastTick;
+  int _dropped = 0;
 
   // Stall watchdog: an enabled motion CCCD streams continuously — several
   // seconds of silence means a wedged notify path or a half-open link, both
@@ -56,6 +61,7 @@ class WatchImuLink {
   static const Duration _stallCheckEvery = Duration(seconds: 4);
   static const Duration _minKickInterval = Duration(seconds: 60);
   DateTime? _lastSampleAt;
+  DateTime? _subscribedAt;
   DateTime? _lastStallAt;
   DateTime? _lastKickAt;
   Timer? _stallTimer;
@@ -96,7 +102,7 @@ class WatchImuLink {
           error = null;
           // Baseline for the stall watchdog — a subscription that never
           // delivers must count as stalled too, not exempt by "no samples".
-          _lastSampleAt ??= DateTime.now();
+          _subscribedAt = DateTime.now();
           _armStallWatchdog();
           if (!ready.isCompleted) ready.complete();
         } catch (e) {
@@ -118,6 +124,8 @@ class WatchImuLink {
           _subscribed = false;
           _stamped = false;
           _lastSampleAt = null;
+          _subscribedAt = null;
+          _resetWindow();
           final failure = StateError(err ?? 'watch link dropped');
           error = '$failure';
           if (!ready.isCompleted) ready.completeError(failure);
@@ -176,7 +184,7 @@ class WatchImuLink {
 
   Future<void> _checkStall() async {
     if (!_subscribed || _uuid == null) return;
-    final last = _lastSampleAt;
+    final last = _lastSampleAt ?? _subscribedAt;
     if (last == null) return; // subscribed moments ago, nothing yet — grace
     final now = DateTime.now();
     if (now.difference(last) < _stallWindow) {
@@ -214,13 +222,12 @@ class WatchImuLink {
     _uuid = null;
     _subscribed = false;
     _stamped = false;
-    _windowStart = null;
+    _resetWindow();
+    _outbox.clear();
     _lastSampleAt = null;
+    _subscribedAt = null;
     _lastStallAt = null;
     _lastKickAt = null;
-    _xs.clear();
-    _ys.clear();
-    _zs.clear();
     if (uuid != null) {
       try {
         await _api.unmanageDevice(uuid);
@@ -252,11 +259,35 @@ class WatchImuLink {
     // <hhhIB — x,y,z int16 + tick_ms u32 + seq u8
     if (v.length < 11) return;
     final bd = ByteData.sublistView(v);
-    _add(bd.getInt16(0, Endian.little) / _scale, bd.getInt16(2, Endian.little) / _scale,
-        bd.getInt16(4, Endian.little) / _scale);
+    final x = bd.getInt16(0, Endian.little) / _scale;
+    final y = bd.getInt16(2, Endian.little) / _scale;
+    final z = bd.getInt16(4, Endian.little) / _scale;
+    if (x == 0 && y == 0 && z == 0) return;
+    final seq = bd.getUint8(10);
+    if (_lastSeq == seq) return;
+    if (_lastSeq != null) {
+      final gap = (seq - _lastSeq! - 1) & 0xff;
+      if (gap < 128) _dropped += gap;
+    }
+    _lastSeq = seq;
+    _lastTick = bd.getUint32(6, Endian.little);
+    _firstTick ??= _lastTick;
+    _add(x, y, z);
+  }
+
+  void _resetWindow({bool resetSequence = true}) {
+    _windowStart = null;
+    _xs.clear();
+    _ys.clear();
+    _zs.clear();
+    _firstTick = null;
+    _lastTick = null;
+    _dropped = 0;
+    if (resetSequence) _lastSeq = null;
   }
 
   void _add(double x, double y, double z) {
+    if (x == 0 && y == 0 && z == 0) return;
     _lastSampleAt = DateTime.now();
     _sampleController.add({
       'x': x,
@@ -283,37 +314,32 @@ class WatchImuLink {
       'key': 'imu.window.v1',
       'source_id': 'phone:watch',
       'device_id': _uuid ?? '',
-      'external_id': 'phone:watch:${windowStart.millisecondsSinceEpoch}',
+      'external_id': 'phone:watch:${const Uuid().v4()}',
       'timestamp': windowStart.millisecondsSinceEpoch / 1000.0,
       'value': {
         'subject': 'watch',
-        'rate_hz': double.parse((n / (spanMs / 1000.0)).toStringAsFixed(1)),
+        'rate_hz': double.parse(((n - 1) / (spanMs / 1000.0)).toStringAsFixed(1)),
         'samples': n,
+        if (_firstTick != null) 'tick_ms': [_firstTick, _lastTick],
+        if (_dropped > 0) 'dropped': _dropped,
         'axes': {'x': List.of(_xs), 'y': List.of(_ys), 'z': List.of(_zs)},
       },
     };
-    _windowStart = null;
-    _xs.clear();
-    _ys.clear();
-    _zs.clear();
-    if (_posting) return;
-    _posting = true;
-    _postEvidence(obs).catchError((Object e) {
-      Logger.debug('watch imu post failed: $e');
-    }).whenComplete(() => _posting = false);
+    _resetWindow(resetSequence: false);
+    _outbox.enqueue(obs);
   }
 
   Future<void> _postEvidence(Map<String, dynamic> obs) async {
     final base = (Env.apiBaseUrl ?? '').replaceFirst(RegExp(r'/$'), '');
-    if (base.isEmpty) return;
+    if (base.isEmpty) throw StateError('Brain API unavailable');
     final jwt = await getAuthHeader();
     final resp = await _http.post(
       Uri.parse('$base/v1/context/evidence'),
       headers: {'Content-Type': 'application/json', if (jwt.isNotEmpty) 'Authorization': jwt},
       body: jsonEncode(obs),
-    );
-    if (resp.statusCode >= 400) {
-      Logger.debug('watch imu evidence ${resp.statusCode}: ${resp.body}');
+    ).timeout(const Duration(seconds: 15));
+    if (resp.statusCode < 200 || resp.statusCode >= 300) {
+      throw StateError('watch imu evidence ${resp.statusCode}');
     }
   }
 }

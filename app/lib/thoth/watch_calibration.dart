@@ -97,7 +97,8 @@ class ImuWindow {
       samples >= 8 &&
       ys.length == samples &&
       zs.length == samples &&
-      [xs, ys, zs].every((axis) => axis.every((value) => value.isFinite));
+      [xs, ys, zs].every((axis) => axis.every((value) => value.isFinite)) &&
+      [xs, ys, zs].any((axis) => axis.any((value) => value != 0));
 }
 
 enum ImuDecision {
