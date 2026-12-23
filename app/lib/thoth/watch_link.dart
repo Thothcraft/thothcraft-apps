@@ -44,6 +44,15 @@ class WatchImuLink {
   bool _stamped = false;
   bool _subscribed = false;
 
+  /// Phone↔brain watch-claim: single-connection wearables can be held by one
+  /// central, and the brain's brainlink daemon keeps reclaiming the watch —
+  /// blocking this phone link. While the phone wants the watch it posts a
+  /// short-lived claim; brainlink yields while the claim is fresh and takes
+  /// the watch back when it expires (phone away / app dead).
+  static const _claimTtl = 90;
+  static const _claimEvery = Duration(seconds: 30);
+  Timer? _claimTimer;
+
   final List<double> _xs = [];
   final List<double> _ys = [];
   final List<double> _zs = [];
@@ -90,6 +99,7 @@ class WatchImuLink {
     await disconnect();
     error = null;
     _uuid = uuid;
+    _armClaim(uuid);
     final ready = Completer<void>();
     _disposer = BleBridge.instance.registerPeripheral(
       peripheralUuid: uuid,
@@ -220,6 +230,9 @@ class WatchImuLink {
     _stallTimer = null;
     final uuid = _uuid;
     _uuid = null;
+    _claimTimer?.cancel();
+    _claimTimer = null;
+    if (uuid != null) unawaited(postWearableClaim(uuid, 0));
     _subscribed = false;
     _stamped = false;
     _resetWindow();
@@ -233,6 +246,41 @@ class WatchImuLink {
         await _api.unmanageDevice(uuid);
       } catch (_) {}
     }
+  }
+
+  /// App-lifecycle claim: while a saved watch peer exists the phone wants
+  /// the link whenever it's near — arm the heartbeat even before/without a
+  /// live connection so brainlink releases the watch for us.
+  void maintainClaim() {
+    final id = SavedBlePeers.watchId;
+    if (id.isEmpty || _claimTimer != null) return;
+    _armClaim(id);
+  }
+
+  void _armClaim(String device) {
+    _claimTimer?.cancel();
+    void fire() => unawaited(postWearableClaim(device, _claimTtl));
+    fire();
+    _claimTimer = Timer.periodic(_claimEvery, (_) => fire());
+  }
+
+  /// POST /v1/wearables/claim — best effort; off-LAN it just fails, which is
+  /// correct (out of BLE range means nothing to claim anyway).
+  static Future<void> postWearableClaim(String device, int ttlS,
+      {Future<http.Response?> Function()? post}) async {
+    final base = (Env.apiBaseUrl ?? '').replaceFirst(RegExp(r'/$'), '');
+    if (base.isEmpty || device.isEmpty) return;
+    final send = post ??
+        () => makeApiCall(
+              url: '$base/v1/wearables/claim',
+              headers: const {'Content-Type': 'application/json'},
+              method: 'POST',
+              body: jsonEncode({'device': device, 'holder': 'phone', 'ttl_s': ttlS}),
+              signOutOn401: false,
+            );
+    try {
+      await send();
+    } catch (_) {}
   }
 
   /// User-initiated unlink — drops the saved pairing and stops native

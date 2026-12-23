@@ -27,6 +27,7 @@ import 'package:omi/thoth/room_ble.dart';
 import 'package:omi/thoth/room_client.dart';
 import 'package:omi/thoth/saved_ble_peers.dart';
 import 'package:omi/thoth/voice_turn_service.dart';
+import 'package:omi/thoth/watch_link.dart';
 import 'package:omi/utils/logger.dart';
 
 class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
@@ -59,6 +60,9 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
       // ServiceManager uninitialized (unit tests) — forwarder stays clientless.
     }
     unawaited(SavedBlePeers.armAll());
+    // Phone owns the watch while present — brainlink yields its central
+    // link while our claim is fresh.
+    WatchImuLink.instance.maintainClaim();
     final savedRoom = SavedBlePeers.roomId;
     if (savedRoom.isNotEmpty) {
       RoomBle.instance.onAutoReady = _onRoomAutoReady;
