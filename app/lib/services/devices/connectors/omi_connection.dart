@@ -1250,8 +1250,9 @@ class OmiDeviceConnection extends DeviceConnection {
       final stream = transport.getCharacteristicStream(accelDataStreamServiceUuid, accelDataStreamCharacteristicUuid);
 
       final subscription = stream.listen((value) async {
-        if (value.length > 4) {
-          //for some reason, the very first reading is four bytes
+        if (value.length == 48) {
+          // Six Zephyr sensor_value pairs (two little-endian int32s each).
+          // The initial four-byte axis-mode read is not a motion sample.
 
           if (value.isNotEmpty) {
             List<double> accelerometerData = [];
