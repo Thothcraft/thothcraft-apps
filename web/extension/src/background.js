@@ -26,6 +26,7 @@ import {
 } from "./lib/auth.js";
 import { ActivityTracker, toWireObservation } from "./lib/tracker.js";
 import { describePlan } from "./lib/automation.js";
+import { automationTarget, parseGrants, updateGrants } from "./lib/tab-control.js";
 import {
   getSettings,
   saveSettings,
@@ -567,12 +568,26 @@ async function runBrowserJob(job) {
 // explicit authorization regardless of mode.
 const SENSITIVE_OPS = new Set(["click", "type", "press"]);
 
-async function runAutomation(plan, { tabId } = {}) {
+async function tabGrants() {
+  const { tabControl } = await chrome.storage.session.get("tabControl");
+  return parseGrants(tabControl);
+}
+
+async function setTabControl(tabId, allow) {
+  const grants = updateGrants(await tabGrants(), tabId, allow);
+  await chrome.storage.session.set({ tabControl: [...grants] });
+  return grants.has(tabId);
+}
+
+chrome.tabs.onRemoved.addListener((tabId) => setTabControl(tabId, false).catch(() => {}));
+
+async function runAutomation(plan, { tabId, controlTabId } = {}) {
   const s = settings || (await getSettings());
   const mode = s.automationMode || "assist";
+  const target = automationTarget({ mode, controlTabId, grants: await tabGrants() });
 
   // Assist: read + recommend only — never executes page actions.
-  if (mode === "assist") {
+  if (target.kind === "advisory") {
     return {
       ok: false,
       mode,
@@ -584,7 +599,7 @@ async function runAutomation(plan, { tabId } = {}) {
 
   // Autonomous: the work belongs to the Edge Brain's own browser environment,
   // not the user's active browser.
-  if (mode === "autonomous") {
+  if (target.kind === "delegate") {
     const prompt = `Browser automation workflow (autonomous):\n${describePlan(plan)}\n` +
       plan.steps
         .map((st) => `- ${st.op} ${st.url || st.selector || st.ms || ""}`)
@@ -600,8 +615,9 @@ async function runAutomation(plan, { tabId } = {}) {
   // The workflow gets its own tab so it never hijacks what the user reads;
   // an agent loop reuses the same tab across rounds (tabId from the caller).
   let tab = null;
-  if (tabId != null) {
-    tab = await chrome.tabs.get(tabId).catch(() => null);
+  const reuse = target.kind === "tab" ? target.tabId : tabId;
+  if (reuse != null) {
+    tab = await chrome.tabs.get(reuse).catch(() => null);
   }
   tab ??= await chrome.tabs.create({ active: false });
   const step = async (fn, args, timeout = 15_000) => {
@@ -1021,7 +1037,9 @@ const api = {
     await refreshBadge();
     return { ok: true };
   },
-  automation: async ({ plan, tabId }) => runAutomation(plan, { tabId }),
+  automation: async ({ plan, tabId, controlTabId }) => runAutomation(plan, { tabId, controlTabId }),
+  tabControl: async ({ tabId, allow }) => ({ allowed: await setTabControl(tabId, !!allow) }),
+  tabControlState: async ({ tabId }) => ({ allowed: (await tabGrants()).has(tabId) }),
   flush: () => flushSpool(),
 
   // --- account + connectivity --------------------------------------------

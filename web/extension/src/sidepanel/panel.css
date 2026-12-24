@@ -249,3 +249,7 @@ textarea {
   padding: 8px; margin-top: 6px; resize: vertical;
 }
 textarea:focus { outline: none; border-color: var(--accent); }
+
+.page-title { margin: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.control-toggle { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; cursor: pointer; }
+.control-toggle input { accent-color: var(--accent, #d4a24c); }

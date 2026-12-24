@@ -158,3 +158,21 @@ test("wrong access key surfaces as a credentials error", async () => {
   chrome._storage.set("settings", saved);
   await chrome.sendToBackground({ type: "settingsSaved" });
 });
+
+test("an approved plan runs in a tab only after control is allowed", async () => {
+  const tab = await chrome.openTab("https://example.com/form", "form");
+  const plan = { name: "go", steps: [{ op: "goto", url: "https://example.com/next" }] };
+  const before = await chrome.sendToBackground({ type: "automation", plan, controlTabId: tab.id });
+  assert.equal(before.data.ok, false); // assist default: advisory only
+  assert.equal(chrome.tabs._tabs.get(tab.id).url, "https://example.com/form");
+
+  const grant = await chrome.sendToBackground({ type: "tabControl", tabId: tab.id, allow: true });
+  assert.equal(grant.data.allowed, true);
+  const run = await chrome.sendToBackground({ type: "automation", plan, controlTabId: tab.id });
+  assert.equal(run.ok, true);
+  assert.equal(chrome.tabs._tabs.get(tab.id).url, "https://example.com/next");
+
+  await chrome._listeners.get("tabs.onRemoved")(tab.id);
+  const state = await chrome.sendToBackground({ type: "tabControlState", tabId: tab.id });
+  assert.equal(state.data.allowed, false);
+});

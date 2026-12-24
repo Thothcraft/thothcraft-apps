@@ -52,12 +52,11 @@ a write-only collector (`X-Timeline-Key`), exactly like the macOS
 
 ## Interface surfaces
 
-- **Toolbar popup** (340×380) — connection pill, sensing toggle, current
-  page/activity, Ask / Save / New Task / Dashboard, task + notification
-  counts. Badge: ● connected · amber paused · count of unread notices.
-- **Sidebar** — four tabs (Chat, Timeline, Memory, Tasks), collapsible
-  current-context card, per-turn attach toggles (page / tabs / memory),
-  model picker, voice input, automation approval cards.
+- **Toolbar icon** — opens the side panel directly (no popup).
+- **Side panel** — one conversation about the current page, an
+  "Allow control of this tab" switch, plan review cards and voice input.
+  Timeline and task management stay in the main Thoth apps; the extension
+  does not duplicate them.
 - **Settings** — account, connectivity diagnostics, digital sensing,
   privacy (blocklist, incognito, local purge), AI defaults, automation
   approvals, notifications, device registration + revocation.
@@ -70,10 +69,9 @@ a write-only collector (`X-Timeline-Key`), exactly like the macOS
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------- |
 | Context-aware sidebar    | Chat with Edge Brain; the current page (title, URL, excerpt, selection) is attached to every turn.                |
 | Digital activity sensing | Records the active domain, tab title, duration and activity category to the unified timeline.                     |
-| Unified timeline         | Sidebar shows per-minute observations alongside 10-minute Edge context reports.                                   |
 | Web memory               | Save the page or a selection to `/v3/memories`; semantically retrievable by every client.                         |
 | Task delegation          | Send the page/selection to the Edge's local model via `/v1/local-tasks/run`.                                      |
-| Browser automation       | Agents can propose `thoth-automation` workflows; the panel shows every step and runs them only after you approve. |
+| Browser automation       | Agents propose `thoth-automation` workflows; every plan is reviewed in the panel and runs in the current tab only while "Allow control of this tab" is on (grants end when the tab closes). |
 | Cross-tab intelligence   | Compare and summarize all open tabs in one turn.                                                                  |
 | File aggregation         | Completed text downloads (≤ 50 KB) are forwarded to the knowledge base (`/v2/files`).                             |
 | Contextual notifications | New timeline reports, room occupancy transitions and finished tasks surface as notifications.                     |
@@ -153,8 +151,7 @@ Plans are capped at 24 steps and run in a dedicated background tab.
 ```
 src/background.js          service worker — sensing, spool, polling, routing, automation, message API
 src/content.js             passive content script (page extract / selection)
-src/popup/                 toolbar popup (status, quick actions)
-src/sidepanel/             sidebar UI (Chat / Timeline / Memory / Tasks tabs)
+src/sidepanel/             side panel (page conversation + tab control)
 src/options/               settings + first-run onboarding
 src/lib/conn.js            connection router (daemon → direct → relay → offline)
 src/lib/cloud.js           Cloud Brain client (auth broker, device registry, relay)
