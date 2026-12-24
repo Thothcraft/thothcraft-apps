@@ -12299,5 +12299,20 @@
     "quietPayerTitle": "5 రోజులుగా రికార్డింగ్‌లు లేవు",
     "quietPayerMessage": "మీ Omiని తనిఖీ చేయండి.",
     "quietPayerCheck": "తనిఖీ",
-    "room": "గది"
+    "room": "గది",
+    "timeline": "టైమ్‌లైన్",
+    "taskNeedsApproval": "ఆమోదం అవసరం",
+    "taskQueued": "క్యూలో",
+    "taskRunning": "నడుస్తోంది",
+    "taskWaitingInput": "ఇన్‌పుట్ కోసం వేచి ఉంది",
+    "taskFailed": "విఫలమైంది",
+    "approve": "ఆమోదించు",
+    "reject": "తిరస్కరించు",
+    "approveAndRun": "ఆమోదించి అమలు చేయి",
+    "modify": "మార్చు",
+    "answer": "సమాధానం ఇవ్వు",
+    "answerHint": "మీ సమాధానం టైప్ చేయండి…",
+    "taskParamsHint": "పారామితులను సర్దుబాటు చేయండి (ఐచ్ఛికం)",
+    "realityCheckPrompt": "మీరు ప్రస్తుతం కల కంటున్నారా?",
+    "taskStepsProgress": "{done} / {total} దశలు"
 }

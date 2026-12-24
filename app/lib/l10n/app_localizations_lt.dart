@@ -15785,4 +15785,51 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get room => 'Kambarys';
+
+  @override
+  String get timeline => 'Laiko juosta';
+
+  @override
+  String get taskNeedsApproval => 'Reikia patvirtinimo';
+
+  @override
+  String get taskQueued => 'Eilėje';
+
+  @override
+  String get taskRunning => 'Vykdoma';
+
+  @override
+  String get taskWaitingInput => 'Laukia įvesties';
+
+  @override
+  String get taskFailed => 'Nepavyko';
+
+  @override
+  String get approve => 'Patvirtinti';
+
+  @override
+  String get reject => 'Atmesti';
+
+  @override
+  String get approveAndRun => 'Patvirtinti ir paleisti';
+
+  @override
+  String get modify => 'Keisti';
+
+  @override
+  String get answer => 'Atsakyti';
+
+  @override
+  String get answerHint => 'Įveskite atsakymą…';
+
+  @override
+  String get taskParamsHint => 'Koreguokite parametrus (neprivaloma)';
+
+  @override
+  String get realityCheckPrompt => 'Ar dabar sapnuojate?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done iš $total žingsnių';
+  }
 }

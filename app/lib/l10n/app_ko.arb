@@ -4742,5 +4742,20 @@
     "quietPayerTitle": "5일 동안 녹음이 없어요",
     "quietPayerMessage": "Omi를 확인해 보세요.",
     "quietPayerCheck": "확인",
-    "room": "방"
+    "room": "방",
+    "timeline": "타임라인",
+    "taskNeedsApproval": "승인 필요",
+    "taskQueued": "대기 중",
+    "taskRunning": "실행 중",
+    "taskWaitingInput": "입력 대기 중",
+    "taskFailed": "실패",
+    "approve": "승인",
+    "reject": "거부",
+    "approveAndRun": "승인 후 실행",
+    "modify": "수정",
+    "answer": "답변",
+    "answerHint": "답변을 입력하세요…",
+    "taskParamsHint": "매개변수 조정 (선택 사항)",
+    "realityCheckPrompt": "지금 꿈을 꾸고 있나요?",
+    "taskStepsProgress": "{done} / {total}단계"
 }

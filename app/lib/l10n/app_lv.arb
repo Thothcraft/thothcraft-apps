@@ -4742,5 +4742,20 @@
     "quietPayerTitle": "5 dienas nav ierakstu",
     "quietPayerMessage": "Pārbaudiet savu Thothcraft.",
     "quietPayerCheck": "Pārbaudīt",
-    "room": "Istaba"
+    "room": "Istaba",
+    "timeline": "Laika josla",
+    "taskNeedsApproval": "Nepieciešams apstiprinājums",
+    "taskQueued": "Rindā",
+    "taskRunning": "Darbojas",
+    "taskWaitingInput": "Gaida ievadi",
+    "taskFailed": "Neizdevās",
+    "approve": "Apstiprināt",
+    "reject": "Noraidīt",
+    "approveAndRun": "Apstiprināt un palaist",
+    "modify": "Mainīt",
+    "answer": "Atbildēt",
+    "answerHint": "Ierakstiet atbildi…",
+    "taskParamsHint": "Pielāgojiet parametrus (pēc izvēles)",
+    "realityCheckPrompt": "Vai jūs šobrīd sapņojat?",
+    "taskStepsProgress": "{done} no {total} soļiem"
 }

@@ -4742,5 +4742,20 @@
     "quietPayerTitle": "Немає записів 5 днів",
     "quietPayerMessage": "Перевірте свій Thothcraft.",
     "quietPayerCheck": "Перевірити",
-    "room": "Кімната"
+    "room": "Кімната",
+    "timeline": "Стрічка часу",
+    "taskNeedsApproval": "Потребує схвалення",
+    "taskQueued": "У черзі",
+    "taskRunning": "Виконується",
+    "taskWaitingInput": "Очікує введення",
+    "taskFailed": "Помилка",
+    "approve": "Схвалити",
+    "reject": "Відхилити",
+    "approveAndRun": "Схвалити й запустити",
+    "modify": "Змінити",
+    "answer": "Відповісти",
+    "answerHint": "Введіть відповідь…",
+    "taskParamsHint": "Змініть параметри (необов'язково)",
+    "realityCheckPrompt": "Ви зараз бачите сон?",
+    "taskStepsProgress": "{done} з {total} кроків"
 }

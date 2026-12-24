@@ -15826,4 +15826,51 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get room => 'గది';
+
+  @override
+  String get timeline => 'టైమ్‌లైన్';
+
+  @override
+  String get taskNeedsApproval => 'ఆమోదం అవసరం';
+
+  @override
+  String get taskQueued => 'క్యూలో';
+
+  @override
+  String get taskRunning => 'నడుస్తోంది';
+
+  @override
+  String get taskWaitingInput => 'ఇన్‌పుట్ కోసం వేచి ఉంది';
+
+  @override
+  String get taskFailed => 'విఫలమైంది';
+
+  @override
+  String get approve => 'ఆమోదించు';
+
+  @override
+  String get reject => 'తిరస్కరించు';
+
+  @override
+  String get approveAndRun => 'ఆమోదించి అమలు చేయి';
+
+  @override
+  String get modify => 'మార్చు';
+
+  @override
+  String get answer => 'సమాధానం ఇవ్వు';
+
+  @override
+  String get answerHint => 'మీ సమాధానం టైప్ చేయండి…';
+
+  @override
+  String get taskParamsHint => 'పారామితులను సర్దుబాటు చేయండి (ఐచ్ఛికం)';
+
+  @override
+  String get realityCheckPrompt => 'మీరు ప్రస్తుతం కల కంటున్నారా?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done / $total దశలు';
+  }
 }

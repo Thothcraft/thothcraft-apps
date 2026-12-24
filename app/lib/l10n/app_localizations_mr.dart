@@ -15770,4 +15770,51 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get room => 'खोली';
+
+  @override
+  String get timeline => 'टाइमलाइन';
+
+  @override
+  String get taskNeedsApproval => 'मान्यता आवश्यक';
+
+  @override
+  String get taskQueued => 'रांगेत';
+
+  @override
+  String get taskRunning => 'चालू आहे';
+
+  @override
+  String get taskWaitingInput => 'इनपुटची वाट पाहत आहे';
+
+  @override
+  String get taskFailed => 'अयशस्वी';
+
+  @override
+  String get approve => 'मंजूर करा';
+
+  @override
+  String get reject => 'नाकारा';
+
+  @override
+  String get approveAndRun => 'मंजूर करून चालवा';
+
+  @override
+  String get modify => 'सुधारा';
+
+  @override
+  String get answer => 'उत्तर द्या';
+
+  @override
+  String get answerHint => 'तुमचे उत्तर लिहा…';
+
+  @override
+  String get taskParamsHint => 'पॅरामीटर समायोजित करा (ऐच्छिक)';
+
+  @override
+  String get realityCheckPrompt => 'तुम्ही आत्ता स्वप्न पाहत आहात का?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done / $total पायऱ्या';
+  }
 }

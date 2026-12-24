@@ -15793,4 +15793,51 @@ class AppLocalizationsBe extends AppLocalizations {
 
   @override
   String get room => 'Пакой';
+
+  @override
+  String get timeline => 'Стужка часу';
+
+  @override
+  String get taskNeedsApproval => 'Патрабуецца ўхваленне';
+
+  @override
+  String get taskQueued => 'У чарзе';
+
+  @override
+  String get taskRunning => 'Выконваецца';
+
+  @override
+  String get taskWaitingInput => 'Чакае ўводу';
+
+  @override
+  String get taskFailed => 'Памылка';
+
+  @override
+  String get approve => 'Ухваліць';
+
+  @override
+  String get reject => 'Адхіліць';
+
+  @override
+  String get approveAndRun => 'Ухваліць і запусціць';
+
+  @override
+  String get modify => 'Змяніць';
+
+  @override
+  String get answer => 'Адказаць';
+
+  @override
+  String get answerHint => 'Напішыце адказ…';
+
+  @override
+  String get taskParamsHint => 'Змяніце параметры (неабавязкова)';
+
+  @override
+  String get realityCheckPrompt => 'Ці сніце вы зараз?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done з $total крокаў';
+  }
 }

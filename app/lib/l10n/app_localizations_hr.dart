@@ -15794,4 +15794,51 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get room => 'Soba';
+
+  @override
+  String get timeline => 'Vremenska crta';
+
+  @override
+  String get taskNeedsApproval => 'Potrebno odobrenje';
+
+  @override
+  String get taskQueued => 'U redu čekanja';
+
+  @override
+  String get taskRunning => 'Izvršava se';
+
+  @override
+  String get taskWaitingInput => 'Čeka unos';
+
+  @override
+  String get taskFailed => 'Nije uspjelo';
+
+  @override
+  String get approve => 'Odobri';
+
+  @override
+  String get reject => 'Odbij';
+
+  @override
+  String get approveAndRun => 'Odobri i pokreni';
+
+  @override
+  String get modify => 'Izmijeni';
+
+  @override
+  String get answer => 'Odgovori';
+
+  @override
+  String get answerHint => 'Upišite odgovor…';
+
+  @override
+  String get taskParamsHint => 'Prilagodite parametre (neobavezno)';
+
+  @override
+  String get realityCheckPrompt => 'Sanjate li trenutno?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done od $total koraka';
+  }
 }

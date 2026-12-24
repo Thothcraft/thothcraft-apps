@@ -15814,4 +15814,51 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get room => 'Стая';
+
+  @override
+  String get timeline => 'Хронология';
+
+  @override
+  String get taskNeedsApproval => 'Изисква одобрение';
+
+  @override
+  String get taskQueued => 'В опашката';
+
+  @override
+  String get taskRunning => 'Изпълнява се';
+
+  @override
+  String get taskWaitingInput => 'Изчаква въвеждане';
+
+  @override
+  String get taskFailed => 'Неуспешно';
+
+  @override
+  String get approve => 'Одобри';
+
+  @override
+  String get reject => 'Отхвърли';
+
+  @override
+  String get approveAndRun => 'Одобри и стартирай';
+
+  @override
+  String get modify => 'Промени';
+
+  @override
+  String get answer => 'Отговори';
+
+  @override
+  String get answerHint => 'Въведете отговор…';
+
+  @override
+  String get taskParamsHint => 'Коригирайте параметрите (по избор)';
+
+  @override
+  String get realityCheckPrompt => 'Сънувате ли в момента?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done от $total стъпки';
+  }
 }

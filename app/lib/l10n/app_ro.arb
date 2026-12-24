@@ -4742,5 +4742,20 @@
     "quietPayerTitle": "Nicio înregistrare de 5 zile",
     "quietPayerMessage": "Verifică-ți Thothcraft.",
     "quietPayerCheck": "Verifică",
-    "room": "Cameră"
+    "room": "Cameră",
+    "timeline": "Cronologie",
+    "taskNeedsApproval": "Necesită aprobare",
+    "taskQueued": "În coadă",
+    "taskRunning": "În execuție",
+    "taskWaitingInput": "Așteaptă date",
+    "taskFailed": "Eșuat",
+    "approve": "Aprobă",
+    "reject": "Respinge",
+    "approveAndRun": "Aprobă și rulează",
+    "modify": "Modifică",
+    "answer": "Răspunde",
+    "answerHint": "Scrie răspunsul…",
+    "taskParamsHint": "Ajustează parametrii (opțional)",
+    "realityCheckPrompt": "Visezi acum?",
+    "taskStepsProgress": "{done} din {total} pași"
 }

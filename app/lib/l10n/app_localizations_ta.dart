@@ -15870,4 +15870,51 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get room => 'அறை';
+
+  @override
+  String get timeline => 'காலவரிசை';
+
+  @override
+  String get taskNeedsApproval => 'ஒப்புதல் தேவை';
+
+  @override
+  String get taskQueued => 'வரிசையில்';
+
+  @override
+  String get taskRunning => 'இயங்குகிறது';
+
+  @override
+  String get taskWaitingInput => 'உள்ளீட்டுக்காக காத்திருக்கிறது';
+
+  @override
+  String get taskFailed => 'தோல்வி';
+
+  @override
+  String get approve => 'ஒப்புதல்';
+
+  @override
+  String get reject => 'நிராகரி';
+
+  @override
+  String get approveAndRun => 'ஒப்புதல் அளித்து இயக்கு';
+
+  @override
+  String get modify => 'மாற்று';
+
+  @override
+  String get answer => 'பதிலளி';
+
+  @override
+  String get answerHint => 'உங்கள் பதிலை எழுதுங்கள்…';
+
+  @override
+  String get taskParamsHint => 'அளவுருக்களை சரிசெய்யவும் (விருப்பம்)';
+
+  @override
+  String get realityCheckPrompt => 'நீங்கள் இப்போது கனவு காண்கிறீர்களா?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done / $total படிகள்';
+  }
 }

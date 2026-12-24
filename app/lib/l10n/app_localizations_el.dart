@@ -15862,4 +15862,51 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get room => 'Δωμάτιο';
+
+  @override
+  String get timeline => 'Χρονολόγιο';
+
+  @override
+  String get taskNeedsApproval => 'Απαιτεί έγκριση';
+
+  @override
+  String get taskQueued => 'Σε αναμονή';
+
+  @override
+  String get taskRunning => 'Εκτελείται';
+
+  @override
+  String get taskWaitingInput => 'Αναμονή εισόδου';
+
+  @override
+  String get taskFailed => 'Απέτυχε';
+
+  @override
+  String get approve => 'Έγκριση';
+
+  @override
+  String get reject => 'Απόρριψη';
+
+  @override
+  String get approveAndRun => 'Έγκριση & εκτέλεση';
+
+  @override
+  String get modify => 'Τροποποίηση';
+
+  @override
+  String get answer => 'Απάντηση';
+
+  @override
+  String get answerHint => 'Πληκτρολογήστε την απάντηση…';
+
+  @override
+  String get taskParamsHint => 'Προσαρμογή παραμέτρων (προαιρετικό)';
+
+  @override
+  String get realityCheckPrompt => 'Ονειρεύεστε αυτή τη στιγμή;';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done από $total βήματα';
+  }
 }

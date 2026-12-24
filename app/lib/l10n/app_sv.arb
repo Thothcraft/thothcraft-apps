@@ -4742,5 +4742,20 @@
     "quietPayerTitle": "Inga inspelningar på 5 dagar",
     "quietPayerMessage": "Kolla din Thothcraft.",
     "quietPayerCheck": "Kolla",
-    "room": "Rum"
+    "room": "Rum",
+    "timeline": "Tidslinje",
+    "taskNeedsApproval": "Kräver godkännande",
+    "taskQueued": "I kö",
+    "taskRunning": "Kör",
+    "taskWaitingInput": "Väntar på indata",
+    "taskFailed": "Misslyckades",
+    "approve": "Godkänn",
+    "reject": "Avvisa",
+    "approveAndRun": "Godkänn & kör",
+    "modify": "Ändra",
+    "answer": "Svara",
+    "answerHint": "Skriv ditt svar…",
+    "taskParamsHint": "Justera parametrar (valfritt)",
+    "realityCheckPrompt": "Drömmer du just nu?",
+    "taskStepsProgress": "{done} av {total} steg"
 }

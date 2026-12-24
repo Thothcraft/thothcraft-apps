@@ -15683,4 +15683,51 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get room => 'ห้อง';
+
+  @override
+  String get timeline => 'ไทม์ไลน์';
+
+  @override
+  String get taskNeedsApproval => 'รอการอนุมัติ';
+
+  @override
+  String get taskQueued => 'ในคิว';
+
+  @override
+  String get taskRunning => 'กำลังทำงาน';
+
+  @override
+  String get taskWaitingInput => 'รอข้อมูล';
+
+  @override
+  String get taskFailed => 'ล้มเหลว';
+
+  @override
+  String get approve => 'อนุมัติ';
+
+  @override
+  String get reject => 'ปฏิเสธ';
+
+  @override
+  String get approveAndRun => 'อนุมัติและเรียกใช้';
+
+  @override
+  String get modify => 'แก้ไข';
+
+  @override
+  String get answer => 'ตอบ';
+
+  @override
+  String get answerHint => 'พิมพ์คำตอบของคุณ…';
+
+  @override
+  String get taskParamsHint => 'ปรับพารามิเตอร์ (ไม่บังคับ)';
+
+  @override
+  String get realityCheckPrompt => 'คุณกำลังฝันอยู่ตอนนี้หรือไม่';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done จาก $total ขั้นตอน';
+  }
 }

@@ -100,16 +100,6 @@ class _WatchImuDiagnosticsPageState extends State<WatchImuDiagnosticsPage> {
             0,
             (value) => _draft.copyWith(consecutiveWindows: value.round()),
           ),
-          _slider(
-            'Orientation weight',
-            'Higher emphasizes gravity direction. Zero compares only motion.',
-            _draft.orientationWeight,
-            0,
-            3,
-            30,
-            1,
-            (value) => _draft.copyWith(orientationWeight: value),
-          ),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -213,14 +203,14 @@ class _WatchImuDiagnosticsPageState extends State<WatchImuDiagnosticsPage> {
       tilePadding: EdgeInsets.zero,
       title: const Text('Processed features'),
       children: [
-        ListTile(dense: true, title: const Text('Gravity direction (X / Y / Z)'), subtitle: Text(values(f.take(3)))),
         ListTile(
-            dense: true, title: const Text('PCA motion (PC1 / PC2 / PC3)'), subtitle: Text(values(f.skip(3).take(3)))),
-        ListTile(dense: true, title: const Text('Sample-to-sample motion'), subtitle: Text(f[6].toStringAsFixed(3))),
+            dense: true,
+            title: Text('PCA projection (${f.length} components)'),
+            subtitle: Text(f.isEmpty ? 'Waiting for a full 10-second window' : values(f))),
         const ListTile(
           dense: true,
-          title: Text('Motion features use log(1 + motion in g / 0.002).'),
-          subtitle: Text('PCA motion is the square root of each centered covariance eigenvalue before the log.'),
+          title: Text('Each decision projects 10 s of IMU (10 × 7 features) through the '
+              'calibration PCA basis into one vector, compared to the saved projections.'),
         ),
       ],
     );

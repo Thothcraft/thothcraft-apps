@@ -15793,4 +15793,51 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get room => 'Кімната';
+
+  @override
+  String get timeline => 'Стрічка часу';
+
+  @override
+  String get taskNeedsApproval => 'Потребує схвалення';
+
+  @override
+  String get taskQueued => 'У черзі';
+
+  @override
+  String get taskRunning => 'Виконується';
+
+  @override
+  String get taskWaitingInput => 'Очікує введення';
+
+  @override
+  String get taskFailed => 'Помилка';
+
+  @override
+  String get approve => 'Схвалити';
+
+  @override
+  String get reject => 'Відхилити';
+
+  @override
+  String get approveAndRun => 'Схвалити й запустити';
+
+  @override
+  String get modify => 'Змінити';
+
+  @override
+  String get answer => 'Відповісти';
+
+  @override
+  String get answerHint => 'Введіть відповідь…';
+
+  @override
+  String get taskParamsHint => 'Змініть параметри (необов\'язково)';
+
+  @override
+  String get realityCheckPrompt => 'Ви зараз бачите сон?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done з $total кроків';
+  }
 }

@@ -4777,5 +4777,20 @@
     "quietPayerTitle": "Brak nagrań od 5 dni",
     "quietPayerMessage": "Sprawdź swoje Thothcraft.",
     "quietPayerCheck": "Sprawdź",
-    "room": "Pokój"
+    "room": "Pokój",
+    "timeline": "Oś czasu",
+    "taskNeedsApproval": "Wymaga zatwierdzenia",
+    "taskQueued": "W kolejce",
+    "taskRunning": "W toku",
+    "taskWaitingInput": "Oczekuje na dane",
+    "taskFailed": "Nie powiodło się",
+    "approve": "Zatwierdź",
+    "reject": "Odrzuć",
+    "approveAndRun": "Zatwierdź i uruchom",
+    "modify": "Modyfikuj",
+    "answer": "Odpowiedz",
+    "answerHint": "Wpisz odpowiedź…",
+    "taskParamsHint": "Dostosuj parametry (opcjonalnie)",
+    "realityCheckPrompt": "Czy śnisz w tej chwili?",
+    "taskStepsProgress": "{done} z {total} kroków"
 }

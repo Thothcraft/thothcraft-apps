@@ -12299,5 +12299,20 @@
     "quietPayerTitle": "Walang recording sa loob ng 5 araw",
     "quietPayerMessage": "Tingnan ang iyong Thothcraft.",
     "quietPayerCheck": "Tingnan",
-    "room": "Kuwarto"
+    "room": "Kuwarto",
+    "timeline": "Timeline",
+    "taskNeedsApproval": "Kailangan ng pag-apruba",
+    "taskQueued": "Naka-queue",
+    "taskRunning": "Tumatakbo",
+    "taskWaitingInput": "Naghihintay ng input",
+    "taskFailed": "Nabigo",
+    "approve": "Aprubahan",
+    "reject": "Tanggihan",
+    "approveAndRun": "Aprubahan at patakbuhin",
+    "modify": "Baguhin",
+    "answer": "Sagutin",
+    "answerHint": "I-type ang sagot mo…",
+    "taskParamsHint": "Ayusin ang mga parameter (opsyonal)",
+    "realityCheckPrompt": "Nanaginip ka ba ngayon?",
+    "taskStepsProgress": "{done} ng {total} hakbang"
 }

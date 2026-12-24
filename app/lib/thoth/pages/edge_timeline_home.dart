@@ -10,6 +10,7 @@ import 'package:omi/backend/http/shared.dart';
 import 'package:omi/env/env.dart';
 import 'package:omi/pages/chat/chat_route.dart';
 import 'package:omi/pages/chat/page.dart';
+import 'package:omi/thoth/reality_check.dart';
 import 'package:omi/thoth/room_provider.dart';
 import 'package:omi/thoth/watch_activity_relay.dart';
 import 'package:omi/thoth/widgets/day_timeline.dart';
@@ -84,7 +85,10 @@ class _EdgeTimelineHomeState extends State<EdgeTimelineHome> {
   @override
   void initState() {
     super.initState();
-    if (widget.showRoom) WatchActivityRelay.instance.start();
+    if (widget.showRoom) {
+      WatchActivityRelay.instance.start();
+      RealityCheckService.instance.start();
+    }
   }
 
   /// Wraps the loader: a 404 on the very first request means this backend has

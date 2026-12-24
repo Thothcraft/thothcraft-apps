@@ -4838,5 +4838,20 @@
     "quietPayerTitle": "5 napja nincs felvétel",
     "quietPayerMessage": "Nézd meg az Omidat.",
     "quietPayerCheck": "Megnézem",
-    "room": "Szoba"
+    "room": "Szoba",
+    "timeline": "Idővonal",
+    "taskNeedsApproval": "Jóváhagyás szükséges",
+    "taskQueued": "Sorban",
+    "taskRunning": "Fut",
+    "taskWaitingInput": "Várakozás bemenetre",
+    "taskFailed": "Sikertelen",
+    "approve": "Jóváhagyás",
+    "reject": "Elutasítás",
+    "approveAndRun": "Jóváhagyás és futtatás",
+    "modify": "Módosítás",
+    "answer": "Válasz",
+    "answerHint": "Írja be a választ…",
+    "taskParamsHint": "Paraméterek módosítása (opcionális)",
+    "realityCheckPrompt": "Éppen álmodik?",
+    "taskStepsProgress": "{done} / {total} lépés"
 }

@@ -15524,4 +15524,51 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get room => '방';
+
+  @override
+  String get timeline => '타임라인';
+
+  @override
+  String get taskNeedsApproval => '승인 필요';
+
+  @override
+  String get taskQueued => '대기 중';
+
+  @override
+  String get taskRunning => '실행 중';
+
+  @override
+  String get taskWaitingInput => '입력 대기 중';
+
+  @override
+  String get taskFailed => '실패';
+
+  @override
+  String get approve => '승인';
+
+  @override
+  String get reject => '거부';
+
+  @override
+  String get approveAndRun => '승인 후 실행';
+
+  @override
+  String get modify => '수정';
+
+  @override
+  String get answer => '답변';
+
+  @override
+  String get answerHint => '답변을 입력하세요…';
+
+  @override
+  String get taskParamsHint => '매개변수 조정 (선택 사항)';
+
+  @override
+  String get realityCheckPrompt => '지금 꿈을 꾸고 있나요?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done / $total단계';
+  }
 }

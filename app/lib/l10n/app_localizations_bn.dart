@@ -15756,4 +15756,51 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get room => 'রুম';
+
+  @override
+  String get timeline => 'টাইমলাইন';
+
+  @override
+  String get taskNeedsApproval => 'অনুমোদন প্রয়োজন';
+
+  @override
+  String get taskQueued => 'সারিতে';
+
+  @override
+  String get taskRunning => 'চলছে';
+
+  @override
+  String get taskWaitingInput => 'ইনপুটের অপেক্ষায়';
+
+  @override
+  String get taskFailed => 'ব্যর্থ';
+
+  @override
+  String get approve => 'অনুমোদন';
+
+  @override
+  String get reject => 'প্রত্যাখ্যান';
+
+  @override
+  String get approveAndRun => 'অনুমোদন করে চালান';
+
+  @override
+  String get modify => 'পরিবর্তন';
+
+  @override
+  String get answer => 'উত্তর';
+
+  @override
+  String get answerHint => 'আপনার উত্তর লিখুন…';
+
+  @override
+  String get taskParamsHint => 'প্যারামিটার সমন্বয় করুন (ঐচ্ছিক)';
+
+  @override
+  String get realityCheckPrompt => 'আপনি কি এখন স্বপ্ন দেখছেন?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done / $total ধাপ';
+  }
 }

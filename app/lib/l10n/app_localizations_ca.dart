@@ -15835,4 +15835,51 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get room => 'Habitació';
+
+  @override
+  String get timeline => 'Cronologia';
+
+  @override
+  String get taskNeedsApproval => 'Cal aprovació';
+
+  @override
+  String get taskQueued => 'En cua';
+
+  @override
+  String get taskRunning => 'En execució';
+
+  @override
+  String get taskWaitingInput => 'Esperant entrada';
+
+  @override
+  String get taskFailed => 'Ha fallat';
+
+  @override
+  String get approve => 'Aprova';
+
+  @override
+  String get reject => 'Rebutja';
+
+  @override
+  String get approveAndRun => 'Aprova i executa';
+
+  @override
+  String get modify => 'Modifica';
+
+  @override
+  String get answer => 'Respon';
+
+  @override
+  String get answerHint => 'Escriu la resposta…';
+
+  @override
+  String get taskParamsHint => 'Ajusta els paràmetres (opcional)';
+
+  @override
+  String get realityCheckPrompt => 'Estàs somiant ara mateix?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done de $total passos';
+  }
 }

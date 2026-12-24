@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 
 import 'package:provider/provider.dart';
 
+import 'package:omi/env/env.dart';
+import 'package:omi/env/environment_profile.dart';
 import 'package:omi/providers/home_provider.dart';
 import 'package:omi/services/dev_controls/addressability_catalog.dart';
 import 'package:omi/ui/ui.dart';
@@ -22,6 +24,9 @@ class HomeTabSwitcher extends StatelessWidget {
   Widget build(BuildContext context) {
     final selected = context.select<HomeProvider, int>((home) => home.selectedIndex);
     final l10n = context.l10n;
+    // Thoth profile: the three primary pages are Timeline / Tasks / Chat
+    // (devices and settings stay secondary via the fleet pill and gear).
+    final thoth = Env.profile == AppEnvironmentProfile.thoth;
     return Padding(
       padding: const EdgeInsets.fromLTRB(OmiSpacing.md, 0, OmiSpacing.sm, OmiSpacing.xxs),
       child: Row(
@@ -29,12 +34,13 @@ class HomeTabSwitcher extends StatelessWidget {
           // Conversations live in Home now, so the catalogued Conversations control is the Home tab.
           KeyedSubtree(
             key: OmiKeys.homeTabConversations,
-            child: _tab(context, selected, HomeProvider.homeTab, l10n.home, 'Home', OmiKeys.homeTabHome),
+            child: _tab(context, selected, HomeProvider.homeTab, thoth ? l10n.timeline : l10n.home, 'Home',
+                OmiKeys.homeTabHome),
           ),
           const SizedBox(width: OmiSpacing.sm),
           _tab(context, selected, HomeProvider.tasksTab, l10n.tasks, 'Tasks', OmiKeys.homeTabTasks),
           const SizedBox(width: OmiSpacing.sm),
-          _tab(context, selected, HomeProvider.roomTab, l10n.room, 'Room', OmiKeys.homeTabRoom),
+          _tab(context, selected, HomeProvider.roomTab, thoth ? l10n.chat : l10n.room, 'Room', OmiKeys.homeTabRoom),
           const Spacer(),
           if (trailing != null) trailing!,
         ],

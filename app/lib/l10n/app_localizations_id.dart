@@ -15773,4 +15773,51 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get room => 'Ruangan';
+
+  @override
+  String get timeline => 'Linimasa';
+
+  @override
+  String get taskNeedsApproval => 'Perlu persetujuan';
+
+  @override
+  String get taskQueued => 'Dalam antrean';
+
+  @override
+  String get taskRunning => 'Berjalan';
+
+  @override
+  String get taskWaitingInput => 'Menunggu masukan';
+
+  @override
+  String get taskFailed => 'Gagal';
+
+  @override
+  String get approve => 'Setujui';
+
+  @override
+  String get reject => 'Tolak';
+
+  @override
+  String get approveAndRun => 'Setujui & jalankan';
+
+  @override
+  String get modify => 'Ubah';
+
+  @override
+  String get answer => 'Jawab';
+
+  @override
+  String get answerHint => 'Ketik jawaban Anda…';
+
+  @override
+  String get taskParamsHint => 'Sesuaikan parameter (opsional)';
+
+  @override
+  String get realityCheckPrompt => 'Apakah Anda sedang bermimpi?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done dari $total langkah';
+  }
 }

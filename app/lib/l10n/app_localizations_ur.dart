@@ -15769,4 +15769,51 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get room => 'کمرہ';
+
+  @override
+  String get timeline => 'ٹائم لائن';
+
+  @override
+  String get taskNeedsApproval => 'منظوری درکار';
+
+  @override
+  String get taskQueued => 'قطار میں';
+
+  @override
+  String get taskRunning => 'چل رہا ہے';
+
+  @override
+  String get taskWaitingInput => 'ان پٹ کا انتظار';
+
+  @override
+  String get taskFailed => 'ناکام';
+
+  @override
+  String get approve => 'منظور کریں';
+
+  @override
+  String get reject => 'مسترد کریں';
+
+  @override
+  String get approveAndRun => 'منظور کر کے چلائیں';
+
+  @override
+  String get modify => 'ترمیم کریں';
+
+  @override
+  String get answer => 'جواب دیں';
+
+  @override
+  String get answerHint => 'اپنا جواب لکھیں…';
+
+  @override
+  String get taskParamsHint => 'پیرامیٹرز ایڈجسٹ کریں (اختیاری)';
+
+  @override
+  String get realityCheckPrompt => 'کیا آپ ابھی خواب دیکھ رہے ہیں؟';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done / $total مراحل';
+  }
 }

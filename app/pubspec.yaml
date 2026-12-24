@@ -226,6 +226,7 @@ flutter:
     - assets/images/herologo.png
     - assets/images/
     - assets/test/tts_progressive_probe.mp3
+    - assets/sounds/thoth_signature_bell.mp3
     - assets/integration_app_logos/
     - assets/competitor-logos/
     - assets/vendor/

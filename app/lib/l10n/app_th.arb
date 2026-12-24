@@ -4742,5 +4742,20 @@
     "quietPayerTitle": "ไม่มีการบันทึกมา 5 วัน",
     "quietPayerMessage": "ตรวจสอบ Thothcraft ของคุณ",
     "quietPayerCheck": "ตรวจสอบ",
-    "room": "ห้อง"
+    "room": "ห้อง",
+    "timeline": "ไทม์ไลน์",
+    "taskNeedsApproval": "รอการอนุมัติ",
+    "taskQueued": "ในคิว",
+    "taskRunning": "กำลังทำงาน",
+    "taskWaitingInput": "รอข้อมูล",
+    "taskFailed": "ล้มเหลว",
+    "approve": "อนุมัติ",
+    "reject": "ปฏิเสธ",
+    "approveAndRun": "อนุมัติและเรียกใช้",
+    "modify": "แก้ไข",
+    "answer": "ตอบ",
+    "answerHint": "พิมพ์คำตอบของคุณ…",
+    "taskParamsHint": "ปรับพารามิเตอร์ (ไม่บังคับ)",
+    "realityCheckPrompt": "คุณกำลังฝันอยู่ตอนนี้หรือไม่",
+    "taskStepsProgress": "{done} จาก {total} ขั้นตอน"
 }

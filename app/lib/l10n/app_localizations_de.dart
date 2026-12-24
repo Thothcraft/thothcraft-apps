@@ -15880,4 +15880,51 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get room => 'Raum';
+
+  @override
+  String get timeline => 'Zeitachse';
+
+  @override
+  String get taskNeedsApproval => 'Genehmigung erforderlich';
+
+  @override
+  String get taskQueued => 'In Warteschlange';
+
+  @override
+  String get taskRunning => 'Läuft';
+
+  @override
+  String get taskWaitingInput => 'Wartet auf Eingabe';
+
+  @override
+  String get taskFailed => 'Fehlgeschlagen';
+
+  @override
+  String get approve => 'Genehmigen';
+
+  @override
+  String get reject => 'Ablehnen';
+
+  @override
+  String get approveAndRun => 'Genehmigen & starten';
+
+  @override
+  String get modify => 'Ändern';
+
+  @override
+  String get answer => 'Antworten';
+
+  @override
+  String get answerHint => 'Antwort eingeben…';
+
+  @override
+  String get taskParamsHint => 'Parameter anpassen (optional)';
+
+  @override
+  String get realityCheckPrompt => 'Träumst du gerade?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done von $total Schritten';
+  }
 }

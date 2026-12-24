@@ -4742,5 +4742,20 @@
     "quietPayerTitle": "Không có bản ghi nào trong 5 ngày",
     "quietPayerMessage": "Hãy kiểm tra Thothcraft của bạn.",
     "quietPayerCheck": "Kiểm tra",
-    "room": "Phòng"
+    "room": "Phòng",
+    "timeline": "Dòng thời gian",
+    "taskNeedsApproval": "Cần phê duyệt",
+    "taskQueued": "Đang chờ",
+    "taskRunning": "Đang chạy",
+    "taskWaitingInput": "Đang chờ phản hồi",
+    "taskFailed": "Thất bại",
+    "approve": "Phê duyệt",
+    "reject": "Từ chối",
+    "approveAndRun": "Phê duyệt và chạy",
+    "modify": "Sửa đổi",
+    "answer": "Trả lời",
+    "answerHint": "Nhập câu trả lời…",
+    "taskParamsHint": "Điều chỉnh tham số (tùy chọn)",
+    "realityCheckPrompt": "Bạn có đang mơ không?",
+    "taskStepsProgress": "{done} / {total} bước"
 }

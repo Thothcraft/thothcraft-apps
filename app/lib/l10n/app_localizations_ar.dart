@@ -15667,4 +15667,51 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get room => 'غرفة';
+
+  @override
+  String get timeline => 'الجدول الزمني';
+
+  @override
+  String get taskNeedsApproval => 'يحتاج إلى موافقة';
+
+  @override
+  String get taskQueued => 'في الانتظار';
+
+  @override
+  String get taskRunning => 'قيد التشغيل';
+
+  @override
+  String get taskWaitingInput => 'بانتظار الإدخال';
+
+  @override
+  String get taskFailed => 'فشل';
+
+  @override
+  String get approve => 'موافقة';
+
+  @override
+  String get reject => 'رفض';
+
+  @override
+  String get approveAndRun => 'موافقة وتشغيل';
+
+  @override
+  String get modify => 'تعديل';
+
+  @override
+  String get answer => 'إجابة';
+
+  @override
+  String get answerHint => 'اكتب إجابتك…';
+
+  @override
+  String get taskParamsHint => 'عدّل المعلمات (اختياري)';
+
+  @override
+  String get realityCheckPrompt => 'هل تحلم الآن؟';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done من $total خطوات';
+  }
 }

@@ -15811,4 +15811,51 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get room => 'ಕೊಠಡಿ';
+
+  @override
+  String get timeline => 'ಟೈಮ್‌ಲೈನ್';
+
+  @override
+  String get taskNeedsApproval => 'ಅನುಮೋದನೆ ಬೇಕು';
+
+  @override
+  String get taskQueued => 'ಸರದಿಯಲ್ಲಿ';
+
+  @override
+  String get taskRunning => 'ಚಾಲ್ತಿಯಲ್ಲಿದೆ';
+
+  @override
+  String get taskWaitingInput => 'ಇನ್‌ಪುಟ್‌ಗಾಗಿ ಕಾಯುತ್ತಿದೆ';
+
+  @override
+  String get taskFailed => 'ವಿಫಲವಾಗಿದೆ';
+
+  @override
+  String get approve => 'ಅನುಮೋದಿಸಿ';
+
+  @override
+  String get reject => 'ತಿರಸ್ಕರಿಸಿ';
+
+  @override
+  String get approveAndRun => 'ಅನುಮೋದಿಸಿ ಮತ್ತು ಚಲಾಯಿಸಿ';
+
+  @override
+  String get modify => 'ಮಾರ್ಪಡಿಸಿ';
+
+  @override
+  String get answer => 'ಉತ್ತರಿಸಿ';
+
+  @override
+  String get answerHint => 'ನಿಮ್ಮ ಉತ್ತರ ಬರೆಯಿರಿ…';
+
+  @override
+  String get taskParamsHint => 'ಪ್ಯಾರಾಮೀಟರ್‌ಗಳನ್ನು ಹೊಂದಿಸಿ (ಐಚ್ಛಿಕ)';
+
+  @override
+  String get realityCheckPrompt => 'ನೀವು ಈಗ ಕನಸು ಕಾಣುತ್ತಿದ್ದೀರಾ?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done / $total ಹಂತಗಳು';
+  }
 }

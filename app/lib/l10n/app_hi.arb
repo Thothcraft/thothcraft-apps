@@ -4742,5 +4742,20 @@
     "quietPayerTitle": "5 दिनों से कोई रिकॉर्डिंग नहीं",
     "quietPayerMessage": "अपना Thothcraft जांचें।",
     "quietPayerCheck": "जांचें",
-    "room": "कमरा"
+    "room": "कमरा",
+    "timeline": "टाइमलाइन",
+    "taskNeedsApproval": "अनुमोदन आवश्यक",
+    "taskQueued": "कतार में",
+    "taskRunning": "चल रहा है",
+    "taskWaitingInput": "इनपुट की प्रतीक्षा में",
+    "taskFailed": "विफल",
+    "approve": "स्वीकृत करें",
+    "reject": "अस्वीकार करें",
+    "approveAndRun": "स्वीकृत करके चलाएँ",
+    "modify": "संशोधित करें",
+    "answer": "उत्तर दें",
+    "answerHint": "अपना उत्तर लिखें…",
+    "taskParamsHint": "पैरामीटर समायोजित करें (वैकल्पिक)",
+    "realityCheckPrompt": "क्या आप अभी सपना देख रहे हैं?",
+    "taskStepsProgress": "{done} / {total} चरण"
 }

@@ -15796,4 +15796,51 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get room => 'Bilik';
+
+  @override
+  String get timeline => 'Garis masa';
+
+  @override
+  String get taskNeedsApproval => 'Perlu kelulusan';
+
+  @override
+  String get taskQueued => 'Dalam barisan';
+
+  @override
+  String get taskRunning => 'Berjalan';
+
+  @override
+  String get taskWaitingInput => 'Menunggu input';
+
+  @override
+  String get taskFailed => 'Gagal';
+
+  @override
+  String get approve => 'Luluskan';
+
+  @override
+  String get reject => 'Tolak';
+
+  @override
+  String get approveAndRun => 'Lulus & jalankan';
+
+  @override
+  String get modify => 'Ubah';
+
+  @override
+  String get answer => 'Jawab';
+
+  @override
+  String get answerHint => 'Taip jawapan anda…';
+
+  @override
+  String get taskParamsHint => 'Laraskan parameter (pilihan)';
+
+  @override
+  String get realityCheckPrompt => 'Adakah anda sedang bermimpi sekarang?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done daripada $total langkah';
+  }
 }

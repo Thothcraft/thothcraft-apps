@@ -4742,5 +4742,20 @@
     "quietPayerTitle": "Nessuna registrazione da 5 giorni",
     "quietPayerMessage": "Controlla il tuo Thothcraft.",
     "quietPayerCheck": "Controlla",
-    "room": "Stanza"
+    "room": "Stanza",
+    "timeline": "Cronologia",
+    "taskNeedsApproval": "Richiede approvazione",
+    "taskQueued": "In coda",
+    "taskRunning": "In esecuzione",
+    "taskWaitingInput": "In attesa di input",
+    "taskFailed": "Non riuscito",
+    "approve": "Approva",
+    "reject": "Rifiuta",
+    "approveAndRun": "Approva ed esegui",
+    "modify": "Modifica",
+    "answer": "Rispondi",
+    "answerHint": "Scrivi la risposta…",
+    "taskParamsHint": "Modifica i parametri (facoltativo)",
+    "realityCheckPrompt": "Stai sognando adesso?",
+    "taskStepsProgress": "{done} di {total} passaggi"
 }

@@ -4742,5 +4742,20 @@
     "quietPayerTitle": "Няма записи от 5 дни",
     "quietPayerMessage": "Проверете своя Thothcraft.",
     "quietPayerCheck": "Провери",
-    "room": "Стая"
+    "room": "Стая",
+    "timeline": "Хронология",
+    "taskNeedsApproval": "Изисква одобрение",
+    "taskQueued": "В опашката",
+    "taskRunning": "Изпълнява се",
+    "taskWaitingInput": "Изчаква въвеждане",
+    "taskFailed": "Неуспешно",
+    "approve": "Одобри",
+    "reject": "Отхвърли",
+    "approveAndRun": "Одобри и стартирай",
+    "modify": "Промени",
+    "answer": "Отговори",
+    "answerHint": "Въведете отговор…",
+    "taskParamsHint": "Коригирайте параметрите (по избор)",
+    "realityCheckPrompt": "Сънувате ли в момента?",
+    "taskStepsProgress": "{done} от {total} стъпки"
 }

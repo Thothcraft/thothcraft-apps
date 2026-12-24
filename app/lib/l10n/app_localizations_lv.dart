@@ -15790,4 +15790,51 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get room => 'Istaba';
+
+  @override
+  String get timeline => 'Laika josla';
+
+  @override
+  String get taskNeedsApproval => 'Nepieciešams apstiprinājums';
+
+  @override
+  String get taskQueued => 'Rindā';
+
+  @override
+  String get taskRunning => 'Darbojas';
+
+  @override
+  String get taskWaitingInput => 'Gaida ievadi';
+
+  @override
+  String get taskFailed => 'Neizdevās';
+
+  @override
+  String get approve => 'Apstiprināt';
+
+  @override
+  String get reject => 'Noraidīt';
+
+  @override
+  String get approveAndRun => 'Apstiprināt un palaist';
+
+  @override
+  String get modify => 'Mainīt';
+
+  @override
+  String get answer => 'Atbildēt';
+
+  @override
+  String get answerHint => 'Ierakstiet atbildi…';
+
+  @override
+  String get taskParamsHint => 'Pielāgojiet parametrus (pēc izvēles)';
+
+  @override
+  String get realityCheckPrompt => 'Vai jūs šobrīd sapņojat?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done no $total soļiem';
+  }
 }

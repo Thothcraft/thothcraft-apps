@@ -12299,5 +12299,20 @@
     "quietPayerTitle": "אין הקלטות כבר 5 ימים",
     "quietPayerMessage": "בדקו את ה-Thothcraft שלכם.",
     "quietPayerCheck": "בדיקה",
-    "room": "חדר"
+    "room": "חדר",
+    "timeline": "ציר זמן",
+    "taskNeedsApproval": "מחכה לאישור",
+    "taskQueued": "בתור",
+    "taskRunning": "פועל",
+    "taskWaitingInput": "ממתין לקלט",
+    "taskFailed": "נכשל",
+    "approve": "אשר",
+    "reject": "דחה",
+    "approveAndRun": "אשר והפעל",
+    "modify": "שנה",
+    "answer": "ענה",
+    "answerHint": "הקלד את התשובה…",
+    "taskParamsHint": "התאם פרמטרים (אופציונלי)",
+    "realityCheckPrompt": "האם אתה חולם כרגע?",
+    "taskStepsProgress": "{done} מתוך {total} צעדים"
 }

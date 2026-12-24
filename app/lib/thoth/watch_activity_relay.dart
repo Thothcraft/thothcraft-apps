@@ -47,9 +47,12 @@ class WatchActivityRelay {
   static String _title(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 
   static Map<String, dynamic> eventFor(ImuDiagnostics d, ImuDetectionSettings settings, String label, DateTime now) {
+    final w = d.window;
     final f = d.features;
     double r(double v, [int digits = 4]) => double.parse(v.toStringAsFixed(digits));
-    final std = d.window.axisStd;
+    double mean(List<double> v) => v.isEmpty ? 0 : v.reduce((a, b) => a + b) / v.length;
+    final g = w.features().take(3).toList();
+    final std = w.axisStd;
     return {
       'id': 'watch-activity-${now.microsecondsSinceEpoch}',
       'ts': now.toUtc().toIso8601String(),
@@ -61,19 +64,20 @@ class WatchActivityRelay {
         'confidence': r((1 - d.matches.first.distance / settings.maxDistance).clamp(0, 1).toDouble(), 3),
       'detail': jsonEncode({
         'decision': d.unworn ? 'not worn' : d.decision.description,
-        'model': 'phone-imu-nearest-capture',
+        'model': 'phone-imu-pca10',
         if (d.matches.isNotEmpty) 'distance': r(d.matches.first.distance, 3),
         'max_distance': settings.maxDistance,
         if (d.margin case final m?) 'label_gap': r(m, 3),
         'min_label_gap': settings.minMargin,
         'consecutive': '${d.consecutive}/${settings.consecutiveWindows}',
-        'samples': d.window.samples,
+        'samples': w.samples,
         'sample_rate_hz': r(d.sampleRate, 1),
         'window_s': r(d.durationSeconds, 2),
         'still_s': r(d.stillSeconds, 0),
-        'gravity': {'x': r(f[0], 3), 'y': r(f[1], 3), 'z': r(f[2], 3)},
+        'gravity': {'x': r(mean(w.xs), 3), 'y': r(mean(w.ys), 3), 'z': r(mean(w.zs), 3)},
+        'gravity_dir': {'x': r(g[0], 3), 'y': r(g[1], 3), 'z': r(g[2], 3)},
         'axis_std_g': {'x': r(std[0]), 'y': r(std[1]), 'z': r(std[2])},
-        'motion_log': {'pc1': r(f[3], 3), 'pc2': r(f[4], 3), 'pc3': r(f[5], 3), 'jerk': r(f[6], 3)},
+        if (f.isNotEmpty) 'pca': [for (final c in f) r(c, 3)],
         'matches': {for (final m in d.matches.take(4)) m.label: r(m.distance, 3)},
       }),
     };

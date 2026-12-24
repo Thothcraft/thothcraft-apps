@@ -4784,5 +4784,20 @@
     "quietPayerTitle": "Ingen optagelser i 5 dage",
     "quietPayerMessage": "Tjek din Thothcraft.",
     "quietPayerCheck": "Tjek",
-    "room": "Rum"
+    "room": "Rum",
+    "timeline": "Tidslinje",
+    "taskNeedsApproval": "Kræver godkendelse",
+    "taskQueued": "I kø",
+    "taskRunning": "Kører",
+    "taskWaitingInput": "Venter på input",
+    "taskFailed": "Mislykkedes",
+    "approve": "Godkend",
+    "reject": "Afvis",
+    "approveAndRun": "Godkend og kør",
+    "modify": "Rediger",
+    "answer": "Svar",
+    "answerHint": "Skriv dit svar…",
+    "taskParamsHint": "Juster parametre (valgfrit)",
+    "realityCheckPrompt": "Drømmer du lige nu?",
+    "taskStepsProgress": "{done} af {total} trin"
 }

@@ -15751,4 +15751,51 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get room => 'Rum';
+
+  @override
+  String get timeline => 'Tidslinje';
+
+  @override
+  String get taskNeedsApproval => 'Kræver godkendelse';
+
+  @override
+  String get taskQueued => 'I kø';
+
+  @override
+  String get taskRunning => 'Kører';
+
+  @override
+  String get taskWaitingInput => 'Venter på input';
+
+  @override
+  String get taskFailed => 'Mislykkedes';
+
+  @override
+  String get approve => 'Godkend';
+
+  @override
+  String get reject => 'Afvis';
+
+  @override
+  String get approveAndRun => 'Godkend og kør';
+
+  @override
+  String get modify => 'Rediger';
+
+  @override
+  String get answer => 'Svar';
+
+  @override
+  String get answerHint => 'Skriv dit svar…';
+
+  @override
+  String get taskParamsHint => 'Juster parametre (valgfrit)';
+
+  @override
+  String get realityCheckPrompt => 'Drømmer du lige nu?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done af $total trin';
+  }
 }

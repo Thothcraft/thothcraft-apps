@@ -12299,5 +12299,20 @@
     "quietPayerTitle": "۵ روز است که ضبطی نیست",
     "quietPayerMessage": "Thothcraft خود را بررسی کنید.",
     "quietPayerCheck": "بررسی",
-    "room": "اتاق"
+    "room": "اتاق",
+    "timeline": "خط زمانی",
+    "taskNeedsApproval": "نیاز به تأیید",
+    "taskQueued": "در صف",
+    "taskRunning": "در حال اجرا",
+    "taskWaitingInput": "در انتظار ورودی",
+    "taskFailed": "ناموفق",
+    "approve": "تأیید",
+    "reject": "رد",
+    "approveAndRun": "تأیید و اجرا",
+    "modify": "تغییر",
+    "answer": "پاسخ",
+    "answerHint": "پاسخ خود را بنویسید…",
+    "taskParamsHint": "پارامترها را تنظیم کنید (اختیاری)",
+    "realityCheckPrompt": "آیا الان در حال رویا دیدن هستید؟",
+    "taskStepsProgress": "{done} از {total} مرحله"
 }

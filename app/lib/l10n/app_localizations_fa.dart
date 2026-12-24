@@ -15754,4 +15754,51 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get room => 'اتاق';
+
+  @override
+  String get timeline => 'خط زمانی';
+
+  @override
+  String get taskNeedsApproval => 'نیاز به تأیید';
+
+  @override
+  String get taskQueued => 'در صف';
+
+  @override
+  String get taskRunning => 'در حال اجرا';
+
+  @override
+  String get taskWaitingInput => 'در انتظار ورودی';
+
+  @override
+  String get taskFailed => 'ناموفق';
+
+  @override
+  String get approve => 'تأیید';
+
+  @override
+  String get reject => 'رد';
+
+  @override
+  String get approveAndRun => 'تأیید و اجرا';
+
+  @override
+  String get modify => 'تغییر';
+
+  @override
+  String get answer => 'پاسخ';
+
+  @override
+  String get answerHint => 'پاسخ خود را بنویسید…';
+
+  @override
+  String get taskParamsHint => 'پارامترها را تنظیم کنید (اختیاری)';
+
+  @override
+  String get realityCheckPrompt => 'آیا الان در حال رویا دیدن هستید؟';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done از $total مرحله';
+  }
 }

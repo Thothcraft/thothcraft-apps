@@ -4742,5 +4742,20 @@
     "quietPayerTitle": "Al 5 dagen geen opnames",
     "quietPayerMessage": "Controleer je Thothcraft.",
     "quietPayerCheck": "Controleren",
-    "room": "Kamer"
+    "room": "Kamer",
+    "timeline": "Tijdlijn",
+    "taskNeedsApproval": "Goedkeuring vereist",
+    "taskQueued": "In wachtrij",
+    "taskRunning": "Bezig",
+    "taskWaitingInput": "Wacht op invoer",
+    "taskFailed": "Mislukt",
+    "approve": "Goedkeuren",
+    "reject": "Afwijzen",
+    "approveAndRun": "Goedkeuren & uitvoeren",
+    "modify": "Aanpassen",
+    "answer": "Antwoorden",
+    "answerHint": "Typ je antwoord…",
+    "taskParamsHint": "Parameters aanpassen (optioneel)",
+    "realityCheckPrompt": "Droom je op dit moment?",
+    "taskStepsProgress": "{done} van {total} stappen"
 }

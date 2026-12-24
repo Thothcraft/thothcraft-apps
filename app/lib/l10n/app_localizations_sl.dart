@@ -15793,4 +15793,51 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get room => 'Soba';
+
+  @override
+  String get timeline => 'Časovnica';
+
+  @override
+  String get taskNeedsApproval => 'Potrebna odobritev';
+
+  @override
+  String get taskQueued => 'V čakalni vrsti';
+
+  @override
+  String get taskRunning => 'V teku';
+
+  @override
+  String get taskWaitingInput => 'Čaka na vnos';
+
+  @override
+  String get taskFailed => 'Ni uspelo';
+
+  @override
+  String get approve => 'Odobri';
+
+  @override
+  String get reject => 'Zavrni';
+
+  @override
+  String get approveAndRun => 'Odobri in zaženi';
+
+  @override
+  String get modify => 'Spremeni';
+
+  @override
+  String get answer => 'Odgovori';
+
+  @override
+  String get answerHint => 'Vnesite odgovor…';
+
+  @override
+  String get taskParamsHint => 'Prilagodite parametre (izbirno)';
+
+  @override
+  String get realityCheckPrompt => 'Ali trenutno sanjate?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done od $total korakov';
+  }
 }

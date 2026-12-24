@@ -12299,5 +12299,20 @@
     "quietPayerTitle": "5 دن سے کوئی ریکارڈنگ نہیں",
     "quietPayerMessage": "اپنا Thothcraft چیک کریں۔",
     "quietPayerCheck": "چیک کریں",
-    "room": "کمرہ"
+    "room": "کمرہ",
+    "timeline": "ٹائم لائن",
+    "taskNeedsApproval": "منظوری درکار",
+    "taskQueued": "قطار میں",
+    "taskRunning": "چل رہا ہے",
+    "taskWaitingInput": "ان پٹ کا انتظار",
+    "taskFailed": "ناکام",
+    "approve": "منظور کریں",
+    "reject": "مسترد کریں",
+    "approveAndRun": "منظور کر کے چلائیں",
+    "modify": "ترمیم کریں",
+    "answer": "جواب دیں",
+    "answerHint": "اپنا جواب لکھیں…",
+    "taskParamsHint": "پیرامیٹرز ایڈجسٹ کریں (اختیاری)",
+    "realityCheckPrompt": "کیا آپ ابھی خواب دیکھ رہے ہیں؟",
+    "taskStepsProgress": "{done} / {total} مراحل"
 }
