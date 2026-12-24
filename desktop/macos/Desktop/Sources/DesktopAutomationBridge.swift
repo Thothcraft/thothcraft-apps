@@ -2757,6 +2757,9 @@ final class DesktopAutomationActionRegistry {
         guard
           let window = NSApp.windows.first(where: {
             $0.isVisible && $0.title.range(of: "omi", options: .caseInsensitive) != nil
+          }) ?? NSApp.windows.first(where: {
+            // Named/edge bundles title the main window differently ("Edge Brain").
+            $0.isVisible && !$0.title.isEmpty && $0.level == .normal
           })
         else {
           return ["error": "no_visible_window"]
