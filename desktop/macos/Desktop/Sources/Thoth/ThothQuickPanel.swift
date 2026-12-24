@@ -1,8 +1,9 @@
 import AppKit
 
 /// Edge status-item quick panel, two summons:
-///   hover  → compact task field that enqueues work on the edge brain's
-///            local-tasks agent;
+///   hover  → compact task field that talks to the edge brain's
+///            conversational router (fast reply, or an approval-gated
+///            task graph executed by the agent);
 ///   click  → small live view of the edge desktop (PNG stream from the
 ///            thoth-vnc control API); clicking the view opens the full
 ///            noVNC control window via ThothVncWindowController.
@@ -155,13 +156,20 @@ final class ThothQuickPanelController: NSObject, NSPopoverDelegate {
     let key = String(cString: rawKey).trimmingCharacters(in: .whitespacesAndNewlines)
     if client == nil { client = EdgeTimelineClient(endpoint: endpoint) }
     guard let client else { statusLabel?.stringValue = "bad edge endpoint"; return }
-    statusLabel?.stringValue = "queuing…"
+    statusLabel?.stringValue = "asking…"
     Task {
       do {
         if token == nil { token = try await client.signIn(secret: key) }
         guard let token else { throw URLError(.userAuthenticationRequired) }
-        let taskId = try await client.runTask(token: token, prompt: prompt, inputNames: [])
-        statusLabel?.stringValue = "queued · task \(taskId)"
+        let result = try await client.thothChat(token: token, text: prompt)
+        if result.mode == "reply" {
+          statusLabel?.stringValue = String((result.reply ?? "done").prefix(110))
+        } else if let task = result.task {
+          statusLabel?.stringValue =
+            "task \(task.id) — \(task.status == "pending_approval" ? "awaiting approval in the app" : task.status)"
+        } else {
+          statusLabel?.stringValue = "queued"
+        }
         field.stringValue = ""
       } catch {
         token = nil   // next submit re-signs (expired token retry path)

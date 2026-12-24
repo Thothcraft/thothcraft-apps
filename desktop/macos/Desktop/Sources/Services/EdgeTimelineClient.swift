@@ -329,6 +329,75 @@ struct EdgeTimelineClient {
     return try Self.decoder().decode(Transcription.self, from: data)
   }
 
+
+  // MARK: - Thoth task graph (/v1/thoth)
+
+  struct ThothStep: Decodable {
+    let id: String
+    let kind: String
+    let title: String
+    let status: String
+    let needs: [String]?
+    let ask: String?
+    let progress: String?
+    let output: String?
+    let verified: String?
+  }
+
+  struct ThothTask: Decodable, Identifiable {
+    struct Progress: Decodable { let done: Int; let total: Int }
+    let id: String
+    let title: String
+    let template: String?
+    let status: String
+    let source: String?
+    let error: String?
+    let params: [String: String]?
+    let created: TimeInterval?
+    let updated: TimeInterval?
+    let steps: [ThothStep]?
+    let progress: Progress?
+    let mermaid: String?
+  }
+
+  struct ThothChatResult: Decodable {
+    let mode: String
+    let reply: String?
+    let task: ThothTask?
+  }
+
+  /// Conversational entry point: fast reply, or a pending-approval task graph.
+  func thothChat(token: String, text: String) async throws -> ThothChatResult {
+    struct Body: Encodable { let text: String; let source: String }
+    let data = try await request(
+      "v1/thoth/chat", token: token,
+      body: Body(text: text, source: "macos"), timeout: 620)
+    return try Self.decoder().decode(ThothChatResult.self, from: data)
+  }
+
+  func thothTasks(token: String) async throws -> [ThothTask] {
+    struct List: Decodable { let tasks: [ThothTask] }
+    let data = try await request("v1/thoth/tasks", token: token)
+    return try Self.decoder().decode(List.self, from: data).tasks
+  }
+
+  @discardableResult
+  func controlThothTask(
+    token: String, taskId: String, action: String,
+    text: String = "", step: String? = nil, approve: Bool? = nil
+  ) async throws -> ThothTask {
+    struct Body: Encodable {
+      let action: String
+      let text: String
+      let step: String?
+      let approve: Bool?
+    }
+    let data = try await request(
+      "v1/thoth/tasks/\(taskId)/control", token: token,
+      body: Body(action: action, text: text, step: step, approve: approve))
+    return try Self.decoder().decode(ThothTask.self, from: data)
+  }
+
   private func request(
     _ path: String, token: String? = nil, query: [URLQueryItem] = [],
     body: (any Encodable)? = nil, method: String? = nil, timeout: TimeInterval = 10

@@ -51,6 +51,11 @@ struct EdgeTimelineHome: View {
   @State private var fileEndpoints: [EdgeTimelineClient.FileEndpoint] = []
   @State private var taskInputs: [EdgeTimelineClient.LocalTask.Input] = []
   @State private var runningTask = false
+  @State private var edgeTasks: [EdgeTimelineClient.ThothTask] = []
+  @State private var expandedEdgeTask: String?
+  @State private var paramEdits: [String: [String: String]] = [:]
+  @State private var stepAnswers: [String: String] = [:]
+  @State private var chatReply: String?
   @State private var filesEndpointName = ""
   @State private var filesPath = "/"
   @State private var filesEntries: [EdgeTimelineClient.FileEntry] = []
@@ -157,12 +162,18 @@ struct EdgeTimelineHome: View {
     }
     .task {
       // Seeded deployments (THOTH_EDGE_ACCESS_KEY in the bundle env) sign in
-      // without showing the access-key screen.
+      // without showing the access-key screen. The brain can briefly be
+      // unreachable at launch (restart, network not up yet), so keep
+      // retrying while this view is alive instead of stranding the app on
+      // the key field.
       guard token.isEmpty, accessKey.isEmpty,
         let seeded = getenv("THOTH_EDGE_ACCESS_KEY")
       else { return }
       accessKey = String(cString: seeded).trimmingCharacters(in: .whitespacesAndNewlines)
-      connect()
+      while token.isEmpty, !accessKey.isEmpty, !Task.isCancelled {
+        connect()
+        try? await Task.sleep(for: .seconds(15))
+      }
     }
   }
 
@@ -642,9 +653,17 @@ struct EdgeTimelineHome: View {
       }
       .padding(OmiSpacing.sm)
       .background(Ink.rowFill, in: RoundedRectangle(cornerRadius: 10))
+      if let chatReply, !chatReply.isEmpty {
+        Text(chatReply)
+          .inkStyle(.prose, color: Ink.secondary)
+          .textSelection(.enabled)
+      }
       if let tasksError { Text(tasksError).foregroundStyle(Ink.errorRed) }
       ScrollView {
         LazyVStack(alignment: .leading, spacing: OmiSpacing.sm) {
+          ForEach(edgeTasks) { task in
+            edgeTaskCard(task)
+          }
           ForEach(tasks) { task in
             taskCard(task)
           }
@@ -912,11 +931,206 @@ struct EdgeTimelineHome: View {
     OmiMotion.withGated(.easeInOut(duration: 0.2)) { sidePane = .tasks }
   }
 
+
+  private func edgeTaskCard(_ task: EdgeTimelineClient.ThothTask) -> some View {
+    let open = expandedEdgeTask == task.id
+    let params = task.params ?? [:]
+    let edits = paramEdits[task.id] ?? params
+    let dirty = edits != params
+    return VStack(alignment: .leading, spacing: OmiSpacing.xs) {
+      HStack(spacing: OmiSpacing.xs) {
+        taskStateBadge(task.status)
+        Text(task.title).lineLimit(open ? 4 : 2)
+        Spacer()
+        if let progress = task.progress {
+          Text("\(progress.done)/\(progress.total)").inkStyle(.prose, color: Ink.secondary)
+        }
+        Image(systemName: open ? "chevron.up" : "chevron.down")
+          .scaledFont(size: OmiType.caption)
+          .foregroundStyle(Ink.secondary)
+      }
+      .contentShape(Rectangle())
+      .onTapGesture {
+        expandedEdgeTask = open ? nil : task.id
+        if !open, paramEdits[task.id] == nil { paramEdits[task.id] = params }
+      }
+      if open {
+        if let steps = task.steps, !steps.isEmpty {
+          ForEach(steps, id: \.id) { step in
+            edgeStepRow(task, step)
+          }
+        }
+        if let mermaid = task.mermaid, !mermaid.isEmpty {
+          DisclosureGroup("graph (mermaid)") {
+            ScrollView(.horizontal, showsIndicators: true) {
+              Text(mermaid)
+                .font(.system(size: 9, design: .monospaced))
+                .textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(maxHeight: 140)
+          }
+          .scaledFont(size: OmiType.caption)
+        }
+        if let error = task.error, !error.isEmpty {
+          Text(error).foregroundStyle(Ink.errorRed).scaledFont(size: OmiType.caption)
+        }
+        edgeTaskControls(task, dirty: dirty)
+      }
+    }
+    .padding(OmiSpacing.sm)
+    .background(Ink.rowFill, in: RoundedRectangle(cornerRadius: 10))
+  }
+
+  private func edgeStepRow(
+    _ task: EdgeTimelineClient.ThothTask, _ step: EdgeTimelineClient.ThothStep
+  ) -> some View {
+    VStack(alignment: .leading, spacing: 2) {
+      HStack(spacing: OmiSpacing.xs) {
+        taskStateBadge(step.status)
+        Text(step.kind).inkStyle(.prose, color: Ink.secondary)
+        Text(step.title).lineLimit(2).scaledFont(size: OmiType.caption)
+      }
+      if let ask = step.ask, !ask.isEmpty, step.status == "waiting" {
+        Text(ask)
+          .scaledFont(size: OmiType.caption)
+          .foregroundStyle(Ink.secondary)
+          .textSelection(.enabled)
+        if step.kind == "approve" {
+          HStack(spacing: OmiSpacing.sm) {
+            Button("Approve") {
+              controlEdgeTask(task, action: "approve", step: step.id, approve: true)
+            }
+            .buttonStyle(OmiButtonStyle(.primary, size: .compact))
+            Button("Reject") {
+              controlEdgeTask(task, action: "approve", step: step.id, approve: false)
+            }
+            .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
+          }
+        } else {
+          HStack(spacing: OmiSpacing.xs) {
+            TextField("Answer the agent", text: answerBinding(step.id))
+              .scaledFont(size: OmiType.caption)
+            Button("Send") {
+              controlEdgeTask(task, action: "answer", text: stepAnswers[step.id] ?? "", step: step.id)
+              stepAnswers[step.id] = ""
+            }
+            .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
+            .disabled((stepAnswers[step.id] ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+          }
+        }
+      }
+    }
+  }
+
+  @ViewBuilder
+  private func edgeTaskControls(_ task: EdgeTimelineClient.ThothTask, dirty: Bool) -> some View {
+    if task.status == "pending_approval" {
+      let params = task.params ?? [:]
+      if !params.isEmpty {
+        ForEach(params.keys.sorted(), id: \.self) { key in
+          HStack(spacing: OmiSpacing.xs) {
+            Text(key).scaledFont(size: OmiType.caption).foregroundStyle(Ink.secondary)
+              .frame(width: 90, alignment: .leading)
+            TextField(key, text: paramBinding(task.id, key))
+              .scaledFont(size: OmiType.caption)
+          }
+        }
+      }
+      HStack(spacing: OmiSpacing.sm) {
+        Button("Approve & run") { launchEdgeTask(task) }
+          .buttonStyle(OmiButtonStyle(.primary, size: .compact))
+        if dirty {
+          Button("Save edits") { modifyEdgeTask(task) }
+            .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
+        }
+        Button("Reject") { controlEdgeTask(task, action: "stop") }
+          .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
+      }
+    } else {
+      HStack(spacing: OmiSpacing.sm) {
+        switch task.status {
+        case "running", "queued", "waiting":
+          Button("Pause") { controlEdgeTask(task, action: "pause") }
+            .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
+          Button("Stop") { controlEdgeTask(task, action: "stop") }
+            .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
+        case "paused":
+          Button("Resume") { controlEdgeTask(task, action: "resume") }
+            .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
+          Button("Stop") { controlEdgeTask(task, action: "stop") }
+            .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
+        case "failed":
+          Button("Retry") { controlEdgeTask(task, action: "retry") }
+            .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
+          Button("Stop") { controlEdgeTask(task, action: "stop") }
+            .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
+        default:
+          EmptyView()
+        }
+      }
+    }
+  }
+
+  private func paramBinding(_ taskId: String, _ key: String) -> Binding<String> {
+    Binding(
+      get: { paramEdits[taskId]?[key] ?? "" },
+      set: { value in
+        var edits = paramEdits[taskId] ?? [:]
+        edits[key] = value
+        paramEdits[taskId] = edits
+      })
+  }
+
+  private func answerBinding(_ stepId: String) -> Binding<String> {
+    Binding(
+      get: { stepAnswers[stepId] ?? "" },
+      set: { stepAnswers[stepId] = $0 })
+  }
+
+  private func launchEdgeTask(_ task: EdgeTimelineClient.ThothTask) {
+    let edits = paramEdits[task.id] ?? [:]
+    var text = ""
+    if edits != (task.params ?? [:]), !edits.isEmpty,
+      let data = try? JSONEncoder().encode(edits),
+      let encoded = String(data: data, encoding: .utf8)
+    {
+      text = encoded
+    }
+    controlEdgeTask(task, action: "launch", text: text)
+  }
+
+  private func modifyEdgeTask(_ task: EdgeTimelineClient.ThothTask) {
+    guard let edits = paramEdits[task.id],
+      let data = try? JSONEncoder().encode(edits),
+      let text = String(data: data, encoding: .utf8)
+    else { return }
+    controlEdgeTask(task, action: "modify", text: text)
+  }
+
+  private func controlEdgeTask(
+    _ task: EdgeTimelineClient.ThothTask, action: String, text: String = "",
+    step: String? = nil, approve: Bool? = nil
+  ) {
+    guard let client else { return }
+    let ownerToken = token
+    Task {
+      do {
+        _ = try await client.controlThothTask(
+          token: ownerToken, taskId: task.id, action: action, text: text,
+          step: step, approve: approve)
+        await reloadTasks(ownerToken)
+      } catch {
+        if token == ownerToken { tasksError = "Task control failed." }
+      }
+    }
+  }
+
   private func taskStateBadge(_ state: String) -> some View {
     let (icon, color) = taskStateAppearance(state)
     return HStack(spacing: 4) {
       Image(systemName: icon)
-      Text(state.capitalized)
+      Text(state.replacingOccurrences(of: "_", with: " ").capitalized)
     }
     .scaledFont(size: OmiType.caption)
     .foregroundStyle(color)
@@ -929,7 +1143,11 @@ struct EdgeTimelineHome: View {
   private func taskStateAppearance(_ state: String) -> (String, Color) {
     switch state {
     case "done": return ("checkmark.circle.fill", Ink.listeningGreen)
-    case "running": return ("arrow.triangle.2.circlepath", Ink.accent)
+    case "running", "queued": return ("arrow.triangle.2.circlepath", Ink.accent)
+    case "waiting": return ("questionmark.circle.fill", Color.orange)
+    case "pending_approval": return ("hand.raised.fill", Color.orange)
+    case "paused": return ("pause.circle.fill", Ink.secondary)
+    case "cancelled": return ("xmark.circle", Ink.secondary)
     case "failed": return ("exclamationmark.circle.fill", Ink.errorRed)
     default: return ("clock", Ink.secondary)
     }
@@ -983,10 +1201,20 @@ struct EdgeTimelineHome: View {
     guard let client else { return }
     do {
       let list = try await client.tasks(token: ownerToken)
+      let graph = (try? await client.thothTasks(token: ownerToken)) ?? edgeTasks
       let eps = fileEndpoints.isEmpty
         ? (try? await client.fileEndpoints(token: ownerToken)) ?? [] : fileEndpoints
       if !Task.isCancelled, token == ownerToken {
         tasks = list.sorted { $0.createdAt > $1.createdAt }
+        edgeTasks = graph
+          .filter { $0.template != "local.task" }
+          .sorted { a, b in
+            let pending = { (t: EdgeTimelineClient.ThothTask) in
+              t.status == "pending_approval" ? 0 : 1
+            }
+            if pending(a) != pending(b) { return pending(a) < pending(b) }
+            return (a.updated ?? 0) > (b.updated ?? 0)
+          }
         fileEndpoints = eps
         tasksError = nil
       }
@@ -1009,7 +1237,14 @@ struct EdgeTimelineHome: View {
     Task {
       defer { if token == ownerToken { runningTask = false } }
       do {
-        _ = try await client.runTask(token: ownerToken, prompt: prompt, inputs: inputs)
+        if inputs.isEmpty {
+          let result = try await client.thothChat(token: ownerToken, text: prompt)
+          if token == ownerToken {
+            chatReply = result.mode == "reply" ? (result.reply ?? "") : nil
+          }
+        } else {
+          _ = try await client.runTask(token: ownerToken, prompt: prompt, inputs: inputs)
+        }
         if token == ownerToken { taskPrompt = ""; taskInputs = [] }
         try? await Task.sleep(for: .seconds(1))
         await reloadTasks(ownerToken)
