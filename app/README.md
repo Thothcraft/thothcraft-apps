@@ -166,3 +166,7 @@ Once installed, the app will run on your iPhone independently from your developm
 Processing placement compatibility: the backend must explicitly confirm `home_processing_today: true`; missing fields, failed reads, 404s and account changes keep prior Home placement. The recorded start day is authoritative, including captures crossing midnight. David relay 9e09f1: every failed conversation stays off Home and is listed with retry in Activity; switch off restores the previous failed Home row. Episode membership from `episode_id` is honored before the episode fetch arrives.
 
 Failed-row surface scope (relay 9e09f1): mobile Home and Activity changed. Web `/home` is chat/tasks/goals and has no conversation rows; its `/conversations` gallery is a separate destination. macOS uses separate Swift presentation, not Flutter Home rows. Neither web nor macOS UI is changed by this addition. Pending wire types in all clients are regenerated for the optional step.
+
+### Thothcraft Firebase profile
+
+`OMI_APP_PROFILE=thoth` uses the native Firebase configuration for the target Android application ID or iOS bundle ID (Google services JSON/plist from the **thothcraft** project). The UI and background engines both validate the project ID after initialization; missing or upstream Omi configuration fails startup. No generated `firebase_options_thoth.dart` is required or checked in. The normal dev/prod release wrappers still target their existing upstream profiles; dedicated Thothcraft signed mobile release configuration remains required.

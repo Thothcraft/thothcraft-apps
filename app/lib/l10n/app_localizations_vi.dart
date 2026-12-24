@@ -15759,4 +15759,51 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get room => 'Phòng';
+
+  @override
+  String get timeline => 'Dòng thời gian';
+
+  @override
+  String get taskNeedsApproval => 'Cần phê duyệt';
+
+  @override
+  String get taskQueued => 'Đang chờ';
+
+  @override
+  String get taskRunning => 'Đang chạy';
+
+  @override
+  String get taskWaitingInput => 'Đang chờ phản hồi';
+
+  @override
+  String get taskFailed => 'Thất bại';
+
+  @override
+  String get approve => 'Phê duyệt';
+
+  @override
+  String get reject => 'Từ chối';
+
+  @override
+  String get approveAndRun => 'Phê duyệt và chạy';
+
+  @override
+  String get modify => 'Sửa đổi';
+
+  @override
+  String get answer => 'Trả lời';
+
+  @override
+  String get answerHint => 'Nhập câu trả lời…';
+
+  @override
+  String get taskParamsHint => 'Điều chỉnh tham số (tùy chọn)';
+
+  @override
+  String get realityCheckPrompt => 'Bạn có đang mơ không?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done / $total bước';
+  }
 }

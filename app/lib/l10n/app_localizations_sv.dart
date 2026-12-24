@@ -15771,4 +15771,51 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get room => 'Rum';
+
+  @override
+  String get timeline => 'Tidslinje';
+
+  @override
+  String get taskNeedsApproval => 'Kräver godkännande';
+
+  @override
+  String get taskQueued => 'I kö';
+
+  @override
+  String get taskRunning => 'Kör';
+
+  @override
+  String get taskWaitingInput => 'Väntar på indata';
+
+  @override
+  String get taskFailed => 'Misslyckades';
+
+  @override
+  String get approve => 'Godkänn';
+
+  @override
+  String get reject => 'Avvisa';
+
+  @override
+  String get approveAndRun => 'Godkänn & kör';
+
+  @override
+  String get modify => 'Ändra';
+
+  @override
+  String get answer => 'Svara';
+
+  @override
+  String get answerHint => 'Skriv ditt svar…';
+
+  @override
+  String get taskParamsHint => 'Justera parametrar (valfritt)';
+
+  @override
+  String get realityCheckPrompt => 'Drömmer du just nu?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done av $total steg';
+  }
 }

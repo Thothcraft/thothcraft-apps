@@ -12299,5 +12299,20 @@
     "quietPayerTitle": "5 ದಿನಗಳಿಂದ ಯಾವುದೇ ರೆಕಾರ್ಡಿಂಗ್ ಇಲ್ಲ",
     "quietPayerMessage": "ನಿಮ್ಮ Thothcraft ಪರಿಶೀಲಿಸಿ.",
     "quietPayerCheck": "ಪರಿಶೀಲಿಸಿ",
-    "room": "ಕೊಠಡಿ"
+    "room": "ಕೊಠಡಿ",
+    "timeline": "ಟೈಮ್‌ಲೈನ್",
+    "taskNeedsApproval": "ಅನುಮೋದನೆ ಬೇಕು",
+    "taskQueued": "ಸರದಿಯಲ್ಲಿ",
+    "taskRunning": "ಚಾಲ್ತಿಯಲ್ಲಿದೆ",
+    "taskWaitingInput": "ಇನ್‌ಪುಟ್‌ಗಾಗಿ ಕಾಯುತ್ತಿದೆ",
+    "taskFailed": "ವಿಫಲವಾಗಿದೆ",
+    "approve": "ಅನುಮೋದಿಸಿ",
+    "reject": "ತಿರಸ್ಕರಿಸಿ",
+    "approveAndRun": "ಅನುಮೋದಿಸಿ ಮತ್ತು ಚಲಾಯಿಸಿ",
+    "modify": "ಮಾರ್ಪಡಿಸಿ",
+    "answer": "ಉತ್ತರಿಸಿ",
+    "answerHint": "ನಿಮ್ಮ ಉತ್ತರ ಬರೆಯಿರಿ…",
+    "taskParamsHint": "ಪ್ಯಾರಾಮೀಟರ್‌ಗಳನ್ನು ಹೊಂದಿಸಿ (ಐಚ್ಛಿಕ)",
+    "realityCheckPrompt": "ನೀವು ಈಗ ಕನಸು ಕಾಣುತ್ತಿದ್ದೀರಾ?",
+    "taskStepsProgress": "{done} / {total} ಹಂತಗಳು"
 }

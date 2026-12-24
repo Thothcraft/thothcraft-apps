@@ -225,7 +225,9 @@ struct EdgeTimelineHome: View {
 
   private func minuteGrid(_ snapshot: EdgeTimelineClient.Timeline) -> some View {
     let timeline = Array(snapshot.minutes.reversed())
-    let lanes = Set(timeline.flatMap { $0.observations.map(\.kind) }).sorted()
+    let lanes = EdgeTimelineLanes.rows(timeline.flatMap { minute in
+      minute.observations.map { (kind: $0.kind, device: $0.device) }
+    })
     let laneWidth: CGFloat = 82
     let cellWidth: CGFloat = 46
     let reportStarts = Set(snapshot.reports.map(\.start))
@@ -267,11 +269,16 @@ struct EdgeTimelineHome: View {
           }
           ForEach(lanes, id: \.self) { lane in
             GridRow {
-              Text(lane.capitalized)
+              Text(lane)
                 .lineLimit(1).frame(width: laneWidth, alignment: .leading)
               ForEach(timeline) { minute in
+                let hits = minute.observations.filter {
+                  EdgeTimelineLanes.row(kind: $0.kind, device: $0.device) == lane
+                }
+                let empty = hits.contains { EdgeTimelineLanes.occupied(kind: $0.kind, label: $0.label) == false }
+                  && !hits.contains { EdgeTimelineLanes.occupied(kind: $0.kind, label: $0.label) == true }
                 Capsule()
-                  .fill(minute.observations.contains(where: { $0.kind == lane }) ? Ink.primary : Ink.wash)
+                  .fill(hits.isEmpty ? Ink.wash : empty ? Ink.primary.opacity(0.3) : Ink.primary)
                   .frame(width: cellWidth, height: 5)
                   .accessibilityHidden(true)
               }
@@ -313,6 +320,20 @@ struct EdgeTimelineHome: View {
             " · \($0.formatted(.percent.precision(.fractionLength(0)))) confidence"
           } ?? ""))
           .inkStyle(.prose, color: Ink.secondary)
+          if let stats = EdgeTimelineLanes.stats(item.detail) {
+            DisclosureGroup("Details · \(stats.count) values") {
+              Grid(alignment: .leading, horizontalSpacing: OmiSpacing.md, verticalSpacing: 2) {
+                ForEach(stats.indices, id: \.self) { index in
+                  GridRow {
+                    Text(stats[index].key).inkStyle(.prose, color: Ink.secondary)
+                    Text(stats[index].value).monospacedDigit().textSelection(.enabled)
+                  }
+                }
+              }
+            }
+          } else if let detail = item.detail, !detail.isEmpty {
+            DisclosureGroup("Details") { Text(detail).textSelection(.enabled) }
+          }
         }
       }
     }

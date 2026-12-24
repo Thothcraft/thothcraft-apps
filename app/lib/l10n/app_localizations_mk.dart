@@ -15823,4 +15823,51 @@ class AppLocalizationsMk extends AppLocalizations {
 
   @override
   String get room => 'Соба';
+
+  @override
+  String get timeline => 'Временска линија';
+
+  @override
+  String get taskNeedsApproval => 'Потребно одобрување';
+
+  @override
+  String get taskQueued => 'Во ред';
+
+  @override
+  String get taskRunning => 'Се извршува';
+
+  @override
+  String get taskWaitingInput => 'Чека внес';
+
+  @override
+  String get taskFailed => 'Неуспешно';
+
+  @override
+  String get approve => 'Одобри';
+
+  @override
+  String get reject => 'Одбиј';
+
+  @override
+  String get approveAndRun => 'Одобри и изврши';
+
+  @override
+  String get modify => 'Измени';
+
+  @override
+  String get answer => 'Одговори';
+
+  @override
+  String get answerHint => 'Внесете одговор…';
+
+  @override
+  String get taskParamsHint => 'Прилагодете параметри (опционално)';
+
+  @override
+  String get realityCheckPrompt => 'Дали сонувате сега?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done од $total чекори';
+  }
 }

@@ -15516,4 +15516,51 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get room => '部屋';
+
+  @override
+  String get timeline => 'タイムライン';
+
+  @override
+  String get taskNeedsApproval => '承認が必要';
+
+  @override
+  String get taskQueued => '待機中';
+
+  @override
+  String get taskRunning => '実行中';
+
+  @override
+  String get taskWaitingInput => '入力待ち';
+
+  @override
+  String get taskFailed => '失敗';
+
+  @override
+  String get approve => '承認';
+
+  @override
+  String get reject => '却下';
+
+  @override
+  String get approveAndRun => '承認して実行';
+
+  @override
+  String get modify => '変更';
+
+  @override
+  String get answer => '回答';
+
+  @override
+  String get answerHint => '回答を入力…';
+
+  @override
+  String get taskParamsHint => 'パラメーターを調整（任意）';
+
+  @override
+  String get realityCheckPrompt => '今夢を見ていますか？';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done / $total ステップ';
+  }
 }

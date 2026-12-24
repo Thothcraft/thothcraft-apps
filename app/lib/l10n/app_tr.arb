@@ -4777,5 +4777,20 @@
     "quietPayerTitle": "5 gündür kayıt yok",
     "quietPayerMessage": "Thothcraft'ni kontrol et.",
     "quietPayerCheck": "Kontrol Et",
-    "room": "Oda"
+    "room": "Oda",
+    "timeline": "Zaman çizelgesi",
+    "taskNeedsApproval": "Onay bekliyor",
+    "taskQueued": "Kuyrukta",
+    "taskRunning": "Çalışıyor",
+    "taskWaitingInput": "Girdi bekliyor",
+    "taskFailed": "Başarısız",
+    "approve": "Onayla",
+    "reject": "Reddet",
+    "approveAndRun": "Onayla ve çalıştır",
+    "modify": "Değiştir",
+    "answer": "Yanıtla",
+    "answerHint": "Yanıtınızı yazın…",
+    "taskParamsHint": "Parametreleri ayarlayın (isteğe bağlı)",
+    "realityCheckPrompt": "Şu anda rüya mı görüyorsunuz?",
+    "taskStepsProgress": "{done} / {total} adım"
 }

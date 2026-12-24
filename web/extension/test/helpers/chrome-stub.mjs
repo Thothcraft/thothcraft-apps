@@ -80,6 +80,7 @@ export function installChromeStub() {
       },
       onActivated: event("tabs.onActivated"),
       onUpdated: event("tabs.onUpdated"),
+      onRemoved: event("tabs.onRemoved"),
       captureVisibleTab: async () => "data:image/png;base64,AAAA",
     },
     windows: {
@@ -104,6 +105,15 @@ export function installChromeStub() {
     },
     commands: { onCommand: event("commands.onCommand") },
     storage: {
+      session: (() => {
+        const area = new Map();
+        return {
+          get: async (key) => (area.has(key) ? { [key]: area.get(key) } : {}),
+          set: async (items) => {
+            for (const [k, v] of Object.entries(items)) area.set(k, v);
+          },
+        };
+      })(),
       local: {
         get: async (keys) => {
           if (keys === null || keys === undefined)

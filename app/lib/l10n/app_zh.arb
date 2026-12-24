@@ -4742,5 +4742,20 @@
     "quietPayerTitle": "5 天没有录音",
     "quietPayerMessage": "请检查你的 Thothcraft。",
     "quietPayerCheck": "检查",
-    "room": "房间"
+    "room": "房间",
+    "timeline": "时间线",
+    "taskNeedsApproval": "待批准",
+    "taskQueued": "排队中",
+    "taskRunning": "运行中",
+    "taskWaitingInput": "等待输入",
+    "taskFailed": "失败",
+    "approve": "批准",
+    "reject": "拒绝",
+    "approveAndRun": "批准并运行",
+    "modify": "修改",
+    "answer": "回答",
+    "answerHint": "输入你的回答…",
+    "taskParamsHint": "调整参数（可选）",
+    "realityCheckPrompt": "你现在在做梦吗？",
+    "taskStepsProgress": "{done} / {total} 步"
 }

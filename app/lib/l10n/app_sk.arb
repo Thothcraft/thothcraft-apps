@@ -4742,5 +4742,20 @@
     "quietPayerTitle": "Žiadne nahrávky za 5 dní",
     "quietPayerMessage": "Skontrolujte svoj Thothcraft.",
     "quietPayerCheck": "Skontrolovať",
-    "room": "Miestnosť"
+    "room": "Miestnosť",
+    "timeline": "Časová os",
+    "taskNeedsApproval": "Vyžaduje schválenie",
+    "taskQueued": "Vo fronte",
+    "taskRunning": "Beží",
+    "taskWaitingInput": "Čaká na vstup",
+    "taskFailed": "Zlyhalo",
+    "approve": "Schváliť",
+    "reject": "Odmietnuť",
+    "approveAndRun": "Schváliť a spustiť",
+    "modify": "Upraviť",
+    "answer": "Odpovedať",
+    "answerHint": "Napíšte odpoveď…",
+    "taskParamsHint": "Upravte parametre (voliteľné)",
+    "realityCheckPrompt": "Práve teraz snívate?",
+    "taskStepsProgress": "{done} z {total} krokov"
 }

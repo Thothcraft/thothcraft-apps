@@ -12,6 +12,7 @@ import 'package:omi/backend/preferences.dart';
 import 'package:omi/pages/capture/connect.dart';
 import 'package:omi/providers/device_provider.dart';
 import 'package:omi/thoth/fleet.dart';
+import 'package:omi/thoth/presence.dart';
 import 'package:omi/thoth/pages/activity_timeline_page.dart';
 import 'package:omi/thoth/pages/digital_context_page.dart';
 import 'package:omi/thoth/pages/files_page.dart';
@@ -55,6 +56,7 @@ class FleetPill extends StatefulWidget {
 
 class _FleetPillState extends State<FleetPill> {
   Timer? _poll;
+  List<PresenceDevice> _apps = const [];
 
   @override
   void initState() {
@@ -66,11 +68,19 @@ class _FleetPillState extends State<FleetPill> {
       // Keep the shared BLE discovery running while room1 isn't
       // connected — it auto-onboards when it advertises, like the pendant.
       room.ensureDiscovery();
+      unawaited(_refreshApps());
       _poll = Timer.periodic(const Duration(seconds: 30), (_) {
         unawaited(room.refreshFleet());
         room.ensureDiscovery();
+        unawaited(_refreshApps());
       });
     });
+  }
+
+  Future<void> _refreshApps() async {
+    final all = await fetchPresence();
+    if (!mounted) return;
+    setState(() => _apps = all.where((d) => d.kind == PresenceKind.app).toList());
   }
 
   @override
@@ -83,6 +93,11 @@ class _FleetPillState extends State<FleetPill> {
   Widget build(BuildContext context) {
     final fleet = _watchFleet(context);
     final linked = fleet.where((m) => m.isConnected).length;
+    final slots = <Widget>[
+      for (final m in fleet) _FleetGlyph(member: m, size: 18),
+      // The header pill has a hard width budget — two app glyphs at most.
+      for (final d in _apps.take(2)) _AppGlyph(device: d, size: 18),
+    ];
     return Semantics(
       button: true,
       label: 'Devices, $linked of ${fleet.length} connected',
@@ -99,16 +114,66 @@ class _FleetPillState extends State<FleetPill> {
           margin: const EdgeInsets.symmetric(vertical: (kMinTapTarget - 36) / 2),
           padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.sm),
           decoration: BoxDecoration(color: OmiColors.surface1, borderRadius: OmiRadius.pillAll),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final m in fleet) ...[
-                _FleetGlyph(member: m, size: 18),
-                if (m != fleet.last) const SizedBox(width: 6),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final w in slots) ...[
+                  w,
+                  if (w != slots.last) const SizedBox(width: 6),
+                ],
               ],
-            ],
+            ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+IconData appDeviceIcon(String name) {
+  final n = name.toLowerCase();
+  if (n.contains('mac') || n.contains('imac')) return Icons.laptop_mac;
+  if (n.contains('iphone') || n.contains('ipad')) return Icons.phone_iphone;
+  if (n.contains('phone') || n.contains('android') || n.contains('pixel') || n.contains('sm-')) {
+    return Icons.phone_android;
+  }
+  if (n.contains('brain')) return Icons.dns;
+  return Icons.computer;
+}
+
+class _AppGlyph extends StatelessWidget {
+  const _AppGlyph({required this.device, required this.size});
+
+  final PresenceDevice device;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size + 4,
+      height: size + 4,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: Opacity(
+              opacity: device.online ? 1.0 : 0.3,
+              child: Icon(appDeviceIcon(device.name), color: OmiColors.textPrimary, size: size),
+            ),
+          ),
+          if (device.online)
+            Positioned(
+              right: -1,
+              bottom: -1,
+              child: Container(
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(color: OmiColors.success, shape: BoxShape.circle),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -160,8 +225,39 @@ Future<void> showFleetSheet(BuildContext context) {
   );
 }
 
-class _FleetSheet extends StatelessWidget {
+/// Names already represented by the four fleet-role rows — they don't get a
+/// second row in the network section.
+final RegExp _fleetRoleHints = RegExp(r'room|necklace|watch|buds|earbud|pendant', caseSensitive: false);
+
+class _FleetSheet extends StatefulWidget {
   const _FleetSheet();
+
+  @override
+  State<_FleetSheet> createState() => _FleetSheetState();
+}
+
+class _FleetSheetState extends State<_FleetSheet> {
+  Timer? _poll;
+  List<PresenceDevice> _presence = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_refresh());
+    _poll = Timer.periodic(const Duration(seconds: 15), (_) => unawaited(_refresh()));
+  }
+
+  Future<void> _refresh() async {
+    final all = await fetchPresence();
+    if (!mounted) return;
+    setState(() => _presence = all.where((d) => !_fleetRoleHints.hasMatch(d.name)).toList());
+  }
+
+  @override
+  void dispose() {
+    _poll?.cancel();
+    super.dispose();
+  }
 
   void _open(BuildContext context, FleetMember m) {
     Navigator.pop(context);
@@ -249,6 +345,56 @@ class _FleetSheet extends StatelessWidget {
                 ),
               ),
             ),
+          if (_presence.isNotEmpty) ...[
+            const SizedBox(height: OmiSpacing.xs),
+            Text(
+              'On your network',
+              style: OmiType.footnote.copyWith(color: OmiColors.textSecondary, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: OmiSpacing.sm),
+            for (final d in _presence)
+              Padding(
+                padding: const EdgeInsets.only(bottom: OmiSpacing.sm),
+                child: Container(
+                  decoration:
+                      BoxDecoration(color: OmiColors.surface1, borderRadius: OmiRadius.lgAll),
+                  padding: const EdgeInsets.all(OmiSpacing.md),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 32,
+                        height: 32,
+                        child: _AppGlyph(device: d, size: 28),
+                      ),
+                      const SizedBox(width: OmiSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(d.name, style: OmiType.body.copyWith(fontWeight: FontWeight.w600)),
+                            if (d.activity != null) ...[
+                              const SizedBox(height: 2),
+                              Text(d.activity!,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: OmiType.footnote.copyWith(color: OmiColors.textSecondary)),
+                            ],
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: OmiSpacing.sm),
+                      Text(
+                        d.online ? 'Online' : 'Offline',
+                        style: OmiType.footnote.copyWith(
+                          color: d.online ? OmiColors.success : OmiColors.textSecondary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
           const SizedBox(height: OmiSpacing.sm),
           for (final (key, icon, label, page) in <(String, IconData, String, Widget)>[
             ('fleet_room_layout', Icons.grid_view, 'Room layout & indoor detection', const RoomLayoutPage()),

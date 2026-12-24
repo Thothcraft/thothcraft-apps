@@ -15766,4 +15766,51 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get room => 'Huone';
+
+  @override
+  String get timeline => 'Aikajana';
+
+  @override
+  String get taskNeedsApproval => 'Vaatii hyväksynnän';
+
+  @override
+  String get taskQueued => 'Jonossa';
+
+  @override
+  String get taskRunning => 'Käynnissä';
+
+  @override
+  String get taskWaitingInput => 'Odottaa syötettä';
+
+  @override
+  String get taskFailed => 'Epäonnistui';
+
+  @override
+  String get approve => 'Hyväksy';
+
+  @override
+  String get reject => 'Hylkää';
+
+  @override
+  String get approveAndRun => 'Hyväksy ja aja';
+
+  @override
+  String get modify => 'Muokkaa';
+
+  @override
+  String get answer => 'Vastaa';
+
+  @override
+  String get answerHint => 'Kirjoita vastauksesi…';
+
+  @override
+  String get taskParamsHint => 'Säädä parametreja (valinnainen)';
+
+  @override
+  String get realityCheckPrompt => 'Näetkö parhaillaan unta?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done / $total vaihetta';
+  }
 }

@@ -9,6 +9,7 @@ struct EdgeTimelineClient {
         let device: String
         let label: String
         let confidence: Double?
+        let detail: String?
       }
 
       let minute: Date

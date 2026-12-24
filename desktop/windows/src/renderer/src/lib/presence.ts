@@ -214,14 +214,20 @@ export async function getPresence(): Promise<PresenceDevice[]> {
   }
 
   // Timeline devices not claimed by either API (wearables relayed through a
-  // host, browser extensions, etc.).
+  // host, phones posting activity, browser extensions, etc.). A fresh
+  // observation is itself an online signal; 'Edge Brain' is additionally the
+  // box serving this response, so its row must not sit permanently offline.
+  const nowMs = Date.now()
   for (const [name, activity] of recentActivity) {
     if (seen.has(name.toLowerCase()) || INFRA_HINTS.test(name)) continue
+    const ts = Date.parse(lastEvent.get(name) ?? '')
+    const fresh = Number.isFinite(ts) && nowMs - ts < 20 * 60 * 1000
+    const brainOnline = /brain/i.test(name) && minutes.length > 0
     push({
       name,
       kind: EXTENSION_HINTS.test(name) ? 'extension' : 'iot',
-      online: false,
-      observedOnly: true,
+      online: fresh || brainOnline,
+      observedOnly: !(fresh || brainOnline),
       lastSeen: lastEvent.get(name),
       activity
     })

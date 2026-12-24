@@ -52,7 +52,6 @@ import 'package:omi/env/environment_profile.dart';
 import 'package:omi/env/prod_env.dart';
 import 'package:omi/firebase_options_local.dart' as local;
 import 'package:omi/firebase_options_prod.dart' as prod;
-import 'package:omi/firebase_options_thoth.dart' as thoth;
 import 'package:omi/flavors.dart';
 import 'package:omi/startup_auth.dart';
 import 'package:omi/startup_failure_app.dart';
@@ -133,9 +132,6 @@ import 'package:omi/utils/notification_channel_strings.dart';
 
 /// Firebase parameters for the current flavor, resolved identically in every engine.
 FirebaseOptions _firebaseOptionsForFlavor() {
-  if (Env.profile == AppEnvironmentProfile.thoth) {
-    return thoth.DefaultFirebaseOptions.currentPlatform;
-  }
   return Env.profile == AppEnvironmentProfile.localDev
       ? local.DefaultFirebaseOptions.currentPlatform
       : prod.DefaultFirebaseOptions.currentPlatform;
@@ -146,10 +142,13 @@ FirebaseOptions _firebaseOptionsForFlavor() {
 /// See [ensureFirebaseApp] for why `Firebase.apps.isEmpty` was never a valid
 /// guard and why `[core/duplicate-app]` must not kill startup.
 Future<FirebaseApp> _ensureFirebaseApp() {
-  final options = _firebaseOptionsForFlavor();
+  // Thoth's native Google services files must belong to the Thothcraft
+  // project. Never fall back to the upstream Omi project for this profile.
+  final isThoth = Env.profile == AppEnvironmentProfile.thoth;
+  final options = isThoth ? null : _firebaseOptionsForFlavor();
   return ensureFirebaseApp<FirebaseApp>(
     existingApp: () => Firebase.apps.isEmpty ? null : Firebase.app(),
-    configuredProjectId: options.projectId,
+    configuredProjectId: options?.projectId ?? AppEnvironmentProfile.thoth.firebaseProjectId,
     initializeApp: () => Firebase.initializeApp(options: options),
     projectIdOf: (app) => app.options.projectId,
     validateProject: (projectId) => Env.validateFirebaseProject(projectId: projectId),

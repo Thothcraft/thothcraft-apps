@@ -128,6 +128,31 @@ void main() {
       expect(initializeCalls, 1);
     });
 
+    test('native initialization must return the pinned Thothcraft project', () async {
+      await expectLater(
+        ensureFirebaseApp<_App>(
+          existingApp: () => null,
+          configuredProjectId: 'thothcraft',
+          initializeApp: () async => const _App('based-hardware'),
+          projectIdOf: (app) => app.projectId,
+          validateProject: _validatorFor('thothcraft'),
+        ),
+        throwsStateError,
+      );
+    });
+
+    test('native Thothcraft configuration can initialize without generated Dart options', () async {
+      const native = _App('thothcraft');
+      final app = await ensureFirebaseApp<_App>(
+        existingApp: () => null,
+        configuredProjectId: 'thothcraft',
+        initializeApp: () async => native,
+        projectIdOf: (app) => app.projectId,
+        validateProject: _validatorFor('thothcraft'),
+      );
+      expect(app, same(native));
+    });
+
     test('a misconfigured flavor still fails before initializeApp runs', () async {
       // Validating our own options up front is the pre-existing behaviour and is
       // deliberately still fatal — this is a build wired to the wrong project.

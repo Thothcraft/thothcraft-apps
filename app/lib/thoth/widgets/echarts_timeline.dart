@@ -17,6 +17,7 @@ class EdgeTimelineChart extends StatefulWidget {
     required this.lanes,
     required this.statusColor,
     required this.laneColor,
+    this.expandableLanes = const {},
     this.selection,
     this.onSelectMinute,
   });
@@ -27,6 +28,10 @@ class EdgeTimelineChart extends StatefulWidget {
 
   /// Ordered lane names to render on the category axis.
   final List<String> lanes;
+
+  /// Lanes that render one row per device (`lane/device`) instead of a single
+  /// merged row — digital/system/location split per connected device.
+  final Set<String> expandableLanes;
   final Color Function(String status) statusColor;
   final Color Function(String lane) laneColor;
 
@@ -36,6 +41,47 @@ class EdgeTimelineChart extends StatefulWidget {
   /// Called when a minute column or event dot is tapped. `extend` is true on
   /// double-tap (chart) or long-press (fallback) — grows the selection.
   final void Function(DateTime minute, {bool extend})? onSelectMinute;
+
+  /// Ordered row keys rendered on the category axis — base lanes plus one
+  /// `lane/device` row per device seen in an expandable lane.
+  static List<String> rowsFor(
+      List<String> lanes, List<Map<String, dynamic>> minutes, Set<String> expandableLanes) {
+    final devices = <String, Set<String>>{};
+    for (final m in minutes) {
+      final observations = m['observations'];
+      if (observations is! List) continue;
+      for (final obs in observations) {
+        if (obs is! Map) continue;
+        final kind = '${obs['kind']}';
+        if (expandableLanes.contains(kind)) {
+          (devices[kind] ??= {}).add('${obs['device'] ?? ''}');
+        }
+      }
+    }
+    final rows = <String>[];
+    for (final lane in lanes) {
+      final ds = (devices[lane] ?? const <String>{}).toList()..sort();
+      ds.remove('');
+      if (ds.isEmpty || !expandableLanes.contains(lane)) {
+        rows.add(lane);
+      } else {
+        rows.addAll(ds.map((d) => '$lane/$d'));
+      }
+    }
+    return rows;
+  }
+
+  /// Category label for a row key — `digital/macbook` → `digital · macbook`.
+  static String rowLabel(String row) =>
+      row.contains('/') ? row.replaceFirst('/', ' · ') : row;
+
+  /// Total widget height matching the grid layout — callers size the
+  /// surrounding box to this so device rows don't clip.
+  static int heightFor(List<String> lanes, List<Map<String, dynamic>> minutes,
+      Set<String> expandableLanes) {
+    final rows = rowsFor(lanes, minutes, expandableLanes).length.clamp(5, 20);
+    return 140 + 18 * rows;
+  }
 
   @override
   State<EdgeTimelineChart> createState() => _EdgeTimelineChartState();
@@ -116,8 +162,24 @@ class _EdgeTimelineChartState extends State<EdgeTimelineChart> {
 
   static String _css(Color color) => '#${color.toARGB32().toRadixString(16).padLeft(8, '0').substring(2)}';
 
+  /// Row key for an observation: expandable lanes get one row per device.
+  String _rowOf(Map obs) {
+    final kind = '${obs['kind']}';
+    if (widget.expandableLanes.contains(kind) && '${obs['device'] ?? ''}'.isNotEmpty) {
+      return '$kind/${obs['device']}';
+    }
+    return kind;
+  }
+
+  List<String> _rows() =>
+      EdgeTimelineChart.rowsFor(widget.lanes, widget.minutes, widget.expandableLanes);
+
+  String _rowLabel(String row) => EdgeTimelineChart.rowLabel(row);
+
+  int get _eventsHeight => 18 * _rows().length.clamp(5, 20);
+
   Map<String, dynamic> _option() {
-    final lanes = widget.lanes;
+    final lanes = _rows();
     final laneIndex = {for (var i = 0; i < lanes.length; i++) lanes[i]: i};
     final coverage = <Map<String, dynamic>>[];
     final events = <Map<String, dynamic>>[];
@@ -139,13 +201,13 @@ class _EdgeTimelineChartState extends State<EdgeTimelineChart> {
         var i = 0;
         for (final obs in observations) {
           if (obs is! Map) continue;
-          final lane = laneIndex['${obs['kind']}'] ?? laneIndex['other'];
+          final lane = laneIndex[_rowOf(obs)] ?? laneIndex['other'];
           if (lane == null) continue;
           events.add({
             'value': [t + i * 7000, lane],
             'minute': ts.toUtc().toIso8601String(),
             'obsLabel': '${obs['label'] ?? ''}',
-            'itemStyle': {'color': _css(widget.laneColor(lanes[lane]))},
+            'itemStyle': {'color': _css(widget.laneColor('${obs['kind']}'))},
           });
           i++;
         }
@@ -174,9 +236,9 @@ class _EdgeTimelineChartState extends State<EdgeTimelineChart> {
       'backgroundColor': 'transparent',
       'animation': false,
       'grid': [
-        {'left': 56, 'right': 16, 'top': 8, 'height': 26},
-        {'left': 56, 'right': 16, 'top': 44, 'height': 96},
-        {'left': 56, 'right': 16, 'top': 150, 'height': 52},
+        {'left': 96, 'right': 16, 'top': 8, 'height': 26},
+        {'left': 96, 'right': 16, 'top': 44, 'height': _eventsHeight},
+        {'left': 96, 'right': 16, 'top': 54 + _eventsHeight, 'height': 52},
       ],
       'xAxis': [
         {
@@ -207,7 +269,7 @@ class _EdgeTimelineChartState extends State<EdgeTimelineChart> {
         {
           'type': 'category',
           'gridIndex': 1,
-          'data': lanes,
+          'data': lanes.map(_rowLabel).toList(),
           'axisLabel': {'color': '#a1a1aa', 'fontSize': 10},
           'axisTick': {'show': false},
           'axisLine': {'show': false},
@@ -260,7 +322,7 @@ class _EdgeTimelineChartState extends State<EdgeTimelineChart> {
           'yAxisIndex': 1,
           'tooltip': {
             'formatter': _tooltipJs(
-                'function(p){var l=${jsonEncode(lanes)};return new Date(p.data.value[0]).toLocaleTimeString()+" — "+l[p.data.value[1]]+"<br/>"+(p.data.obsLabel||"");}'),
+                'function(p){var l=${jsonEncode(lanes.map(_rowLabel).toList())};return new Date(p.data.value[0]).toLocaleTimeString()+" — "+l[p.data.value[1]]+"<br/>"+(p.data.obsLabel||"");}'),
           },
         },
         {
@@ -358,7 +420,7 @@ window.addEventListener('resize', function(){ chart.resize(); });
     if (_webViewFailed) return _fallback(context);
     final controller = _controller;
     if (!_ready || controller == null) {
-      return const SizedBox(height: 236);
+      return SizedBox(height: EdgeTimelineChart.heightFor(widget.lanes, widget.minutes, widget.expandableLanes).toDouble());
     }
     return WebViewWidget(controller: controller);
   }

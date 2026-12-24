@@ -4777,5 +4777,20 @@
     "quietPayerTitle": "Tidak ada rekaman dalam 5 hari",
     "quietPayerMessage": "Periksa Thothcraft Anda.",
     "quietPayerCheck": "Periksa",
-    "room": "Ruangan"
+    "room": "Ruangan",
+    "timeline": "Linimasa",
+    "taskNeedsApproval": "Perlu persetujuan",
+    "taskQueued": "Dalam antrean",
+    "taskRunning": "Berjalan",
+    "taskWaitingInput": "Menunggu masukan",
+    "taskFailed": "Gagal",
+    "approve": "Setujui",
+    "reject": "Tolak",
+    "approveAndRun": "Setujui & jalankan",
+    "modify": "Ubah",
+    "answer": "Jawab",
+    "answerHint": "Ketik jawaban Anda…",
+    "taskParamsHint": "Sesuaikan parameter (opsional)",
+    "realityCheckPrompt": "Apakah Anda sedang bermimpi?",
+    "taskStepsProgress": "{done} dari {total} langkah"
 }

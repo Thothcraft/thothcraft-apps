@@ -15810,4 +15810,51 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get room => 'Комната';
+
+  @override
+  String get timeline => 'Лента';
+
+  @override
+  String get taskNeedsApproval => 'Требует одобрения';
+
+  @override
+  String get taskQueued => 'В очереди';
+
+  @override
+  String get taskRunning => 'Выполняется';
+
+  @override
+  String get taskWaitingInput => 'Ожидает ввода';
+
+  @override
+  String get taskFailed => 'Ошибка';
+
+  @override
+  String get approve => 'Одобрить';
+
+  @override
+  String get reject => 'Отклонить';
+
+  @override
+  String get approveAndRun => 'Одобрить и запустить';
+
+  @override
+  String get modify => 'Изменить';
+
+  @override
+  String get answer => 'Ответить';
+
+  @override
+  String get answerHint => 'Введите ответ…';
+
+  @override
+  String get taskParamsHint => 'Изменить параметры (необязательно)';
+
+  @override
+  String get realityCheckPrompt => 'Вы сейчас видите сон?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done из $total шагов';
+  }
 }

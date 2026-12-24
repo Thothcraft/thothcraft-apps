@@ -4742,5 +4742,20 @@
     "quietPayerTitle": "لا توجد تسجيلات منذ 5 أيام",
     "quietPayerMessage": "تحقّق من Thothcraft.",
     "quietPayerCheck": "تحقّق",
-    "room": "غرفة"
+    "room": "غرفة",
+    "timeline": "الجدول الزمني",
+    "taskNeedsApproval": "يحتاج إلى موافقة",
+    "taskQueued": "في الانتظار",
+    "taskRunning": "قيد التشغيل",
+    "taskWaitingInput": "بانتظار الإدخال",
+    "taskFailed": "فشل",
+    "approve": "موافقة",
+    "reject": "رفض",
+    "approveAndRun": "موافقة وتشغيل",
+    "modify": "تعديل",
+    "answer": "إجابة",
+    "answerHint": "اكتب إجابتك…",
+    "taskParamsHint": "عدّل المعلمات (اختياري)",
+    "realityCheckPrompt": "هل تحلم الآن؟",
+    "taskStepsProgress": "{done} من {total} خطوات"
 }

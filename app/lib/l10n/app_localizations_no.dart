@@ -15762,4 +15762,51 @@ class AppLocalizationsNo extends AppLocalizations {
 
   @override
   String get room => 'Rom';
+
+  @override
+  String get timeline => 'Tidslinje';
+
+  @override
+  String get taskNeedsApproval => 'Trenger godkjenning';
+
+  @override
+  String get taskQueued => 'I kø';
+
+  @override
+  String get taskRunning => 'Kjører';
+
+  @override
+  String get taskWaitingInput => 'Venter på inndata';
+
+  @override
+  String get taskFailed => 'Mislyktes';
+
+  @override
+  String get approve => 'Godkjenn';
+
+  @override
+  String get reject => 'Avvis';
+
+  @override
+  String get approveAndRun => 'Godkjenn og kjør';
+
+  @override
+  String get modify => 'Endre';
+
+  @override
+  String get answer => 'Svar';
+
+  @override
+  String get answerHint => 'Skriv svaret ditt…';
+
+  @override
+  String get taskParamsHint => 'Juster parametere (valgfritt)';
+
+  @override
+  String get realityCheckPrompt => 'Drømmer du akkurat nå?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done av $total trinn';
+  }
 }

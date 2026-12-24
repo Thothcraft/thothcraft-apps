@@ -12299,5 +12299,20 @@
     "quietPayerTitle": "5 दिवसांत एकही रेकॉर्डिंग नाही",
     "quietPayerMessage": "तुमचा Thothcraft तपासा.",
     "quietPayerCheck": "तपासा",
-    "room": "खोली"
+    "room": "खोली",
+    "timeline": "टाइमलाइन",
+    "taskNeedsApproval": "मान्यता आवश्यक",
+    "taskQueued": "रांगेत",
+    "taskRunning": "चालू आहे",
+    "taskWaitingInput": "इनपुटची वाट पाहत आहे",
+    "taskFailed": "अयशस्वी",
+    "approve": "मंजूर करा",
+    "reject": "नाकारा",
+    "approveAndRun": "मंजूर करून चालवा",
+    "modify": "सुधारा",
+    "answer": "उत्तर द्या",
+    "answerHint": "तुमचे उत्तर लिहा…",
+    "taskParamsHint": "पॅरामीटर समायोजित करा (ऐच्छिक)",
+    "realityCheckPrompt": "तुम्ही आत्ता स्वप्न पाहत आहात का?",
+    "taskStepsProgress": "{done} / {total} पायऱ्या"
 }

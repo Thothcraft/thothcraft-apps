@@ -4777,5 +4777,20 @@
     "quietPayerTitle": "Sem gravações há 5 dias",
     "quietPayerMessage": "Verifique seu Thothcraft.",
     "quietPayerCheck": "Verificar",
-    "room": "Cômodo"
+    "room": "Cômodo",
+    "timeline": "Linha do tempo",
+    "taskNeedsApproval": "Precisa de aprovação",
+    "taskQueued": "Na fila",
+    "taskRunning": "Em execução",
+    "taskWaitingInput": "Aguardando entrada",
+    "taskFailed": "Falhou",
+    "approve": "Aprovar",
+    "reject": "Rejeitar",
+    "approveAndRun": "Aprovar e executar",
+    "modify": "Modificar",
+    "answer": "Responder",
+    "answerHint": "Digite sua resposta…",
+    "taskParamsHint": "Ajuste os parâmetros (opcional)",
+    "realityCheckPrompt": "Você está sonhando agora?",
+    "taskStepsProgress": "{done} de {total} etapas"
 }

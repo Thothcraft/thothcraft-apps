@@ -4742,5 +4742,20 @@
     "quietPayerTitle": "Sin grabaciones en 5 días",
     "quietPayerMessage": "Revisa tu Thothcraft.",
     "quietPayerCheck": "Revisar",
-    "room": "Habitación"
+    "room": "Habitación",
+    "timeline": "Cronología",
+    "taskNeedsApproval": "Necesita aprobación",
+    "taskQueued": "En cola",
+    "taskRunning": "En ejecución",
+    "taskWaitingInput": "Esperando entrada",
+    "taskFailed": "Falló",
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "approveAndRun": "Aprobar y ejecutar",
+    "modify": "Modificar",
+    "answer": "Responder",
+    "answerHint": "Escribe tu respuesta…",
+    "taskParamsHint": "Ajusta los parámetros (opcional)",
+    "realityCheckPrompt": "¿Estás soñando ahora mismo?",
+    "taskStepsProgress": "{done} de {total} pasos"
 }

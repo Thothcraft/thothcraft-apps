@@ -4742,5 +4742,20 @@
     "quietPayerTitle": "Καμία ηχογράφηση εδώ και 5 ημέρες",
     "quietPayerMessage": "Έλεγξε το Thothcraft σου.",
     "quietPayerCheck": "Έλεγχος",
-    "room": "Δωμάτιο"
+    "room": "Δωμάτιο",
+    "timeline": "Χρονολόγιο",
+    "taskNeedsApproval": "Απαιτεί έγκριση",
+    "taskQueued": "Σε αναμονή",
+    "taskRunning": "Εκτελείται",
+    "taskWaitingInput": "Αναμονή εισόδου",
+    "taskFailed": "Απέτυχε",
+    "approve": "Έγκριση",
+    "reject": "Απόρριψη",
+    "approveAndRun": "Έγκριση & εκτέλεση",
+    "modify": "Τροποποίηση",
+    "answer": "Απάντηση",
+    "answerHint": "Πληκτρολογήστε την απάντηση…",
+    "taskParamsHint": "Προσαρμογή παραμέτρων (προαιρετικό)",
+    "realityCheckPrompt": "Ονειρεύεστε αυτή τη στιγμή;",
+    "taskStepsProgress": "{done} από {total} βήματα"
 }

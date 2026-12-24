@@ -15744,4 +15744,51 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get room => 'कमरा';
+
+  @override
+  String get timeline => 'टाइमलाइन';
+
+  @override
+  String get taskNeedsApproval => 'अनुमोदन आवश्यक';
+
+  @override
+  String get taskQueued => 'कतार में';
+
+  @override
+  String get taskRunning => 'चल रहा है';
+
+  @override
+  String get taskWaitingInput => 'इनपुट की प्रतीक्षा में';
+
+  @override
+  String get taskFailed => 'विफल';
+
+  @override
+  String get approve => 'स्वीकृत करें';
+
+  @override
+  String get reject => 'अस्वीकार करें';
+
+  @override
+  String get approveAndRun => 'स्वीकृत करके चलाएँ';
+
+  @override
+  String get modify => 'संशोधित करें';
+
+  @override
+  String get answer => 'उत्तर दें';
+
+  @override
+  String get answerHint => 'अपना उत्तर लिखें…';
+
+  @override
+  String get taskParamsHint => 'पैरामीटर समायोजित करें (वैकल्पिक)';
+
+  @override
+  String get realityCheckPrompt => 'क्या आप अभी सपना देख रहे हैं?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done / $total चरण';
+  }
 }

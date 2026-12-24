@@ -27,6 +27,7 @@ import fixPimonoChalkUnpack from './scripts/fix-pimono-chalk-unpack.mjs'
 const { globs: pimonoUnpackGlobs } = computeUnpackGlobs()
 
 export default {
+  extraResources: ['room-relay.py'],
   appId: 'com.thothcraft.app',
   productName: 'thothcraft',
   directories: {

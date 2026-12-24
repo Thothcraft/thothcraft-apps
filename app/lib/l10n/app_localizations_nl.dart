@@ -15803,4 +15803,51 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get room => 'Kamer';
+
+  @override
+  String get timeline => 'Tijdlijn';
+
+  @override
+  String get taskNeedsApproval => 'Goedkeuring vereist';
+
+  @override
+  String get taskQueued => 'In wachtrij';
+
+  @override
+  String get taskRunning => 'Bezig';
+
+  @override
+  String get taskWaitingInput => 'Wacht op invoer';
+
+  @override
+  String get taskFailed => 'Mislukt';
+
+  @override
+  String get approve => 'Goedkeuren';
+
+  @override
+  String get reject => 'Afwijzen';
+
+  @override
+  String get approveAndRun => 'Goedkeuren & uitvoeren';
+
+  @override
+  String get modify => 'Aanpassen';
+
+  @override
+  String get answer => 'Antwoorden';
+
+  @override
+  String get answerHint => 'Typ je antwoord…';
+
+  @override
+  String get taskParamsHint => 'Parameters aanpassen (optioneel)';
+
+  @override
+  String get realityCheckPrompt => 'Droom je op dit moment?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done van $total stappen';
+  }
 }

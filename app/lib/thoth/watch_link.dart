@@ -1,12 +1,15 @@
 /// Direct phone→watch IMU link (thothcraft).
 ///
 /// The watch connects to the PHONE (not room1): the app subscribes to its
-/// motion characteristic, windows the x/y/z samples into `imu.window.v1`
-/// evidence, and posts it to the edge brain (`POST /v1/context/evidence`).
+/// motion characteristic and streams samples to [WatchCalibration], which
+/// classifies them locally. No raw IMU leaves the phone — the only uplink is
+/// the classified activity label (WatchActivityRelay), which keeps both the
+/// phone radio and the watch's BLE link mostly idle.
 library;
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ui' show VoidCallback;
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
@@ -15,9 +18,7 @@ import 'package:omi/backend/http/shared.dart';
 import 'package:omi/env/env.dart';
 import 'package:omi/gen/pigeon_communicator.g.dart';
 import 'package:omi/services/bridges/ble_bridge.dart';
-import 'package:omi/thoth/imu_outbox.dart';
 import 'package:omi/thoth/saved_ble_peers.dart';
-import 'package:uuid/uuid.dart';
 
 class WatchImuLink {
   WatchImuLink._();
@@ -29,8 +30,6 @@ class WatchImuLink {
 
   // Same binary milli-g scale the node uses (1 g = 1024).
   static const double _scale = 1024.0;
-  static const int _minSamples = 16;
-  static const int _windowMs = 2500;
 
   final BleHostApi _api = BleHostApi();
 
@@ -44,15 +43,16 @@ class WatchImuLink {
   bool _stamped = false;
   bool _subscribed = false;
 
-  final List<double> _xs = [];
-  final List<double> _ys = [];
-  final List<double> _zs = [];
-  DateTime? _windowStart;
-  late final ImuOutbox _outbox = ImuOutbox(_postEvidence);
+  /// Phone↔brain watch-claim: single-connection wearables can be held by one
+  /// central, and the brain's brainlink daemon keeps reclaiming the watch —
+  /// blocking this phone link. While the phone wants the watch it posts a
+  /// short-lived claim; brainlink yields while the claim is fresh and takes
+  /// the watch back when it expires (phone away / app dead).
+  static const _claimTtl = 90;
+  static const _claimEvery = Duration(seconds: 30);
+  Timer? _claimTimer;
+
   int? _lastSeq;
-  int? _firstTick;
-  int? _lastTick;
-  int _dropped = 0;
 
   // Stall watchdog: an enabled motion CCCD streams continuously — several
   // seconds of silence means a wedged notify path or a half-open link, both
@@ -90,8 +90,28 @@ class WatchImuLink {
     await disconnect();
     error = null;
     _uuid = uuid;
+    _armClaim(uuid);
     final ready = Completer<void>();
-    _disposer = BleBridge.instance.registerPeripheral(
+    _disposer = _registerHandlers(uuid, ready);
+    try {
+      await Future.wait<void>([
+        ready.future,
+        _api.manageDevice(uuid, false),
+      ], eagerError: true).timeout(const Duration(seconds: 20));
+      // Persist + arm native auto-connect: next advert links instantly.
+      unawaited(SavedBlePeers.save(SavedBlePeers.watchIdKey, uuid));
+    } catch (e) {
+      error = '$e';
+      await disconnect();
+      rethrow;
+    }
+  }
+
+  /// The shared peripheral handlers: motion notify → sample stream, drop →
+  /// reset + re-arm. [ready] completes on first successful subscribe
+  /// (explicit connect) or null for the auto-attach path.
+  VoidCallback _registerHandlers(String uuid, Completer<void>? ready) {
+    return BleBridge.instance.registerPeripheral(
       peripheralUuid: uuid,
       onDeviceReady: (_) async {
         try {
@@ -104,12 +124,12 @@ class WatchImuLink {
           // delivers must count as stalled too, not exempt by "no samples".
           _subscribedAt = DateTime.now();
           _armStallWatchdog();
-          if (!ready.isCompleted) ready.complete();
+          if (ready != null && !ready.isCompleted) ready.complete();
         } catch (e) {
           if (_uuid != uuid) return;
           _subscribed = false;
           error = '$e';
-          if (!ready.isCompleted) ready.completeError(e);
+          if (ready != null && !ready.isCompleted) ready.completeError(e);
         }
       },
       onCharacteristicValue: (svc, ch, value) {
@@ -125,27 +145,64 @@ class WatchImuLink {
           _stamped = false;
           _lastSampleAt = null;
           _subscribedAt = null;
-          _resetWindow();
+          _lastSeq = null;
           final failure = StateError(err ?? 'watch link dropped');
           error = '$failure';
-          if (!ready.isCompleted) ready.completeError(failure);
+          if (ready != null && !ready.isCompleted) ready.completeError(failure);
           // Re-arm native auto-reconnect — idempotent, and covers the case
           // where the saved-reconnect arm was dropped after a retry storm.
           unawaited(SavedBlePeers.arm(uuid));
         }
       },
     );
+  }
+
+  /// Watch a saved peer for native auto-connects — when the saved-reconnect
+  /// machinery links the watch's advert, adopt the link and subscribe to
+  /// motion so the phone keeps receiving IMU without a manual connect.
+  void watchPeer(String uuid) {
+    _peerWatchId = uuid;
+    if (_uuid == uuid) return; // explicit connect owns it
+    _peerWatchDisposer?.call();
+    _peerWatchDisposer = BleBridge.instance.registerPeripheral(
+      peripheralUuid: uuid,
+      onDeviceReady: (_) {
+        final id = _peerWatchId;
+        if (id == null) return;
+        unawaited(_autoAttach(id));
+      },
+      onConnectionState: (_, __) {},
+    );
+  }
+
+  void unwatchPeer() {
+    _peerWatchId = null;
+    _peerWatchDisposer?.call();
+    _peerWatchDisposer = null;
+  }
+
+  VoidCallback? _peerWatchDisposer;
+  String? _peerWatchId;
+
+  /// Adopt a link the native saved-reconnect already established — same
+  /// post-connect setup as [connect] minus the GATT connect itself.
+  Future<void> _autoAttach(String uuid) async {
+    if (_uuid == uuid && _subscribed) return;
+    _uuid = uuid;
+    _disposer?.call();
+    _disposer = _registerHandlers(uuid, null);
+    _armClaim(uuid);
     try {
-      await Future.wait<void>([
-        ready.future,
-        _api.manageDevice(uuid, false),
-      ], eagerError: true).timeout(const Duration(seconds: 20));
-      // Persist + arm native auto-connect: next advert links instantly.
-      unawaited(SavedBlePeers.save(SavedBlePeers.watchIdKey, uuid));
+      final stamped = await _subscribeMotionWithRetry(uuid);
+      if (_uuid != uuid) return;
+      _stamped = stamped;
+      _subscribed = true;
+      error = null;
+      _subscribedAt = DateTime.now();
+      _armStallWatchdog();
     } catch (e) {
+      _subscribed = false;
       error = '$e';
-      await disconnect();
-      rethrow;
     }
   }
 
@@ -220,10 +277,12 @@ class WatchImuLink {
     _stallTimer = null;
     final uuid = _uuid;
     _uuid = null;
+    _claimTimer?.cancel();
+    _claimTimer = null;
+    if (uuid != null) unawaited(postWearableClaim(uuid, 0));
     _subscribed = false;
     _stamped = false;
-    _resetWindow();
-    _outbox.clear();
+    _lastSeq = null;
     _lastSampleAt = null;
     _subscribedAt = null;
     _lastStallAt = null;
@@ -235,10 +294,47 @@ class WatchImuLink {
     }
   }
 
+  /// App-lifecycle claim: while a saved watch peer exists the phone wants
+  /// the link whenever it's near — arm the heartbeat even before/without a
+  /// live connection so brainlink releases the watch for us.
+  void maintainClaim() {
+    final id = SavedBlePeers.watchId;
+    if (id.isEmpty) return;
+    if (_claimTimer == null) _armClaim(id);
+    watchPeer(id);
+  }
+
+  void _armClaim(String device) {
+    _claimTimer?.cancel();
+    void fire() => unawaited(postWearableClaim(device, _claimTtl));
+    fire();
+    _claimTimer = Timer.periodic(_claimEvery, (_) => fire());
+  }
+
+  /// POST /v1/wearables/claim — best effort; off-LAN it just fails, which is
+  /// correct (out of BLE range means nothing to claim anyway).
+  static Future<void> postWearableClaim(String device, int ttlS,
+      {Future<http.Response?> Function()? post}) async {
+    final base = (Env.apiBaseUrl ?? '').replaceFirst(RegExp(r'/$'), '');
+    if (base.isEmpty || device.isEmpty) return;
+    final send = post ??
+        () => makeApiCall(
+              url: '$base/v1/wearables/claim',
+              headers: const {'Content-Type': 'application/json'},
+              method: 'POST',
+              body: jsonEncode({'device': device, 'holder': 'phone', 'ttl_s': ttlS}),
+              signOutOn401: false,
+            );
+    try {
+      await send();
+    } catch (_) {}
+  }
+
   /// User-initiated unlink — drops the saved pairing and stops native
   /// auto-reconnect. [disconnect] alone keeps the watch armed.
   Future<void> unlink() async {
     final uuid = _uuid;
+    unwatchPeer();
     await disconnect();
     await SavedBlePeers.forget(SavedBlePeers.watchIdKey);
     if (uuid != null) {
@@ -265,25 +361,8 @@ class WatchImuLink {
     if (x == 0 && y == 0 && z == 0) return;
     final seq = bd.getUint8(10);
     if (_lastSeq == seq) return;
-    if (_lastSeq != null) {
-      final gap = (seq - _lastSeq! - 1) & 0xff;
-      if (gap < 128) _dropped += gap;
-    }
     _lastSeq = seq;
-    _lastTick = bd.getUint32(6, Endian.little);
-    _firstTick ??= _lastTick;
     _add(x, y, z);
-  }
-
-  void _resetWindow({bool resetSequence = true}) {
-    _windowStart = null;
-    _xs.clear();
-    _ys.clear();
-    _zs.clear();
-    _firstTick = null;
-    _lastTick = null;
-    _dropped = 0;
-    if (resetSequence) _lastSeq = null;
   }
 
   void _add(double x, double y, double z) {
@@ -295,51 +374,5 @@ class WatchImuLink {
       'z': z,
       'ts': DateTime.now().millisecondsSinceEpoch / 1000.0,
     });
-    _windowStart ??= DateTime.now();
-    _xs.add(x);
-    _ys.add(y);
-    _zs.add(z);
-    final elapsed = DateTime.now().difference(_windowStart!).inMilliseconds;
-    if (_xs.length >= _minSamples && elapsed >= _windowMs) _flush();
-  }
-
-  static final http.Client _http = http.Client();
-
-  void _flush() {
-    final n = _xs.length;
-    final windowStart = _windowStart!;
-    final spanMs = DateTime.now().difference(windowStart).inMilliseconds;
-    // EvidenceIn shape — POST /v1/context/evidence on the edge brain.
-    final obs = <String, dynamic>{
-      'key': 'imu.window.v1',
-      'source_id': 'phone:watch',
-      'device_id': _uuid ?? '',
-      'external_id': 'phone:watch:${const Uuid().v4()}',
-      'timestamp': windowStart.millisecondsSinceEpoch / 1000.0,
-      'value': {
-        'subject': 'watch',
-        'rate_hz': double.parse(((n - 1) / (spanMs / 1000.0)).toStringAsFixed(1)),
-        'samples': n,
-        if (_firstTick != null) 'tick_ms': [_firstTick, _lastTick],
-        if (_dropped > 0) 'dropped': _dropped,
-        'axes': {'x': List.of(_xs), 'y': List.of(_ys), 'z': List.of(_zs)},
-      },
-    };
-    _resetWindow(resetSequence: false);
-    _outbox.enqueue(obs);
-  }
-
-  Future<void> _postEvidence(Map<String, dynamic> obs) async {
-    final base = (Env.apiBaseUrl ?? '').replaceFirst(RegExp(r'/$'), '');
-    if (base.isEmpty) throw StateError('Brain API unavailable');
-    final jwt = await getAuthHeader();
-    final resp = await _http.post(
-      Uri.parse('$base/v1/context/evidence'),
-      headers: {'Content-Type': 'application/json', if (jwt.isNotEmpty) 'Authorization': jwt},
-      body: jsonEncode(obs),
-    ).timeout(const Duration(seconds: 15));
-    if (resp.statusCode < 200 || resp.statusCode >= 300) {
-      throw StateError('watch imu evidence ${resp.statusCode}');
-    }
   }
 }

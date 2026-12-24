@@ -4742,5 +4742,20 @@
     "quietPayerTitle": "5 dienas nėra įrašų",
     "quietPayerMessage": "Patikrinkite savo Thothcraft.",
     "quietPayerCheck": "Patikrinti",
-    "room": "Kambarys"
+    "room": "Kambarys",
+    "timeline": "Laiko juosta",
+    "taskNeedsApproval": "Reikia patvirtinimo",
+    "taskQueued": "Eilėje",
+    "taskRunning": "Vykdoma",
+    "taskWaitingInput": "Laukia įvesties",
+    "taskFailed": "Nepavyko",
+    "approve": "Patvirtinti",
+    "reject": "Atmesti",
+    "approveAndRun": "Patvirtinti ir paleisti",
+    "modify": "Keisti",
+    "answer": "Atsakyti",
+    "answerHint": "Įveskite atsakymą…",
+    "taskParamsHint": "Koreguokite parametrus (neprivaloma)",
+    "realityCheckPrompt": "Ar dabar sapnuojate?",
+    "taskStepsProgress": "{done} iš {total} žingsnių"
 }

@@ -15818,4 +15818,51 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get room => 'Szoba';
+
+  @override
+  String get timeline => 'Idővonal';
+
+  @override
+  String get taskNeedsApproval => 'Jóváhagyás szükséges';
+
+  @override
+  String get taskQueued => 'Sorban';
+
+  @override
+  String get taskRunning => 'Fut';
+
+  @override
+  String get taskWaitingInput => 'Várakozás bemenetre';
+
+  @override
+  String get taskFailed => 'Sikertelen';
+
+  @override
+  String get approve => 'Jóváhagyás';
+
+  @override
+  String get reject => 'Elutasítás';
+
+  @override
+  String get approveAndRun => 'Jóváhagyás és futtatás';
+
+  @override
+  String get modify => 'Módosítás';
+
+  @override
+  String get answer => 'Válasz';
+
+  @override
+  String get answerHint => 'Írja be a választ…';
+
+  @override
+  String get taskParamsHint => 'Paraméterek módosítása (opcionális)';
+
+  @override
+  String get realityCheckPrompt => 'Éppen álmodik?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done / $total lépés';
+  }
 }

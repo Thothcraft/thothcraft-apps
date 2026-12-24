@@ -36,6 +36,8 @@ export const lanes = [
   'Voice',
   'Digital',
   'Physical',
+  'Occupancy',
+  'Activity',
   'Location',
   'Calendar',
   'Tasks',
@@ -50,10 +52,48 @@ export function laneFor(kind: string): Lane {
   if (/agent|task|routine/i.test(kind)) return 'Tasks'
   if (/audio|speech|transcript|voice/i.test(kind)) return 'Voice'
   if (/gps|location/i.test(kind)) return 'Location'
-  if (/room|sensor|radar|motion|presence|wearable|physical|wireless|ble\b/i.test(kind))
+  if (/occupancy/i.test(kind)) return 'Occupancy'
+  if (/activity/i.test(kind)) return 'Activity'
+  if (/room|sensor|radar|motion|presence|wearable|physical|wireless|imu|ble\b/i.test(kind))
     return 'Physical'
   if (/browser|digital|screen|file|window|app/i.test(kind)) return 'Digital'
   return 'System'
+}
+
+/** Occupancy state carried by an Occupancy-lane label ("Room occupied"/"Room empty"). */
+export function occupiedOf(event: Pick<Observation, 'kind' | 'label'>): boolean | null {
+  if (laneFor(event.kind) !== 'Occupancy') return null
+  if (/empty/i.test(event.label)) return false
+  if (/occupied/i.test(event.label)) return true
+  return null
+}
+
+/** Flattened statistics from a JSON `detail` (`snr_db.R` → `7.9`); null for plain text. */
+export function detailStats(detail?: string): [string, string][] | null {
+  if (!detail) return null
+  let value: unknown
+  try {
+    value = JSON.parse(detail)
+  } catch {
+    return null
+  }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  const rows: [string, string][] = []
+  const fmt = (v: unknown): string =>
+    typeof v === 'number' && !Number.isInteger(v)
+      ? v.toFixed(Math.abs(v) >= 100 ? 0 : Math.abs(v) >= 10 ? 1 : 3)
+      : Array.isArray(v) && v.every((x) => typeof x === 'number')
+        ? v.map(fmt).join(', ')
+        : typeof v === 'object'
+          ? JSON.stringify(v)
+          : String(v)
+  const walk = (prefix: string, v: unknown, depth: number): void => {
+    if (v && typeof v === 'object' && !Array.isArray(v) && depth < 3) {
+      for (const [k, x] of Object.entries(v)) walk(prefix ? prefix + '.' + k : k, x, depth + 1)
+    } else if (v !== null && v !== undefined) rows.push([prefix.replaceAll('_', ' '), fmt(v)])
+  }
+  walk('', value, 0)
+  return rows
 }
 
 export interface Observation {

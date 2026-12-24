@@ -27,6 +27,7 @@ import 'package:omi/thoth/room_ble.dart';
 import 'package:omi/thoth/room_client.dart';
 import 'package:omi/thoth/saved_ble_peers.dart';
 import 'package:omi/thoth/voice_turn_service.dart';
+import 'package:omi/thoth/watch_link.dart';
 import 'package:omi/utils/logger.dart';
 
 class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
@@ -59,6 +60,9 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
       // ServiceManager uninitialized (unit tests) — forwarder stays clientless.
     }
     unawaited(SavedBlePeers.armAll());
+    // Phone owns the watch while present — brainlink yields its central
+    // link while our claim is fresh.
+    WatchImuLink.instance.maintainClaim();
     final savedRoom = SavedBlePeers.roomId;
     if (savedRoom.isNotEmpty) {
       RoomBle.instance.onAutoReady = _onRoomAutoReady;
@@ -218,6 +222,8 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
     await refresh();
   }
 
+  bool _relinking = false;
+
   Future<void> refresh() async {
     try {
       final results = await Future.wait([
@@ -236,6 +242,18 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
       connected = true;
       lastError = null;
     } on RoomApiException catch (e) {
+      // Stale local token (node reinstalled, or one adopted from a Brain
+      // device record) — re-mint it from the Brain session once.
+      if (e.statusCode == 401 && !_relinking && _relay == null) {
+        _relinking = true;
+        try {
+          await linkBrain();
+          return;
+        } catch (_) {
+        } finally {
+          _relinking = false;
+        }
+      }
       // A single dropped probe must not flap the UI — Wi-Fi hiccups
       // resolve in seconds; only a streak marks the node unreachable.
       if (++_consecutiveFailures >= 3) {
@@ -289,23 +307,97 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
     notifyListeners();
   }
 
+  /// Where Brain traffic goes: the edge's own URL while it answers, else the
+  /// cloud `/v1/relay` — see [resolveBrainBase]. Cached for a minute so the
+  /// 15s rediscovery loop doesn't re-probe every pass.
+  String? _brainBaseCache;
+  DateTime? _brainBaseCachedAt;
+
+  Future<String> _brainBase() async {
+    final cached = _brainBaseCache;
+    final at = _brainBaseCachedAt;
+    if (cached != null && at != null && DateTime.now().difference(at).inSeconds < 60) {
+      return cached;
+    }
+    final resolved = await resolveBrainBase(
+      edgeBase: Env.apiBaseUrl ?? '',
+      cloudAuthBase: Env.authApiBaseUrl,
+    );
+    _brainBaseCache = resolved;
+    _brainBaseCachedAt = DateTime.now();
+    return resolved;
+  }
+
   /// Cloud-announced path: the node heartbeats its LAN endpoint to Brain;
   /// /v1/devices flattens it to a top-level `local_api` = {host, port,
   /// token} on each device — connect directly. When the LAN endpoint is
   /// unreachable but the node reports `online`, its Brain WS tunnel still
   /// is — fall back to the relay so the room tab keeps working cross-LAN.
   /// BLE only matters for a node that never got Wi-Fi.
-  Future<bool> _tryCloudDiscovery() async {
+  /// Off-LAN: find this edge brain's node id in the cloud's device registry
+  /// (the uplink paired it under the same account). Relay calls then nest
+  /// through `POST /v1/nodes/{id}/api`.
+  Future<String?> _edgeNodeId(String cloudBase) async {
     try {
-      final base = (Env.apiBaseUrl ?? '').replaceFirst(RegExp(r'/$'), '');
-      if (base.isEmpty) return false;
       final res = await makeApiCall(
-        url: '$base/v1/devices',
+        url: '$cloudBase/v1/devices',
         headers: {'Authorization': await getAuthHeader()},
         body: '',
         method: 'GET',
         signOutOn401: false,
       );
+      if (res == null || res.statusCode != 200) return null;
+      final body = jsonDecode(res.body);
+      final devices = body is Map ? body['devices'] : null;
+      if (devices is! List) return null;
+      String? fallback;
+      for (final d in devices) {
+        if (d is! Map) continue;
+        final id = d['id'] as String?;
+        if (id == null || id.isEmpty) continue;
+        final type = '${d['device_type'] ?? d['type'] ?? ''}';
+        final name = '${d['name'] ?? ''}'.toLowerCase();
+        if (type == 'edge-brain' || name.contains('edge')) {
+          if (d['online'] == true) return id;
+          fallback ??= id;
+        }
+      }
+      return fallback;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<bool> _tryCloudDiscovery() async {
+    try {
+      final base = await _brainBase();
+      if (base.isEmpty) return false;
+      final edgeBase = (Env.apiBaseUrl ?? '').replaceFirst(RegExp(r'/$'), '');
+      final offLan = base != edgeBase;
+      String? viaNode;
+      dynamic res;
+      if (!offLan) {
+        res = await makeApiCall(
+          url: '$base/v1/devices',
+          headers: {'Authorization': await getAuthHeader()},
+          body: '',
+          method: 'GET',
+          signOutOn401: false,
+        );
+      } else {
+        viaNode = await _edgeNodeId(base);
+        if (viaNode == null) return false;
+        res = await makeApiCall(
+          url: '$base/v1/nodes/$viaNode/api',
+          headers: {
+            'Authorization': await getAuthHeader(),
+            'Content-Type': 'application/json',
+          },
+          body: jsonEncode({'method': 'GET', 'path': '/v1/devices', 'body': null}),
+          method: 'POST',
+          signOutOn401: false,
+        );
+      }
       if (res == null || res.statusCode != 200) return false;
       final body = jsonDecode(res.body);
       final devices = body is Map ? body['devices'] : null;
@@ -348,6 +440,7 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
             brainBase: base,
             deviceId: deviceId,
             authHeader: getAuthHeader,
+            viaNode: viaNode,
           );
           _resetClient();
           await refresh();

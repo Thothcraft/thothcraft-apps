@@ -71,6 +71,7 @@ import type {
   McpCloudConnectorInfo
 } from '../shared/mcpExports'
 import { GPU_CONTEXT_LOST_CHANNEL } from '../shared/types'
+import type { RemoteAccessResult } from '../shared/types'
 
 const omi: OmiBridgeApi = {
   getCaptureSources: () => ipcRenderer.invoke('capture:getSources'),
@@ -217,7 +218,15 @@ const omi: OmiBridgeApi = {
     destDirName: string,
     mimeType?: string,
     nameHint?: string
-  ) => ipcRenderer.invoke('integrations:drive:download', accountId, fileId, destDirName, mimeType, nameHint),
+  ) =>
+    ipcRenderer.invoke(
+      'integrations:drive:download',
+      accountId,
+      fileId,
+      destDirName,
+      mimeType,
+      nameHint
+    ),
   localfsListDesktopDir: (dirName: string) =>
     ipcRenderer.invoke('integrations:localfs:listDesktopDir', dirName),
   localfsOpenDesktopDir: (dirName: string) =>
@@ -440,6 +449,11 @@ const omi: OmiBridgeApi = {
   // Sign-out: drop the backend BYOK enrollment (local keys are cleared via
   // byokClearAll in the teardown path). Best-effort.
   byokDeactivate: (token: string): Promise<void> => ipcRenderer.invoke('byok:deactivate', token),
+  // Edge-brain SSH remote access: consent → install brain pubkey + enable
+  // sshd → register this host's endpoint on the brain. Token relayed from the
+  // renderer's Firebase session (same trust model as byokEnroll).
+  remoteAccessProvision: (token: string): Promise<RemoteAccessResult> =>
+    ipcRenderer.invoke('remote-access:provision', token),
   onByokChanged: (cb: () => void) => {
     const listener = (): void => cb()
     ipcRenderer.on('byok:changed', listener)
@@ -682,12 +696,14 @@ const omi: OmiBridgeApi = {
   thothTrayAction: (action) => ipcRenderer.invoke('tray:quick-action', action),
   thothTrayResult: (id, result) => ipcRenderer.send('tray:quick-result', id, result),
   onThothTrayState: (cb) => {
-    const listener = (_e: Electron.IpcRendererEvent, state: Parameters<typeof cb>[0]): void => cb(state)
+    const listener = (_e: Electron.IpcRendererEvent, state: Parameters<typeof cb>[0]): void =>
+      cb(state)
     ipcRenderer.on('tray:quick-state', listener)
     return () => ipcRenderer.removeListener('tray:quick-state', listener)
   },
   onThothTrayCommand: (cb) => {
-    const listener = (_e: Electron.IpcRendererEvent, command: Parameters<typeof cb>[0]): void => cb(command)
+    const listener = (_e: Electron.IpcRendererEvent, command: Parameters<typeof cb>[0]): void =>
+      cb(command)
     ipcRenderer.on('tray:quick-command', listener)
     return () => ipcRenderer.removeListener('tray:quick-command', listener)
   },
@@ -882,6 +898,14 @@ const omiGlow: OmiGlowApi = {
 
 if (process.contextIsolated) {
   try {
+    contextBridge.exposeInMainWorld('roomRelay', {
+      set: (on: boolean) => ipcRenderer.invoke('room:relay', on),
+      listen: (cb: (s: string) => void) => {
+        const handler = (_: unknown, signal: string): void => cb(signal)
+        ipcRenderer.on('room:signal', handler)
+        return () => { ipcRenderer.removeListener('room:signal', handler) }
+      }
+    })
     contextBridge.exposeInMainWorld('electron', electronAPI)
     contextBridge.exposeInMainWorld('omi', omi)
     contextBridge.exposeInMainWorld('omiOverlay', omiOverlay)

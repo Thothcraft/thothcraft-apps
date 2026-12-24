@@ -17,7 +17,7 @@
  */
 import { app } from 'electron'
 import { createServer, IncomingMessage, Server, ServerResponse } from 'http'
-import { networkInterfaces } from 'os'
+import { hostname, networkInterfaces } from 'os'
 import { join, resolve, sep } from 'path'
 import {
   existsSync,
@@ -254,12 +254,15 @@ async function registerEndpoint(): Promise<void> {
   const ip = lanIp()
   if (!session?.apiBase || !session.token || !ip || !boundPort) return
   try {
+    const host = hostname().replace(/[^a-z0-9-]+/gi, '-').toLowerCase() || 'desktop'
     await fetch(`${session.apiBase.replace(/\/+$/, '')}/v2/files/endpoints`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.token}` },
       body: JSON.stringify({
-        name: 'desktop',
-        label: 'Desktop',
+        // doc_id is name — without the host suffix every machine the user
+        // runs the app on overwrites the same 'desktop' row.
+        name: `desktop-${host}`,
+        label: `Desktop · ${hostname()}`,
         url: `http://${ip}:${boundPort}`,
         token
       }),

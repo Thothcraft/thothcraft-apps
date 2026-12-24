@@ -12299,5 +12299,20 @@
     "quietPayerTitle": "৫ দিন ধরে কোনো রেকর্ডিং নেই",
     "quietPayerMessage": "আপনার Thothcraft দেখে নিন।",
     "quietPayerCheck": "দেখুন",
-    "room": "রুম"
+    "room": "রুম",
+    "timeline": "টাইমলাইন",
+    "taskNeedsApproval": "অনুমোদন প্রয়োজন",
+    "taskQueued": "সারিতে",
+    "taskRunning": "চলছে",
+    "taskWaitingInput": "ইনপুটের অপেক্ষায়",
+    "taskFailed": "ব্যর্থ",
+    "approve": "অনুমোদন",
+    "reject": "প্রত্যাখ্যান",
+    "approveAndRun": "অনুমোদন করে চালান",
+    "modify": "পরিবর্তন",
+    "answer": "উত্তর",
+    "answerHint": "আপনার উত্তর লিখুন…",
+    "taskParamsHint": "প্যারামিটার সমন্বয় করুন (ঐচ্ছিক)",
+    "realityCheckPrompt": "আপনি কি এখন স্বপ্ন দেখছেন?",
+    "taskStepsProgress": "{done} / {total} ধাপ"
 }

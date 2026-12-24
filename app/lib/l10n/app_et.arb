@@ -4742,5 +4742,20 @@
     "quietPayerTitle": "5 päeva pole salvestisi",
     "quietPayerMessage": "Kontrolli oma Omit.",
     "quietPayerCheck": "Kontrolli",
-    "room": "Tuba"
+    "room": "Tuba",
+    "timeline": "Ajajoon",
+    "taskNeedsApproval": "Vajab kinnitust",
+    "taskQueued": "Järjekorras",
+    "taskRunning": "Töötab",
+    "taskWaitingInput": "Ootab sisendit",
+    "taskFailed": "Ebaõnnestus",
+    "approve": "Kinnita",
+    "reject": "Lükka tagasi",
+    "approveAndRun": "Kinnita ja käivita",
+    "modify": "Muuda",
+    "answer": "Vasta",
+    "answerHint": "Kirjuta vastus…",
+    "taskParamsHint": "Kohanda parameetreid (valikuline)",
+    "realityCheckPrompt": "Kas sa praegu näed und?",
+    "taskStepsProgress": "{done} / {total} sammu"
 }

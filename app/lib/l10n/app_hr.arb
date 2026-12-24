@@ -12299,5 +12299,20 @@
     "quietPayerTitle": "Nema snimki 5 dana",
     "quietPayerMessage": "Provjerite svoj Thothcraft.",
     "quietPayerCheck": "Provjeri",
-    "room": "Soba"
+    "room": "Soba",
+    "timeline": "Vremenska crta",
+    "taskNeedsApproval": "Potrebno odobrenje",
+    "taskQueued": "U redu čekanja",
+    "taskRunning": "Izvršava se",
+    "taskWaitingInput": "Čeka unos",
+    "taskFailed": "Nije uspjelo",
+    "approve": "Odobri",
+    "reject": "Odbij",
+    "approveAndRun": "Odobri i pokreni",
+    "modify": "Izmijeni",
+    "answer": "Odgovori",
+    "answerHint": "Upišite odgovor…",
+    "taskParamsHint": "Prilagodite parametre (neobavezno)",
+    "realityCheckPrompt": "Sanjate li trenutno?",
+    "taskStepsProgress": "{done} od {total} koraka"
 }

@@ -6,6 +6,7 @@
 ///   node via PUT /api/v1/task-models/thresholds).
 /// - Running-model selection per task (presence / zone / activity).
 library;
+import 'desk_map.dart';
 
 import 'dart:async';
 
@@ -113,6 +114,7 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
         padding: const EdgeInsets.all(OmiSpacing.md),
         children: [
           _statusHeader(room),
+          DeskMap(room),
           const SizedBox(height: OmiSpacing.md),
           _zoneGrid(zones),
           const SizedBox(height: OmiSpacing.md),

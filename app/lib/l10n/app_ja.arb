@@ -4742,5 +4742,20 @@
     "quietPayerTitle": "5日間録音がありません",
     "quietPayerMessage": "Omiを確認してください。",
     "quietPayerCheck": "確認",
-    "room": "部屋"
+    "room": "部屋",
+    "timeline": "タイムライン",
+    "taskNeedsApproval": "承認が必要",
+    "taskQueued": "待機中",
+    "taskRunning": "実行中",
+    "taskWaitingInput": "入力待ち",
+    "taskFailed": "失敗",
+    "approve": "承認",
+    "reject": "却下",
+    "approveAndRun": "承認して実行",
+    "modify": "変更",
+    "answer": "回答",
+    "answerHint": "回答を入力…",
+    "taskParamsHint": "パラメーターを調整（任意）",
+    "realityCheckPrompt": "今夢を見ていますか？",
+    "taskStepsProgress": "{done} / {total} ステップ"
 }

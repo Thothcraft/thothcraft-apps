@@ -4742,5 +4742,20 @@
     "quietPayerTitle": "Tiada rakaman dalam 5 hari",
     "quietPayerMessage": "Semak Thothcraft anda.",
     "quietPayerCheck": "Semak",
-    "room": "Bilik"
+    "room": "Bilik",
+    "timeline": "Garis masa",
+    "taskNeedsApproval": "Perlu kelulusan",
+    "taskQueued": "Dalam barisan",
+    "taskRunning": "Berjalan",
+    "taskWaitingInput": "Menunggu input",
+    "taskFailed": "Gagal",
+    "approve": "Luluskan",
+    "reject": "Tolak",
+    "approveAndRun": "Lulus & jalankan",
+    "modify": "Ubah",
+    "answer": "Jawab",
+    "answerHint": "Taip jawapan anda…",
+    "taskParamsHint": "Laraskan parameter (pilihan)",
+    "realityCheckPrompt": "Adakah anda sedang bermimpi sekarang?",
+    "taskStepsProgress": "{done} daripada {total} langkah"
 }

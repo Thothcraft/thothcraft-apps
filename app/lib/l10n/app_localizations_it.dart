@@ -15835,4 +15835,51 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get room => 'Stanza';
+
+  @override
+  String get timeline => 'Cronologia';
+
+  @override
+  String get taskNeedsApproval => 'Richiede approvazione';
+
+  @override
+  String get taskQueued => 'In coda';
+
+  @override
+  String get taskRunning => 'In esecuzione';
+
+  @override
+  String get taskWaitingInput => 'In attesa di input';
+
+  @override
+  String get taskFailed => 'Non riuscito';
+
+  @override
+  String get approve => 'Approva';
+
+  @override
+  String get reject => 'Rifiuta';
+
+  @override
+  String get approveAndRun => 'Approva ed esegui';
+
+  @override
+  String get modify => 'Modifica';
+
+  @override
+  String get answer => 'Rispondi';
+
+  @override
+  String get answerHint => 'Scrivi la risposta…';
+
+  @override
+  String get taskParamsHint => 'Modifica i parametri (facoltativo)';
+
+  @override
+  String get realityCheckPrompt => 'Stai sognando adesso?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done di $total passaggi';
+  }
 }

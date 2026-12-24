@@ -19246,5 +19246,73 @@
     "room": "Room",
     "@room": {
         "description": "Home tab label for the Room1 device status page"
+    },
+    "timeline": "Timeline",
+    "@timeline": {
+        "description": "Thoth tasks/timeline surface"
+    },
+    "taskNeedsApproval": "Needs approval",
+    "@taskNeedsApproval": {
+        "description": "Thoth tasks/timeline surface"
+    },
+    "taskQueued": "Queued",
+    "@taskQueued": {
+        "description": "Thoth tasks/timeline surface"
+    },
+    "taskRunning": "Running",
+    "@taskRunning": {
+        "description": "Thoth tasks/timeline surface"
+    },
+    "taskWaitingInput": "Waiting for input",
+    "@taskWaitingInput": {
+        "description": "Thoth tasks/timeline surface"
+    },
+    "taskFailed": "Failed",
+    "@taskFailed": {
+        "description": "Thoth tasks/timeline surface"
+    },
+    "approve": "Approve",
+    "@approve": {
+        "description": "Thoth tasks/timeline surface"
+    },
+    "reject": "Reject",
+    "@reject": {
+        "description": "Thoth tasks/timeline surface"
+    },
+    "approveAndRun": "Approve & run",
+    "@approveAndRun": {
+        "description": "Thoth tasks/timeline surface"
+    },
+    "modify": "Modify",
+    "@modify": {
+        "description": "Thoth tasks/timeline surface"
+    },
+    "answer": "Answer",
+    "@answer": {
+        "description": "Thoth tasks/timeline surface"
+    },
+    "answerHint": "Type your answer…",
+    "@answerHint": {
+        "description": "Thoth tasks/timeline surface"
+    },
+    "taskParamsHint": "Adjust parameters (optional)",
+    "@taskParamsHint": {
+        "description": "Thoth tasks/timeline surface"
+    },
+    "realityCheckPrompt": "Are you currently dreaming?",
+    "@realityCheckPrompt": {
+        "description": "Reality-check dream prompt"
+    },
+    "taskStepsProgress": "{done} of {total} steps",
+    "@taskStepsProgress": {
+        "description": "Thoth task step progress",
+        "placeholders": {
+            "done": {
+                "type": "String"
+            },
+            "total": {
+                "type": "String"
+            }
+        }
     }
 }

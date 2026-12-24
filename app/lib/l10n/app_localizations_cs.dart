@@ -15759,4 +15759,51 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get room => 'Místnost';
+
+  @override
+  String get timeline => 'Časová osa';
+
+  @override
+  String get taskNeedsApproval => 'Vyžaduje schválení';
+
+  @override
+  String get taskQueued => 'Ve frontě';
+
+  @override
+  String get taskRunning => 'Běží';
+
+  @override
+  String get taskWaitingInput => 'Čeká na vstup';
+
+  @override
+  String get taskFailed => 'Selhalo';
+
+  @override
+  String get approve => 'Schválit';
+
+  @override
+  String get reject => 'Odmítnout';
+
+  @override
+  String get approveAndRun => 'Schválit a spustit';
+
+  @override
+  String get modify => 'Upravit';
+
+  @override
+  String get answer => 'Odpovědět';
+
+  @override
+  String get answerHint => 'Napište odpověď…';
+
+  @override
+  String get taskParamsHint => 'Upravte parametry (volitelné)';
+
+  @override
+  String get realityCheckPrompt => 'Právě teď sníte?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done z $total kroků';
+  }
 }

@@ -7,8 +7,10 @@ import {
   dayBounds,
   dayKey,
   dayRequests,
+  detailStats,
   laneFor,
   lanes,
+  occupiedOf,
   MINUTE,
   shiftDay,
   type Lane,
@@ -22,12 +24,20 @@ const colors: Record<Lane, string> = {
   Voice: '#91c6fb',
   Digital: '#b9a4ff',
   Physical: '#86dfc0',
+  Occupancy: '#86dfc0',
+  Activity: '#5eead4',
   Location: '#8dd5de',
   Calendar: '#edc295',
   Tasks: '#e4a8cc',
   Pins: '#ffd776',
   System: '#a3aabd'
 }
+
+/// Lanes rendered as one row per connected device (`lane/device`) — matches
+/// the phone timeline's per-device expansion.
+const expandableLanes: ReadonlySet<Lane> = new Set(['Digital', 'System', 'Location'])
+
+const rowLabel = (row: string) => (row.includes('/') ? row.replace('/', ' · ') : row)
 const modes = ['Layers', 'Graph', 'Pins', 'Reports'] as const
 const clock = (ms: number): string =>
   new Date(ms).toLocaleTimeString([], {
@@ -78,23 +88,41 @@ function DayChart({
       <i className="tc-cursor" style={{ left: (100 * (marker - start)) / duration + '%' }} />
     )
   const width = 15 * MINUTE
-  const bins = useMemo(() => {
+  const { bins, devices } = useMemo(() => {
     const counts = Array.from({ length: Math.ceil(duration / width) }, () => ({
       count: 0,
       lanes: new Set<Lane>(),
-      first: new Map<Lane, number>()
+      rows: new Set<string>(),
+      first: new Map<string, number>(),
+      occupied: null as boolean | null
     }))
+    const devices: Partial<Record<Lane, Set<string>>> = {}
     for (const event of events) {
       const t = Date.parse(event.ts)
       const bin = counts[Math.floor((t - start) / width)]
       if (!bin) continue
       const lane = laneFor(event.kind)
+      const row =
+        expandableLanes.has(lane) && event.device ? `${lane}/${event.device}` : lane
       bin.lanes.add(lane)
-      bin.first.set(lane, t)
+      bin.rows.add(row)
+      // events arrive newest-first: keep the latest state seen in the bin
+      if (bin.occupied === null) bin.occupied = occupiedOf(event)
+      bin.first.set(row, t)
+      if (expandableLanes.has(lane)) (devices[lane] ??= new Set()).add(event.device)
       if (!layer || lane === layer) bin.count++
     }
-    return counts
+    return { bins: counts, devices }
   }, [events, start, width, duration, layer])
+  const rows = useMemo(
+    () =>
+      lanes.flatMap((lane) => {
+        if (!expandableLanes.has(lane)) return [lane]
+        const devs = [...(devices[lane] ?? [])].sort()
+        return devs.length ? devs.map((d) => `${lane}/${d}`) : [lane]
+      }),
+    [devices]
+  )
   const peak = Math.max(0, ...bins.map((b) => b.count))
   return (
     <div className="tc-chart">
@@ -136,37 +164,52 @@ function DayChart({
           </div>
         </div>
       ) : (
-        lanes.map((lane) => (
-          <div className="tc-track" key={lane}>
-            <button
-              className="tc-key"
-              aria-label={'Filter by ' + lane}
-              aria-pressed={layer === lane}
-              onClick={() => setLayer(layer === lane ? null : lane)}
-            >
-              <i style={{ background: colors[lane] }} />
-              {lane}
-            </button>
-            <div className="tc-plot" style={{ opacity: !layer || layer === lane ? 1 : 0.35 }}>
-              {cursor}
-              {bins.map((bin, index) =>
-                bin.lanes.has(lane) ? (
-                  <button
-                    key={index}
-                    style={{ background: colors[lane] }}
-                    title={lane + ' · ' + clock(bin.first.get(lane)!)}
-                    onClick={() => {
-                      setLayer(lane)
-                      choose(bin.first.get(lane)!)
-                    }}
-                  />
-                ) : (
-                  <span key={index} />
-                )
-              )}
+        rows.map((row) => {
+          const lane = row.split('/')[0] as Lane
+          return (
+            <div className="tc-track" key={row}>
+              <button
+                className="tc-key"
+                aria-label={'Filter by ' + lane}
+                aria-pressed={layer === lane}
+                onClick={() => setLayer(layer === lane ? null : lane)}
+              >
+                <i style={{ background: colors[lane] }} />
+                {rowLabel(row)}
+              </button>
+              <div className="tc-plot" style={{ opacity: !layer || layer === lane ? 1 : 0.35 }}>
+                {cursor}
+                {bins.map((bin, index) =>
+                  bin.rows.has(row) ? (
+                    <button
+                      key={index}
+                      style={{
+                        background: colors[lane],
+                        opacity: lane === 'Occupancy' && bin.occupied === false ? 0.3 : undefined
+                      }}
+                      title={
+                        rowLabel(row) +
+                        ' · ' +
+                        clock(bin.first.get(row)!) +
+                        (lane === 'Occupancy' && bin.occupied !== null
+                          ? bin.occupied
+                            ? ' · occupied'
+                            : ' · empty'
+                          : '')
+                      }
+                      onClick={() => {
+                        setLayer(lane)
+                        choose(bin.first.get(row)!)
+                      }}
+                    />
+                  ) : (
+                    <span key={index} />
+                  )
+                )}
+              </div>
             </div>
-          </div>
-        ))
+          )
+        })
       )}
       <div className="tc-track">
         <span className="tc-sub">
@@ -183,6 +226,29 @@ function DayChart({
         />
       </div>
     </div>
+  )
+}
+
+function EventDetail({ detail }: { detail: string }): React.JSX.Element {
+  const stats = detailStats(detail)
+  return (
+    <details>
+      <summary>{stats ? 'Details · ' + stats.length + ' values' : 'Details'}</summary>
+      {stats ? (
+        <table className="tc-stats">
+          <tbody>
+            {stats.map(([key, value]) => (
+              <tr key={key}>
+                <th scope="row">{key}</th>
+                <td>{value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p>{detail}</p>
+      )}
+    </details>
   )
 }
 
@@ -492,12 +558,7 @@ export function DayTimeline(): React.JSX.Element {
                   {event.device} · {event.kind}
                   {event.kind === 'note.pin' && ' · ' + event.source_id}
                 </small>
-                {event.detail && (
-                  <details>
-                    <summary>Details</summary>
-                    <p>{event.detail}</p>
-                  </details>
-                )}
+                {event.detail && <EventDetail detail={event.detail} />}
               </div>
               {event.kind === 'task.run' && (
                 <button

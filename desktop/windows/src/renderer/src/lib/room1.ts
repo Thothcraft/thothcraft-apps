@@ -212,3 +212,14 @@ export function inferKind(name?: string): string {
     return 'necklace'
   return 'device'
 }
+
+export function roomLocation(cfg: Room1Config, body: Record<string, unknown>) {
+  return req<{
+    status: string
+    marks: number
+    dimensions_m: [number, number] | null
+    tracks: {id: number; x: number; y: number}[]
+    metrics?: Record<string, number>
+    event?: {id: string}
+  }>(cfg, '/api/v1/localization', {method: 'POST', body: JSON.stringify(body)})
+}

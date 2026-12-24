@@ -15494,4 +15494,51 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get room => '房间';
+
+  @override
+  String get timeline => '时间线';
+
+  @override
+  String get taskNeedsApproval => '待批准';
+
+  @override
+  String get taskQueued => '排队中';
+
+  @override
+  String get taskRunning => '运行中';
+
+  @override
+  String get taskWaitingInput => '等待输入';
+
+  @override
+  String get taskFailed => '失败';
+
+  @override
+  String get approve => '批准';
+
+  @override
+  String get reject => '拒绝';
+
+  @override
+  String get approveAndRun => '批准并运行';
+
+  @override
+  String get modify => '修改';
+
+  @override
+  String get answer => '回答';
+
+  @override
+  String get answerHint => '输入你的回答…';
+
+  @override
+  String get taskParamsHint => '调整参数（可选）';
+
+  @override
+  String get realityCheckPrompt => '你现在在做梦吗？';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done / $total 步';
+  }
 }

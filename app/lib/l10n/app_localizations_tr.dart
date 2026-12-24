@@ -15773,4 +15773,51 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get room => 'Oda';
+
+  @override
+  String get timeline => 'Zaman çizelgesi';
+
+  @override
+  String get taskNeedsApproval => 'Onay bekliyor';
+
+  @override
+  String get taskQueued => 'Kuyrukta';
+
+  @override
+  String get taskRunning => 'Çalışıyor';
+
+  @override
+  String get taskWaitingInput => 'Girdi bekliyor';
+
+  @override
+  String get taskFailed => 'Başarısız';
+
+  @override
+  String get approve => 'Onayla';
+
+  @override
+  String get reject => 'Reddet';
+
+  @override
+  String get approveAndRun => 'Onayla ve çalıştır';
+
+  @override
+  String get modify => 'Değiştir';
+
+  @override
+  String get answer => 'Yanıtla';
+
+  @override
+  String get answerHint => 'Yanıtınızı yazın…';
+
+  @override
+  String get taskParamsHint => 'Parametreleri ayarlayın (isteğe bağlı)';
+
+  @override
+  String get realityCheckPrompt => 'Şu anda rüya mı görüyorsunuz?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done / $total adım';
+  }
 }

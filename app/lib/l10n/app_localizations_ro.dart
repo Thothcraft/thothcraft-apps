@@ -15832,4 +15832,51 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get room => 'Cameră';
+
+  @override
+  String get timeline => 'Cronologie';
+
+  @override
+  String get taskNeedsApproval => 'Necesită aprobare';
+
+  @override
+  String get taskQueued => 'În coadă';
+
+  @override
+  String get taskRunning => 'În execuție';
+
+  @override
+  String get taskWaitingInput => 'Așteaptă date';
+
+  @override
+  String get taskFailed => 'Eșuat';
+
+  @override
+  String get approve => 'Aprobă';
+
+  @override
+  String get reject => 'Respinge';
+
+  @override
+  String get approveAndRun => 'Aprobă și rulează';
+
+  @override
+  String get modify => 'Modifică';
+
+  @override
+  String get answer => 'Răspunde';
+
+  @override
+  String get answerHint => 'Scrie răspunsul…';
+
+  @override
+  String get taskParamsHint => 'Ajustează parametrii (opțional)';
+
+  @override
+  String get realityCheckPrompt => 'Visezi acum?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done din $total pași';
+  }
 }

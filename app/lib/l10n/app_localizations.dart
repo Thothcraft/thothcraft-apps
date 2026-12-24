@@ -27644,6 +27644,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Room'**
   String get room;
+
+  /// Thoth tasks/timeline surface
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get timeline;
+
+  /// Thoth tasks/timeline surface
+  ///
+  /// In en, this message translates to:
+  /// **'Needs approval'**
+  String get taskNeedsApproval;
+
+  /// Thoth tasks/timeline surface
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get taskQueued;
+
+  /// Thoth tasks/timeline surface
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get taskRunning;
+
+  /// Thoth tasks/timeline surface
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for input'**
+  String get taskWaitingInput;
+
+  /// Thoth tasks/timeline surface
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get taskFailed;
+
+  /// Thoth tasks/timeline surface
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get approve;
+
+  /// Thoth tasks/timeline surface
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get reject;
+
+  /// Thoth tasks/timeline surface
+  ///
+  /// In en, this message translates to:
+  /// **'Approve & run'**
+  String get approveAndRun;
+
+  /// Thoth tasks/timeline surface
+  ///
+  /// In en, this message translates to:
+  /// **'Modify'**
+  String get modify;
+
+  /// Thoth tasks/timeline surface
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get answer;
+
+  /// Thoth tasks/timeline surface
+  ///
+  /// In en, this message translates to:
+  /// **'Type your answer…'**
+  String get answerHint;
+
+  /// Thoth tasks/timeline surface
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust parameters (optional)'**
+  String get taskParamsHint;
+
+  /// Reality-check dream prompt
+  ///
+  /// In en, this message translates to:
+  /// **'Are you currently dreaming?'**
+  String get realityCheckPrompt;
+
+  /// Thoth task step progress
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} steps'**
+  String taskStepsProgress(String done, String total);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

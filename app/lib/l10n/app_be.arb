@@ -12299,5 +12299,20 @@
     "quietPayerTitle": "Няма запісаў 5 дзён",
     "quietPayerMessage": "Праверце свой Thothcraft.",
     "quietPayerCheck": "Праверыць",
-    "room": "Пакой"
+    "room": "Пакой",
+    "timeline": "Стужка часу",
+    "taskNeedsApproval": "Патрабуецца ўхваленне",
+    "taskQueued": "У чарзе",
+    "taskRunning": "Выконваецца",
+    "taskWaitingInput": "Чакае ўводу",
+    "taskFailed": "Памылка",
+    "approve": "Ухваліць",
+    "reject": "Адхіліць",
+    "approveAndRun": "Ухваліць і запусціць",
+    "modify": "Змяніць",
+    "answer": "Адказаць",
+    "answerHint": "Напішыце адказ…",
+    "taskParamsHint": "Змяніце параметры (неабавязкова)",
+    "realityCheckPrompt": "Ці сніце вы зараз?",
+    "taskStepsProgress": "{done} з {total} крокаў"
 }

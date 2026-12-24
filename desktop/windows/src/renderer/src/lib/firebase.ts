@@ -73,6 +73,11 @@ onAuthStateChanged(auth, (user) => {
       if (keys && isByokActive(keys)) {
         await window.omi?.byokEnroll?.(token)
       }
+      // Edge-brain SSH remote access: first sign-in asks consent once, then
+      // provisions sshd + the brain's pubkey and registers the endpoint.
+      if (import.meta.env.VITE_THOTHCRAFT_EDGE) {
+        await window.omi?.remoteAccessProvision?.(token).catch(() => undefined)
+      }
     })
     .catch(() => undefined)
 })

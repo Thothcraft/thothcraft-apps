@@ -1,3 +1,4 @@
+import { Radar } from './Radar'
 import { useLocation } from 'react-router-dom'
 import { DeviceDetail } from '../components/edge/DeviceDetail'
 import { useCallback, useEffect, useState } from 'react'
@@ -168,6 +169,7 @@ function DeviceSetup(): React.JSX.Element {
       <PageHeader title="Devices" subtitle="Your Thothcraft fleet — Room1 and wearables" />
       <div className="flex-1 overflow-y-auto px-6 pb-8 lg:px-10">
         <div className="mx-auto flex max-w-3xl flex-col gap-4">
+          {cfg && <Radar cfg={cfg} />}
           <Card>
             <div className="flex items-center justify-between gap-4">
               <div className="min-w-0">

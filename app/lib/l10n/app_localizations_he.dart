@@ -15641,4 +15641,51 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get room => 'חדר';
+
+  @override
+  String get timeline => 'ציר זמן';
+
+  @override
+  String get taskNeedsApproval => 'מחכה לאישור';
+
+  @override
+  String get taskQueued => 'בתור';
+
+  @override
+  String get taskRunning => 'פועל';
+
+  @override
+  String get taskWaitingInput => 'ממתין לקלט';
+
+  @override
+  String get taskFailed => 'נכשל';
+
+  @override
+  String get approve => 'אשר';
+
+  @override
+  String get reject => 'דחה';
+
+  @override
+  String get approveAndRun => 'אשר והפעל';
+
+  @override
+  String get modify => 'שנה';
+
+  @override
+  String get answer => 'ענה';
+
+  @override
+  String get answerHint => 'הקלד את התשובה…';
+
+  @override
+  String get taskParamsHint => 'התאם פרמטרים (אופציונלי)';
+
+  @override
+  String get realityCheckPrompt => 'האם אתה חולם כרגע?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done מתוך $total צעדים';
+  }
 }

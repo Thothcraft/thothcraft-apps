@@ -15751,4 +15751,51 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get room => 'Tuba';
+
+  @override
+  String get timeline => 'Ajajoon';
+
+  @override
+  String get taskNeedsApproval => 'Vajab kinnitust';
+
+  @override
+  String get taskQueued => 'Järjekorras';
+
+  @override
+  String get taskRunning => 'Töötab';
+
+  @override
+  String get taskWaitingInput => 'Ootab sisendit';
+
+  @override
+  String get taskFailed => 'Ebaõnnestus';
+
+  @override
+  String get approve => 'Kinnita';
+
+  @override
+  String get reject => 'Lükka tagasi';
+
+  @override
+  String get approveAndRun => 'Kinnita ja käivita';
+
+  @override
+  String get modify => 'Muuda';
+
+  @override
+  String get answer => 'Vasta';
+
+  @override
+  String get answerHint => 'Kirjuta vastus…';
+
+  @override
+  String get taskParamsHint => 'Kohanda parameetreid (valikuline)';
+
+  @override
+  String get realityCheckPrompt => 'Kas sa praegu näed und?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done / $total sammu';
+  }
 }

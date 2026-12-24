@@ -15879,4 +15879,51 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get room => 'Kuwarto';
+
+  @override
+  String get timeline => 'Timeline';
+
+  @override
+  String get taskNeedsApproval => 'Kailangan ng pag-apruba';
+
+  @override
+  String get taskQueued => 'Naka-queue';
+
+  @override
+  String get taskRunning => 'Tumatakbo';
+
+  @override
+  String get taskWaitingInput => 'Naghihintay ng input';
+
+  @override
+  String get taskFailed => 'Nabigo';
+
+  @override
+  String get approve => 'Aprubahan';
+
+  @override
+  String get reject => 'Tanggihan';
+
+  @override
+  String get approveAndRun => 'Aprubahan at patakbuhin';
+
+  @override
+  String get modify => 'Baguhin';
+
+  @override
+  String get answer => 'Sagutin';
+
+  @override
+  String get answerHint => 'I-type ang sagot mo…';
+
+  @override
+  String get taskParamsHint => 'Ayusin ang mga parameter (opsyonal)';
+
+  @override
+  String get realityCheckPrompt => 'Nanaginip ka ba ngayon?';
+
+  @override
+  String taskStepsProgress(String done, String total) {
+    return '$done ng $total hakbang';
+  }
 }

@@ -4742,5 +4742,20 @@
     "quietPayerTitle": "Cap gravació en 5 dies",
     "quietPayerMessage": "Comprova el teu Thothcraft.",
     "quietPayerCheck": "Comprova",
-    "room": "Habitació"
+    "room": "Habitació",
+    "timeline": "Cronologia",
+    "taskNeedsApproval": "Cal aprovació",
+    "taskQueued": "En cua",
+    "taskRunning": "En execució",
+    "taskWaitingInput": "Esperant entrada",
+    "taskFailed": "Ha fallat",
+    "approve": "Aprova",
+    "reject": "Rebutja",
+    "approveAndRun": "Aprova i executa",
+    "modify": "Modifica",
+    "answer": "Respon",
+    "answerHint": "Escriu la resposta…",
+    "taskParamsHint": "Ajusta els paràmetres (opcional)",
+    "realityCheckPrompt": "Estàs somiant ara mateix?",
+    "taskStepsProgress": "{done} de {total} passos"
 }

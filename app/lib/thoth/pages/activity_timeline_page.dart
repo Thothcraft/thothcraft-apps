@@ -5,6 +5,7 @@
 /// sleep / walk). Digital: events devices post to Brain `/v1/activity`
 /// (desktop app focus, phone sessions, recordings).
 library;
+import 'desk_map.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -260,6 +261,7 @@ class _ActivityTimelinePageState extends State<ActivityTimelinePage> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(OmiSpacing.md),
           children: [
+            DeskMap(context.read<RoomProvider>()),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: SegmentedButton<TimelineFilter>(

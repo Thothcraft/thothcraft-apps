@@ -44,6 +44,7 @@ import 'package:omi/thoth/activity_log.dart';
 import 'package:omi/env/env.dart';
 import 'package:omi/env/environment_profile.dart';
 import 'package:omi/thoth/pages/room_page.dart';
+import 'package:omi/thoth/pages/thoth_tasks_page.dart';
 import 'package:omi/pages/home/home_widgets_publisher.dart';
 import 'package:omi/pages/phone_calls/active_call_banner.dart';
 import 'package:omi/pages/settings/settings_drawer.dart';
@@ -244,10 +245,17 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
             HomeContentPage(key: _homeContentPageKey, edgeTimeline: Env.profile == AppEnvironmentProfile.thoth);
         break;
       case HomeProvider.tasksTab:
-        _pages[pageIndex] = ActionItemsPage(key: _actionItemsPageKey);
+        _pages[pageIndex] = Env.profile == AppEnvironmentProfile.thoth
+            ? const ThothTasksPage()
+            : ActionItemsPage(key: _actionItemsPageKey);
         break;
       case HomeProvider.roomTab:
-        _pages[pageIndex] = const RoomPage();
+        // Thoth profile: the third primary page is Chat (room/devices stay
+        // secondary via the fleet pill sheet). ColoredBox keeps the sheet's
+        // empty-state glass opaque when embedded in the IndexedStack.
+        _pages[pageIndex] = Env.profile == AppEnvironmentProfile.thoth
+            ? ColoredBox(color: OmiColors.surface0, child: const ChatPage(isPivotBottom: false))
+            : const RoomPage();
         break;
     }
   }
@@ -924,9 +932,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
                       Column(
                         children: [
                           HomeTabSwitcher(
-                            trailing: onHome ? null : _buildTasksActions(context),
+                            trailing: onHome || Env.profile == AppEnvironmentProfile.thoth
+                                ? null
+                                : _buildTasksActions(context),
                             onTabTap: (index, isRepeat) {
-                              if (index == HomeProvider.tasksTab) {
+                              if (index == HomeProvider.tasksTab &&
+                                  Env.profile != AppEnvironmentProfile.thoth) {
                                 unawaited(context.read<ActionItemsProvider>().forceRefreshActionItems());
                               }
                               if (isRepeat) {

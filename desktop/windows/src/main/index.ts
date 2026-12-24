@@ -1,3 +1,4 @@
+import { registerRoomRelay } from './roomRelay'
 import {
   app,
   shell,
@@ -95,6 +96,7 @@ import { registerAgentCardHandlers } from './ipc/agentCards'
 import { registerVoiceHubHandlers } from './ipc/voiceHub'
 import { registerVoiceToolHandlers } from './ipc/voiceTool'
 import { registerByokHandlers } from './ipc/byok'
+import { registerRemoteAccessHandlers } from './ipc/remoteAccess'
 import { registerMcpExportsHandlers } from './ipc/mcpExports'
 import { registerAuthStoreHandlers } from './ipc/authStore'
 import { registerPiMonoHandlers } from './ipc/pimono'
@@ -440,6 +442,13 @@ if (process.platform === 'linux') {
     'WebRTCPipeWireCapturer,PulseaudioLoopbackForScreenShare'
   )
 }
+// macOS: the Metal ANGLE backend composites a blank window on some hosts
+// (observed on arm64; DOM/layout intact, raster output solid). The OpenGL
+// backend paints correctly and keeps WebGL. OMI_ANGLE=metal restores the
+// default on unaffected machines.
+if (process.platform === 'darwin') {
+  app.commandLine.appendSwitch('use-angle', process.env.OMI_ANGLE || 'gl')
+}
 
 const icon = nativeImage.createFromPath(iconPath)
 import {
@@ -552,7 +561,16 @@ function createWindow(): BrowserWindow {
       // Keep renderer timers running at full rate when the window is minimized/
       // hidden, so Rewind's background screen capture keeps sampling instead of
       // being throttled to ~once/minute by Chromium's background policy.
-      backgroundThrottling: false
+      backgroundThrottling: false,
+      // The window is created show:false and revealed on ready-to-show, which
+      // requires a painted first frame. On some hosts (observed on macOS 26)
+      // the hidden-window surface is invalidated during the first navigation —
+      // the renderer defers all main frames, ready-to-show never fires, and the
+      // window presents an empty surface even if it is later shown (Electron
+      // #54090). Keep painting while hidden so the first frame always lands.
+      // Scoped to darwin: on Windows the window regularly sits hidden in the
+      // tray and always-paint would burn GPU for nothing.
+      ...(process.platform === 'darwin' ? { paintWhenInitiallyHidden: true } : {})
     }
   })
 
@@ -574,6 +592,18 @@ function createWindow(): BrowserWindow {
       mainWindow.show()
       if (process.platform === 'linux') mainWindow.focus()
     }
+  })
+
+  // If the first frame never arrives, ready-to-show never fires and the window
+  // stays invisible forever (see the paintWhenInitiallyHidden note above).
+  // Reveal it a few seconds after the page finishes loading regardless — a
+  // window that shows late beats one that never shows.
+  mainWindow.webContents.once('did-finish-load', () => {
+    setTimeout(() => {
+      if (!mainWindow.isDestroyed() && !mainWindow.isVisible() && !startHidden) {
+        mainWindow.show()
+      }
+    }, 3000)
   })
 
   // Close = hide to tray (Windows stays resident in the tray), unless the app is
@@ -650,6 +680,7 @@ function createWindow(): BrowserWindow {
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
 app.whenReady().then(async () => {
+  registerRoomRelay(() => mainWindow)
   // Lost the single-instance race: this process is already quitting — do no
   // window/service setup, just let it exit and hand off to the first instance.
   if (!gotSingleInstanceLock) return
@@ -991,6 +1022,8 @@ app.whenReady().then(async () => {
   registerVoiceToolHandlers()
   // BYOK key management IPC (encrypted-at-rest provider keys for Settings).
   registerByokHandlers()
+  // Edge-brain SSH remote access (consent → brain pubkey + sshd → register).
+  registerRemoteAccessHandlers()
   // "Use omi memory anywhere" MCP export connectors (hosted key + config writers).
   registerMcpExportsHandlers()
   // Firebase auth token store IPC (encrypted-at-rest ID/refresh tokens). Backs the
@@ -1071,7 +1104,7 @@ app.whenReady().then(async () => {
   // Every dep reads through the module-level ref (never a captured instance) so
   // the tray keeps working if the window is ever re-created.
   createTray({
-    ownerWindow: () => mainWindow && !mainWindow.isDestroyed() ? mainWindow.webContents : null,
+    ownerWindow: () => (mainWindow && !mainWindow.isDestroyed() ? mainWindow.webContents : null),
     toggleQuiet: () => withMainWindow((win) => win.webContents.send('tray:toggle-quiet')),
     showMainWindow: surfaceMainWindow,
     hideMainWindow: () => withMainWindow((win) => win.hide()),

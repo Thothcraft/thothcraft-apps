@@ -4742,5 +4742,20 @@
     "quietPayerTitle": "Ei tallenteita 5 päivään",
     "quietPayerMessage": "Tarkista Omisi.",
     "quietPayerCheck": "Tarkista",
-    "room": "Huone"
+    "room": "Huone",
+    "timeline": "Aikajana",
+    "taskNeedsApproval": "Vaatii hyväksynnän",
+    "taskQueued": "Jonossa",
+    "taskRunning": "Käynnissä",
+    "taskWaitingInput": "Odottaa syötettä",
+    "taskFailed": "Epäonnistui",
+    "approve": "Hyväksy",
+    "reject": "Hylkää",
+    "approveAndRun": "Hyväksy ja aja",
+    "modify": "Muokkaa",
+    "answer": "Vastaa",
+    "answerHint": "Kirjoita vastauksesi…",
+    "taskParamsHint": "Säädä parametreja (valinnainen)",
+    "realityCheckPrompt": "Näetkö parhaillaan unta?",
+    "taskStepsProgress": "{done} / {total} vaihetta"
 }
