@@ -35,6 +35,7 @@ struct EdgeTimelineClient {
     let id: String
     let sender: String
     let text: String
+    var taskId: String? = nil
   }
 
   struct FileEndpoint: Decodable, Identifiable, Sendable {
@@ -160,8 +161,21 @@ struct EdgeTimelineClient {
   }
 
   func messages(token: String) async throws -> [ChatMessage] {
-    let data = try await request("v2/messages", token: token, query: [URLQueryItem(name: "limit", value: "30")])
-    return try Self.decoder().decode([ChatMessage].self, from: data)
+    struct History: Decodable {
+      struct Turn: Decodable {
+        let turnId: String
+        let question: String
+        let answer: String
+        let status: String
+        let taskId: String?
+      }
+      let turns: [Turn]
+    }
+    let data = try await request("v1/thoth/chat", token: token)
+    return try Self.decoder().decode(History.self, from: data).turns.flatMap { turn in
+      [ChatMessage(id: turn.turnId + "-q", sender: "human", text: turn.question),
+       ChatMessage(id: turn.turnId + "-a", sender: "thoth", text: turn.answer.isEmpty ? turn.status : turn.answer, taskId: turn.taskId)]
+    }
   }
 
   func listTasks(token: String) async throws -> [LocalTask] {
@@ -358,6 +372,7 @@ struct EdgeTimelineClient {
     let steps: [ThothStep]?
     let progress: Progress?
     let mermaid: String?
+    let planIssue, request: String?
   }
 
   struct ThothChatResult: Decodable {
@@ -396,6 +411,37 @@ struct EdgeTimelineClient {
       "v1/thoth/tasks/\(taskId)/control", token: token,
       body: Body(action: action, text: text, step: step, approve: approve))
     return try Self.decoder().decode(ThothTask.self, from: data)
+  }
+
+  struct ResourceLink: Decodable, Sendable { let name: String; let url: URL }
+  struct CollectionOption: Decodable, Identifiable, Sendable { let id, name: String }
+  struct Connection: Decodable, Identifiable, Sendable {
+    let id, title, description, active: String
+    let local, configured: Bool
+    let accounts: [String]
+    let services: [ResourceLink]
+    let collections: [CollectionOption]?
+  }
+  struct ConnectionResponse: Decodable, Sendable {
+    let providers: [Connection]?
+    let items: [ResourceLink]?
+    let authUrl, url: URL?
+    let state, code: String?
+    let interval: Int?
+    let connected: Bool?
+  }
+  func connections(_ token: String) async throws -> [Connection] {
+    let data = try await request("v1/thoth/integrations",token:token)
+    return try Self.decoder().decode(ConnectionResponse.self,from:data).providers ?? []
+  }
+  func googleConsent(_ token: String, port: UInt16) async throws -> ConnectionResponse {
+    let data = try await request("v1/thoth/integrations/google/start",token:token,
+      query:[URLQueryItem(name:"port",value:String(port))],body:[String:String]())
+    return try Self.decoder().decode(ConnectionResponse.self,from:data)
+  }
+  func connection(_ token: String,_ id: String,_ action: [String:String]) async throws -> ConnectionResponse {
+    let data = try await request("v1/thoth/integrations/"+id,token:token,body:action,timeout:35)
+    return try Self.decoder().decode(ConnectionResponse.self,from:data)
   }
 
   private func request(
@@ -450,3 +496,108 @@ struct EdgeTimelineClient {
   }
 }
 
+
+import Darwin
+
+extension EdgeTimelineClient {
+  private struct BrainSSHKey: Decodable {
+    let publicKey: String
+    let sourceAddresses: [String]
+  }
+
+  private struct SSHRegistration: Encodable {
+    let sshUser: String
+    let deviceName: String
+    let platform = "mac"
+    let port = 22
+    let addresses: [String]
+    let hostPublicKeys: [String]
+  }
+
+  private static func privateIP(_ ip: String) -> Bool {
+    let parts = ip.split(separator: ".", omittingEmptySubsequences: false)
+    let octets = parts.compactMap { UInt8($0) }
+    guard parts.count == 4, octets.count == 4,
+      octets.map({String($0)}).joined(separator: ".") == ip else { return false }
+    return octets[0] == 10 || (octets[0] == 192 && octets[1] == 168)
+      || (octets[0] == 172 && (16...31).contains(octets[1]))
+      || (octets[0] == 100 && (64...127).contains(octets[1]))
+  }
+
+  private static func addresses() -> [String] {
+    var list: UnsafeMutablePointer<ifaddrs>?
+    guard getifaddrs(&list) == 0, let head = list else { return [] }
+    defer { freeifaddrs(head) }
+    var addresses = [String]()
+    var item: UnsafeMutablePointer<ifaddrs>? = head
+    while let current = item {
+      defer { item = current.pointee.ifa_next }
+      guard let address = current.pointee.ifa_addr, address.pointee.sa_family == AF_INET else { continue }
+      var name = [CChar](repeating: 0, count: Int(NI_MAXHOST))
+      if getnameinfo(address, socklen_t(address.pointee.sa_len), &name, socklen_t(name.count), nil, 0, NI_NUMERICHOST) == 0 {
+        let ip = String(decoding: name.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
+        if privateIP(ip) && !addresses.contains(ip) { addresses.append(ip) }
+      }
+    }
+    return Array(addresses.prefix(8))
+  }
+
+  private static func runSSHSetupTool(_ path: String, _ args: [String]) throws -> Bool {
+    let process = Process()
+    process.executableURL = URL(fileURLWithPath: path)
+    process.arguments = args
+    process.standardOutput = FileHandle.nullDevice
+    process.standardError = FileHandle.nullDevice
+    try process.run()
+    process.waitUntilExit()
+    return process.terminationStatus == 0
+  }
+
+  func provisionSSH(token: String) async throws {
+    struct Result: Decodable { let verified: Bool }
+    guard endpoint.scheme == "https" || ["localhost", "127.0.0.1", "::1"].contains(endpoint.host ?? "")
+    else { throw Failure.credentials }
+    let data = try await request("v1/edge/ssh-public-key", token: token)
+    let key = try Self.decoder().decode(BrainSSHKey.self, from: data)
+    let parts = key.publicKey.split(separator: " ")
+    let allowed = key.sourceAddresses.filter(Self.privateIP)
+    let ips = Self.addresses()
+    guard !ips.isEmpty, !allowed.isEmpty, parts.count >= 2, parts[0] == "ssh-ed25519",
+      parts[1].hasPrefix("AAAAC3NzaC1lZDI1NTE5AAAAI"), Data(base64Encoded: String(parts[1]))?.count == 51
+    else { throw Failure.malformedResponse }
+    let identity = "ssh-ed25519 " + String(parts[1])
+    let defaults = UserDefaults.standard
+    if let pinned = defaults.string(forKey: "thoth.pairedSSHKey"), pinned != identity { throw Failure.credentials }
+    if try !Self.runSSHSetupTool("/usr/bin/nc", ["-z", "-G", "2", "127.0.0.1", "22"]) {
+      guard try Self.runSSHSetupTool("/usr/bin/osascript", ["-e",
+        "do shell script \"/usr/sbin/systemsetup -setremotelogin on\" with administrator privileges"]),
+        try Self.runSSHSetupTool("/usr/bin/nc", ["-z", "-G", "3", "127.0.0.1", "22"]) else { throw Failure.unavailable }
+    }
+    let hostKeys = ["ed25519", "ecdsa", "rsa"].compactMap {
+      try? String(contentsOfFile: "/etc/ssh/ssh_host_\($0)_key.pub", encoding: .utf8)
+        .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+    guard !hostKeys.isEmpty else { throw Failure.unavailable }
+    let fm = FileManager.default
+    let dir = fm.homeDirectoryForCurrentUser.appendingPathComponent(".ssh")
+    try fm.createDirectory(at: dir, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+    let url = dir.appendingPathComponent("authorized_keys")
+    let existing = fm.fileExists(atPath: url.path) ? try String(contentsOf: url, encoding: .utf8) : ""
+    let line = "from=\"" + allowed.joined(separator: ",") + "\",restrict " + identity + " thothcraft-edge-brain"
+    if !existing.split(separator: "\n").contains(where: { !$0.hasPrefix("#") && $0.contains(identity) }) {
+      if !fm.fileExists(atPath: url.path) {
+        guard fm.createFile(atPath: url.path, contents: nil, attributes: [.posixPermissions: 0o600]) else { throw Failure.unavailable }
+      }
+      let file = try FileHandle(forWritingTo: url)
+      defer { try? file.close() }
+      try file.seekToEnd()
+      try file.write(contentsOf: Data(((existing.isEmpty || existing.hasSuffix("\n") ? "" : "\n") + line + "\n").utf8))
+      try fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+    }
+    defaults.set(identity, forKey: "thoth.pairedSSHKey")
+    let body = SSHRegistration(sshUser: NSUserName(), deviceName: ProcessInfo.processInfo.hostName,
+                               addresses: ips, hostPublicKeys: hostKeys)
+    let response = try await request("v1/edge/devices/ssh", token: token, body: body, timeout: 70)
+    guard try Self.decoder().decode(Result.self, from: response).verified else { throw Failure.unavailable }
+  }
+}

@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 
 /// Lightweight Edge Brain session for the status-bar surface — mints a token
@@ -18,6 +19,10 @@ final class ThothEdgeSession: ObservableObject {
   @Published private(set) var tasks: [EdgeTimelineClient.LocalTask] = []
   @Published private(set) var lastReply: String?
   @Published private(set) var asking = false
+  @Published private(set) var thothTasks: [EdgeTimelineClient.ThothTask] = []
+  @Published private(set) var presence: ThothPresence = .disconnected
+  private var linkUp = false
+  private var listeningWatch: AnyCancellable?
 
   let client: EdgeTimelineClient?
   private var token = ""
@@ -26,6 +31,15 @@ final class ThothEdgeSession: ObservableObject {
 
   init() {
     client = EdgeDesktopProfile.endpoint.flatMap { EdgeTimelineClient(endpoint: $0) }
+    listeningWatch = ThothPresenceSignals.shared.$listening.sink { [weak self] _ in
+      Task { @MainActor in self?.updatePresence() }
+    }
+  }
+
+  private func updatePresence() {
+    presence = ThothPresence.derive(
+      connected: linkUp, taskStatuses: thothTasks.map(\.status),
+      listening: ThothPresenceSignals.shared.listening)
   }
 
   /// Kick off session setup once the popover (or app) is live. Safe to call
@@ -69,6 +83,11 @@ final class ThothEdgeSession: ObservableObject {
         startPolling()
       } catch {
         phase = .failed("Edge Brain unreachable — check it is running")
+        linkUp = false
+        updatePresence()
+        // A seeded key retries quietly instead of leaving the icon dark.
+        try? await Task.sleep(for: .seconds(20))
+        if token.isEmpty { connect() }
       }
     }
   }
@@ -87,11 +106,18 @@ final class ThothEdgeSession: ObservableObject {
   private func reloadTasks(_ ownerToken: String) async {
     guard let client else { return }
     do {
-      let latest = try await client.listTasks(token: ownerToken)
+      async let local = client.listTasks(token: ownerToken)
+      async let graph = client.thothTasks(token: ownerToken)
+      let (latest, graphs) = try await (local, graph)
       guard !Task.isCancelled, token == ownerToken else { return }
       tasks = latest.sorted { $0.createdAt > $1.createdAt }
+      thothTasks = graphs
+      linkUp = true
+      updatePresence()
       if phase == .failed("") || phase != .ready { phase = .ready }
     } catch {
+      linkUp = false
+      updatePresence()
       if token == ownerToken, tasks.isEmpty {
         // Keep a stale-but-usable session on transient drops.
       }

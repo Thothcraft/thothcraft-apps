@@ -15,6 +15,7 @@ final class ThothQuickPanelController: NSObject, NSPopoverDelegate {
   private var previewPopover: NSPopover?
   private var field: NSTextField?
   private var statusLabel: NSTextField?
+  private var headline: NSTextField?
   private var imageView: ClickableImageView?
   private var pollTimer: Timer?
   private var client: EdgeTimelineClient?
@@ -26,10 +27,11 @@ final class ThothQuickPanelController: NSObject, NSPopoverDelegate {
   }
 
   /// Hover summon: task input only.
-  func showInput(relativeTo button: NSStatusBarButton) {
+  func showInput(relativeTo button: NSStatusBarButton, activity: String) {
     previewPopover?.performClose(nil)
     if inputPopover == nil { inputPopover = makeInputPopover() }
     guard let popover = inputPopover, !popover.isShown else { return }
+    headline?.stringValue = "\(OmiDateFormat.time(Date()))   Thoth · \(activity)"
     // Hover on the status item is a real user summon.
     DesktopAutomationWindowPresentation.revealForUser()
     popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
@@ -50,10 +52,17 @@ final class ThothQuickPanelController: NSObject, NSPopoverDelegate {
 
   private func makeInputPopover() -> NSPopover {
     let controller = NSViewController()
-    let view = NSView(frame: NSRect(x: 0, y: 0, width: 500, height: 62))
+    let view = NSView(frame: NSRect(x: 0, y: 0, width: 500, height: 84))
+
+    let head = NSTextField(labelWithString: "")
+    head.frame = NSRect(x: 12, y: 60, width: 476, height: 16)
+    head.font = .systemFont(ofSize: 11, weight: .medium)
+    head.lineBreakMode = .byTruncatingTail
+    self.headline = head
+    view.addSubview(head)
 
     let field = NSTextField(frame: NSRect(x: 12, y: 30, width: 476, height: 24))
-    field.placeholderString = "Ask the desktop agent…  (⏎ runs it on the edge brain)"
+    field.placeholderString = "Ask anything…"
     field.font = .systemFont(ofSize: 12)
     field.bezelStyle = .roundedBezel
     field.target = self
@@ -156,7 +165,7 @@ final class ThothQuickPanelController: NSObject, NSPopoverDelegate {
     let key = String(cString: rawKey).trimmingCharacters(in: .whitespacesAndNewlines)
     if client == nil { client = EdgeTimelineClient(endpoint: endpoint) }
     guard let client else { statusLabel?.stringValue = "bad edge endpoint"; return }
-    statusLabel?.stringValue = "asking…"
+    statusLabel?.stringValue = "Thinking…"
     Task {
       do {
         if token == nil { token = try await client.signIn(secret: key) }
@@ -165,15 +174,15 @@ final class ThothQuickPanelController: NSObject, NSPopoverDelegate {
         if result.mode == "reply" {
           statusLabel?.stringValue = String((result.reply ?? "done").prefix(110))
         } else if let task = result.task {
-          statusLabel?.stringValue =
-            "task \(task.id) — \(task.status == "pending_approval" ? "awaiting approval in the app" : task.status)"
+          statusLabel?.stringValue = task.status == "pending_approval"
+            ? "Plan ready — approve it in Tasks" : "Working on it: \(task.title)"
         } else {
-          statusLabel?.stringValue = "queued"
+          statusLabel?.stringValue = "Working on it"
         }
         field.stringValue = ""
       } catch {
         token = nil   // next submit re-signs (expired token retry path)
-        statusLabel?.stringValue = "could not reach the edge brain"
+        statusLabel?.stringValue = "Thoth is unreachable right now"
       }
     }
   }

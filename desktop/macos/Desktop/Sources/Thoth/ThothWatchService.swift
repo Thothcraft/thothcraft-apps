@@ -29,7 +29,7 @@ final class ThothWatchService: NSObject, ObservableObject {
   @Published private(set) var firmware: String?
   @Published private(set) var battery: Int?
   @Published private(set) var imuPackets = 0
-  @Published private(set) var enabled = true
+  @Published private(set) var enabled = false
 
   var isConnected: Bool {
     if case .connected = state { return true }
@@ -78,6 +78,7 @@ final class ThothWatchService: NSObject, ObservableObject {
   func setEnabled(_ on: Bool) {
     enabled = on
     if !on {
+      if central.isScanning { central.stopScan() }
       retryWork?.cancel()
       if let peripheral { central.cancelPeripheralConnection(peripheral) }
       self.peripheral = nil
@@ -150,6 +151,10 @@ extension ThothWatchService: CBCentralManagerDelegate {
 
   nonisolated func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
     Task { @MainActor in
+      guard enabled, peripheral == self.peripheral else {
+        central.cancelPeripheralConnection(peripheral)
+        return
+      }
       state = .connected(name: watchName ?? "thoth watch")
       peripheral.discoverServices([Self.imuService, Self.disService, Self.basService])
       // Connected: keep scanning stopped — the link slot is ours now.

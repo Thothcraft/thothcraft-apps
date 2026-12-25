@@ -59,6 +59,33 @@ final class EdgeFleetBridge: ObservableObject {
   @Published private(set) var necklaceCodecSupported = true
   @Published private(set) var lastTranscript: String?
 
+  @Published private(set) var hostWatch = UserDefaults.standard.bool(forKey: "thoth.hostWatch")
+  @Published private(set) var hostNecklace = UserDefaults.standard.bool(forKey: "thoth.hostNecklace")
+
+  func setHostWatch(_ on: Bool) {
+    hostWatch = on
+    UserDefaults.standard.set(on, forKey: "thoth.hostWatch")
+    ThothWatchService.shared.setEnabled(on)
+  }
+
+  func setHostNecklace(_ on: Bool) {
+    hostNecklace = on
+    UserDefaults.standard.set(on, forKey: "thoth.hostNecklace")
+    if on { pickNecklace(from: discovered) } else { releasePendant() }
+  }
+
+  private func releasePendant() {
+    sessionGeneration &+= 1
+    linkTask?.cancel()
+    linkTask = nil
+    necklace = nil
+    necklaceStreaming = false
+    if let current = connection {
+      connection = nil
+      Task { await current.disconnect() }
+    }
+  }
+
   private let logger = Logger(subsystem: "me.omi.desktop", category: "EdgeFleetBridge")
   private let manager = BluetoothManager.shared
   private var scanTask: Task<Void, Never>?
@@ -87,9 +114,9 @@ final class EdgeFleetBridge: ObservableObject {
         try? await Task.sleep(for: .seconds(30))
       }
     }
-    // Auto-own the watch's single BLE link whenever the phone isn't holding
-    // it — the watch advertises only while free.
-    ThothWatchService.shared.setEnabled(true)
+    // Phone is the default host. A reconnect or app update must not move
+    // capture to another device without a deliberate choice.
+    ThothWatchService.shared.setEnabled(hostWatch)
     // Same lifecycle for room nodes: discover thothcraft-room*/thoth-setup-*
     // beacons for app-side commissioning (per docs/ble-contract.md the app,
     // not the brain, is the room node's client).
@@ -101,8 +128,9 @@ final class EdgeFleetBridge: ObservableObject {
     scanTask = nil
     manager.stopScanning()
     ThothRoomNodeService.shared.setEnabled(false)
-    linkTask?.cancel()
-    linkTask = nil
+    ThothWatchService.shared.setEnabled(false)
+    cancellables.removeAll()
+    releasePendant()
   }
 
   /// Merge the brain's view of device liveness with what BLE sees locally.
@@ -167,6 +195,7 @@ final class EdgeFleetBridge: ObservableObject {
   }
 
   private func pickNecklace(from devices: [BtDevice]) {
+    guard hostNecklace, connection == nil, linkTask == nil else { return }
     let candidate = devices.first {
       [.friendPendant, .omi, .limitless].contains($0.type)
     }
@@ -183,6 +212,12 @@ final class EdgeFleetBridge: ObservableObject {
     let generation = sessionGeneration
     linkTask = Task { [weak self] in
       guard let self else { return }
+      defer {
+        if self.sessionGeneration == generation {
+          self.linkTask = nil
+          self.necklace = nil
+        }
+      }
       guard let conn = DeviceConnectionFactory.create(
         device: device, sessionGeneration: generation)
       else {
@@ -191,11 +226,15 @@ final class EdgeFleetBridge: ObservableObject {
       }
       do {
         try await conn.connect()
-        guard !Task.isCancelled else { return }
+        guard !Task.isCancelled, self.hostNecklace, self.sessionGeneration == generation else {
+          await conn.disconnect()
+          return
+        }
         self.connection = conn
         self.postObservation(
           kind: "audio", device: "necklace", label: "Necklace connected to this Mac")
         let codec = await conn.getAudioCodec()
+        guard !Task.isCancelled, self.hostNecklace, self.sessionGeneration == generation else { return }
         let decoder = AudioDecoderFactory.createDecoder(for: codec)
         self.necklaceCodecSupported = AudioDecoderFactory.hasFullSupport(codec)
         if !self.necklaceCodecSupported {
@@ -203,6 +242,7 @@ final class EdgeFleetBridge: ObservableObject {
           self.postObservation(
             kind: "audio", device: "necklace",
             label: "Streaming audio (codec \(codec.name), decode pending)")
+          self.finishLink(conn: conn)
           return
         }
         self.necklaceStreaming = true
@@ -211,7 +251,7 @@ final class EdgeFleetBridge: ObservableObject {
       } catch {
         self.logger.debug("Necklace link ended: \(error.localizedDescription)")
       }
-      self.finishLink(conn: conn)
+      if self.sessionGeneration == generation { self.finishLink(conn: conn) }
     }
   }
 

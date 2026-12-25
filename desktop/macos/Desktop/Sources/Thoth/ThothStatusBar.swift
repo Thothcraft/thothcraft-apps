@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SwiftUI
 
 /// Edge-profile status bar behavior: hover reveals a task-input field that
@@ -14,6 +15,8 @@ final class ThothStatusBarController: NSObject {
   private let watch = ThothWatchService.shared
   private var popover: NSPopover?
   private var hoverWork: DispatchWorkItem?
+  private var baseImage: NSImage?
+  private var presenceWatch: AnyCancellable?
 
   /// Rewire the button for split left/right click + hover. `menu` stays
   /// attached for the right-click path via the standard assign-click-clear
@@ -30,6 +33,58 @@ final class ThothStatusBarController: NSObject {
       options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
       owner: self, userInfo: nil))
     hoverButton = button
+    baseImage = button.image
+    session.start()
+    presenceWatch = session.$presence.removeDuplicates().sink { [weak self] state in
+      self?.show(state)
+    }
+  }
+
+  /// One persistent icon; the five presence states are a small badge on the
+  /// existing template mark, never extra menu-bar items.
+  private func show(_ state: ThothPresence) {
+    guard let button = hoverButton else { return }
+    button.toolTip = "Thoth · \(state.label)"
+    button.setAccessibilityValue(state.label)
+    guard let base = baseImage, let color = Self.badgeColor(state) else {
+      button.image = baseImage
+      return
+    }
+    let size = base.size
+    let badged = NSImage(size: size, flipped: false) { rect in
+      base.draw(in: rect)
+      let d = max(5, size.height * 0.36)
+      let dot = NSRect(x: rect.maxX - d, y: rect.minY, width: d, height: d)
+      NSColor.windowBackgroundColor.setFill()
+      NSBezierPath(ovalIn: dot.insetBy(dx: -1, dy: -1)).fill()
+      color.setFill()
+      NSBezierPath(ovalIn: dot).fill()
+      return true
+    }
+    badged.isTemplate = false
+    button.image = badged
+  }
+
+  /// What Thoth is doing, in one line: the task needing the owner first, then
+  /// the running one, else the presence label.
+  private func activityLine() -> String {
+    let tasks = session.thothTasks
+    if let t = tasks.first(where: { $0.status == "pending_approval" || $0.status == "waiting" }) {
+      return "Needs you: \(t.title)"
+    }
+    if let t = tasks.first(where: { $0.status == "running" }) { return t.title }
+    return session.presence.label
+  }
+
+  /// Available is the quiet default: no badge.
+  static func badgeColor(_ state: ThothPresence) -> NSColor? {
+    switch state {
+    case .available: return nil
+    case .working: return .systemBlue
+    case .listening: return .systemGreen
+    case .attention: return .systemOrange
+    case .disconnected: return .systemGray
+    }
   }
 
   private weak var hoverButton: NSStatusBarButton?
@@ -40,7 +95,7 @@ final class ThothStatusBarController: NSObject {
     let work = DispatchWorkItem { [weak self] in
       guard let self, let button = self.hoverButton else { return }
       if ThothQuickPanelController.shared.isAvailable {
-        ThothQuickPanelController.shared.showInput(relativeTo: button)
+        ThothQuickPanelController.shared.showInput(relativeTo: button, activity: self.activityLine())
       }
     }
     hoverWork = work

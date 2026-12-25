@@ -76,4 +76,57 @@ enum EdgeTimelineLanes {
     walk("", object, 0)
     return rows
   }
+
+  /// One owner-facing timeline line: "10:20 · Digital · Research manuscript".
+  struct DigestEntry: Equatable {
+    let time: Date
+    let category: String
+    let label: String
+  }
+
+  /// Owner-facing category for a lane; nil hides routine lanes (System, Occupancy
+  /// noise) from the default timeline — they remain under Details.
+  static func category(forLane lane: String) -> String? {
+    switch lane {
+    case "Voice": return "Verbal"
+    case "Digital": return "Digital"
+    case "Physical", "Activity", "Location": return "Physical"
+    case "Tasks": return "Agent"
+    case "Calendar": return "Calendar"
+    case "Pins": return "Note"
+    default: return nil
+    }
+  }
+
+  /// Collapse minute observations into change points, oldest first. Sensor
+  /// identifiers ("location.geo.v1") are not owner-facing, and a category that
+  /// keeps changing within `settle` stays one line showing its latest state.
+  static func digest(
+    _ minutes: [(minute: Date, observations: [(kind: String, label: String)])],
+    settle: TimeInterval = 300
+  ) -> [DigestEntry] {
+    var lastIndex: [String: Int] = [:]
+    var out: [DigestEntry] = []
+    for minute in minutes.sorted(by: { $0.minute < $1.minute }) {
+      for item in minute.observations {
+        guard let category = category(forLane: lane(for: item.kind)) else { continue }
+        let label = item.label.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !label.isEmpty, !isIdentifier(label) else { continue }
+        if let i = lastIndex[category] {
+          if out[i].label == label { continue }
+          if minute.minute.timeIntervalSince(out[i].time) < settle {
+            out[i] = DigestEntry(time: out[i].time, category: category, label: label)
+            continue
+          }
+        }
+        lastIndex[category] = out.count
+        out.append(DigestEntry(time: minute.minute, category: category, label: label))
+      }
+    }
+    return out
+  }
+
+  static func isIdentifier(_ label: String) -> Bool {
+    label.range(of: #"^[a-z0-9]+([._][a-z0-9]+)+$"#, options: .regularExpression) != nil
+  }
 }

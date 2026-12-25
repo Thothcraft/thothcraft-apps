@@ -37,6 +37,12 @@ struct EdgeTimelineHome: View {
   @State private var end: Date?
   @State private var sidePane: SidePane?
   @State private var attachSelection = false
+  @State private var linkedTask: String?
+  @State private var taskInbox = "mine"
+  private func inbox(_ task: EdgeTimelineClient.ThothTask) -> String {
+    if task.source == "city" || task.template == "city.policy" { return "city" }
+    return ["agent-eval", "verification", "owner-check"].contains(task.source ?? "") ? "history" : "mine"
+  }
   @State private var chatMessages: [EdgeTimelineClient.ChatMessage] = []
   @State private var draft = ""
   @State private var sending = false
@@ -65,6 +71,13 @@ struct EdgeTimelineHome: View {
   @State private var reportConfig: EdgeTimelineClient.ReportConfig?
   @State private var showReportSettings = false
   @State private var previewData: Data?
+  @State private var showConnections = false
+  @State private var showDevices = false
+  @AppStorage("thoth.sshDecision") private var sshDecision = ""
+  @State private var askSSH = false
+  @State private var settingUpSSH = false
+  @State private var sshStatus = ""
+  @State private var showDetails = false
 
   init(endpoint: String) {
     client = EdgeTimelineClient(endpoint: endpoint)
@@ -101,23 +114,21 @@ struct EdgeTimelineHome: View {
         signIn
       } else {
         VStack(spacing: 0) {
-          fleetBar
-          HSplitView {
-            timelinePane
-              .frame(minWidth: 440, maxWidth: .infinity)
-            if let sidePane {
-              Group {
-                switch sidePane {
-                case .chat: chatPane
-                case .tasks: tasksPane
-                case .files: filesPane
-                }
-              }
-              .frame(minWidth: 295, idealWidth: 370)
-              .transition(.move(edge: .trailing))
+          pageBar
+          Group {
+            switch sidePane {
+            case nil: timelinePane
+            case .chat: chatPane
+            case .tasks: tasksPane
+            case .files: filesPane
             }
           }
+          .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
+        .sheet(isPresented: $showConnections) {
+          if let client { ThothConnections(client:client,token:token) }
+        }
+        .sheet(isPresented: $showDevices) { devicesSheet }
       }
     }
     .padding(.top, OmiSpacing.xl)
@@ -126,6 +137,12 @@ struct EdgeTimelineHome: View {
     .onAppear { publishEdgeSnapshot() }
     .onChange(of: token.isEmpty) { publishEdgeSnapshot() }
     .onChange(of: sidePane) { publishEdgeSnapshot() }
+    .alert("Allow remote tasks on this Mac?", isPresented: $askSSH) {
+      Button("Enable Remote Login") { sshDecision = "allow"; configureSSH() }
+      Button("Not now", role: .cancel) { sshDecision = "later" }
+    } message: {
+      Text("Thothcraft will enable macOS Remote Login and authorize the paired Brain key for this account. macOS may ask for administrator permission.")
+    }
     .task(id: query) {
       let current = query
       guard !current.token.isEmpty else { return }
@@ -135,8 +152,26 @@ struct EdgeTimelineHome: View {
         try? await Task.sleep(for: .seconds(5))
       } while !Task.isCancelled
     }
+    .task(id: token) {
+      guard !token.isEmpty else { return }
+      let owner = token
+      if sshDecision.isEmpty { askSSH = true }
+      else if sshDecision == "allow" { configureSSH() }
+      while !Task.isCancelled, token == owner {
+        if sidePane != .tasks { await reloadTasks(owner) }
+        try? await Task.sleep(for: .seconds(15))
+      }
+    }
+    .onChange(of: fleet.necklaceStreaming, initial: true) { _, live in
+      ThothPresenceSignals.shared.listening = live
+    }
     .task(id: sidePane == .chat && !token.isEmpty) {
-      if sidePane == .chat, !token.isEmpty { await reloadMessages(token) }
+      guard sidePane == .chat, !token.isEmpty else { return }
+      let owner = token
+      repeat {
+        await reloadMessages(owner)
+        try? await Task.sleep(for: .seconds(5))
+      } while !Task.isCancelled && sidePane == .chat && token == owner
     }
     .task(id: sidePane == .tasks && !token.isEmpty) {
       guard sidePane == .tasks, !token.isEmpty else { return }
@@ -175,6 +210,123 @@ struct EdgeTimelineHome: View {
         try? await Task.sleep(for: .seconds(15))
       }
     }
+  }
+
+  private var needsOwner: [EdgeTimelineClient.ThothTask] {
+    edgeTasks.filter { $0.status == "pending_approval" || $0.status == "waiting" }
+  }
+
+  /// Two primary pages; devices, files, live screen and settings are secondary.
+  private var pageBar: some View {
+    HStack(spacing: OmiSpacing.md) {
+      if let logoURL = Bundle.resourceBundle.url(forResource: "thoth-mark", withExtension: "png"),
+        let mark = NSImage(contentsOf: logoURL)
+      {
+        Image(nsImage: mark).resizable().aspectRatio(contentMode: .fit).frame(width: 18, height: 18)
+      }
+      Button { showDevices = true } label: {
+        Label("Devices", systemImage: "desktopcomputer")
+      }
+      .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
+      Picker("Page", selection: Binding(
+        get: { sidePane == .tasks ? .tasks : nil },
+        set: { next in OmiMotion.withGated(.easeInOut(duration: 0.15)) { sidePane = next } }
+      )) {
+        Text("Timeline").tag(SidePane?.none)
+        Text("Tasks").tag(SidePane?.some(.tasks))
+      }
+      .pickerStyle(.segmented)
+      .labelsHidden()
+      .fixedSize()
+      Spacer()
+      attention
+      Button { sidePane = sidePane == .chat ? nil : .chat } label: {
+        Label(sidePane == .chat ? "Close Thoth" : "Ask Thoth", systemImage: "bubble.left")
+      }
+      .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
+      Menu {
+        Button("Files") { sidePane = .files }
+        if ThothVncConfig.frameURL != nil {
+          Button("Live screen") { _ = ThothVncWindowController.shared.show() }
+        }
+        Button("Integrations…") { showConnections = true }
+        Button("Report settings…") { sidePane = nil; showDetails = true; showReportSettings = true }
+        Divider()
+        Button("Disconnect", action: disconnect)
+      } label: {
+        Image(systemName: "gearshape")
+      }
+      .menuStyle(.borderlessButton)
+      .fixedSize()
+      .accessibilityLabel("Settings")
+    }
+    .padding(.horizontal, OmiSpacing.lg)
+    .padding(.vertical, OmiSpacing.sm)
+    .accessibilityIdentifier("edge-page-bar")
+  }
+
+  /// Only what requires the owner: approvals, a dead link, live recording.
+  @ViewBuilder private var attention: some View {
+    HStack(spacing: OmiSpacing.sm) {
+      if let failure {
+        Label(failure, systemImage: "exclamationmark.triangle").foregroundStyle(Ink.errorRed)
+      }
+      if fleet.necklaceStreaming {
+        Label("Recording", systemImage: "waveform").foregroundStyle(Ink.errorRed)
+      }
+      if !needsOwner.isEmpty {
+        Button {
+          sidePane = .tasks
+        } label: {
+          Label(needsOwner.count == 1 ? "1 needs you" : "\(needsOwner.count) need you",
+                systemImage: "hand.raised")
+        }
+        .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
+      }
+    }
+    .scaledFont(size: OmiType.caption)
+    .lineLimit(1)
+  }
+
+  private func configureSSH() {
+    guard let client, !token.isEmpty, !settingUpSSH else { return }
+    let owner = token
+    settingUpSSH = true
+    sshStatus = "Verifying Remote Login…"
+    Task {
+      defer { settingUpSSH = false }
+      do {
+        try await client.provisionSSH(token: owner)
+        if token == owner { sshStatus = "Verified by your Edge Brain" }
+      } catch {
+        if token == owner { sshStatus = "Remote Login unavailable. Check System Settings → General → Sharing, then retry." }
+      }
+    }
+  }
+
+  private var devicesSheet: some View {
+    VStack(alignment: .leading, spacing: OmiSpacing.md) {
+      HStack {
+        Text("Devices").inkStyle(.firstTitle)
+        Spacer()
+        DismissButton { showDevices = false }
+      }
+      fleetBar
+      Divider()
+      Text("Wearable connections").font(.headline)
+      Text("Your phone connects by default. Enable a device here to use it on this Mac when it becomes available.")
+        .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+      Toggle("Connect watch to this Mac", isOn: Binding(get: { fleet.hostWatch }, set: { fleet.setHostWatch($0) }))
+      Toggle("Connect and transcribe necklace audio on this Mac", isOn: Binding(get: { fleet.hostNecklace }, set: { fleet.setHostNecklace($0) }))
+      Divider()
+      Text("Remote tasks on this Mac")
+      if !sshStatus.isEmpty { Text(sshStatus).font(.caption) }
+      Button(sshDecision == "allow" ? "Verify connection" : "Set up Remote Login") {
+        if sshDecision == "allow" { configureSSH() } else { askSSH = true }
+      }.disabled(settingUpSSH)
+    }
+    .padding(OmiSpacing.lg)
+    .frame(minWidth: 460)
   }
 
   private var fleetBar: some View {
@@ -248,34 +400,14 @@ struct EdgeTimelineHome: View {
   private var timelinePane: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: OmiSpacing.lg) {
-        HStack {
-          VStack(alignment: .leading, spacing: OmiSpacing.xs) {
-            Text("Timeline").inkStyle(.firstTitle)
-            Text(failure ?? (snapshot == nil ? "Connecting to Edge Brain…" : "Edge Brain connected"))
-              .inkStyle(.prose, color: Ink.secondary)
-          }
-          Spacer()
-          Button("Disconnect", action: disconnect).buttonStyle(OmiButtonStyle(.secondary, size: .compact))
-          Button(sidePane == .tasks ? "Hide Tasks" : "Tasks") {
-            OmiMotion.withGated(.easeInOut(duration: 0.2)) {
-              sidePane = sidePane == .tasks ? nil : .tasks
-            }
-          }
-          .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
-          Button(sidePane == .files ? "Hide Files" : "Files") {
-            OmiMotion.withGated(.easeInOut(duration: 0.2)) {
-              sidePane = sidePane == .files ? nil : .files
-            }
-          }
-          .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
-          Button(sidePane == .chat ? "Hide Chat" : "Open Chat") {
-            OmiMotion.withGated(.easeInOut(duration: 0.2)) {
-              sidePane = sidePane == .chat ? nil : .chat
-            }
-          }
-          .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
+        Text(end == nil ? "Today" : OmiDateFormat.timestamp(end ?? Date())).inkStyle(.firstTitle)
+        if let snapshot {
+          todayList(snapshot)
+        } else {
+          Text("Connecting…").inkStyle(.prose, color: Ink.secondary)
         }
-
+        DisclosureGroup("Details", isExpanded: $showDetails) {
+        VStack(alignment: .leading, spacing: OmiSpacing.lg) {
         HStack {
           Button("Earlier") { end = (end ?? Date()).addingTimeInterval(-Double(minutes * 60)) }
           Button("Later") {
@@ -310,10 +442,42 @@ struct EdgeTimelineHome: View {
           minuteDetails(minute)
         }
         contextReport
+        }
+        .padding(.top, OmiSpacing.sm)
+        }
+        .inkStyle(.prose, color: Ink.secondary)
       }
       .padding(OmiSpacing.lg)
     }
     .accessibilityIdentifier("edge-timeline-home")
+  }
+
+  private func todayList(_ snapshot: EdgeTimelineClient.Timeline) -> some View {
+    let entries = EdgeTimelineLanes.digest(snapshot.minutes.map { minute in
+      (minute: minute.minute, observations: minute.observations.map { (kind: $0.kind, label: $0.label) })
+    })
+    return VStack(alignment: .leading, spacing: OmiSpacing.sm) {
+      if entries.isEmpty {
+        Text("Nothing notable yet").inkStyle(.prose, color: Ink.secondary)
+      }
+      ForEach(entries.indices, id: \.self) { index in
+        let entry = entries[index]
+        Button {
+          selected = entry.time
+          showDetails = true
+        } label: {
+          HStack(alignment: .firstTextBaseline, spacing: OmiSpacing.md) {
+            Text(OmiDateFormat.time(entry.time)).monospacedDigit().lineLimit(1).fixedSize()
+              .inkStyle(.prose, color: Ink.secondary).frame(minWidth: 72, alignment: .leading)
+            VStack(alignment: .leading, spacing: 2) {
+              Text(entry.category).scaledFont(size: OmiType.caption).foregroundStyle(Ink.secondary)
+              Text(entry.label).lineLimit(2)
+            }
+          }
+        }
+        .buttonStyle(.plain)
+      }
+    }
   }
 
   private func minuteGrid(_ snapshot: EdgeTimelineClient.Timeline) -> some View {
@@ -531,12 +695,15 @@ struct EdgeTimelineHome: View {
       HStack {
         Text("Chat").inkStyle(.firstTitle)
         Spacer()
-        DismissButton { sidePane = nil }
       }
       ScrollView {
         LazyVStack(alignment: .leading, spacing: OmiSpacing.sm) {
           ForEach(chatMessages) { message in
             chatBubble(message)
+            if let id = message.taskId {
+              Button("Open task") { linkedTask = id; sidePane = .tasks }
+                .buttonStyle(OmiButtonStyle(.secondary, size: .compact))
+            }
           }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -592,7 +759,6 @@ struct EdgeTimelineHome: View {
       HStack {
         Text("Tasks").inkStyle(.firstTitle)
         Spacer()
-        DismissButton { sidePane = nil }
       }
       VStack(alignment: .leading, spacing: OmiSpacing.sm) {
         TextField("Ask the Edge agent to do something", text: $taskPrompt)
@@ -661,10 +827,38 @@ struct EdgeTimelineHome: View {
       if let tasksError { Text(tasksError).foregroundStyle(Ink.errorRed) }
       ScrollView {
         LazyVStack(alignment: .leading, spacing: OmiSpacing.sm) {
-          ForEach(edgeTasks) { task in
-            edgeTaskCard(task)
+          if let id = linkedTask {
+            Button("All tasks") { linkedTask = nil }
+            if !edgeTasks.contains(where: { $0.id == id }) {
+              Text("This task is outside the recent queue.")
+            }
           }
-          ForEach(tasks) { task in
+          if linkedTask == nil {
+            Picker("Task list", selection: $taskInbox) {
+              Text("Mine").tag("mine")
+              Text("Minecraft").tag("city")
+              Text("History").tag("history")
+            }.pickerStyle(.segmented)
+          }
+          ForEach(edgeTasks.filter { linkedTask != nil ? $0.id == linkedTask : inbox($0) == taskInbox }) { task in
+            if linkedTask != nil {
+              edgeTaskCard(task)
+            } else {
+              Button { linkedTask = task.id } label: {
+                HStack {
+                  VStack(alignment: .leading, spacing: 4) {
+                    Text(task.title).font(.headline).lineLimit(2)
+                    Text(task.status.replacingOccurrences(of: "_", with: " ").capitalized)
+                      .font(.caption).foregroundStyle(.secondary)
+                  }
+                  Spacer()
+                  Image(systemName: "chevron.right").foregroundStyle(.secondary)
+                }.contentShape(Rectangle()).padding(.vertical, 6)
+              }.buttonStyle(.plain)
+              Divider()
+            }
+          }
+          ForEach(linkedTask == nil && taskInbox == "history" ? tasks : []) { task in
             taskCard(task)
           }
         }
@@ -746,7 +940,6 @@ struct EdgeTimelineHome: View {
       HStack {
         Text("Files").inkStyle(.firstTitle)
         Spacer()
-        DismissButton { sidePane = nil }
       }
       if fileEndpoints.isEmpty {
         Text(filesError ?? "No device file servers published yet.")
@@ -955,22 +1148,11 @@ struct EdgeTimelineHome: View {
         if !open, paramEdits[task.id] == nil { paramEdits[task.id] = params }
       }
       if open {
-        if let steps = task.steps, !steps.isEmpty {
+        if let request = task.request { Text(request).textSelection(.enabled) }
+        if let steps = task.steps, !steps.isEmpty, task.planIssue == nil {
           ForEach(steps, id: \.id) { step in
             edgeStepRow(task, step)
           }
-        }
-        if let mermaid = task.mermaid, !mermaid.isEmpty {
-          DisclosureGroup("graph (mermaid)") {
-            ScrollView(.horizontal, showsIndicators: true) {
-              Text(mermaid)
-                .font(.system(size: 9, design: .monospaced))
-                .textSelection(.enabled)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .frame(maxHeight: 140)
-          }
-          .scaledFont(size: OmiType.caption)
         }
         if let error = task.error, !error.isEmpty {
           Text(error).foregroundStyle(Ink.errorRed).scaledFont(size: OmiType.caption)
@@ -1025,7 +1207,11 @@ struct EdgeTimelineHome: View {
 
   @ViewBuilder
   private func edgeTaskControls(_ task: EdgeTimelineClient.ThothTask, dirty: Bool) -> some View {
-    if task.status == "pending_approval" {
+    if let issue = task.planIssue {
+      Text(issue)
+      Button("Review corrected plan") { controlEdgeTask(task, action: "replan") }
+      Button("Cancel task") { controlEdgeTask(task, action: "stop") }
+    } else if task.status == "pending_approval" {
       let params = task.params ?? [:]
       if !params.isEmpty {
         ForEach(params.keys.sorted(), id: \.self) { key in
@@ -1210,7 +1396,7 @@ struct EdgeTimelineHome: View {
           .filter { $0.template != "local.task" }
           .sorted { a, b in
             let pending = { (t: EdgeTimelineClient.ThothTask) in
-              t.status == "pending_approval" ? 0 : 1
+              t.status == "pending_approval" || t.status == "waiting" ? 0 : 1
             }
             if pending(a) != pending(b) { return pending(a) < pending(b) }
             return (a.updated ?? 0) > (b.updated ?? 0)
@@ -1346,6 +1532,7 @@ struct EdgeTimelineHome: View {
     rangeStart = nil
     sidePane = nil
     attachSelection = false
+    linkedTask = nil
     chatMessages = []
     draft = ""
     failure = nil
@@ -1417,7 +1604,8 @@ struct EdgeTimelineHome: View {
     Task {
       defer { if token == ownerToken { sending = false } }
       do {
-        try await client.send(token: ownerToken, text: text, interval: interval)
+        let prompt = interval.map { "For the timeline interval " + OmiDateFormat.range($0.start, $0.end) + " — " + text } ?? text
+        _ = try await client.thothChat(token: ownerToken, text: prompt)
         guard token == ownerToken else { return }
         if draft.trimmingCharacters(in: .whitespacesAndNewlines) == text { draft = "" }
         await reloadMessages(ownerToken)
@@ -1430,4 +1618,138 @@ struct EdgeTimelineHome: View {
 
 extension EdgeTimelineClient.Timeline.Minute.Observation {
   fileprivate var displayID: [String] { [device, id] }
+}
+
+private struct ThothConnections: View {
+  let client: EdgeTimelineClient
+  let token: String
+  @Environment(\.dismiss) private var dismiss
+  @State private var providers: [EdgeTimelineClient.Connection] = []
+  @State private var selected: String?
+  @State private var loading = false
+  @State private var error: String?
+  @State private var device: EdgeTimelineClient.ConnectionResponse?
+  @State private var files: [EdgeTimelineClient.ResourceLink]?
+  @State private var operation: Task<Void, Never>?
+  @State private var removal: String?
+  var body: some View {
+    VStack(alignment: .leading, spacing: 16) {
+      HStack {
+        Text("Integrations").font(.title2.bold())
+        Spacer()
+        Button("Refresh") { run { try await reload() } }.disabled(loading)
+        Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+      }
+      if loading { ProgressView().controlSize(.small) }
+      if let error { Text(error).foregroundStyle(.secondary) }
+      HStack(alignment: .top, spacing: 16) {
+        List(providers, selection: $selected) { provider in
+          VStack(alignment: .leading) {
+            Text(provider.title).font(.headline)
+            Text(!provider.active.isEmpty ? provider.active :
+              !provider.configured ? "Setup required" : provider.local ? "Select folder" : "Not connected")
+              .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+          }.padding(.vertical, 6).tag(provider.id)
+        }.frame(width: 185).disabled(loading)
+        if let p = providers.first(where: { $0.id == selected }) {
+          ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+              Text(p.title).font(.headline)
+              Text(p.description).fixedSize(horizontal: false, vertical: true)
+              if p.local && p.accounts.isEmpty { Text("No matching folders found.") }
+              ForEach(p.accounts, id: \.self) { account in
+                HStack {
+                  Button { run { try await choose(p.id, account, "select") } } label: {
+                    Label(account, systemImage: account == p.active ? "checkmark.circle.fill" : "circle")
+                  }.buttonStyle(.plain)
+                  Spacer()
+                  if !p.local || p.active == account { Button("Disconnect") { removal = account } }
+                }
+              }
+              if !p.local {
+                if p.configured { Button("Add account") { run { try await connect(p.id) } } }
+                else { Text("Configure the OAuth client on your Brain to connect an account.").foregroundStyle(.secondary) }
+              }
+              if !p.active.isEmpty {
+                Text("Browse in Thothcraft").font(.headline)
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 128))], alignment: .leading) {
+                  ForEach(p.collections ?? [.init(id: "files", name: "Browse files")]) { option in
+                    Button(option.name) {
+                      files = nil
+                      run { files = try await client.connection(token, p.id, ["action":"resources", "account":p.active, "collection":option.id]).items }
+                    }
+                  }
+                }
+              }
+              if let files { if files.isEmpty { Text("No items found.") }; links(files) }
+              Divider()
+              Text("Open in browser").font(.headline)
+              links(p.services)
+            }.frame(maxWidth: .infinity, alignment: .leading).disabled(loading)
+            if let device, let code = device.code, let url = device.url, url.scheme == "https" {
+              Text(code).font(.title3).textSelection(.enabled)
+              Link("Enter code in browser", destination: url)
+            }
+          }.alert(p.local ? "Disconnect this folder?" : "Disconnect this account?", isPresented: Binding(get: { removal != nil },set: { if !$0 { removal = nil } })) {
+            Button("Cancel", role: .cancel) {}
+            Button("Disconnect", role: .destructive) {
+              if let account = removal { run { try await choose(p.id, account, "remove") } }
+            }
+          }
+        }
+      }
+    }.padding(24).frame(width: 650, height: 500)
+      .onChange(of: selected) { _, _ in files = nil; error = nil }
+      .onAppear { run { try await reload() } }
+      .onDisappear { operation?.cancel() }
+  }
+  private func links(_ rows: [EdgeTimelineClient.ResourceLink]) -> some View {
+    ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+      if row.url.scheme == "https" || (selected == "obsidian" && row.url.scheme == "obsidian" && row.url.host == "open") {
+        Link(row.name, destination: row.url)
+      }
+    }
+  }
+  private func run(_ action: @escaping @MainActor () async throws -> Void) {
+    guard !loading else { return }
+    error = nil
+    loading = true
+    operation = Task { @MainActor in
+      defer { loading = false; device = nil }
+      do { try await action() } catch { self.error = "Connection unavailable. Check access and try again." }
+    }
+  }
+  private func reload() async throws {
+    providers = try await client.connections(token)
+    if selected == nil { selected = providers.first?.id }
+    files = nil
+  }
+  private func choose(_ id: String, _ value: String, _ action: String) async throws {
+    _ = try await client.connection(token, id, ["action":action, "account":value])
+    try await reload()
+  }
+  private func connect(_ id: String) async throws {
+    if id == "google" {
+      let listener = try await LoopbackCallbackListener.start()
+      let auth = try await client.googleConsent(token, port: listener.port)
+      guard let url = auth.authUrl, url.scheme == "https", url.host == "accounts.google.com",
+        NSWorkspace.shared.open(url) else { throw URLError(.badURL) }
+      let callback = try await listener.waitForCode(timeoutSeconds: 300)
+      guard callback.state == auth.state else { throw URLError(.badServerResponse) }
+      try Task.checkCancellation()
+      _ = try await client.connection(token,"google/code",["state":callback.state,"code":callback.code])
+    } else {
+      let auth = try await client.connection(token,id,["action":"start"])
+      guard let state = auth.state else { throw URLError(.badServerResponse) }
+      device = auth
+      var interval = auth.interval ?? 5
+      while !Task.isCancelled {
+        try await Task.sleep(for: .seconds(max(5, interval)))
+        let status = try await client.connection(token,id,["action":"poll","state":state])
+        if status.connected == true { break }
+        interval = status.interval ?? interval
+      }
+    }
+    try await reload()
+  }
 }
