@@ -16,3 +16,11 @@ test('do not ship a development origin or credentials in an installer', () => {
     assert.throws(() => buildEnv(url))
   }
 })
+
+test('the packaged SSH helper retains the scripts directory', async () => {
+  const { readFileSync } = await import('node:fs')
+  const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
+  assert.match(read('../electron-builder.config.mjs'), /'scripts\/Enable-ThothcraftSSH\.ps1'/)
+  assert.match(read('../src/main/ipc/remoteAccess.ts'), /join\(process\.resourcesPath, 'scripts', 'Enable-ThothcraftSSH\.ps1'\)/)
+  assert.match(read('./prepare-thothcraft.mjs'), /win-unpacked\/resources\/scripts\/Enable-ThothcraftSSH\.ps1/)
+})

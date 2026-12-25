@@ -53,7 +53,7 @@ async function main() {
   }
   run(['exec', 'vitest', 'run', 'remoteAccess', 'thoth', 'src/renderer/src/routes/manifest.test.ts'], env)
   run(['run', 'build:win'], env)
-  const resource = resolve(root, 'dist/win-unpacked/resources/Enable-ThothcraftSSH.ps1')
+  const resource = resolve(root, 'dist/win-unpacked/resources/scripts/Enable-ThothcraftSSH.ps1')
   if (!readFileSync(resource).equals(readFileSync(resolve(root, 'scripts/Enable-ThothcraftSSH.ps1')))) {
     throw new Error('Packaged SSH setup helper does not match the tested source.')
   }

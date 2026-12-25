@@ -48,11 +48,13 @@ jobs:
       - run: pnpm exec vitest run remoteAccess thoth src/renderer/src/routes/manifest.test.ts
       - if: runner.os == 'Windows'
         run: |
-          pnpm run build:ocr-helper
-          pnpm run build:audio-helper
-          pnpm run build:automation-helper
+          foreach ($helper in @('ocr','audio','automation')) {
+            $binary = "resources/win-$helper-helper/win-$helper-helper.exe"
+            if (!(Test-Path $binary)) { pnpm run "build:$helper-helper" }
+            if (!(Test-Path $binary)) { throw "Missing $helper helper" }
+          }
           pnpm run build:win
-          if ((Get-FileHash scripts/Enable-ThothcraftSSH.ps1).Hash -ne (Get-FileHash dist/win-unpacked/resources/Enable-ThothcraftSSH.ps1).Hash) { throw 'Incorrect setup helper' }
+          if ((Get-FileHash scripts/Enable-ThothcraftSSH.ps1).Hash -ne (Get-FileHash dist/win-unpacked/resources/scripts/Enable-ThothcraftSSH.ps1).Hash) { throw 'Incorrect setup helper' }
       - if: runner.os == 'Linux'
         run: |
           pnpm run build:linux

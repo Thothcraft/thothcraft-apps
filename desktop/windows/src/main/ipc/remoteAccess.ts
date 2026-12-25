@@ -51,7 +51,7 @@ async function enableSshd(sources: string[]): Promise<void> {
       throw new Error('A Windows account and private Brain address are required.')
     }
     const helper = app.isPackaged
-      ? join(process.resourcesPath, 'Enable-ThothcraftSSH.ps1')
+      ? join(process.resourcesPath, 'scripts', 'Enable-ThothcraftSSH.ps1')
       : join(app.getAppPath(), 'scripts', 'Enable-ThothcraftSSH.ps1')
     const shell = join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe')
     const run = [
