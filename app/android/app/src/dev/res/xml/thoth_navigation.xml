@@ -1,0 +1,5 @@
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:canRetrieveWindowContent="false"
+    android:canPerformGestures="false"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:description="@string/thoth_navigation_description" />

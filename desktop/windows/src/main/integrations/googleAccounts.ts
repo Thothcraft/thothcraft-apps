@@ -385,6 +385,11 @@ export function googleOAuthCode(authUrl: string, redirectUri: string): Promise<{
       if (!target.startsWith(redirectUri)) return
       event.preventDefault()
       const back = new URL(target)
+      if (back.origin !== 'http://127.0.0.1:53682' || back.pathname !== '/' ||
+          !url.searchParams.get('state') || back.searchParams.get('state') !== url.searchParams.get('state')) {
+        settle({ error: 'Unexpected Google sign-in response' })
+        return
+      }
       const code = back.searchParams.get('code')
       settle(code ? { code } : { error: back.searchParams.get('error') ?? 'No code returned' })
     }

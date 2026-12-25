@@ -1,3 +1,4 @@
+import { Navigate } from 'react-router-dom'
 import { lazy, Suspense } from 'react'
 import { HomeHub } from '../components/home/hub/HomeHub'
 
@@ -10,6 +11,7 @@ const EdgeHome = lazy(() => import('./EdgeHome'))
 // retention) deliberately do NOT live here — they run from the app shell (App.tsx),
 // so neither design owns them and neither can silently switch them off.
 export function Home(): React.JSX.Element {
+  if (import.meta.env.VITE_THOTHCRAFT_EDGE === '1') return <Navigate replace to="/timeline" />
   if (import.meta.env.VITE_THOTH_EDGE_TIMELINE === '1') {
     return (
       <Suspense

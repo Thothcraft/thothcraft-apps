@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:omi/thoth/watch_calibration.dart';
+import 'package:omi/thoth/watch_link.dart';
 
 class WatchImuDiagnosticsPage extends StatefulWidget {
   const WatchImuDiagnosticsPage({super.key});
@@ -50,6 +51,7 @@ class _WatchImuDiagnosticsPageState extends State<WatchImuDiagnosticsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final link = WatchImuLink.instance;
     final snapshot = _calibration.latestDiagnostics;
     final active = _calibration.detectionSettings;
     final changed = _draft.toJson().entries.any((entry) => entry.value != active.toJson()[entry.key]);
@@ -59,10 +61,14 @@ class _WatchImuDiagnosticsPageState extends State<WatchImuDiagnosticsPage> {
         padding: const EdgeInsets.all(16),
         children: [
           Text('Live decision', style: Theme.of(context).textTheme.titleLarge),
-          if (snapshot == null)
-            const Text('Connect to the watch to see IMU samples.')
-          else ...[
-            if (!_calibration.hasRecentMotion) const Text('No recent IMU data. Showing the last complete window.'),
+          if (!link.connected)
+            const Text('Connect to the watch to see live samples.')
+          else if (snapshot == null || !_calibration.hasRecentMotion) ...[
+            Text(link.linkDiagnostic ?? 'Connected. Waiting for a complete motion window.'),
+            Text('Motion packets ${link.receivedPackets} · Valid samples ${link.usableSamples}'),
+          ],
+          if (snapshot != null) ...[
+            if (!link.connected || !_calibration.hasRecentMotion) const Text('Last complete window'),
             _decision(snapshot, active),
             const SizedBox(height: 12),
             _raw(snapshot),
@@ -205,12 +211,12 @@ class _WatchImuDiagnosticsPageState extends State<WatchImuDiagnosticsPage> {
       children: [
         ListTile(
             dense: true,
-            title: Text('PCA projection (${f.length} components)'),
+            title: Text('Motion summary (${f.length} components)'),
             subtitle: Text(f.isEmpty ? 'Waiting for a full 10-second window' : values(f))),
         const ListTile(
           dense: true,
-          title: Text('Each decision projects 10 s of IMU (10 × 7 features) through the '
-              'calibration PCA basis into one vector, compared to the saved projections.'),
+          title: Text('Each decision compares ten seconds of wrist orientation, motion and '
+              'motion variability with saved recordings.'),
         ),
       ],
     );

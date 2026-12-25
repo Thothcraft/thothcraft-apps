@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { authorizeKey, provisionRemoteAccess, type RemoteAccessDeps } from './remoteAccess'
 
-const KEY = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFakeBrainKeyMaterial000 thothcraft-edge-brain'
+const KEY = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA thothcraft-edge-brain'
 
 function deps(overrides: Partial<RemoteAccessDeps> = {}): RemoteAccessDeps {
   return {
@@ -51,7 +51,7 @@ describe('provisionRemoteAccess', () => {
       if (String(url).endsWith('ssh-public-key')) {
         return new Response(JSON.stringify({ public_key: KEY }), { status: 200 })
       }
-      return new Response('{}', { status: 201 })
+      return new Response(JSON.stringify({ registered: true, verified: true }), { status: 201 })
     }
     const result = await provisionRemoteAccess(
       deps({
@@ -86,11 +86,11 @@ describe('provisionRemoteAccess', () => {
     expect(result).toEqual({ ok: true, registered: false, sshd: 'unavailable' })
   })
 
-  it('reports sshd unavailable but still registers', async () => {
+  it('never registers when sshd cannot be enabled', async () => {
     const fetchImpl: typeof fetch = async (url) =>
       String(url).endsWith('ssh-public-key')
         ? new Response(JSON.stringify({ public_key: KEY }), { status: 200 })
-        : new Response('{}', { status: 201 })
+        : new Response(JSON.stringify({ registered: true, verified: true }), { status: 201 })
     const result = await provisionRemoteAccess(
       deps({
         enableSshd: async () => {
@@ -99,7 +99,7 @@ describe('provisionRemoteAccess', () => {
         fetchImpl
       })
     )
-    expect(result).toEqual({ ok: true, registered: true, sshd: 'unavailable' })
+    expect(result.ok).toBe(false)
   })
 
   it('fails cleanly when the brain lacks the route', async () => {
@@ -107,5 +107,30 @@ describe('provisionRemoteAccess', () => {
     const result = await provisionRemoteAccess(deps({ fetchImpl }))
     expect(result.ok).toBe(false)
     if (!result.ok) expect(result.error).toContain('404')
+  })
+})
+
+describe('paired Brain checks', () => {
+  it.each([KEY + '\nssh-ed25519 x', 'ssh-ed25519 bad', 'ssh-rsa bad'])('rejects invalid keys before writing', key => {
+    const home = mkdtempSync(join(tmpdir(), 'ra-'))
+    expect(() => authorizeKey(home, key)).toThrow()
+    expect(existsSync(join(home, '.ssh', 'authorized_keys'))).toBe(false)
+  })
+  it('rejects an unpaired or replacement key before elevation', async () => {
+    let elevated = false
+    const result = await provisionRemoteAccess(deps({
+      trustedKey: 'different', platform: 'win32',
+      enableSshd: async () => { elevated = true },
+      fetchImpl: async () => new Response(JSON.stringify({public_key: KEY, source_addresses:['10.0.0.4']}))
+    }))
+    expect(result.ok).toBe(false)
+    expect(elevated).toBe(false)
+  })
+  it('restricts Windows source addresses and requires verified registration', async () => {
+    const d = deps({platform:'win32', enableSshd: async sources => { expect(sources).toEqual(['100.77.0.8']) },
+      fetchImpl: async url => new Response(JSON.stringify(String(url).endsWith('ssh-public-key')
+        ? {public_key:KEY,source_addresses:['100.77.0.8','8.8.8.8']} : {registered:true,verified:false}))})
+    expect((await provisionRemoteAccess(d)).ok).toBe(false)
+    expect(readFileSync(join(d.homeDir,'.ssh','authorized_keys'),'utf8')).toContain('from="100.77.0.8",restrict ')
   })
 })

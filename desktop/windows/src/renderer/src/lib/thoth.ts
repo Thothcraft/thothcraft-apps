@@ -19,7 +19,7 @@ export type Persona = {
   notify: 'none' | 'active' | 'desktop' | 'mobile' | 'browser'
   autonomy: string[]
 }
-type Turn = { turn_id: string; question: string; answer: string; status: string }
+type Turn = { turn_id: string; task_id?: string | null; question: string; answer: string; status: string }
 type Snapshot = {
   seq: number
   presence: string
@@ -167,7 +167,7 @@ export async function savePersona(value: Persona): Promise<Persona> {
 // The main thread is selected server-side. A transport retry reuses the ID.
 export async function sendThoth(token: string, id: string, text: string, signal: AbortSignal): Promise<Response> {
   const headers = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }
-  const response = await fetch(base + '/turns', {
+  const response = await fetch(base + '/chat', {
     method: 'POST', signal, headers, redirect: 'error',
     body: JSON.stringify({ turn_id: id, source: 'desktop', text })
   })
@@ -225,5 +225,5 @@ export async function delegateThoth(prompt: string): Promise<{ task_id: string; 
 }
 
 export async function askThoth(text: string, turnId = crypto.randomUUID(), canSend?: () => boolean): Promise<void> {
-  await omiApi.post('/v1/thoth/turns', { turn_id: turnId, source: 'desktop', text }, { __canSend: canSend } as Parameters<typeof omiApi.post>[2])
+  await omiApi.post('/v1/thoth/chat', { turn_id: turnId, source: 'desktop', text }, { __canSend: canSend } as Parameters<typeof omiApi.post>[2])
 }

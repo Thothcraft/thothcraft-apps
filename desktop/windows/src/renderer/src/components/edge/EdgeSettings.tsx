@@ -1,3 +1,4 @@
+import { Connections } from './Connections'
 import { ThothSettings } from './ThothPresence'
 import { useState, useSyncExternalStore } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -99,6 +100,7 @@ export function EdgeSettings(): React.JSX.Element {
   const config = useResource('report', fetchConfig, pathname === '/settings')
   return (
     <div className="tc-settings">
+      <SettingRow title="Integrations" keywords="google microsoft github overleaf obsidian accounts"><Connections /></SettingRow>
       <SettingRow title="Thoth" keywords="persona preferences memory autonomy interests voice proactivity"><ThothSettings /></SettingRow>
       <SettingRow
         icon={Moon}

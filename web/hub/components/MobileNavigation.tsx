@@ -11,12 +11,12 @@ export default function MobileNavigation() {
   const { logout } = useAuth();
   const [moreOpen, setMoreOpen] = useState(false);
   const items = [
-    { href: '/home', label: 'Thoth', icon: Home },
     { href: '/timeline', label: 'Timeline', icon: Activity },
     { href: '/tasks', label: 'Tasks', icon: ListChecks },
   ];
   return <>
     {moreOpen && <div className="fixed inset-x-3 bottom-20 z-50 rounded-2xl border border-slate-300 bg-white p-3 shadow-xl md:hidden">
+      <Link href="/home" className="flex gap-3 px-3 py-3" onClick={() => setMoreOpen(false)}><Home/>Ask Thoth</Link>
       <Link href="/spaces" onClick={() => setMoreOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold"><Map className="h-5 w-5"/>Spaces</Link>
       <Link href="/devices" onClick={() => setMoreOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold"><Monitor className="h-5 w-5"/>Devices</Link>
       <Link href="/context" onClick={() => setMoreOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold"><BrainCircuit className="h-5 w-5"/>Context</Link>
@@ -24,7 +24,7 @@ export default function MobileNavigation() {
       <Link href="/settings" onClick={() => setMoreOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold"><Settings className="h-5 w-5"/>Settings</Link>
       <button onClick={logout} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-red-700"><LogOut className="h-5 w-5"/>Sign out</button>
     </div>}
-    <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-slate-200 bg-white/95 px-2 pb-[max(.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_30px_rgba(15,23,42,.08)] backdrop-blur md:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-slate-200 bg-white/95 px-2 pb-[max(.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_30px_rgba(15,23,42,.08)] backdrop-blur md:hidden">
       {items.map((item) => {
         const Icon = item.icon;
         const active = pathname === item.href || pathname.startsWith(`${item.href}/`);

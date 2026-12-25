@@ -15,10 +15,14 @@ export type TaskStep = {
   spec: Record<string, unknown>
 }
 export type ThothTask = {
+  inbox?: 'mine' | 'city' | 'history'
+  source?: string
   id: string
   title: string
+  plan_issue?: string
+  request?: string
   template: string
-  status: 'queued' | 'running' | 'waiting' | 'paused' | 'done' | 'failed' | 'cancelled'
+  status: 'pending_approval' | 'queued' | 'running' | 'waiting' | 'paused' | 'done' | 'failed' | 'cancelled'
   error: string
   notes: { at: number; text: string }[]
   params: Record<string, string>
@@ -31,7 +35,7 @@ export type ThothTask = {
   files?: string[]
 }
 export type TaskTemplate = { id: string; title: string; summary: string; params: Record<string, string>; steps: string[] }
-export type ControlAction = 'pause' | 'resume' | 'stop' | 'retry' | 'augment' | 'answer' | 'approve'
+export type ControlAction = 'replan' | 'launch' | 'modify' | 'pause' | 'resume' | 'stop' | 'retry' | 'augment' | 'answer' | 'approve'
 
 export async function listThothTasks(canSend?: () => boolean): Promise<ThothTask[]> {
   return (await omiApi.get<{ tasks: ThothTask[] }>('/v1/thoth/tasks', { __canSend: canSend } as Parameters<typeof omiApi.get>[1])).data.tasks
@@ -46,7 +50,7 @@ export async function createThothTask(body: {
   template?: string
   params?: Record<string, string>
 }, canSend?: () => boolean): Promise<ThothTask> {
-  return (await omiApi.post<ThothTask>('/v1/thoth/tasks', { ...body, source: 'desktop' }, { timeout: 240_000, __canSend: canSend } as Parameters<typeof omiApi.post>[2])).data
+  return (await omiApi.post<ThothTask>('/v1/thoth/tasks', { ...body, source: 'desktop', autostart: false }, { timeout: 240_000, __canSend: canSend } as Parameters<typeof omiApi.post>[2])).data
 }
 
 export async function controlThothTask(
@@ -64,10 +68,10 @@ export async function googleStatus(): Promise<{ connected: boolean; account: str
 
 /** Brain owns the token; the desktop only runs the consent window and relays the code. */
 export async function connectGoogleDrive(): Promise<string> {
-  const start = (await omiApi.post<{ auth_url: string; redirect_uri: string }>('/v1/thoth/integrations/google/start')).data
+  const start = (await omiApi.post<{ auth_url: string; redirect_uri: string; state: string }>('/v1/thoth/integrations/google/start')).data
   const result = await window.omi.googleOAuthCode(start.auth_url, start.redirect_uri)
   if (!result.code) throw new Error(result.error ?? 'Google sign-in did not finish')
-  const done = (await omiApi.post<{ account: string }>('/v1/thoth/integrations/google/code', { code: result.code })).data
+  const done = (await omiApi.post<{ account: string }>('/v1/thoth/integrations/google/code', { code: result.code, state: start.state })).data
   return done.account
 }
 

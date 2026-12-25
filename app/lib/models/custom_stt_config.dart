@@ -148,7 +148,7 @@ class CustomSttConfig {
         'audio_field_name': audioFieldName,
         'schema': schemaJson,
         'send_raw_audio_to_omi': sendRawAudioToOmi,
-        'identity': identity,
+        if (identity?.startsWith('thoth:') == true) 'identity': identity,
       };
 
   factory CustomSttConfig.fromJson(Map<String, dynamic> json) {

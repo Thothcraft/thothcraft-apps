@@ -113,7 +113,7 @@ class SchemaBasedSttProvider implements ISttProvider {
     String? requestType, // String version for unified config
     this.jsonBodyBuilder,
     this.fileUploadConfig,
-    @visibleForTesting http.Client? client,
+    http.Client? client,
   })  : requestBodyType = requestBodyType ?? SttRequestBodyType.fromString(requestType),
         _client = client ?? http.Client();
 

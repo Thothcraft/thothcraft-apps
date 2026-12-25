@@ -20,6 +20,9 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:omi/gen/pigeon_communicator.g.dart';
 import 'package:omi/services/bridges/ble_bridge.dart';
 import 'package:omi/utils/logger.dart';
+import 'package:omi/thoth/saved_ble_peers.dart';
+import 'package:omi/thoth/watch_link.dart';
+import 'package:omi/thoth/watch_update_check.dart';
 
 class WatchDfu {
   WatchDfu._();
@@ -42,8 +45,10 @@ class WatchDfu {
   static const int chunk = 20;
   static const int prnEvery = 25;
 
-  static const String binAsset = 'assets/firmware/pinetime-mcuboot-app-image-1.16.99.bin';
-  static const String datAsset = 'assets/firmware/pinetime-mcuboot-app-image-1.16.99.dat';
+  static const String binAsset =
+      'assets/firmware/pinetime-mcuboot-app-image-1.16.99.bin';
+  static const String datAsset =
+      'assets/firmware/pinetime-mcuboot-app-image-1.16.99.dat';
 
   final BleHostApi _api = BleHostApi();
   String? _uuid;
@@ -52,7 +57,9 @@ class WatchDfu {
   /// Watches advertising InfiniTime + the DFU service nearby.
   Future<List<BlePeripheral>> scan({int timeoutSeconds = 8}) async {
     final found = <String, BlePeripheral>{};
-    final removeListener = BleBridge.instance.addPeripheralDiscoveredListener((p) {
+    final removeListener = BleBridge.instance.addPeripheralDiscoveredListener((
+      p,
+    ) {
       final n = p.name.toLowerCase();
       if (n.contains('infin') ||
           n.contains('thothwatch') ||
@@ -81,6 +88,7 @@ class WatchDfu {
     String uuid, {
     void Function(double progress, String stage)? onProgress,
   }) async {
+    checkWatchTarget(uuid, SavedBlePeers.watchId);
     final image = (await rootBundle.load(binAsset)).buffer.asUint8List();
     final dat = (await rootBundle.load(datAsset)).buffer.asUint8List();
     void stage(String s, [double p = 0]) => onProgress?.call(p, s);
@@ -92,81 +100,129 @@ class WatchDfu {
     final ready = Completer<void>();
     final linkDead = Completer<Exception>();
 
+    checkWatchTarget(uuid, SavedBlePeers.watchId);
+    if (_uuid != null)
+      throw StateError('A watch update is already in progress.');
     _uuid = uuid;
-    _disposer = BleBridge.instance.registerPeripheral(
-      peripheralUuid: uuid,
-      onDeviceReady: (_) {
-        if (!ready.isCompleted) ready.complete();
-      },
-      onCharacteristicValue: (svcUuid, charUuid, value) {
-        if (charUuid.toLowerCase() != chControl) return;
-        final w = waiter;
-        if (w != null && !w.isCompleted) {
-          waiter = null;
-          w.complete(value);
-        } else {
-          pending.add(value);
-        }
-      },
-      onConnectionState: (connected, error) {
-        if (!connected) {
-          final e = Exception(error ?? (ready.isCompleted ? 'link dropped mid-flash' : 'connect failed'));
-          if (!linkDead.isCompleted) linkDead.complete(e);
+    try {
+      final link = WatchImuLink.instance;
+      link.unwatchPeer();
+      await _api.configureSavedReconnect(uuid, false);
+      await link.disconnect();
+      _disposer = BleBridge.instance.registerPeripheral(
+        peripheralUuid: uuid,
+        onDeviceReady: (_) {
+          if (!ready.isCompleted) ready.complete();
+        },
+        onCharacteristicValue: (svcUuid, charUuid, value) {
+          if (charUuid.toLowerCase() != chControl) return;
           final w = waiter;
           if (w != null && !w.isCompleted) {
             waiter = null;
-            w.completeError(e);
+            w.complete(value);
+          } else {
+            pending.add(value);
+          }
+        },
+        onConnectionState: (connected, error) {
+          if (!connected) {
+            final e = Exception(
+              error ??
+                  (ready.isCompleted
+                      ? 'link dropped mid-flash'
+                      : 'connect failed'),
+            );
+            if (!linkDead.isCompleted) linkDead.complete(e);
+            final w = waiter;
+            if (w != null && !w.isCompleted) {
+              waiter = null;
+              w.completeError(e);
+            }
+          }
+        },
+      );
+
+      Future<Uint8List> nextFrame(Duration timeout) {
+        if (pending.isNotEmpty) {
+          final f = pending.removeAt(0);
+          return Future.value(f);
+        }
+        final w = Completer<Uint8List>();
+        waiter = w;
+        return w.future.timeout(
+          timeout,
+          onTimeout: () => throw TimeoutException('DFU notification timeout'),
+        );
+      }
+
+      Future<void> write(
+        String charUuid,
+        List<int> bytes, {
+        Duration? timeout,
+      }) async {
+        final fut = _api.writeCharacteristic(
+          uuid,
+          svc,
+          charUuid,
+          Uint8List.fromList(bytes),
+        );
+        // Native write completions can wedge on a dropped link — never hang.
+        await fut.timeout(
+          timeout ?? const Duration(seconds: 15),
+          onTimeout: () =>
+              throw TimeoutException('DFU write to $charUuid timed out'),
+        );
+      }
+
+      Future<void> waitResp(int op, Duration timeout) async {
+        final deadline = DateTime.now().add(timeout);
+        while (true) {
+          final left = deadline.difference(DateTime.now());
+          if (left.isNegative) {
+            throw TimeoutException('DFU response timeout for op $op');
+          }
+          final f = await nextFrame(left).timeout(
+            left + const Duration(seconds: 1),
+            onTimeout: () =>
+                throw TimeoutException('DFU response timeout for op $op'),
+          );
+          if (f.length >= 3 && f[0] == opResponse && f[1] == op) {
+            if (f[2] != 0x01) {
+              throw StateError(
+                'DFU op $op failed: 0x${f[2].toRadixString(16)}',
+              );
+            }
+            return;
           }
         }
-      },
-    );
-
-    Future<Uint8List> nextFrame(Duration timeout) {
-      if (pending.isNotEmpty) {
-        final f = pending.removeAt(0);
-        return Future.value(f);
       }
-      final w = Completer<Uint8List>();
-      waiter = w;
-      return w.future.timeout(timeout, onTimeout: () => throw TimeoutException('DFU notification timeout'));
-    }
 
-    Future<void> write(String charUuid, List<int> bytes, {Duration? timeout}) async {
-      final fut = _api.writeCharacteristic(uuid, svc, charUuid, Uint8List.fromList(bytes));
-      // Native write completions can wedge on a dropped link — never hang.
-      await fut.timeout(timeout ?? const Duration(seconds: 15),
-          onTimeout: () => throw TimeoutException('DFU write to $charUuid timed out'));
-    }
-
-    Future<void> waitResp(int op, Duration timeout) async {
-      final deadline = DateTime.now().add(timeout);
-      while (true) {
-        final left = deadline.difference(DateTime.now());
-        if (left.isNegative) {
-          throw TimeoutException('DFU response timeout for op $op');
-        }
-        final f = await nextFrame(left).timeout(left + const Duration(seconds: 1),
-            onTimeout: () => throw TimeoutException('DFU response timeout for op $op'));
-        if (f.length >= 3 && f[0] == opResponse && f[1] == op) {
-          if (f[2] != 0x01) {
-            throw StateError('DFU op $op failed: 0x${f[2].toRadixString(16)}');
-          }
-          return;
-        }
-      }
-    }
-
-    try {
       stage('connecting');
       await _api.manageDevice(uuid, false);
       await Future.any([ready.future, linkDead.future.then((e) => throw e)])
-          .timeout(const Duration(seconds: 20), onTimeout: () => throw TimeoutException('watch connect timeout'));
+          .timeout(
+            const Duration(seconds: 20),
+            onTimeout: () => throw TimeoutException('watch connect timeout'),
+          );
+      stage('Checking watch battery');
+      final battery = await _api
+          .readCharacteristic(
+            uuid,
+            '0000180f-0000-1000-8000-00805f9b34fb',
+            '00002a19-0000-1000-8000-00805f9b34fb',
+          )
+          .timeout(const Duration(seconds: 8));
+      checkWatchBattery(battery);
       await _api
           .subscribeCharacteristic(uuid, svc, chControl)
-          .timeout(const Duration(seconds: 15), onTimeout: () => throw TimeoutException('DFU subscribe timed out'));
+          .timeout(
+            const Duration(seconds: 15),
+            onTimeout: () => throw TimeoutException('DFU subscribe timed out'),
+          );
 
       Future<void> ctrl(List<int> bytes) => write(chControl, bytes);
 
+      checkWatchTarget(uuid, SavedBlePeers.watchId);
       stage('starting dfu');
       await ctrl([opPrn, prnEvery]);
       await ctrl([opStart, appImage]);
@@ -190,7 +246,11 @@ class WatchDfu {
       while (sent < image.length) {
         if (linkDead.isCompleted) throw await linkDead.future;
         final end = (sent + chunk).clamp(0, image.length);
-        await write(chPacket, image.sublist(sent, end), timeout: const Duration(seconds: 10));
+        await write(
+          chPacket,
+          image.sublist(sent, end),
+          timeout: const Duration(seconds: 10),
+        );
         sent = end;
         if (sent >= image.length) break;
         await Future.delayed(const Duration(milliseconds: 4));
@@ -227,6 +287,7 @@ class WatchDfu {
       waiter = null;
       pending.clear();
       await disconnect();
+      WatchImuLink.instance.reconnectSavedWatch();
     }
   }
 

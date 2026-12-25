@@ -19,6 +19,13 @@ import 'package:omi/utils/other/temp.dart';
 
 const _zoneIds = ['L_FAR', 'M_FAR', 'R_FAR', 'L_NEAR', 'M_NEAR', 'R_NEAR'];
 
+String roomZoneName(String id) {
+  final parts = id.split('_');
+  if (parts.length != 2) return 'Location uncertain';
+  const sides = {'L':'Left','R':'Right','M':'Middle','LM':'Left–middle','MR':'Middle–right','ANY':'Sector uncertain'};
+  return "${sides[parts.first] ?? 'Location uncertain'} · ${parts.last.toLowerCase()}";
+}
+
 String zoneDefaultName(String id) {
   final side = {'L': 'Left', 'M': 'Middle', 'R': 'Right'}[id[0]]!;
   return '$side ${id.endsWith('NEAR') ? 'near' : 'far'}';
@@ -133,8 +140,12 @@ class _RoomLayoutPageState extends State<RoomLayoutPage> {
       ];
 
   Future<void> _save() async {
-    final w = double.tryParse(_w.text) ?? 6.0;
-    final d = double.tryParse(_d.text) ?? 4.0;
+    final w = double.tryParse(_w.text);
+    final d = double.tryParse(_d.text);
+    if (w == null || d == null || !w.isFinite || !d.isFinite || w <= 0 || d <= 0) {
+      setState(() => _message = 'Enter a positive width and depth in metres.');
+      return;
+    }
     setState(() {
       _saving = true;
       _message = null;
@@ -172,7 +183,8 @@ class _RoomLayoutPageState extends State<RoomLayoutPage> {
     if (mounted) setState(() => _saving = false);
   }
 
-  String _zoneName(String id) => _zones[id]!.text.trim().isEmpty ? zoneDefaultName(id) : _zones[id]!.text.trim();
+  String _zoneName(String id) => !_zones.containsKey(id) ? roomZoneName(id)
+      : _zones[id]!.text.trim().isEmpty ? zoneDefaultName(id) : _zones[id]!.text.trim();
 
   Future<void> _renameZone(String id) async {
     final ctl = TextEditingController(text: _zones[id]!.text);

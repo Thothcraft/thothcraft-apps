@@ -1,14 +1,8 @@
 /// On-phone watch IMU calibration + prediction (thothcraft).
 ///
-/// The phone windows the watch's live accel stream into 1s windows, groups
-/// ten of them (10s of IMU) into a 70-dim feature vector and projects it
-/// through a PCA basis fitted on the labeled calibration captures — one
-/// 10-component vector per 10s window. The decision compares that
-/// projection against the saved PCA projections of the labeled data, so
-/// downstream consumers only ever see the activity label, not raw IMU.
-/// Captures persist under app docs so the predictor survives restarts.
-/// This is phone-local — the brain relay is a separate path in
-/// [WatchImuLink].
+/// Ten one-second windows become a robust summary of gravity and motion.
+/// The phone compares these summaries to labeled recordings and relays
+/// confirmed activity changes. Raw calibration windows stay on the phone.
 library;
 
 import 'dart:async';
@@ -18,7 +12,6 @@ import 'dart:math' as math;
 
 import 'package:path_provider/path_provider.dart';
 
-import 'package:omi/thoth/imu_pca.dart';
 import 'package:omi/thoth/watch_link.dart';
 import 'package:omi/utils/logger.dart';
 
@@ -200,47 +193,6 @@ class ImuDiagnostics {
   double? get margin => matches.length >= 2 ? matches[1].distance - matches[0].distance : null;
 }
 
-/// Per-label profile over the *projected* (10-dim PCA) vectors of the
-/// label's calibration captures: the saved projections themselves plus a
-/// per-component MAD scale so distances stay comparable to the old
-/// centroid metric (evaluate() thresholds carry over).
-class _PcaProfile {
-  _PcaProfile(this.projections) {
-    final dim = projections.first.length;
-    for (var i = 0; i < dim; i++) {
-      final ordered = projections.map((p) => p[i]).toList()..sort();
-      final median = ordered[ordered.length ~/ 2];
-      final deviations = ordered.map((v) => (v - median).abs()).toList()..sort();
-      scale.add(math.max(0.3, 1.4826 * deviations[deviations.length ~/ 2]));
-    }
-  }
-
-  final List<List<double>> projections;
-  final scale = <double>[];
-
-  /// Normalized distance to the nearest saved projection of this label.
-  double distance(List<double> v) {
-    var best = double.infinity;
-    for (final p in projections) {
-      var total = 0.0;
-      for (var i = 0; i < v.length; i++) {
-        final d = (v[i] - p[i]) / scale[i];
-        total += d * d;
-      }
-      final dist = math.sqrt(total / v.length);
-      if (dist < best) best = dist;
-    }
-    return best;
-  }
-
-  Map<String, dynamic> toJson() => {'projections': projections};
-
-  factory _PcaProfile.fromJson(Map<String, dynamic> j) => _PcaProfile([
-        for (final p in (j['projections'] as List?) ?? const [])
-          [for (final e in (p as List)) (e as num).toDouble()],
-      ]);
-}
-
 class WatchPrediction {
   WatchPrediction(this.label, this.distance);
   final String label;
@@ -259,15 +211,11 @@ class WatchCalibration {
   static const Duration windowLen = Duration(seconds: 1);
   static const int _minWindowSamples = 8;
 
-  /// PCA decision window: 10 consecutive 1s windows → 70 raw dims → 10
-  /// PCA components ([ImuPcaModel.components]).
-  static const pcaSubWindows = 10;
-  static const _featuresPerWindow = 7;
+  static const groupSize = 10;
 
   static const minCaptureWindows = 10;
   final _captures = <String, List<List<ImuWindow>>>{};
-  ImuPcaModel? _pca;
-  final _pcaProfiles = <String, _PcaProfile>{};
+  final _profiles = <String, List<List<double>>>{};
   final _liveWindows = <ImuWindow>[];
   final _activeCapture = <ImuWindow>[];
   String? _candidate;
@@ -312,7 +260,7 @@ class WatchCalibration {
     return last != null && DateTime.now().millisecondsSinceEpoch / 1000 - last < 4;
   }
 
-  bool get hasCalibration => _pca != null && _pcaProfiles.length >= 2;
+  bool get hasCalibration => _profiles.length >= 2;
 
   Map<String, int> get sessionCounts => {
         for (final entry in _captures.entries)
@@ -355,9 +303,15 @@ class WatchCalibration {
 
   void _onSample(Map<String, double> s) {
     final timestamp = s['ts']!;
-    if (_wStart != null && timestamp - _wStart! > 1.5) {
+    final previous = _lastWindowAt;
+    if ((_wStart != null && timestamp - _wStart! > 1.5) ||
+        (_wStart == null && previous != null && (timestamp - previous > 2.5 || timestamp <= previous))) {
       _clearWindow();
       _liveWindows.clear();
+      _stillSeconds = 0;
+      _lastStillAt = null;
+      _stillGravity = null;
+      _predictionController.add(null);
       _resetDecisionHistory();
     }
     _wStart ??= timestamp;
@@ -406,9 +360,7 @@ class WatchCalibration {
     _wStart = null;
   }
 
-  /// Concatenate the 10 sub-windows into one diagnostic window (axis
-  /// streams joined; `features` is NOT recomputed on it — the reported
-  /// vector is the PCA projection of the group).
+  /// Concatenate the ten sub-windows for wear and sensor diagnostics.
   static ImuWindow _merged(List<ImuWindow> group) {
     if (group.length == 1) return group.first;
     return ImuWindow(
@@ -419,9 +371,9 @@ class WatchCalibration {
     );
   }
 
-  /// One 10s group → the raw 70-dim PCA input (7 features × 10 sub-windows).
+  /// Seven gravity and motion features for each second of a group.
   static List<double>? groupVector(List<ImuWindow> group) {
-    if (group.length != pcaSubWindows || group.any((w) => !w.usable)) return null;
+    if (group.length != groupSize || group.any((w) => !w.usable)) return null;
     return [for (final w in group) ...w.features()];
   }
 
@@ -429,6 +381,10 @@ class WatchCalibration {
     if (_wx.length < _minWindowSamples) {
       _clearWindow();
       _liveWindows.clear();
+      _stillSeconds = 0;
+      _lastStillAt = null;
+      _stillGravity = null;
+      _predictionController.add(null);
       _resetDecisionHistory();
       return;
     }
@@ -438,7 +394,7 @@ class WatchCalibration {
     _lastWindowAt = window.started;
     ImuDecision decision;
     var matches = <WatchPrediction>[];
-    List<double> projected = const [];
+    List<double> signature = const [];
     if (recordingLabel != null) {
       _activeCapture.add(window);
       _recordedWindows++;
@@ -446,16 +402,15 @@ class WatchCalibration {
       decision = ImuDecision.recording;
     } else {
       _liveWindows.add(window);
-      if (_liveWindows.length > pcaSubWindows) _liveWindows.removeAt(0);
-      final model = _pca;
-      final raw = _liveWindows.length == pcaSubWindows ? groupVector(_liveWindows) : null;
-      if (model == null || _pcaProfiles.length < 2) {
+      if (_liveWindows.length > groupSize) _liveWindows.removeAt(0);
+      final raw = _liveWindows.length == groupSize ? groupVector(_liveWindows) : null;
+      if (!hasCalibration) {
         decision = ImuDecision.needsCalibration;
       } else if (raw == null) {
         decision = ImuDecision.warming;
       } else {
-        projected = model.project(raw);
-        matches = _rank(projected);
+        signature = summary(raw);
+        matches = _rank(signature);
         decision = _detectionSettings.evaluate(matches);
         final candidate = decision == ImuDecision.accepted ? matches.first.label : null;
         _consecutive = candidate == null
@@ -482,7 +437,7 @@ class WatchCalibration {
     final diagnostics = ImuDiagnostics(
       window: merged,
       durationSeconds: span,
-      features: projected,
+      features: signature,
       matches: matches,
       decision: decision,
       consecutive: _consecutive,
@@ -526,7 +481,7 @@ class WatchCalibration {
     _resetDecisionHistory();
     if (save && capture.length >= minCaptureWindows) {
       _captures.putIfAbsent(label, () => []).add(capture);
-      _refitPca();
+      _fitProfiles();
       captureStatus = 'Saved $label · ${capture.length} windows';
       try {
         await persist();
@@ -542,38 +497,52 @@ class WatchCalibration {
 
   Future<void> deleteLabel(String label) async {
     _captures.remove(label);
-    _pcaProfiles.remove(label);
-    _refitPca();
+    _fitProfiles();
     _resetDecisionHistory();
     await persist();
   }
 
-  /// Fit the PCA basis on every labeled capture's 10s groups and rebuild the
-  /// per-label projected profiles. Needs at least two labels with data.
-  void _refitPca() {
-    _pca = null;
-    _pcaProfiles.clear();
-    final grouped = <String, List<List<double>>>{};
-    final all = <List<double>>[];
+  // Compare robust, phase-independent summaries. A short spike in a mostly
+  // quiet recording must not match ten seconds of sustained movement.
+  static List<double> summary(List<double> raw) {
+    final v = <double>[];
+    for (var i = 0; i < 7; i++) {
+      final column = [for (var j = i; j < raw.length; j += 7) raw[j]]..sort();
+      v.add((column[4] + column[5]) / 2);
+      if (i >= 3) v.add(column[7] - column[2]);
+    }
+    return v;
+  }
+
+  static double difference(List<double> a, List<double> b, String label) {
+    // The same unworn watch can rest face up or face down. Tilt must
+    // still agree and wrist movement should rule out this classification.
+    final desk = label.toLowerCase() == 'unworn';
+    var d = 0.0;
+    for (var i = 0; i < 3; i++) {
+      final x = desk && i == 2 ? a[i].abs() - b[i].abs() : a[i] - b[i];
+      d += x * x * (desk ? 16 : 4);
+    }
+    for (var i = 3; i < a.length; i += 2) {
+      final x = a[i] - b[i];
+      final y = a[i+1] - b[i+1];
+      d += x * x + 0.10 * y * y;
+    }
+    if (desk && a[3] > 1.5) d += 9;
+    return math.sqrt(d);
+  }
+
+  void _fitProfiles() {
+    _profiles.clear();
     for (final entry in _captures.entries) {
       for (final capture in entry.value) {
-        for (var i = 0; i + pcaSubWindows <= capture.length; i++) {
-          final v = groupVector(capture.sublist(i, i + pcaSubWindows));
-          if (v != null) {
-            grouped.putIfAbsent(entry.key, () => []).add(v);
-            all.add(v);
-          }
+        // Half-overlap avoids indexing many nearly identical references.
+        for (var i = 0; i + groupSize <= capture.length; i += groupSize ~/ 2) {
+          final raw = groupVector(capture.sublist(i, i + groupSize));
+          if (raw != null) _profiles.putIfAbsent(entry.key, () => []).add(summary(raw));
         }
       }
     }
-    if (grouped.length < 2) return;
-    final model = ImuPcaModel.fit(all);
-    if (model == null) return;
-    for (final entry in grouped.entries) {
-      _pcaProfiles[entry.key] =
-          _PcaProfile([for (final v in entry.value) model.project(v)]);
-    }
-    _pca = model;
   }
 
   // --- persistence -----------------------------------------------------------
@@ -587,11 +556,6 @@ class WatchCalibration {
     final json = jsonEncode({
       'version': 3,
       'detectionSettings': _detectionSettings.toJson(),
-      if (_pca != null)
-        'pca': {
-          'model': _pca!.toJson(),
-          'projections': _pcaProfiles.map((label, profile) => MapEntry(label, profile.projections)),
-        },
       'captures': _captures.map((label, captures) => MapEntry(
             label,
             captures.map((windows) => windows.map((w) => w.toJson()).toList()).toList(),
@@ -637,52 +601,29 @@ class WatchCalibration {
         if (captures.isEmpty) continue;
         _captures[entry.key] = captures;
       }
-      _restorePca(doc['pca']);
+      _fitProfiles();
     } catch (e) {
       Logger.debug('watch calibration load failed: $e');
     }
   }
 
-  /// Restore the fitted PCA block; refit from raw captures when absent or
-  /// shaped for a different feature layout.
-  void _restorePca(Object? stored) {
-    try {
-      if (stored is Map) {
-        final model = ImuPcaModel.fromJson(Map<String, dynamic>.from(stored['model'] as Map? ?? const {}));
-        final expected = pcaSubWindows * _featuresPerWindow;
-        if (model.inputDim == expected && model.basis.length == ImuPcaModel.components) {
-          final projections = stored['projections'] as Map? ?? const {};
-          for (final entry in projections.entries) {
-            final profile = _PcaProfile.fromJson(Map<String, dynamic>.from(entry.value as Map));
-            if (profile.projections.isNotEmpty) _pcaProfiles[entry.key] = profile;
-          }
-          if (_pcaProfiles.length >= 2) {
-            _pca = model;
-            return;
-          }
-        }
-      }
-      _refitPca();
-    } catch (e) {
-      Logger.debug('watch calibration pca restore failed: $e');
-      _refitPca();
-    }
-  }
-
-  List<WatchPrediction> _rank(List<double> projected) {
+  List<WatchPrediction> _rank(List<double> v) {
     final matches = <WatchPrediction>[];
-    for (final entry in _pcaProfiles.entries) {
-      matches.add(WatchPrediction(entry.key, entry.value.distance(projected)));
+    for (final entry in _profiles.entries) {
+      var best = double.infinity;
+      for (final ref in entry.value) {
+        best = math.min(best, difference(v, ref, entry.key));
+      }
+      matches.add(WatchPrediction(entry.key, best));
     }
     return matches..sort((a, b) => a.distance.compareTo(b.distance));
   }
 
   /// Predict the activity label for one full 10s group of 1s windows.
   WatchPrediction? predictGroup(List<ImuWindow> group) {
-    final model = _pca;
     final raw = groupVector(group);
-    if (model == null || raw == null) return null;
-    final matches = _rank(model.project(raw));
+    if (!hasCalibration || raw == null) return null;
+    final matches = _rank(summary(raw));
     return _detectionSettings.evaluate(matches) == ImuDecision.accepted ? matches.first : null;
   }
 }

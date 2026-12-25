@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:omi/env/env.dart';
+import 'package:omi/env/environment_profile.dart';
+import 'package:omi/thoth/pages/owner_workspace.dart';
 
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
@@ -145,6 +148,11 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
           ],
         ),
         const SizedBox(height: OmiSpacing.xl),
+        if (Env.profile == AppEnvironmentProfile.thoth) ...[
+          const DreamPreferences(),
+          const PhonePermissions(),
+          const SizedBox(height: OmiSpacing.xl),
+        ],
         // Plan, referrals and feedback stay one tap from the sheet (David, 2026-09-24).
         OmiSettingsGroup(
           children: [

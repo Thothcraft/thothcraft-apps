@@ -1399,6 +1399,7 @@ export type OmiBridgeApi = {
   /** Provision remote access: on consent, installs the edge brain's SSH public
    *  key + enables sshd, then registers this host's SSH endpoint on the brain.
    *  The Firebase bearer token is relayed from the renderer's session. */
+  openThothNote: (url: string) => Promise<boolean>
   remoteAccessProvision: (token: string) => Promise<RemoteAccessResult>
   /** Fires when the BYOK key set or activation changed (any window). Returns an
    *  unsubscribe fn. Carries no key material — reload via byokGetAll. */

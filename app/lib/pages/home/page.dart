@@ -45,6 +45,7 @@ import 'package:omi/env/env.dart';
 import 'package:omi/env/environment_profile.dart';
 import 'package:omi/thoth/pages/room_page.dart';
 import 'package:omi/thoth/pages/thoth_tasks_page.dart';
+import 'package:omi/thoth/pages/owner_workspace.dart';
 import 'package:omi/pages/home/home_widgets_publisher.dart';
 import 'package:omi/pages/phone_calls/active_call_banner.dart';
 import 'package:omi/pages/settings/settings_drawer.dart';
@@ -250,12 +251,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
             : ActionItemsPage(key: _actionItemsPageKey);
         break;
       case HomeProvider.roomTab:
-        // Thoth profile: the third primary page is Chat (room/devices stay
-        // secondary via the fleet pill sheet). ColoredBox keeps the sheet's
-        // empty-state glass opaque when embedded in the IndexedStack.
-        _pages[pageIndex] = Env.profile == AppEnvironmentProfile.thoth
-            ? ColoredBox(color: OmiColors.surface0, child: const ChatPage(isPivotBottom: false))
-            : const RoomPage();
+        _pages[pageIndex] = const RoomPage();
         break;
     }
   }
@@ -978,7 +974,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
                           ),
                         ],
                       ),
-                      if (onHome)
+                      if (onHome || Env.profile == AppEnvironmentProfile.thoth)
                         Consumer<HomeProvider>(
                           builder: (context, home, child) {
                             if (home.isChatFieldFocused || home.isMemoriesSearchFieldFocused) {
@@ -1036,6 +1032,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
   void _openChat({bool voice = false}) {
     OmiHaptics.selection();
     PlatformManager.instance.analytics.bottomNavigationTabClicked(voice ? 'Chat Voice' : 'Chat');
+    if (Env.profile == AppEnvironmentProfile.thoth && !voice) {
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OwnerChat()));
+      return;
+    }
     openChatSheet(context, ChatPage(isPivotBottom: false, autoStartVoice: voice));
   }
 
@@ -1140,7 +1140,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
                 onTap: () => unawaited(_openSearch()),
               ),
               // Activity: what Omi did on its own; the dot only for something new worth opening.
-              if (onHome) const ActivityBellButton(),
+              if (onHome && Env.profile != AppEnvironmentProfile.thoth) const ActivityBellButton(),
               // Settings button - always visible
               HeaderCircleButton(
                 semanticLabel: context.l10n.settings,

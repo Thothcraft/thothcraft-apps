@@ -452,6 +452,7 @@ const omi: OmiBridgeApi = {
   // Edge-brain SSH remote access: consent → install brain pubkey + enable
   // sshd → register this host's endpoint on the brain. Token relayed from the
   // renderer's Firebase session (same trust model as byokEnroll).
+  openThothNote: (url: string) => ipcRenderer.invoke('thoth:open-note', url),
   remoteAccessProvision: (token: string): Promise<RemoteAccessResult> =>
     ipcRenderer.invoke('remote-access:provision', token),
   onByokChanged: (cb: () => void) => {

@@ -19,6 +19,7 @@ import 'package:omi/env/env.dart';
 import 'package:omi/providers/device_provider.dart';
 import 'package:omi/thoth/buds_link.dart';
 import 'package:omi/thoth/fleet.dart';
+import 'package:omi/thoth/saved_ble_peers.dart';
 import 'package:omi/thoth/room_provider.dart';
 import 'package:omi/thoth/watch_link.dart';
 import 'package:omi/ui/ui.dart';
@@ -114,7 +115,8 @@ class _DigitalContextPageState extends State<DigitalContextPage> {
       roomConnected: room.connected,
       roomBle: room.bleDevices,
       roomBleNearby: room.discoveredRooms.isNotEmpty,
-      watchPhoneLinked: WatchImuLink.instance.connected,
+      watchSaved: SavedBlePeers.watchId.isNotEmpty,
+    watchPhoneLinked: WatchImuLink.instance.connected,
       budsPhoneLinked: BudsLink.instance.connected,
     );
 

@@ -1,12 +1,12 @@
 /** Same owner-scoped Edge Brain contracts as the desktop client. No local or
  * cloud fallback: a missing Edge gateway is an explicit unconnected state. */
-export type Turn = { turn_id: string; source: string; question: string; answer: string; status: string }
+export type Turn = { turn_id: string; task_id?: string | null; source: string; question: string; answer: string; status: string }
 export type ThothState = { presence: string; turns: Turn[]; active: string[] }
 export type Observation = { id: string; ts: string; device: string; kind: string; label: string; detail?: string }
 export type Minute = { minute: string; status: string; observation_count: number; observations: Observation[] }
 export type Timeline = { minutes: Minute[]; reports: { start: string; end: string; status: string; summary?: string }[]; truncated: boolean }
-export type Step = { id: string; title: string; needs: string[]; status: string; progress: string; output: string; ask: string; kind: string }
-export type Task = { id: string; title: string; status: string; progress: { done: number; total: number }; steps: Step[]; error?: string; legacy?: boolean }
+export type Step = { id: string; title: string; needs: string[]; status: string; progress: string; output: string; ask: string; kind: string; spec?: Record<string,unknown> }
+export type Task = { id: string; title: string; status: string; progress: { done: number; total: number }; steps: Step[]; error?: string; legacy?: boolean; notes?: { text:string; at:number }[] }
 
 // Validate the portions of responses consumed by the workspace before rendering.
 type JsonObject = Record<string, unknown>
@@ -46,7 +46,7 @@ export function pendingTurn(previous: { text: string; id: string } | null, text:
 }
 
 export async function edgeRequest<T>(path: string, token: string, options: RequestInit = {}): Promise<T> {
-  const timeout = AbortSignal.timeout(15000);
+  const timeout = AbortSignal.timeout(options.method === "POST" ? 120000 : 15000);
   const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout;
   const response = await fetch('/api/brain/' + path, {
     ...options,

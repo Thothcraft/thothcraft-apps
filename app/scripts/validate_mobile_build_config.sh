@@ -35,6 +35,8 @@ done
 case "$flavor" in
   dev)
     expected_profile='local_dev'
+    # The private Thothcraft flavor uses its own Firebase project.
+    if [[ "$profile" == thoth ]]; then expected_profile=thoth; fi
     default_env_file='.dev.env'
     ;;
   prod)

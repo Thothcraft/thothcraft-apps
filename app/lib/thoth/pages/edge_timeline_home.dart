@@ -3,7 +3,6 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:provider/provider.dart';
 
 import 'package:omi/backend/http/api/messages.dart';
 import 'package:omi/backend/http/shared.dart';
@@ -11,14 +10,11 @@ import 'package:omi/env/env.dart';
 import 'package:omi/pages/chat/chat_route.dart';
 import 'package:omi/pages/chat/page.dart';
 import 'package:omi/thoth/reality_check.dart';
-import 'package:omi/thoth/room_provider.dart';
 import 'package:omi/thoth/watch_activity_relay.dart';
 import 'package:omi/thoth/widgets/day_timeline.dart';
-import 'package:omi/thoth/widgets/thoth_presence.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/widgets/home_bottom_bar.dart';
 
-import 'desk_map.dart';
 
 class EdgeTimelineHome extends StatefulWidget {
   const EdgeTimelineHome({
@@ -33,7 +29,7 @@ class EdgeTimelineHome extends StatefulWidget {
   final VoidCallback openConversations;
   final TimelineLoader loadTimeline;
 
-  /// Room presence + room map header (needs a [RoomProvider]).
+  /// Enable wearable activity and dream reminders for the Edge profile.
   final bool showRoom;
 
   @override
@@ -141,26 +137,11 @@ class _EdgeTimelineHomeState extends State<EdgeTimelineHome> {
       key: const Key('edge_timeline_home'),
       padding: EdgeInsets.fromLTRB(16, 4, 16, homeChatBarClearance(context)),
       children: [
-        if (widget.showRoom) ...[
-          const ThothPresence(),
-          DeskMap(context.read<RoomProvider>()),
-        ],
-        Row(
-          children: [
-            Expanded(child: Text(l10n.activity, style: Theme.of(context).textTheme.headlineSmall)),
-            Text(_offline
-                ? l10n.offline
-                : _initial
-                    ? l10n.loading
-                    : l10n.connected),
-            IconButton(
-              key: const Key('edge_timeline_conversations'),
-              tooltip: l10n.conversations,
-              onPressed: widget.openConversations,
-              icon: const Icon(Icons.forum_outlined),
-            ),
-          ],
-        ),
+        if (_offline || _initial)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(_offline ? l10n.offline : l10n.loading),
+          ),
         DayTimeline(load: _load, onPin: _savePin, onChat: _chat),
       ],
     );

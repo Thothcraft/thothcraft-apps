@@ -31,6 +31,13 @@ const localBrainOrigins = (() => {
 
 export default defineConfig({
   main: {
+    define: {
+      'import.meta.env.VITE_OMI_API_BASE': JSON.stringify(localBrain || ''),
+      'import.meta.env.VITE_OMI_AUTH_API_BASE': JSON.stringify(
+        localBrain ? 'https://api.thothcraft.com' : process.env.VITE_OMI_AUTH_API_BASE || ''
+      ),
+      'import.meta.env.VITE_THOTHCRAFT_EDGE': JSON.stringify(localBrain ? '1' : '0')
+    },
     build: {
       // Compile the main-process ENTRY to V8 bytecode in production builds so
       // Electron skips parse/compile of the largest main bundle at boot. This is

@@ -59,14 +59,13 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
     } catch (_) {
       // ServiceManager uninitialized (unit tests) — forwarder stays clientless.
     }
-    unawaited(SavedBlePeers.armAll());
-    // Phone owns the watch while present — brainlink yields its central
-    // link while our claim is fresh.
-    WatchImuLink.instance.maintainClaim();
+    unawaited(_syncThothStt());
+    WatchImuLink.instance.reconnectSavedWatch();
     final savedRoom = SavedBlePeers.roomId;
     if (savedRoom.isNotEmpty) {
       RoomBle.instance.onAutoReady = _onRoomAutoReady;
       RoomBle.instance.watchPeer(savedRoom);
+      unawaited(SavedBlePeers.arm(savedRoom));
     }
   }
 
@@ -156,33 +155,28 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
     }
   }
 
-  /// thothcraft: route pendant transcription to the Edge Brain. STT/TTS/LLM
-  /// all live on the brain — room1 carries no inference daemons — so the
-  /// custom STT config always points at the brain's multipart
-  /// POST /v1/chat/transcribe regardless of node reachability. A user-defined
-  /// (non-thoth:) custom STT config is never overwritten.
+  /// Keep the local voice route independent of Room1 and cloud consent.
+  /// Credentials are resolved for each request, never persisted in this config.
   Future<void> _syncThothStt() async {
     try {
       final prefs = SharedPreferencesUtil();
       final existing = prefs.customSttConfig;
-      if (existing.isEnabled && !(existing.identity ?? '').startsWith('thoth:')) {
-        return;
-      }
+      if (existing.isEnabled && !(existing.identity ?? '').startsWith('thoth:')) return;
       final base = (Env.apiBaseUrl ?? '').replaceFirst(RegExp(r'/$'), '');
-      final jwt = await getAuthHeader();
-      if (base.isEmpty || jwt.isEmpty) return;
+      if (base.isEmpty) return;
       final next = CustomSttConfig(
         provider: SttProvider.custom,
-        url: '$base/v1/chat/transcribe',
-        headers: {'Authorization': jwt},
-        audioFieldName: 'file',
+        url: '$base/v1/thoth/voice/transcribe',
+        requestType: SttRequestType.rawBinary,
+        sendRawAudioToOmi: false,
         identity: 'thoth:brain',
       );
-      if (existing.sttConfigId != next.sttConfigId) {
+      // The stable identity alone cannot detect a changed URL or stale bearer.
+      if (!const DeepCollectionEquality().equals(existing.toJson(), next.toJson())) {
         await prefs.saveCustomSttConfig(next);
       }
-    } catch (e) {
-      Logger.debug('thoth stt sync failed: $e');
+    } catch (_) {
+      Logger.debug('Unable to save local transcription settings');
     }
   }
 
@@ -290,18 +284,7 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
         bleDevices = const {};
       }
     }
-    // Configured but unreachable — likely a stale host (.local doesn't
-    // resolve on Android, or DHCP moved the IP). Cloud-announced LAN
-    // endpoint first, then the /24 whoami sweep (works signed-out and
-    // with no Brain), and BLE stays as the provisioning path.
-    if (!connected && isConfigured && onboardStage == 'idle') {
-      unawaited(_tryCloudDiscovery().then((ok) async {
-        if (!ok) ok = await _trySubnetDiscovery();
-        if (!ok) {
-          unawaited(ServiceManager.instance().device.discover(timeout: 6));
-        }
-      }));
-    }
+    if (!connected && onboardStage == 'idle') unawaited(_rediscover());
     // Room unreachable → transcription falls back to Brain's cloud route.
     unawaited(_syncThothStt());
     notifyListeners();
@@ -565,17 +548,13 @@ class RoomProvider extends ChangeNotifier implements IDeviceServiceSubsciption {
     }
   }
 
-  /// One rediscovery pass: Brain-announced LAN endpoint (→ Brain relay if
-  /// off-LAN) → /24 whoami sweep → BLE scan. Cloud works off-LAN, subnet
-  /// needs no Brain at all, BLE stays for a node that never got Wi-Fi.
+  /// Only discover local peripherals through the shared phone scanner.
   bool _rediscovering = false;
 
   Future<void> _rediscover() async {
     if (_rediscovering) return;
     _rediscovering = true;
     try {
-      if (await _tryCloudDiscovery()) return;
-      if (await _trySubnetDiscovery()) return;
       await ServiceManager.instance().device.discover(timeout: 6);
     } finally {
       _rediscovering = false;

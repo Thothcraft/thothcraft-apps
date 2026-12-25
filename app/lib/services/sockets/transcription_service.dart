@@ -5,6 +5,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 
 import 'package:omi/backend/preferences.dart';
+import 'package:omi/backend/http/shared.dart' show getAuthHeader;
+import 'package:omi/services/sockets/brain_audio_client.dart';
 import 'package:omi/backend/schema/bt_device/bt_device.dart';
 import 'package:omi/backend/schema/geolocation.dart';
 import 'package:omi/backend/schema/message_event.dart';
@@ -700,6 +702,34 @@ class TranscriptSocketServiceFactory {
   /// Create polling HTTP socket for batch STT
   static IPureSocket _createPollingSocket(int sampleRate, BleAudioCodec codec, CustomSttConfig config) {
     final transcoder = AudioTranscoderFactory.createToWav(sourceCodec: codec, sampleRate: sampleRate);
+
+    // Ignore stale URLs, tokens and upload options on managed configurations,
+    // including a socket opened before the preferences migration finishes.
+    if (config.identity == 'thoth:brain') {
+      final base = (Env.apiBaseUrl ?? '').replaceFirst(RegExp(r'/$'), '');
+      final target = Uri.parse('$base/v1/thoth/voice/transcribe');
+      final owner = AuthService.instance.captureSessionSnapshot();
+      return PurePollingSocket(
+        config: AudioPollingConfig(
+          bufferDuration: const Duration(seconds: 5),
+          minBufferSizeBytes: sampleRate * 2,
+          serviceId: 'thoth:brain',
+          transcoder: transcoder,
+        ),
+        sttProvider: SchemaBasedSttProvider(
+          apiUrl: target.toString(),
+          schema: SttResponseSchema.simpleText,
+          requestType: SttRequestType.rawBinary,
+          client: BrainAudioClient(target, () async {
+            if (owner == null) throw StateError('Sign in to transcribe');
+            bool current() => AuthService.instance.isSessionSnapshotCurrent(owner);
+            final header = await getAuthHeader(canSend: current);
+            if (!current()) throw StateError('The recording owner changed');
+            return header;
+          }),
+        ),
+      );
+    }
 
     final requestConfig = config.requestConfig;
     final url = requestConfig['url'] ?? config.effectiveUrl;

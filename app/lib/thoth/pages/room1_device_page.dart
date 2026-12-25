@@ -14,9 +14,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:omi/thoth/pages/calibration_page.dart';
-import 'package:omi/thoth/pages/integrations_card.dart';
+
 import 'package:omi/thoth/pages/room_layout_page.dart';
-import 'package:omi/thoth/pages/tasks_page.dart';
+
 import 'package:omi/thoth/room_provider.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/other/temp.dart';
@@ -114,17 +114,15 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
         padding: const EdgeInsets.all(OmiSpacing.md),
         children: [
           _statusHeader(room),
+          const SizedBox(height: OmiSpacing.sm),
+          _linksCard(),
           DeskMap(room),
           const SizedBox(height: OmiSpacing.md),
-          _zoneGrid(zones),
-          const SizedBox(height: OmiSpacing.md),
-          _thresholdCard(zones),
-          const SizedBox(height: OmiSpacing.md),
-          _modelsCard(room),
-          const SizedBox(height: OmiSpacing.md),
-          const IntegrationsCard(),
-          const SizedBox(height: OmiSpacing.md),
-          _linksCard(),
+          ExpansionTile(
+            tilePadding: const EdgeInsets.symmetric(horizontal: 12),
+            title: const Text('Radar diagnostics'),
+            children: [_zoneGrid(zones), _thresholdCard(zones), _modelsCard(room)],
+          ),
           if (_error != null) ...[
             const SizedBox(height: OmiSpacing.sm),
             Text(_error!, style: OmiType.caption.copyWith(color: OmiColors.danger)),
@@ -149,11 +147,13 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(
-                room.usingRelay ? 'via Brain relay' : room.baseUrl,
+                presence == 'occupied' ? 'Room occupied' : presence == 'empty' ? 'Room empty' : 'Presence unknown',
                 style: OmiType.title3,
               ),
               Text(
-                'presence: ${presence ?? '—'}   zone: ${zone ?? '—'}   near/far: ${_sensing['r_th_m'] ?? '—'} m',
+                presence == 'occupied' && zone != null && zone != 'UNKNOWN'
+                    ? roomZoneName(zone.toString())
+                    : room.connected ? 'Room1 connected' : 'Room1 offline',
                 style: OmiType.caption.copyWith(color: OmiColors.textSecondary),
               ),
             ]),
@@ -367,7 +367,8 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
       child: Column(children: [
         ListTile(
           leading: const Icon(Icons.grid_view),
-          title: const Text('Room layout & indoor detection'),
+          title: const Text('Room layout'),
+          subtitle: const Text('Set dimensions, drag the sensor and name zones'),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => routeToPage(context, const RoomLayoutPage()),
         ),
@@ -376,12 +377,6 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
           title: const Text('Calibration wizard'),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => routeToPage(context, const CalibrationPage()),
-        ),
-        ListTile(
-          leading: const Icon(Icons.task_alt),
-          title: const Text('Tasks (codex workspace)'),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => routeToPage(context, const TasksPage()),
         ),
       ]),
     );

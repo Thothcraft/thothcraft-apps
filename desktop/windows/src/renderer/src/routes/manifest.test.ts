@@ -26,11 +26,15 @@ import {
   showsPageChrome
 } from './manifest'
 
+const edge = import.meta.env.VITE_THOTHCRAFT_EDGE === '1'
+
 describe('nav model (macOS parity)', () => {
   // The exact Cmd+N mapping macOS binds in OmiApp.swift:163-214. Pinned as a table
   // because the pre-existing Windows hook had 3 and 4 SWAPPED (3=Tasks, 4=Memories)
   // — and, being dead code that was never called, nothing caught it.
-  it.each([
+  it.each(edge ? [
+    ['1', '/timeline'], ['2', '/agent-tasks'], [',', '/settings']
+  ] : [
     ['1', '/home'],
     ['2', '/conversations'],
     ['3', '/memories'],
@@ -43,6 +47,11 @@ describe('nav model (macOS parity)', () => {
   })
 
   it('binds no other keys', () => {
+    if (edge) {
+      for (const key of ['3', '4', '5', '6']) expect(pathForShortcut(key)).toBeUndefined()
+      expect(showsPageChrome('/apps')).toBe(false)
+      expect(resolveRoute('/apps')).toEqual({ redirectTo: '/home' })
+    }
     expect(pathForShortcut('7')).toBe('/devices')
     expect(pathForShortcut('k')).toBeUndefined() // macOS has no command palette
   })
@@ -57,7 +66,7 @@ describe('nav model (macOS parity)', () => {
   })
 
   // DesktopHomeView.swift:907-917 — every page but the dashboard wears the chrome.
-  it.each(['/conversations', '/memories', '/tasks', '/rewind', '/apps', '/settings'])(
+  it.each(['/conversations', '/memories', '/tasks', '/rewind', ...(edge ? [] : ['/apps']), '/settings'])(
     'shows the PageChromeBar on %s',
     (p) => {
       expect(showsPageChrome(p)).toBe(true)
@@ -116,8 +125,8 @@ describe('route manifest', () => {
     expect(resolveRoute('/nope')).toBeUndefined()
   })
 
-  it('navRoutes are Home, Conversations, Tasks, Rewind, Apps, Devices in nav order', () => {
-    expect(navRoutes().map((e) => e.id)).toEqual([
+  it('exposes the primary destinations for the current profile', () => {
+    expect(navRoutes().map((e) => e.id)).toEqual(edge ? ['timeline', 'agent-tasks'] : [
       'home',
       'conversations',
       'tasks',
@@ -141,7 +150,7 @@ describe('route manifest', () => {
       'settings',
       'tasks',
       'goals',
-      'apps',
+      ...(edge ? [] : ['apps']),
       'rewind',
       'devices',
       'timeline',

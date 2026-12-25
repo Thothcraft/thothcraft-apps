@@ -66,6 +66,7 @@ List<FleetMember> computeFleet({
   required Map<String, dynamic> roomBle,
   bool roomBleNearby = false,
   bool watchPhoneLinked = false,
+  bool watchSaved = false,
   bool budsPhoneLinked = false,
 }) {
   // Necklace — the phone's own BLE link.
@@ -86,7 +87,8 @@ List<FleetMember> computeFleet({
             ? budsPhoneLinked
             : false;
     if (phoneLinked) return FleetLink.connected;
-    if (!roomConnected) return roomConfigured ? FleetLink.offline : FleetLink.notSetUp;
+    final saved = kind == 'watch' && watchSaved;
+    if (!roomConnected) return (saved || roomConfigured) ? FleetLink.offline : FleetLink.notSetUp;
     final links = roomBle['links'];
     if (links is List) {
       for (final l in links) {
@@ -106,7 +108,7 @@ List<FleetMember> computeFleet({
     if (seen is List && seen.any(matches)) return FleetLink.nearby;
     final known = roomBle['known'];
     if (known is List && known.any(matches)) return FleetLink.offline;
-    return FleetLink.notSetUp;
+    return saved ? FleetLink.offline : FleetLink.notSetUp;
   }
 
   return [

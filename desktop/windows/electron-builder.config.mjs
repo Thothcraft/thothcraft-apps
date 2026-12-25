@@ -27,7 +27,7 @@ import fixPimonoChalkUnpack from './scripts/fix-pimono-chalk-unpack.mjs'
 const { globs: pimonoUnpackGlobs } = computeUnpackGlobs()
 
 export default {
-  extraResources: ['room-relay.py'],
+  extraResources: ['room-relay.py', 'scripts/Enable-ThothcraftSSH.ps1'],
   appId: 'com.thothcraft.app',
   productName: 'thothcraft',
   directories: {
@@ -195,5 +195,7 @@ export default {
   // target. electron-builder auto-publishes to it when CI + a git tag are detected,
   // so every build command must pass `--publish never` (build:win does; the release
   // workflow uploads explicitly via `gh release` instead).
-  publish: [{ provider: 'github', owner: 'BasedHardware', repo: 'omi', releaseType: 'release' }]
+  publish: process.env.VITE_THOTHCRAFT_EDGE === '1'
+    ? null
+    : [{ provider: 'github', owner: 'BasedHardware', repo: 'omi', releaseType: 'release' }]
 }

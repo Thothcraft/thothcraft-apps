@@ -1,29 +1,12 @@
-/// Integrations — thothcraft edition.
-///
-/// The omi-era catalog (Brain-proxied OAuth, app marketplace, MCP
-/// servers, task managers) is gone: Brain has no Google OAuth client and
-/// served 405s for all of it. What remains works end-to-end:
-///
-/// - Google Calendar / Gmail: the grant lives on the phone — the app
-///   asks for incremental scopes on the signed-in Google account, fetches
-///   directly from Google's APIs, and posts to Brain ``/v1/activity``.
-/// - Google Drive: hosted on Room1 (rclone mount) — links to the node's
-///   integration card.
-/// - Apple Health: device-local (HealthKit), unchanged.
-library;
+import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
-
-import 'package:omi/backend/preferences.dart';
-import 'package:omi/pages/settings/apple_health_detail_page.dart';
-import 'package:omi/services/integrations/apple_health_service.dart';
 import 'package:omi/thoth/integrations/google.dart';
-import 'package:omi/thoth/pages/room1_device_page.dart';
-import 'package:omi/thoth/room_provider.dart';
-import 'package:omi/ui/ui.dart';
-import 'package:omi/utils/other/temp.dart';
-import 'package:provider/provider.dart';
+import 'package:omi/thoth/thoth_gateway.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+// Compatibility for older conversation detail links.
 enum IntegrationApp { appleHealth, googleCalendar, gmail }
 
 extension IntegrationAppExtension on IntegrationApp {
@@ -86,11 +69,17 @@ extension IntegrationAppExtension on IntegrationApp {
   Color get iconColor {
     switch (this) {
       case IntegrationApp.googleCalendar:
-        return const Color(0xFF4285F4); // omi-ux-allow: color-literal -- third-party brand colour
+        return const Color(
+          0xFF4285F4,
+        ); // omi-ux-allow: color-literal -- third-party brand colour
       case IntegrationApp.gmail:
-        return const Color(0xFFEA4335); // omi-ux-allow: color-literal -- third-party brand colour
+        return const Color(
+          0xFFEA4335,
+        ); // omi-ux-allow: color-literal -- third-party brand colour
       case IntegrationApp.appleHealth:
-        return const Color(0xFFFF2D55); // omi-ux-allow: color-literal -- third-party brand colour
+        return const Color(
+          0xFFFF2D55,
+        ); // omi-ux-allow: color-literal -- third-party brand colour
     }
   }
 
@@ -99,130 +88,411 @@ extension IntegrationAppExtension on IntegrationApp {
 
 class IntegrationsPage extends StatefulWidget {
   const IntegrationsPage({super.key});
-
   @override
   State<IntegrationsPage> createState() => _IntegrationsPageState();
 }
 
 class _IntegrationsPageState extends State<IntegrationsPage> {
-  bool _busy = false;
-  String? _error;
+  List<Map>? providers;
+  String? error;
+  @override
+  void initState() {
+    super.initState();
+    refresh();
+  }
 
-  bool _connected(IntegrationApp app) {
-    switch (app) {
-      case IntegrationApp.googleCalendar:
-        return GoogleIntegration.instance.calendarConnected;
-      case IntegrationApp.gmail:
-        return GoogleIntegration.instance.gmailConnected;
-      case IntegrationApp.appleHealth:
-        return AppleHealthService().isAvailable &&
-            SharedPreferencesUtil().getBool('apple_health_connected');
+  Future<void> refresh() async {
+    try {
+      final data = await ThothGateway.call('integrations');
+      if (mounted)
+        setState(() {
+          providers = (data['providers'] as List).cast<Map>();
+          error = null;
+        });
+    } catch (_) {
+      if (mounted) setState(() => error = 'Could not reach your Brain.');
     }
   }
 
-  Future<void> _connect(IntegrationApp app) async {
-    if (app == IntegrationApp.appleHealth) {
-      if (!AppleHealthService().isAvailable) {
-        setState(() => _error = 'Apple Health is not available on this device');
-        return;
-      }
-      await routeToPage(context, const AppleHealthDetailPage());
-      if (mounted) setState(() {});
-      return;
-    }
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Integrations')),
+    body: RefreshIndicator(
+      onRefresh: refresh,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [
+          if (error != null)
+            ListTile(
+              title: Text(error!),
+              trailing: TextButton(
+                onPressed: refresh,
+                child: const Text('Retry'),
+              ),
+            )
+          else if (providers == null)
+            const LinearProgressIndicator(),
+          for (final p in providers ?? <Map>[])
+            ListTile(
+              key: ValueKey('provider_${p["id"]}'),
+              minVerticalPadding: 14,
+              leading: Icon(
+                const {
+                  'google': Icons.cloud_outlined,
+                  'obsidian': Icons.notes_outlined,
+                  'microsoft': Icons.grid_view_outlined,
+                  'github': Icons.code,
+                  'overleaf': Icons.article_outlined,
+                }[p['id']],
+              ),
+              title: Text(p['title']),
+              subtitle: Text(
+                p['active'] != ''
+                    ? p['active']
+                    : p['configured'] == false
+                    ? 'Setup required'
+                    : p['local']
+                    ? 'Select folder'
+                    : 'Not connected',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () async {
+                await Navigator.of(context)
+                    .push(MaterialPageRoute(builder: (_) => _ProviderPage(p)));
+                if (mounted) await refresh();
+              },
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _ProviderPage extends StatefulWidget {
+  const _ProviderPage(this.provider);
+  final Map provider;
+  @override
+  State<_ProviderPage> createState() => _ProviderState();
+}
+
+class _ProviderState extends State<_ProviderPage> {
+  late Map p = widget.provider;
+  String get id => p['id'];
+  bool busy = false;
+  String? error;
+  String? deviceCode;
+  String? deviceUrl;
+  List? files;
+  HttpServer? listener;
+  @override
+  void dispose() {
+    listener?.close(force: true);
+    super.dispose();
+  }
+
+  Future<void> run(Future<void> Function() operation) async {
+    if (busy) return;
     setState(() {
-      _busy = true;
-      _error = null;
+      busy = true;
+      error = null;
     });
     try {
-      final ok = app == IntegrationApp.googleCalendar
-          ? await GoogleIntegration.instance.connectCalendar()
-          : await GoogleIntegration.instance.connectGmail();
-      if (!ok) setState(() => _error = 'Google sign-in or consent was cancelled');
-    } catch (e) {
-      setState(() => _error = '$e');
+      await operation();
+    } catch (_) {
+      if (mounted)
+        setState(
+          () => error = 'Could not complete this request. Check the connection and try again.',
+        );
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted)
+        setState(() {
+          busy = false;
+          deviceCode = null;
+          deviceUrl = null;
+        });
     }
   }
 
-  Future<void> _disconnect(IntegrationApp app) async {
-    if (app == IntegrationApp.googleCalendar) {
-      await GoogleIntegration.instance.disconnectCalendar();
-    } else if (app == IntegrationApp.gmail) {
-      await GoogleIntegration.instance.disconnectGmail();
-    }
-    if (mounted) setState(() {});
+  Future<void> open(String value) async {
+    final uri = Uri.parse(value);
+    if (!(uri.scheme == 'https' ||
+            (id == 'obsidian' &&
+                uri.scheme == 'obsidian' &&
+                uri.host == 'open')) ||
+        !await launchUrl(uri, mode: LaunchMode.externalApplication))
+      throw StateError('Unable to open');
   }
 
-  Widget _tile(IntegrationApp app) {
-    final connected = _connected(app);
-    return ListTile(
-      leading: app.logoPath != null
-          ? ClipRRect(
-              borderRadius: OmiRadius.smAll,
-              child: Image.asset(app.logoPath!, width: 36, height: 36, fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => Icon(app.icon, color: app.iconColor)),
-            )
-          : Icon(app.icon, color: app.iconColor),
-      title: Text(app.displayName, style: OmiType.body),
-      subtitle: Text(
-        app == IntegrationApp.appleHealth
-            ? (connected ? 'syncing from HealthKit' : 'device-local')
-            : app == IntegrationApp.gmail
-                ? 'recent subjects into the timeline'
-                : 'next 7 days into the timeline',
-        style: OmiType.caption.copyWith(color: OmiColors.textSecondary),
-      ),
-      trailing: _busy
-          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-          : Text(connected ? 'Connected' : 'Connect',
-              style: OmiType.footnote.copyWith(
-                  color: connected ? OmiColors.success : OmiColors.textPrimary,
-                  fontWeight: FontWeight.w600)),
-      onTap: () => connected ? _disconnect(app) : _connect(app),
+  Future<Map> action(
+    String name, {
+    String? account,
+    String? state,
+    String? collection,
+  }) => ThothGateway.call(
+    'integrations/$id',
+    body: {
+      'action': name,
+      if (account != null) 'account': account,
+      if (state != null) 'state': state,
+      if (collection != null) 'collection': collection,
+    },
+  );
+
+  void update(Map catalog) {
+    if (mounted)
+      setState(() {
+        files = null;
+        p = (catalog['providers'] as List).firstWhere((v) => v['id'] == id);
+      });
+  }
+
+  Future<void> connectGoogle() async {
+    final req = await ThothGateway.call('integrations/google/start', body: {});
+    if (!mounted) return;
+    final redirect = Uri.parse(req['redirect_uri']);
+    if (redirect.scheme != 'http' ||
+        redirect.path != '/' ||
+        redirect.host != '127.0.0.1' ||
+        redirect.port != 53682 ||
+        Uri.parse(req['auth_url']).origin != 'https://accounts.google.com')
+      throw StateError('Consent configuration');
+    final server = await HttpServer.bind(
+      InternetAddress.loopbackIPv4,
+      redirect.port,
     );
+    listener = server;
+    try {
+      await open(req['auth_url']);
+      final result = Completer<String>();
+      server.listen((incoming) async {
+        final args = incoming.uri.queryParameters;
+        final valid =
+            incoming.method == 'GET' &&
+            incoming.uri.path == '/' &&
+            args['state'] == req['state'];
+        incoming.response.statusCode = valid ? 200 : 400;
+        incoming.response.write(
+          valid ? 'Return to Thothcraft to finish.' : 'Invalid request.',
+        );
+        await incoming.response.close();
+        if (valid && !result.isCompleted) result.complete(args['code'] ?? '');
+      });
+      final code = await result.future.timeout(const Duration(minutes: 5));
+      if (code.isEmpty || !mounted) return;
+      await ThothGateway.call(
+        'integrations/google/code',
+        body: {'code': code, 'state': req['state']},
+      );
+    } finally {
+      await server.close(force: true);
+      listener = null;
+    }
+  }
+
+  Future<void> connect() async {
+    if (id == 'google') {
+      await connectGoogle();
+    } else {
+      final req = await action('start');
+      if (!mounted) return;
+      setState(() {
+        deviceCode = req['code'];
+        deviceUrl = req['url'];
+      });
+      var delay = req['interval'] as int;
+      while (mounted) {
+        await Future<void>.delayed(Duration(seconds: delay));
+        if (!mounted) return;
+        final status = await action('poll', state: req['state']);
+        if (status['connected'] == true) break;
+        delay = status['interval'] as int;
+      }
+    }
+    if (mounted) update(await ThothGateway.call('integrations'));
   }
 
   @override
   Widget build(BuildContext context) {
-    final room = context.watch<RoomProvider>();
+    final sync = GoogleIntegration.instance;
+    final local = p['local'] as bool;
+    final accounts = p['accounts'] as List;
+    final collections =
+        p['collections'] as List? ??
+        const [
+          {'id': 'files', 'name': 'Browse files'},
+        ];
     return Scaffold(
-      appBar: AppBar(leading: const OmiBackButton(), title: const Text('Integrations')),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.lg),
-          children: [
-            const SizedBox(height: OmiSpacing.sm),
-            for (final app in IntegrationApp.values)
-              // appleHealth is iOS/macOS-only — hide the dead tile on
-              // Android instead of erroring on tap.
-              if (app != IntegrationApp.appleHealth ||
-                  AppleHealthService().isAvailable)
-                _tile(app),
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: OmiSpacing.xs),
-              child: Divider(color: OmiColors.border, thickness: 1),
+      appBar: AppBar(title: Text(p['title']), actions: [
+        IconButton(tooltip: 'Refresh', icon: const Icon(Icons.refresh), onPressed: busy ? null : () => run(() async {
+          update(await ThothGateway.call('integrations'));
+        })),
+      ]),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 10, 20, 40),
+        children: [
+          Text(p['description'], style: Theme.of(context).textTheme.bodyLarge),
+          const SizedBox(height: 16),
+          if (busy) const LinearProgressIndicator(),
+          if (error != null)
+            Text(
+              error!,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
+          if (local && accounts.isEmpty)
+            const Text('No matching folders found.'),
+          for (final account in accounts)
             ListTile(
-              leading: const Icon(Icons.cloud_outlined),
-              title: Text('Google Drive', style: OmiType.body),
-              subtitle: Text(
-                room.isConfigured
-                    ? 'mounted on Room1 — task workspace can live inside it'
-                    : 'set up Room1 to mount Drive on the room node',
-                style: OmiType.caption.copyWith(color: OmiColors.textSecondary),
+              contentPadding: EdgeInsets.zero,
+              title: Text(account),
+              leading: Icon(
+                account == p['active']
+                    ? Icons.check_circle_outline
+                    : Icons.radio_button_unchecked,
               ),
-              trailing: Icon(Icons.chevron_right, color: OmiColors.textTertiary, size: 20),
-              onTap: () => routeToPage(context, const Room1DevicePage()),
+              onTap: busy
+                  ? null
+                  : () => run(
+                      () async =>
+                          update(await action('select', account: account)),
+                    ),
+              trailing: local && account != p['active']
+                  ? null
+                  : IconButton(
+                      tooltip: 'Disconnect',
+                      icon: const Icon(Icons.link_off),
+                      onPressed: busy
+                          ? null
+                          : () => run(() async {
+                              final confirm = await showDialog<bool>(
+                                context: context,
+                                builder: (ctx) => AlertDialog(
+                                  title: Text('Disconnect $account?'),
+                                  content: local ? const Text('Your folder and files will stay on the Brain.') : null,
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(ctx, false),
+                                      child: const Text('Cancel'),
+                                    ),
+                                    TextButton(
+                                      onPressed: () => Navigator.pop(ctx, true),
+                                      child: const Text('Disconnect'),
+                                    ),
+                                  ],
+                                ),
+                              );
+                              if (confirm == true && mounted)
+                                update(
+                                  await action('remove', account: account),
+                                );
+                            }),
+                    ),
             ),
-            if (_error != null) ...[
-              const SizedBox(height: OmiSpacing.md),
-              Text(_error!, style: OmiType.caption.copyWith(color: OmiColors.danger)),
-            ],
-            const SizedBox(height: OmiSpacing.lg),
+          if (!local && p['configured'] == true)
+            OutlinedButton.icon(
+              icon: const Icon(Icons.add),
+              label: const Text('Add account'),
+              onPressed: busy ? null : () => run(connect),
+            ),
+          if (!local && p['configured'] == false)
+            Text(
+              'Configure the ${p["title"]} OAuth client on your Brain to connect an account.',
+            ),
+          if (deviceCode != null) ...[
+            SelectableText(
+              deviceCode!,
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+            TextButton(
+              onPressed: () async {
+                try {
+                  await open(deviceUrl!);
+                } catch (_) {
+                  if (mounted)
+                    setState(() => error = 'Unable to open sign-in.');
+                }
+              },
+              child: const Text('Enter code in browser'),
+            ),
           ],
-        ),
+          if (p['active'] != '') ...[
+            const Divider(height: 32),
+            Text(
+              'Browse in Thothcraft',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final item in collections)
+                  ActionChip(
+                    label: Text(item['name']),
+                    onPressed: busy
+                        ? null
+                        : () => run(() async {
+                            setState(() => files = null);
+                            final rows = await action(
+                              'resources',
+                              account: p['active'],
+                              collection: item['id'],
+                            );
+                            if (mounted) setState(() => files = rows['items']);
+                          }),
+                  ),
+              ],
+            ),
+          ],
+          if (files?.isEmpty == true) const Text('No items found.'),
+          for (final file in files ?? [])
+            ListTile(
+              title: Text(file['name']),
+              onTap: () => run(() => open(file['url'])),
+            ),
+          if (id == 'google') ...[
+            const Divider(height: 32),
+            Text(
+              'Phone timeline',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            for (final calendar in [true, false])
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(calendar ? 'Google Calendar' : 'Gmail'),
+                value: calendar ? sync.calendarConnected : sync.gmailConnected,
+                onChanged: busy
+                    ? null
+                    : (value) => run(() async {
+                        if (!value) {
+                          await (calendar
+                              ? sync.disconnectCalendar()
+                              : sync.disconnectGmail());
+                        } else if (!await (calendar
+                            ? sync.connectCalendar()
+                            : sync.connectGmail()))
+                          throw StateError('Consent required');
+                      }),
+              ),
+          ],
+          const Divider(height: 32),
+          Text(
+            'Open in browser',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              for (final link in p['services'])
+                ActionChip(
+                  label: Text(link['name']),
+                  onPressed: busy ? null : () => run(() => open(link['url'])),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }

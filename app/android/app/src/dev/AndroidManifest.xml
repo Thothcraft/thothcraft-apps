@@ -8,5 +8,16 @@
                 <data android:scheme="omi-dev" />
             </intent-filter>
         </activity>
+        <service android:name="com.friend.ios.ThothNavigationService"
+            android:exported="true" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:label="Thothcraft navigation">
+            <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/thoth_navigation" />
+        </service>
+        <receiver android:name="com.friend.ios.ThothLockAdmin" android:label="Thothcraft screen lock"
+            android:permission="android.permission.BIND_DEVICE_ADMIN" android:exported="true">
+            <meta-data android:name="android.app.device_admin" android:resource="@xml/thoth_lock" />
+            <intent-filter><action android:name="android.app.action.DEVICE_ADMIN_ENABLED" /></intent-filter>
+        </receiver>
     </application>
 </manifest>

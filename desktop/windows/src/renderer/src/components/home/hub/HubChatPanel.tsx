@@ -2,7 +2,6 @@ import { useRef } from 'react'
 import { X } from 'lucide-react'
 import { ChatMessages } from '../../chat/ChatMessages'
 import { useLiveEdgeFollow } from '../../../hooks/useLiveEdgeFollow'
-import { ThothPresence } from '../../edge/ThothPresence'
 import type { ChatMsg } from '../../../hooks/useChat'
 
 // The chat stage. It renders the app's ONE chat engine (useAppState().chat) through
@@ -58,7 +57,6 @@ export function HubChatPanel(props: {
           <X className="h-4 w-4" />
         </button>
       </div>
-      <ThothPresence />
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto">
         <div ref={contentRef} className="flex min-h-full flex-col gap-3">
           {messages.length === 0 && !sending ? (

@@ -315,7 +315,7 @@ export function navRoutes(): RouteEntry[] {
     .filter((e) => e.nav)
     .sort((a, b) => (a.nav as RouteNav).order - (b.nav as RouteNav).order)
   if (import.meta.env.VITE_THOTHCRAFT_EDGE !== '1') return routes
-  const EDGE_NAV_PATHS = new Set(['/home', '/timeline', '/agent-tasks', '/files'])
+  const EDGE_NAV_PATHS = new Set(['/timeline', '/agent-tasks'])
   return routes
     .filter((e) => e.path !== undefined && EDGE_NAV_PATHS.has(e.path))
     .map((e) =>
@@ -327,6 +327,10 @@ export function navRoutes(): RouteEntry[] {
 
 // Destination for a Ctrl+<key> press, or undefined if the key isn't bound.
 export function pathForShortcut(key: string): string | undefined {
+  if (import.meta.env.VITE_THOTHCRAFT_EDGE === '1') {
+    const shortcuts: Record<string, string> = { '1': '/timeline', '2': '/agent-tasks', '7': '/devices', ',': '/settings' }
+    return Object.hasOwn(shortcuts, key) ? shortcuts[key] : undefined
+  }
   return routeManifest.find((e) => e.shortcut === key)?.path
 }
 

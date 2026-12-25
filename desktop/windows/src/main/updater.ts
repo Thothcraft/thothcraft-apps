@@ -144,6 +144,9 @@ export function initAutoUpdater(
   getMainWindow: () => BrowserWindow | null,
   platform: NodeJS.Platform = process.platform
 ): void {
+  // The upstream release resolver has a different publisher and signing
+  // policy. Edge builds use the Thothcraft download page for upgrades.
+  if (import.meta.env.VITE_THOTHCRAFT_EDGE === '1') return
   if (started || platform !== 'win32') return
   const devForced = process.env.OMI_UPDATER_DEV === '1'
   if (!app.isPackaged && !devForced) return

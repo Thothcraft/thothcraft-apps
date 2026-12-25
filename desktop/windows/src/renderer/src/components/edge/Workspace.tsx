@@ -1,21 +1,18 @@
 import {
   CalendarDays,
-  FolderOpen,
+  Monitor,
   ListChecks,
   Settings2,
-  StickyNote,
+
   RefreshCw
 } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { ThothPresence } from './ThothPresence'
 import './workspace.css'
 
 const pages = [
   { path: '/timeline', title: 'Timeline', Icon: CalendarDays },
   { path: '/agent-tasks', title: 'Tasks', Icon: ListChecks },
-  { path: '/files', title: 'Files', Icon: FolderOpen },
-  { path: '/notes', title: 'Notes', Icon: StickyNote },
-  { path: '/settings', title: 'Settings', Icon: Settings2 }
+
 ]
 
 export function Workspace({
@@ -31,7 +28,8 @@ export function Workspace({
     <div className="tc-work">
       <main className="tc-inner">
         <header className="tc-bar">
-          <h1>{title}</h1>
+          <button className="tc-btn" onClick={() => navigate('/devices')} aria-label="Devices"><Monitor size={17}/>Devices</button>
+          <h1 className="sr-only">{title}</h1>
           <nav className="tc-segment" aria-label="Thothcraft workspace">
             {pages.map(({ path, title: label, Icon }) => (
               <button
@@ -46,8 +44,8 @@ export function Workspace({
               </button>
             ))}
           </nav>
+          <button className="tc-btn" onClick={() => navigate('/settings')} aria-label="Settings"><Settings2 size={17}/></button>
         </header>
-        <ThothPresence />
         {children}
       </main>
     </div>

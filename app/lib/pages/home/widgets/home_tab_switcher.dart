@@ -24,8 +24,6 @@ class HomeTabSwitcher extends StatelessWidget {
   Widget build(BuildContext context) {
     final selected = context.select<HomeProvider, int>((home) => home.selectedIndex);
     final l10n = context.l10n;
-    // Thoth profile: the three primary pages are Timeline / Tasks / Chat
-    // (devices and settings stay secondary via the fleet pill and gear).
     final thoth = Env.profile == AppEnvironmentProfile.thoth;
     return Padding(
       padding: const EdgeInsets.fromLTRB(OmiSpacing.md, 0, OmiSpacing.sm, OmiSpacing.xxs),
@@ -40,7 +38,7 @@ class HomeTabSwitcher extends StatelessWidget {
           const SizedBox(width: OmiSpacing.sm),
           _tab(context, selected, HomeProvider.tasksTab, l10n.tasks, 'Tasks', OmiKeys.homeTabTasks),
           const SizedBox(width: OmiSpacing.sm),
-          _tab(context, selected, HomeProvider.roomTab, thoth ? l10n.chat : l10n.room, 'Room', OmiKeys.homeTabRoom),
+          if (!thoth) _tab(context, selected, HomeProvider.roomTab, l10n.room, 'Room', OmiKeys.homeTabRoom),
           const Spacer(),
           if (trailing != null) trailing!,
         ],

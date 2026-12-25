@@ -339,15 +339,14 @@ function TaskComposer({
   )
 }
 
-const filters = ['All', 'Running', 'Done', 'Failed'] as const
-
+const filters = ['Mine', 'Minecraft', 'History'] as const
 const LIVE = ['queued', 'running', 'waiting', 'paused']
 
 function matchesFilter(task: ThothTask, filter: (typeof filters)[number]): boolean {
-  if (filter === 'All') return true
-  if (filter === 'Running') return LIVE.includes(task.status)
-  if (filter === 'Failed') return task.status === 'failed' || task.status === 'cancelled'
-  return task.status === filter.toLowerCase()
+  const category = task.inbox ?? (task.source === 'city' || task.template === 'city.policy'
+    ? 'city' : task.legacy || ['agent-eval','verification','owner-check'].includes(task.source ?? '')
+      ? 'history' : 'mine')
+  return category === (filter === 'Minecraft' ? 'city' : filter.toLowerCase())
 }
 
 function asLocalTask(task: ThothTask): LocalTask {
@@ -367,7 +366,7 @@ export function TaskDesk(): React.JSX.Element {
   const active = pathname === '/agent-tasks'
   const id = new URLSearchParams(search).get('run')
   const navigate = useNavigate()
-  const [filter, setFilter] = useState<(typeof filters)[number]>('All')
+  const [filter, setFilter] = useState<(typeof filters)[number]>('Mine')
   const [query, setQuery] = useState('')
   const queue = useResource('thoth-tasks', listThothTasks, active, 10_000)
   const retryRef = useRef(queue.retry)
@@ -387,8 +386,8 @@ export function TaskDesk(): React.JSX.Element {
   const selected = tasks.find((task) => task.id === id)
   const visible = tasks.filter(
     (task) =>
-      matchesFilter(task, filter) &&
-      (task.title + ' ' + task.id).toLowerCase().includes(query.toLowerCase())
+      (query.trim() !== '' || matchesFilter(task, filter)) &&
+      (task.title + ' ' + (task.request ?? '') + ' ' + task.id).toLowerCase().includes(query.trim().toLowerCase())
   )
   const open = (run: string): void => {
     navigate('/agent-tasks?run=' + encodeURIComponent(run))
@@ -398,7 +397,7 @@ export function TaskDesk(): React.JSX.Element {
       <div className="tc-bar">
         <div className="tc-segment">
           {filters.map((label) => (
-            <button key={label} aria-pressed={filter === label} onClick={() => setFilter(label)}>
+            <button key={label} aria-pressed={filter === label} onClick={() => { setFilter(label); setQuery(''); if (id) navigate('/agent-tasks') }}>
               {label} {tasks.filter((task) => matchesFilter(task, label)).length}
             </button>
           ))}
@@ -410,7 +409,7 @@ export function TaskDesk(): React.JSX.Element {
       <TaskComposer
         active={active}
         onStarted={(taskId, isRun) => {
-          setFilter('All')
+          setFilter('Mine')
           setQuery('')
           if (isRun) open(taskId)
           queue.retry()
@@ -448,7 +447,14 @@ export function TaskDesk(): React.JSX.Element {
         <p className="tc-sub">Run {id} is missing from the latest queue.</p>
       )}
       {selected && !selected.legacy && <button className="tc-btn" onClick={() => navigate('/agent-tasks')}>Back to all tasks</button>}
-      <TaskGraphs tasks={selected && !selected.legacy ? [selected] : visible} refresh={queue.retry} onOpenRun={open} />
+      {selected && !selected.legacy && <TaskGraphs tasks={[selected]} refresh={queue.retry} onOpenRun={open} />}
+      {!selected && <section aria-label="Task conversations" className="tc-stack">
+        {!visible.length && queue.data && <p className="tc-empty">{query ? 'No matching tasks.' : 'No tasks yet.'}</p>}
+        {visible.map(task => <button key={task.id} className="tc-btn justify-between" onClick={() => open(task.id)}>
+          <span className="text-left">{task.title}</span>
+          <span className="tc-sub">{task.plan_issue ? 'Review corrected plan' : task.status.replaceAll('_', ' ')} ›</span>
+        </button>)}
+      </section>}
     </Workspace>
   )
 }

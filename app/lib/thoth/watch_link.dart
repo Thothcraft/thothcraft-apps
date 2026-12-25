@@ -12,10 +12,6 @@ import 'dart:convert';
 import 'dart:ui' show VoidCallback;
 import 'dart:typed_data';
 
-import 'package:http/http.dart' as http;
-
-import 'package:omi/backend/http/shared.dart';
-import 'package:omi/env/env.dart';
 import 'package:omi/gen/pigeon_communicator.g.dart';
 import 'package:omi/services/bridges/ble_bridge.dart';
 import 'package:omi/thoth/saved_ble_peers.dart';
@@ -26,7 +22,8 @@ class WatchImuLink {
 
   static const String motionService = '00030000-78fc-48fe-8e23-433b3a1942d0';
   static const String charRawMotion = '00030002-78fc-48fe-8e23-433b3a1942d0';
-  static const String charMotionStamped = '00030003-78fc-48fe-8e23-433b3a1942d0';
+  static const String charMotionStamped =
+      '00030003-78fc-48fe-8e23-433b3a1942d0';
 
   // Same binary milli-g scale the node uses (1 g = 1024).
   static const double _scale = 1024.0;
@@ -43,15 +40,6 @@ class WatchImuLink {
   bool _stamped = false;
   bool _subscribed = false;
 
-  /// Phone↔brain watch-claim: single-connection wearables can be held by one
-  /// central, and the brain's brainlink daemon keeps reclaiming the watch —
-  /// blocking this phone link. While the phone wants the watch it posts a
-  /// short-lived claim; brainlink yields while the claim is fresh and takes
-  /// the watch back when it expires (phone away / app dead).
-  static const _claimTtl = 90;
-  static const _claimEvery = Duration(seconds: 30);
-  Timer? _claimTimer;
-
   int? _lastSeq;
 
   // Stall watchdog: an enabled motion CCCD streams continuously — several
@@ -66,6 +54,10 @@ class WatchImuLink {
   DateTime? _lastKickAt;
   Timer? _stallTimer;
 
+  int receivedPackets = 0;
+  int usableSamples = 0;
+  String? linkDiagnostic;
+  bool _checking = false;
   String? error;
   bool get connected => _subscribed;
   String? get peripheralUuid => _uuid;
@@ -81,16 +73,20 @@ class WatchImuLink {
       if (bytes.length + encoded.length > 120) break;
       bytes.addAll(encoded);
     }
-    await _api.writeCharacteristic(uuid, '00001811-0000-1000-8000-00805f9b34fb',
-      '00002a46-0000-1000-8000-00805f9b34fb', Uint8List.fromList(bytes));
+    await _api.writeCharacteristic(
+      uuid,
+      '00001811-0000-1000-8000-00805f9b34fb',
+      '00002a46-0000-1000-8000-00805f9b34fb',
+      Uint8List.fromList(bytes),
+    );
   }
 
   /// Connect + subscribe motion notifications on [uuid].
   Future<void> connect(String uuid) async {
     await disconnect();
+    unwatchPeer();
     error = null;
     _uuid = uuid;
-    _armClaim(uuid);
     final ready = Completer<void>();
     _disposer = _registerHandlers(uuid, ready);
     try {
@@ -103,6 +99,8 @@ class WatchImuLink {
     } catch (e) {
       error = '$e';
       await disconnect();
+      // A timed-out foreground attempt must not orphan the saved peer.
+      reconnectSavedWatch();
       rethrow;
     }
   }
@@ -133,9 +131,11 @@ class WatchImuLink {
         }
       },
       onCharacteristicValue: (svc, ch, value) {
-        if (ch.toLowerCase() == charMotionStamped) {
+        if (ch.toLowerCase() == charMotionStamped && _stamped) {
+          receivedPackets++;
           _onStamped(value);
         } else if (ch.toLowerCase() == charRawMotion && !_stamped) {
+          receivedPackets++;
           _onRaw(value);
         }
       },
@@ -146,6 +146,9 @@ class WatchImuLink {
           _lastSampleAt = null;
           _subscribedAt = null;
           _lastSeq = null;
+          receivedPackets = usableSamples = 0;
+          linkDiagnostic = null;
+          _lastStallAt = null;
           final failure = StateError(err ?? 'watch link dropped');
           error = '$failure';
           if (ready != null && !ready.isCompleted) ready.completeError(failure);
@@ -191,7 +194,6 @@ class WatchImuLink {
     _uuid = uuid;
     _disposer?.call();
     _disposer = _registerHandlers(uuid, null);
-    _armClaim(uuid);
     try {
       final stamped = await _subscribeMotionWithRetry(uuid);
       if (_uuid != uuid) return;
@@ -210,7 +212,11 @@ class WatchImuLink {
   /// carries tick+seq; fall back to the stock RawMotion char.
   Future<bool> _subscribeMotion(String uuid) async {
     try {
-      await _api.subscribeCharacteristic(uuid, motionService, charMotionStamped);
+      await _api.subscribeCharacteristic(
+        uuid,
+        motionService,
+        charMotionStamped,
+      );
       return true;
     } catch (_) {
       await _api.subscribeCharacteristic(uuid, motionService, charRawMotion);
@@ -250,23 +256,64 @@ class WatchImuLink {
     }
     // A stall seen on a previous check means the CCCD refresh below already
     // ran once without restoring flow — escalate to a link rebuild.
-    final continuing = _lastStallAt != null;
-    _lastStallAt = now;
-    final uuid = _uuid!;
-    // First recourse: re-enable the notification (CCCD refresh fixes most
-    // silent notify stalls on this firmware).
+    if (_checking) return;
+    _checking = true;
     try {
-      final stamped = await _subscribeMotion(uuid);
-      if (_uuid != uuid) return;
-      _stamped = stamped;
-    } catch (_) {}
-    if (continuing &&
-        (_lastKickAt == null || now.difference(_lastKickAt!) > _minKickInterval)) {
-      _lastKickAt = now;
+      final continuing = _lastStallAt != null;
+      _lastStallAt = now;
+      final uuid = _uuid!;
+      // A responsive watch can have a quiet or invalid motion sensor. Do not
+      // repeatedly disconnect it or turn an old characteristic value into a new sample.
       try {
-        await _api.unmanageDevice(uuid);
+        final value = await _api
+            .readCharacteristic(
+              uuid,
+              motionService,
+              _stamped ? charMotionStamped : charRawMotion,
+            )
+            .timeout(const Duration(seconds: 3));
+        if (_uuid != uuid) return;
+        if (value.length >= 6) {
+          linkDiagnostic = value.take(6).every((b) => b == 0)
+              ? 'The sensor reports zero on all axes. Restart the watch and move it briefly.'
+              : 'Watch responding. Waiting for motion notifications.';
+          if (!continuing) {
+            await _api.unsubscribeCharacteristic(
+              uuid,
+              motionService,
+              _stamped ? charMotionStamped : charRawMotion,
+            );
+            if (_uuid == uuid) _stamped = await _subscribeMotionWithRetry(uuid);
+          } else if (_stamped && usableSamples == 0) {
+            // A firmware revision may advertise the stamped characteristic without
+            // sending it. Try the legacy stream before rebuilding the link.
+            await _api.subscribeCharacteristic(
+              uuid,
+              motionService,
+              charRawMotion,
+            );
+            if (_uuid == uuid) _stamped = false;
+          }
+          return;
+        }
       } catch (_) {}
-      unawaited(SavedBlePeers.arm(uuid));
+      // Only rebuild when neither motion nor the read probe is responding.
+      try {
+        final stamped = await _subscribeMotion(uuid);
+        if (_uuid != uuid) return;
+        _stamped = stamped;
+      } catch (_) {}
+      if (continuing &&
+          (_lastKickAt == null ||
+              now.difference(_lastKickAt!) > _minKickInterval)) {
+        _lastKickAt = now;
+        try {
+          await _api.unmanageDevice(uuid);
+        } catch (_) {}
+        unawaited(SavedBlePeers.arm(uuid));
+      }
+    } finally {
+      _checking = false;
     }
   }
 
@@ -277,9 +324,6 @@ class WatchImuLink {
     _stallTimer = null;
     final uuid = _uuid;
     _uuid = null;
-    _claimTimer?.cancel();
-    _claimTimer = null;
-    if (uuid != null) unawaited(postWearableClaim(uuid, 0));
     _subscribed = false;
     _stamped = false;
     _lastSeq = null;
@@ -287,6 +331,9 @@ class WatchImuLink {
     _subscribedAt = null;
     _lastStallAt = null;
     _lastKickAt = null;
+    linkDiagnostic = null;
+    receivedPackets = 0;
+    usableSamples = 0;
     if (uuid != null) {
       try {
         await _api.unmanageDevice(uuid);
@@ -294,40 +341,11 @@ class WatchImuLink {
     }
   }
 
-  /// App-lifecycle claim: while a saved watch peer exists the phone wants
-  /// the link whenever it's near — arm the heartbeat even before/without a
-  /// live connection so brainlink releases the watch for us.
-  void maintainClaim() {
+  void reconnectSavedWatch() {
     final id = SavedBlePeers.watchId;
-    if (id.isEmpty) return;
-    if (_claimTimer == null) _armClaim(id);
+    if (id.isEmpty || _uuid == id) return;
     watchPeer(id);
-  }
-
-  void _armClaim(String device) {
-    _claimTimer?.cancel();
-    void fire() => unawaited(postWearableClaim(device, _claimTtl));
-    fire();
-    _claimTimer = Timer.periodic(_claimEvery, (_) => fire());
-  }
-
-  /// POST /v1/wearables/claim — best effort; off-LAN it just fails, which is
-  /// correct (out of BLE range means nothing to claim anyway).
-  static Future<void> postWearableClaim(String device, int ttlS,
-      {Future<http.Response?> Function()? post}) async {
-    final base = (Env.apiBaseUrl ?? '').replaceFirst(RegExp(r'/$'), '');
-    if (base.isEmpty || device.isEmpty) return;
-    final send = post ??
-        () => makeApiCall(
-              url: '$base/v1/wearables/claim',
-              headers: const {'Content-Type': 'application/json'},
-              method: 'POST',
-              body: jsonEncode({'device': device, 'holder': 'phone', 'ttl_s': ttlS}),
-              signOutOn401: false,
-            );
-    try {
-      await send();
-    } catch (_) {}
+    unawaited(SavedBlePeers.arm(id));
   }
 
   /// User-initiated unlink — drops the saved pairing and stops native
@@ -347,8 +365,11 @@ class WatchImuLink {
   void _onRaw(Uint8List v) {
     if (v.length < 6) return;
     final bd = ByteData.sublistView(v);
-    _add(bd.getInt16(0, Endian.little) / _scale, bd.getInt16(2, Endian.little) / _scale,
-        bd.getInt16(4, Endian.little) / _scale);
+    _add(
+      bd.getInt16(0, Endian.little) / _scale,
+      bd.getInt16(2, Endian.little) / _scale,
+      bd.getInt16(4, Endian.little) / _scale,
+    );
   }
 
   void _onStamped(Uint8List v) {
@@ -367,6 +388,8 @@ class WatchImuLink {
 
   void _add(double x, double y, double z) {
     if (x == 0 && y == 0 && z == 0) return;
+    usableSamples++;
+    linkDiagnostic = null;
     _lastSampleAt = DateTime.now();
     _sampleController.add({
       'x': x,

@@ -1,0 +1,66 @@
+name: Thothcraft Edge packages
+on:
+  workflow_dispatch:
+  push:
+    branches: [gad/thothcraft-packages-20261225]
+    paths: ['desktop/windows/**', '.github/workflows/thothcraft-edge-packages.yml']
+permissions:
+  contents: read
+jobs:
+  installer:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: desktop/windows
+    env:
+      VITE_THOTHCRAFT_EDGE: '1'
+      VITE_OMI_API_BASE: http://127.0.0.1:18000
+      VITE_OMI_DESKTOP_API_BASE: http://127.0.0.1:18000
+      VITE_OMI_AUTH_API_BASE: https://api.thothcraft.com
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-dotnet@v6
+        if: runner.os == 'Windows'
+        with:
+          dotnet-version: '8.0.x'
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libx11-dev libxtst-dev libxfixes-dev libxrandr-dev libtesseract-dev libleptonica-dev libasound2-dev libnotify-dev libnss3 xvfb
+      - name: Use the public local Brain profile
+        shell: bash
+        run: cp config/thothcraft-edge.conf .env
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec vitest run scripts/prepare-thothcraft.test.mjs
+      - run: pnpm exec vitest run remoteAccess thoth src/renderer/src/routes/manifest.test.ts
+      - if: runner.os == 'Windows'
+        run: |
+          pnpm run build:ocr-helper
+          pnpm run build:audio-helper
+          pnpm run build:automation-helper
+          pnpm run build:win
+          if ((Get-FileHash scripts/Enable-ThothcraftSSH.ps1).Hash -ne (Get-FileHash dist/win-unpacked/resources/Enable-ThothcraftSSH.ps1).Hash) { throw 'Incorrect setup helper' }
+      - if: runner.os == 'Linux'
+        run: |
+          pnpm run build:linux
+          dpkg-deb --info dist/*.deb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Thothcraft-${{ runner.os }}
+          if-no-files-found: error
+          path: |
+            desktop/windows/dist/thothcraft-windows-setup-*.exe
+            desktop/windows/dist/*.deb

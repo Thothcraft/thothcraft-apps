@@ -53,7 +53,10 @@ void main() {
 
   testWidgets('renders desktop lanes with one Digital row per device and expandable statistics', (tester) async {
     await mount(tester, (end, minutes) async => http.Response(jsonEncode(day()), 200));
-    expect(find.text('Connected'), findsOneWidget);
+    expect(find.text('Offline'), findsNothing);
+    expect(find.text('Connected'), findsNothing);
+    expect(find.byType(DayTimeline), findsOneWidget);
+    expect(find.textContaining('Desk zoom'), findsNothing);
     expect(find.text('Occupancy'), findsOneWidget);
     expect(find.text('Digital · laptop'), findsOneWidget);
     expect(find.text('Digital · phone'), findsOneWidget);
@@ -75,7 +78,10 @@ void main() {
     fail = false;
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
-    expect(find.text('Connected'), findsOneWidget);
+    expect(find.text('Offline'), findsNothing);
+    expect(find.text('Connected'), findsNothing);
+    expect(find.byType(DayTimeline), findsOneWidget);
+    expect(find.textContaining('Desk zoom'), findsNothing);
     expect(find.text('Room occupied'), findsOneWidget);
   });
 

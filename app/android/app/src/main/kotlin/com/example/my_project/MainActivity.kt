@@ -36,6 +36,7 @@ class MainActivity: FlutterActivity() {
 
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        ThothDeviceActions.register(this, flutterEngine)
         OmiPostHogSetup.register(this, flutterEngine.dartExecutor.binaryMessenger)
         com.friend.ios.ondevice.OnDeviceBackgroundWorker.attach(this, flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.omi/device_health_policy").setMethodCallHandler { call, result ->

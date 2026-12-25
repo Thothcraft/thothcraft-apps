@@ -134,18 +134,23 @@ function TaskCard({ task, refresh, google, onOpenRun }: {
         <div className="min-w-0">
           <strong>{task.title}</strong>{' '}
           <span className="tc-badge" data-state={task.status === 'waiting' ? 'running' : task.status}>{task.status}</span>
-          <small className="block">{task.template} · {task.progress.done}/{task.progress.total} steps{running?.progress ? ' · ' + running.progress : ''}</small>
+          <small className="block">{task.progress.done}/{task.progress.total} steps{running?.progress ? ' · ' + running.progress : ''}</small>
         </div>
         <div className="tc-row">
-          {live && task.status !== 'paused' && <button className="tc-btn" onClick={() => void act('pause')} aria-label="Pause task"><Pause size={14} /> Pause</button>}
+          {task.plan_issue && <button className="tc-btn" onClick={()=>void act('replan')}>Review corrected plan</button>}
+          {!task.plan_issue && task.status === 'pending_approval' && <button className="tc-btn primary" onClick={() => void act('launch')}>Approve and run</button>}
+          {live && task.status !== 'paused' && task.status !== 'pending_approval' && <button className="tc-btn" onClick={() => void act('pause')} aria-label="Pause task"><Pause size={14} /> Pause</button>}
           {task.status === 'paused' && <button className="tc-btn primary" onClick={() => void act('resume')} aria-label="Resume task"><Play size={14} /> Resume</button>}
-          {(task.status === 'failed' || task.status === 'cancelled') && <button className="tc-btn" onClick={() => void act('retry')} aria-label="Retry task"><RotateCcw size={14} /> Retry</button>}
+          {task.status === 'failed' && <button className="tc-btn" onClick={() => void act('retry')} aria-label="Retry task"><RotateCcw size={14} /> Retry</button>}
           {live && <button className="tc-btn" onClick={() => void act('stop')} aria-label="Stop task"><Square size={14} /> Stop</button>}
         </div>
       </div>
+      {task.request && <p>{task.request}</p>}
+      {task.plan_issue && <p role="alert">{task.plan_issue}</p>}
       <div className="h-1.5 overflow-hidden rounded-full bg-zinc-500/20"><div className="h-full bg-violet-500 transition-all" style={{ width: pct + '%' }} /></div>
       {task.error && <small className="tc-alert">{task.error}</small>}
       {waiting.map((s) => <Waiting key={s.id} task={task} step={s} act={act} google={google} />)}
+      {!task.plan_issue && task.steps.length>1 && <details><summary>Step dependencies</summary>
       <div className="flex items-stretch gap-2 overflow-x-auto pb-1" aria-label="Task graph">
         {layers(task.steps).map((layer, i) => (
           <div key={i} className="flex items-center gap-2">
@@ -154,6 +159,19 @@ function TaskCard({ task, refresh, google, onOpenRun }: {
           </div>
         ))}
       </div>
+      </details>}
+      {!task.plan_issue && task.steps.map(s => <details key={s.id} open={s.status === 'waiting'}>
+        <summary>{s.title} · {s.status}</summary>
+        {s.output && <pre>{s.output}</pre>}
+        {s.verified && <small>{s.verified}</small>}
+        {Object.entries(s.spec ?? {}).filter(([key,value])=>!key.startsWith('_') && typeof value==='string').map(([key,value])=>
+          <div key={key}>{key}
+          {s.status === 'pending' && ['pending_approval','paused','waiting'].includes(task.status)
+            ? <form key={String(value)} className="tc-row" onSubmit={e=>{e.preventDefault(); const field=new FormData(e.currentTarget).get('value'); void act('modify',{text:JSON.stringify({steps:{[s.id]:{[key]:field}}})})}}>
+              <textarea name="value" className="tc-input tc-grow" aria-label={'Edit '+key} defaultValue={String(value)}/>
+              <button className="tc-btn">Save step</button></form>
+            : <pre>{String(value)}</pre>}</div>)}
+      </details>)}
       {task.notes.length > 0 && (
         <ul className="text-xs text-text-secondary">{task.notes.map((n, i) => <li key={i} className="whitespace-pre-wrap">• {n.text}</li>)}</ul>
       )}

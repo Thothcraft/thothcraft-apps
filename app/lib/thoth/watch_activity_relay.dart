@@ -36,7 +36,10 @@ class WatchActivityRelay {
   /// Label shown on the timeline for one decision window, or null while the
   /// classifier has nothing to report (recording, settling, no calibration).
   static String? labelFor(ImuDiagnostics d) {
-    if (d.unworn) return 'Not worn';
+    if (d.decision == ImuDecision.recording) return null;
+    if (d.unworn || (d.decision == ImuDecision.accepted && d.matches.first.label.toLowerCase() == 'unworn')) {
+      return 'Not worn';
+    }
     return switch (d.decision) {
       ImuDecision.accepted => _title(d.matches.first.label),
       ImuDecision.tooFar || ImuDecision.ambiguous => 'Unrecognized movement',
@@ -60,11 +63,11 @@ class WatchActivityRelay {
       'device': 'Watch',
       'label': label,
       'source_id': 'phone-imu',
-      if (d.matches.isNotEmpty && d.decision == ImuDecision.accepted)
+      if (!d.unworn && d.matches.isNotEmpty && d.decision == ImuDecision.accepted)
         'confidence': r((1 - d.matches.first.distance / settings.maxDistance).clamp(0, 1).toDouble(), 3),
       'detail': jsonEncode({
         'decision': d.unworn ? 'not worn' : d.decision.description,
-        'model': 'phone-imu-pca10',
+        'model': 'phone-imu-robust-v1',
         if (d.matches.isNotEmpty) 'distance': r(d.matches.first.distance, 3),
         'max_distance': settings.maxDistance,
         if (d.margin case final m?) 'label_gap': r(m, 3),
@@ -77,7 +80,7 @@ class WatchActivityRelay {
         'gravity': {'x': r(mean(w.xs), 3), 'y': r(mean(w.ys), 3), 'z': r(mean(w.zs), 3)},
         'gravity_dir': {'x': r(g[0], 3), 'y': r(g[1], 3), 'z': r(g[2], 3)},
         'axis_std_g': {'x': r(std[0]), 'y': r(std[1]), 'z': r(std[2])},
-        if (f.isNotEmpty) 'pca': [for (final c in f) r(c, 3)],
+        if (f.isNotEmpty) 'motion_summary': [for (final c in f) r(c, 3)],
         'matches': {for (final m in d.matches.take(4)) m.label: r(m.distance, 3)},
       }),
     };

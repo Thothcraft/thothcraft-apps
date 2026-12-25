@@ -12,6 +12,10 @@ import 'package:omi/backend/preferences.dart';
 import 'package:omi/pages/capture/connect.dart';
 import 'package:omi/providers/device_provider.dart';
 import 'package:omi/thoth/fleet.dart';
+import 'package:omi/thoth/saved_ble_peers.dart';
+
+import 'pages/owner_workspace.dart';
+
 import 'package:omi/thoth/presence.dart';
 import 'package:omi/thoth/pages/activity_timeline_page.dart';
 import 'package:omi/thoth/pages/digital_context_page.dart';
@@ -23,7 +27,6 @@ import 'package:omi/thoth/pages/necklace_page.dart';
 import 'package:omi/thoth/pages/room1_device_page.dart';
 import 'package:omi/thoth/pages/room_layout_page.dart';
 import 'package:omi/thoth/pages/room_page.dart';
-import 'package:omi/thoth/pages/tasks_page.dart';
 import 'package:omi/thoth/pages/watch_page.dart';
 import 'package:omi/thoth/pages/wearables_page.dart';
 import 'package:omi/thoth/room_provider.dart';
@@ -37,11 +40,13 @@ List<FleetMember> _watchFleet(BuildContext context) {
   final room = context.watch<RoomProvider>();
   return computeFleet(
     connectedDevice: device.connectedDevice,
-    pairedDevice: device.pairedDevice,
+    // The provider hydrates the paired object only after the first connection.
+    pairedDevice: device.pairedDevice ?? SharedPreferencesUtil().btDevice,
     roomConfigured: room.isConfigured,
     roomConnected: room.connected,
     roomBle: room.bleDevices,
     roomBleNearby: room.discoveredRooms.isNotEmpty,
+    watchSaved: SavedBlePeers.watchId.isNotEmpty,
     watchPhoneLinked: WatchImuLink.instance.connected,
     budsPhoneLinked: BudsLink.instance.connected,
   );
@@ -80,7 +85,9 @@ class _FleetPillState extends State<FleetPill> {
   Future<void> _refreshApps() async {
     final all = await fetchPresence();
     if (!mounted) return;
-    setState(() => _apps = all.where((d) => d.kind == PresenceKind.app).toList());
+    setState(
+      () => _apps = all.where((d) => d.kind == PresenceKind.app).toList(),
+    );
   }
 
   @override
@@ -111,9 +118,14 @@ class _FleetPillState extends State<FleetPill> {
         },
         child: Container(
           height: 36,
-          margin: const EdgeInsets.symmetric(vertical: (kMinTapTarget - 36) / 2),
+          margin: const EdgeInsets.symmetric(
+            vertical: (kMinTapTarget - 36) / 2,
+          ),
           padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.sm),
-          decoration: BoxDecoration(color: OmiColors.surface1, borderRadius: OmiRadius.pillAll),
+          decoration: BoxDecoration(
+            color: OmiColors.surface1,
+            borderRadius: OmiRadius.pillAll,
+          ),
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Row(
@@ -136,7 +148,10 @@ IconData appDeviceIcon(String name) {
   final n = name.toLowerCase();
   if (n.contains('mac') || n.contains('imac')) return Icons.laptop_mac;
   if (n.contains('iphone') || n.contains('ipad')) return Icons.phone_iphone;
-  if (n.contains('phone') || n.contains('android') || n.contains('pixel') || n.contains('sm-')) {
+  if (n.contains('phone') ||
+      n.contains('android') ||
+      n.contains('pixel') ||
+      n.contains('sm-')) {
     return Icons.phone_android;
   }
   if (n.contains('brain')) return Icons.dns;
@@ -160,7 +175,11 @@ class _AppGlyph extends StatelessWidget {
           Positioned.fill(
             child: Opacity(
               opacity: device.online ? 1.0 : 0.3,
-              child: Icon(appDeviceIcon(device.name), color: OmiColors.textPrimary, size: size),
+              child: Icon(
+                appDeviceIcon(device.name),
+                color: OmiColors.textPrimary,
+                size: size,
+              ),
             ),
           ),
           if (device.online)
@@ -170,7 +189,10 @@ class _AppGlyph extends StatelessWidget {
               child: Container(
                 width: 7,
                 height: 7,
-                decoration: BoxDecoration(color: OmiColors.success, shape: BoxShape.circle),
+                decoration: BoxDecoration(
+                  color: OmiColors.success,
+                  shape: BoxShape.circle,
+                ),
               ),
             ),
         ],
@@ -198,7 +220,11 @@ class _FleetGlyph extends StatelessWidget {
           Positioned.fill(
             child: Opacity(
               opacity: on ? 1.0 : (nearby ? 0.6 : 0.3),
-              child: Image.asset(member.role.iconAsset, color: OmiColors.textPrimary, fit: BoxFit.contain),
+              child: Image.asset(
+                member.role.iconAsset,
+                color: OmiColors.textPrimary,
+                fit: BoxFit.contain,
+              ),
             ),
           ),
           if (on)
@@ -208,7 +234,10 @@ class _FleetGlyph extends StatelessWidget {
               child: Container(
                 width: 7,
                 height: 7,
-                decoration: BoxDecoration(color: OmiColors.success, shape: BoxShape.circle),
+                decoration: BoxDecoration(
+                  color: OmiColors.success,
+                  shape: BoxShape.circle,
+                ),
               ),
             ),
         ],
@@ -227,7 +256,10 @@ Future<void> showFleetSheet(BuildContext context) {
 
 /// Names already represented by the four fleet-role rows — they don't get a
 /// second row in the network section.
-final RegExp _fleetRoleHints = RegExp(r'room|necklace|watch|buds|earbud|pendant', caseSensitive: false);
+final RegExp _fleetRoleHints = RegExp(
+  r'room|necklace|watch|buds|earbud|pendant',
+  caseSensitive: false,
+);
 
 class _FleetSheet extends StatefulWidget {
   const _FleetSheet();
@@ -244,13 +276,20 @@ class _FleetSheetState extends State<_FleetSheet> {
   void initState() {
     super.initState();
     unawaited(_refresh());
-    _poll = Timer.periodic(const Duration(seconds: 15), (_) => unawaited(_refresh()));
+    _poll = Timer.periodic(
+      const Duration(seconds: 15),
+      (_) => unawaited(_refresh()),
+    );
   }
 
   Future<void> _refresh() async {
     final all = await fetchPresence();
     if (!mounted) return;
-    setState(() => _presence = all.where((d) => !_fleetRoleHints.hasMatch(d.name)).toList());
+    setState(
+      () => _presence = all
+          .where((d) => !_fleetRoleHints.hasMatch(d.name))
+          .toList(),
+    );
   }
 
   @override
@@ -262,7 +301,10 @@ class _FleetSheetState extends State<_FleetSheet> {
   void _open(BuildContext context, FleetMember m) {
     Navigator.pop(context);
     if (m.link == FleetLink.notSetUp) {
-      routeToPage(context, _TutorialScreen(member: m, onContinue: (ctx) => _setUp(ctx, m)));
+      routeToPage(
+        context,
+        _TutorialScreen(member: m, onContinue: (ctx) => _setUp(ctx, m)),
+      );
       return;
     }
     _setUp(context, m);
@@ -280,7 +322,10 @@ class _FleetSheetState extends State<_FleetSheet> {
         final room = context.read<RoomProvider>();
         // Unconfigured → the BLE-first setup flow (scan → connect → link);
         // configured → the device screen.
-        routeToPage(context, room.connected ? const Room1DevicePage() : const _RoomScreen());
+        routeToPage(
+          context,
+          room.connected ? const Room1DevicePage() : const _RoomScreen(),
+        );
       case FleetRole.watch:
         // The device page covers both paths: the phone-side link works
         // without Room1, and it links to Room1-side enrollment when the
@@ -299,9 +344,13 @@ class _FleetSheetState extends State<_FleetSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'Thothcraft works with any of these. Each one you add unlocks more.',
-            style: OmiType.footnote.copyWith(color: OmiColors.textSecondary),
+          ListTile(
+            leading: const Icon(Icons.memory_outlined),
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Edge Brain'),
+            subtitle: const Text('Health, inference and task activity'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => routeToPage(context, const DeviceDetails()),
           ),
           const SizedBox(height: OmiSpacing.md),
           for (final m in fleet)
@@ -309,7 +358,9 @@ class _FleetSheetState extends State<_FleetSheet> {
               padding: const EdgeInsets.only(bottom: OmiSpacing.sm),
               child: Material(
                 color: OmiColors.surface1,
-                shape: const RoundedRectangleBorder(borderRadius: OmiRadius.lgAll),
+                shape: const RoundedRectangleBorder(
+                  borderRadius: OmiRadius.lgAll,
+                ),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
                   key: Key('fleet_row_${m.role.name}'),
@@ -324,18 +375,33 @@ class _FleetSheetState extends State<_FleetSheet> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(m.detail?.isNotEmpty == true ? '${m.role.label} · ${m.detail}' : m.role.label,
-                                  style: OmiType.body.copyWith(fontWeight: FontWeight.w600)),
+                              Text(
+                                m.detail?.isNotEmpty == true
+                                    ? '${m.role.label} · ${m.detail}'
+                                    : m.role.label,
+                                style: OmiType.body.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                               const SizedBox(height: 2),
-                              Text(m.role.adds, style: OmiType.footnote.copyWith(color: OmiColors.textSecondary)),
+                              Text(
+                                m.role.adds,
+                                style: OmiType.footnote.copyWith(
+                                  color: OmiColors.textSecondary,
+                                ),
+                              ),
                             ],
                           ),
                         ),
                         const SizedBox(width: OmiSpacing.sm),
                         Text(
-                          m.link == FleetLink.notSetUp ? 'Set up' : fleetLinkLabel(m.link),
+                          m.link == FleetLink.notSetUp
+                              ? 'Set up'
+                              : fleetLinkLabel(m.link),
                           style: OmiType.footnote.copyWith(
-                            color: m.isConnected ? OmiColors.success : OmiColors.textSecondary,
+                            color: m.isConnected
+                                ? OmiColors.success
+                                : OmiColors.textSecondary,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -349,68 +415,120 @@ class _FleetSheetState extends State<_FleetSheet> {
             const SizedBox(height: OmiSpacing.xs),
             Text(
               'On your network',
-              style: OmiType.footnote.copyWith(color: OmiColors.textSecondary, fontWeight: FontWeight.w600),
+              style: OmiType.footnote.copyWith(
+                color: OmiColors.textSecondary,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: OmiSpacing.sm),
             for (final d in _presence)
               Padding(
                 padding: const EdgeInsets.only(bottom: OmiSpacing.sm),
-                child: Container(
-                  decoration:
-                      BoxDecoration(color: OmiColors.surface1, borderRadius: OmiRadius.lgAll),
-                  padding: const EdgeInsets.all(OmiSpacing.md),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: 32,
-                        height: 32,
-                        child: _AppGlyph(device: d, size: 28),
-                      ),
-                      const SizedBox(width: OmiSpacing.md),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(d.name, style: OmiType.body.copyWith(fontWeight: FontWeight.w600)),
-                            if (d.activity != null) ...[
-                              const SizedBox(height: 2),
-                              Text(d.activity!,
+                child: GestureDetector(
+                  onTap: () => routeToPage(context, DeviceDetails(device: d)),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: OmiColors.surface1,
+                      borderRadius: OmiRadius.lgAll,
+                    ),
+                    padding: const EdgeInsets.all(OmiSpacing.md),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 32,
+                          height: 32,
+                          child: _AppGlyph(device: d, size: 28),
+                        ),
+                        const SizedBox(width: OmiSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                d.name,
+                                style: OmiType.body.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              if (d.activity != null) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  d.activity!,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: OmiType.footnote.copyWith(color: OmiColors.textSecondary)),
+                                  style: OmiType.footnote.copyWith(
+                                    color: OmiColors.textSecondary,
+                                  ),
+                                ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: OmiSpacing.sm),
-                      Text(
-                        d.online ? 'Online' : 'Offline',
-                        style: OmiType.footnote.copyWith(
-                          color: d.online ? OmiColors.success : OmiColors.textSecondary,
-                          fontWeight: FontWeight.w600,
+                        const SizedBox(width: OmiSpacing.sm),
+                        Text(
+                          d.online ? 'Online' : 'Offline',
+                          style: OmiType.footnote.copyWith(
+                            color: d.online
+                                ? OmiColors.success
+                                : OmiColors.textSecondary,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
           ],
           const SizedBox(height: OmiSpacing.sm),
-          for (final (key, icon, label, page) in <(String, IconData, String, Widget)>[
-            ('fleet_room_layout', Icons.grid_view, 'Room layout & indoor detection', const RoomLayoutPage()),
-            ('fleet_context', Icons.hub, 'Digital context', const DigitalContextPage()),
-            ('fleet_files', Icons.folder_open, 'Files — every device', const FilesPage()),
-            ('fleet_notes', Icons.edit_note, 'Notes — shared .md', const NotesPage()),
-            ('fleet_timeline', Icons.timeline, 'Activity timeline', const ActivityTimelinePage()),
-            ('fleet_wearables', Icons.sensors, 'Wearable sensors', const WearablesPage()),
-            ('fleet_tasks', Icons.task_alt, 'Tasks (codex on Room1)', const TasksPage()),
-          ])
+          for (final (key, icon, label, page)
+              in <(String, IconData, String, Widget)>[
+                (
+                  'fleet_room_layout',
+                  Icons.grid_view,
+                  'Room layout & indoor detection',
+                  const RoomLayoutPage(),
+                ),
+                (
+                  'fleet_context',
+                  Icons.hub,
+                  'Digital context',
+                  const DigitalContextPage(),
+                ),
+                (
+                  'fleet_files',
+                  Icons.folder_open,
+                  'Files — every device',
+                  const FilesPage(),
+                ),
+                (
+                  'fleet_notes',
+                  Icons.edit_note,
+                  'Notes — shared .md',
+                  const NotesPage(),
+                ),
+                (
+                  'fleet_timeline',
+                  Icons.timeline,
+                  'Activity timeline',
+                  const ActivityTimelinePage(),
+                ),
+                (
+                  'fleet_wearables',
+                  Icons.sensors,
+                  'Wearable sensors',
+                  const WearablesPage(),
+                ),
+              ])
             ListTile(
               key: Key(key),
               contentPadding: EdgeInsets.zero,
               leading: Icon(icon, color: OmiColors.textPrimary),
               title: Text(label, style: OmiType.body),
-              trailing: Icon(Icons.chevron_right, color: OmiColors.textSecondary),
+              trailing: Icon(
+                Icons.chevron_right,
+                color: OmiColors.textSecondary,
+              ),
               onTap: () {
                 Navigator.pop(context);
                 routeToPage(context, page);
@@ -435,28 +553,38 @@ class _TutorialScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text('Set up ${member.role.label}')),
       body: SafeArea(
-        child: Column(children: [
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(OmiSpacing.md),
-              child: ClipRRect(
-                borderRadius: OmiRadius.lgAll,
-                child: Image.asset('assets/images/tutorial-${member.role.name}.jpg', fit: BoxFit.contain),
+        child: Column(
+          children: [
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(OmiSpacing.md),
+                child: ClipRRect(
+                  borderRadius: OmiRadius.lgAll,
+                  child: Image.asset(
+                    'assets/images/tutorial-${member.role.name}.jpg',
+                    fit: BoxFit.contain,
+                  ),
+                ),
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(OmiSpacing.md, 0, OmiSpacing.md, OmiSpacing.md),
-            child: SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                key: Key('tutorial_continue_${member.role.name}'),
-                onPressed: () => onContinue(context),
-                child: const Text('Continue'),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                OmiSpacing.md,
+                0,
+                OmiSpacing.md,
+                OmiSpacing.md,
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  key: Key('tutorial_continue_${member.role.name}'),
+                  onPressed: () => onContinue(context),
+                  child: const Text('Continue'),
+                ),
               ),
             ),
-          ),
-        ]),
+          ],
+        ),
       ),
     );
   }

@@ -11,9 +11,9 @@ class ThothGateway {
 
   static Future<Map<String, dynamic>> call(String route, {Map<String, dynamic>? body}) async {
     final response = await makeApiCall(
-      url: uri(route).toString(), headers: const {}, method: body == null ? 'GET' : 'POST',
+      url: uri(route).toString(), headers: const {'Content-Type':'application/json'}, method: body == null ? 'GET' : 'POST',
       body: body == null ? '' : jsonEncode(body), signOutOn401: false,
-      retries: 0, retryServerErrors: false, timeout: const Duration(seconds: 15),
+      retries: 0, retryServerErrors: false, timeout: Duration(seconds: route == 'chat' && body != null ? 120 : 15),
     );
     if (response == null || response.statusCode ~/ 100 != 2) {
       throw StateError('Thoth unavailable (${response?.statusCode ?? "offline"})');
