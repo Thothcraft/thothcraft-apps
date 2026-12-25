@@ -47,13 +47,25 @@ jobs:
       - run: pnpm exec vitest run scripts/prepare-thothcraft.test.mjs
       - run: pnpm exec vitest run remoteAccess thoth src/renderer/src/routes/manifest.test.ts
       - if: runner.os == 'Windows'
+        env:
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
         run: |
+          if (-not $env:WIN_CSC_LINK) { Remove-Item Env:WIN_CSC_LINK -ErrorAction SilentlyContinue }
           foreach ($helper in @('ocr','audio','automation')) {
             $binary = "resources/win-$helper-helper/win-$helper-helper.exe"
             if (!(Test-Path $binary)) { pnpm run "build:$helper-helper" }
             if (!(Test-Path $binary)) { throw "Missing $helper helper" }
           }
           pnpm run build:win
+          if ($LASTEXITCODE -ne 0) { throw 'Desktop build failed' }
+          $setup = Get-ChildItem dist/thothcraft-windows-setup-*.exe | Select-Object -First 1
+          foreach ($file in @($setup, (Get-Item dist/win-unpacked/thothcraft.exe))) {
+            if ($file.VersionInfo.CompanyName -ne 'Thothcraft') { throw 'Unexpected publisher metadata' }
+            $trust = Get-AuthenticodeSignature $file.FullName
+            if ($env:WIN_CSC_LINK -and $trust.Status -ne 'Valid') { throw 'Signature validation failed' }
+            if ($trust.Status -ne 'Valid') { Write-Warning 'Unsigned preview. Windows may display a warning.' }
+          }
           if ((Get-FileHash scripts/Enable-ThothcraftSSH.ps1).Hash -ne (Get-FileHash dist/win-unpacked/resources/scripts/Enable-ThothcraftSSH.ps1).Hash) { throw 'Incorrect setup helper' }
       - if: runner.os == 'Linux'
         run: |

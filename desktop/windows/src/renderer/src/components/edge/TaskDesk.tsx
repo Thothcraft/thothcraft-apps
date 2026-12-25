@@ -121,7 +121,9 @@ function TaskComposer({
   const navigate = useNavigate()
   const endpoints = useResource('endpoints', listFileEndpoints, active)
   useEffect(() => {
-    void listTemplates().then(setTemplates).catch(() => {})
+    void listTemplates()
+      .then(setTemplates)
+      .catch(() => {})
   }, [])
   const chosen = templates.find((t) => t.id === template)
   const add = useCallback((item: LocalTaskInput) => {
@@ -154,7 +156,9 @@ function TaskComposer({
     try {
       if (inputs.length) {
         const { task_id: id } = await runLocalTask(
-          prompt.trim() || chosen?.title || 'File task', inputs)
+          prompt.trim() || chosen?.title || 'File task',
+          inputs
+        )
         if (!id) throw new Error('Missing run ID. Check the queue before trying again.')
         onStarted(id, true)
       } else if (chosen) {
@@ -328,7 +332,13 @@ function TaskComposer({
         disabled={busy || (chosen ? false : !prompt.trim())}
       >
         <Play size={14} />
-        {busy ? 'Working…' : chosen ? 'Start ' + chosen.title : inputs.length ? 'Run on Edge Brain' : 'Start task'}
+        {busy
+          ? 'Working…'
+          : chosen
+            ? 'Start ' + chosen.title
+            : inputs.length
+              ? 'Run on Edge Brain'
+              : 'Start task'}
       </button>
       {error && (
         <p className="tc-alert" role="alert">
@@ -343,9 +353,13 @@ const filters = ['Mine', 'Minecraft', 'History'] as const
 const LIVE = ['queued', 'running', 'waiting', 'paused']
 
 function matchesFilter(task: ThothTask, filter: (typeof filters)[number]): boolean {
-  const category = task.inbox ?? (task.source === 'city' || task.template === 'city.policy'
-    ? 'city' : task.legacy || ['agent-eval','verification','owner-check'].includes(task.source ?? '')
-      ? 'history' : 'mine')
+  const category =
+    task.inbox ??
+    (task.source === 'city' || task.template === 'city.policy'
+      ? 'city'
+      : task.legacy || ['agent-eval', 'verification', 'owner-check'].includes(task.source ?? '')
+        ? 'history'
+        : 'mine')
   return category === (filter === 'Minecraft' ? 'city' : filter.toLowerCase())
 }
 
@@ -387,54 +401,68 @@ export function TaskDesk(): React.JSX.Element {
   const visible = tasks.filter(
     (task) =>
       (query.trim() !== '' || matchesFilter(task, filter)) &&
-      (task.title + ' ' + (task.request ?? '') + ' ' + task.id).toLowerCase().includes(query.trim().toLowerCase())
+      (task.title + ' ' + (task.request ?? '') + ' ' + task.id)
+        .toLowerCase()
+        .includes(query.trim().toLowerCase())
   )
   const open = (run: string): void => {
     navigate('/agent-tasks?run=' + encodeURIComponent(run))
   }
   return (
     <Workspace title="Tasks">
-      <div className="tc-bar">
-        <div className="tc-segment">
-          {filters.map((label) => (
-            <button key={label} aria-pressed={filter === label} onClick={() => { setFilter(label); setQuery(''); if (id) navigate('/agent-tasks') }}>
-              {label} {tasks.filter((task) => matchesFilter(task, label)).length}
+      {!selected && (
+        <>
+          <div className="tc-bar">
+            <div className="tc-segment">
+              {filters.map((label) => (
+                <button
+                  key={label}
+                  aria-pressed={filter === label}
+                  onClick={() => {
+                    setFilter(label)
+                    setQuery('')
+                    if (id) navigate('/agent-tasks')
+                  }}
+                >
+                  {label} {tasks.filter((task) => matchesFilter(task, label)).length}
+                </button>
+              ))}
+            </div>
+            <button className="tc-btn" onClick={() => navigate('/tasks')}>
+              Personal tasks <ArrowUpRight size={14} />
             </button>
-          ))}
-        </div>
-        <button className="tc-btn" onClick={() => navigate('/tasks')}>
-          Personal tasks <ArrowUpRight size={14} />
-        </button>
-      </div>
-      <TaskComposer
-        active={active}
-        onStarted={(taskId, isRun) => {
-          setFilter('Mine')
-          setQuery('')
-          if (isRun) open(taskId)
-          queue.retry()
-        }}
-      />
-      <details className="tc-panel" open={waiting > 0}>
-        <summary>
-          Drive routines · {routines.length}{' '}
-          {waiting > 0 && <span className="tc-alert">{waiting} awaiting approval</span>}
-        </summary>
-        {active && <RoutineLauncher />}
-      </details>
-      <div className="tc-row">
-        <input
-          className="tc-input tc-grow"
-          type="search"
-          placeholder="Find a task"
-          aria-label="Find a task"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-        <button className="tc-btn" aria-label="Refresh queue" onClick={queue.retry}>
-          <RefreshCw size={14} />
-        </button>
-      </div>
+          </div>
+          <TaskComposer
+            active={active}
+            onStarted={(taskId, isRun) => {
+              setFilter('Mine')
+              setQuery('')
+              if (isRun) open(taskId)
+              queue.retry()
+            }}
+          />
+          <details className="tc-panel" open={waiting > 0}>
+            <summary>
+              Drive routines · {routines.length}{' '}
+              {waiting > 0 && <span className="tc-alert">{waiting} awaiting approval</span>}
+            </summary>
+            {active && <RoutineLauncher />}
+          </details>
+          <div className="tc-row">
+            <input
+              className="tc-input tc-grow"
+              type="search"
+              placeholder="Find a task"
+              aria-label="Find a task"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <button className="tc-btn" aria-label="Refresh queue" onClick={queue.retry}>
+              <RefreshCw size={14} />
+            </button>
+          </div>
+        </>
+      )}
       <RequestError {...queue} />
       {active && selected?.legacy && (
         <RunView
@@ -446,15 +474,29 @@ export function TaskDesk(): React.JSX.Element {
       {id && !selected && queue.data && (
         <p className="tc-sub">Run {id} is missing from the latest queue.</p>
       )}
-      {selected && !selected.legacy && <button className="tc-btn" onClick={() => navigate('/agent-tasks')}>Back to all tasks</button>}
-      {selected && !selected.legacy && <TaskGraphs tasks={[selected]} refresh={queue.retry} onOpenRun={open} />}
-      {!selected && <section aria-label="Task conversations" className="tc-stack">
-        {!visible.length && queue.data && <p className="tc-empty">{query ? 'No matching tasks.' : 'No tasks yet.'}</p>}
-        {visible.map(task => <button key={task.id} className="tc-btn justify-between" onClick={() => open(task.id)}>
-          <span className="text-left">{task.title}</span>
-          <span className="tc-sub">{task.plan_issue ? 'Review corrected plan' : task.status.replaceAll('_', ' ')} ›</span>
-        </button>)}
-      </section>}
+      {selected && !selected.legacy && (
+        <button className="tc-btn" onClick={() => navigate('/agent-tasks')}>
+          Back to all tasks
+        </button>
+      )}
+      {selected && !selected.legacy && (
+        <TaskGraphs tasks={[selected]} refresh={queue.retry} onOpenRun={open} />
+      )}
+      {!selected && (
+        <section aria-label="Task conversations" className="tc-stack">
+          {!visible.length && queue.data && (
+            <p className="tc-empty">{query ? 'No matching tasks.' : 'No tasks yet.'}</p>
+          )}
+          {visible.map((task) => (
+            <button key={task.id} className="tc-btn justify-between" onClick={() => open(task.id)}>
+              <span className="text-left">{task.title}</span>
+              <span className="tc-sub">
+                {task.plan_issue ? 'Review corrected plan' : task.status.replaceAll('_', ' ')} ›
+              </span>
+            </button>
+          ))}
+        </section>
+      )}
     </Workspace>
   )
 }

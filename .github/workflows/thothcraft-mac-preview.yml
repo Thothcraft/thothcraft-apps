@@ -44,10 +44,10 @@ jobs:
           mkdir dist/image
           mv "$app" dist/image/
           ln -s /Applications dist/image/Applications
-          hdiutil create -volname 'Thothcraft Preview' -srcfolder dist/image -format UDZO dist/thothcraft-1.0.36.dmg
-          hdiutil verify dist/thothcraft-1.0.36.dmg
+          hdiutil create -volname 'Thothcraft Preview' -srcfolder dist/image -format UDZO dist/thothcraft-1.0.37.dmg
+          hdiutil verify dist/thothcraft-1.0.37.dmg
       - uses: actions/upload-artifact@v4
         with:
           name: Thothcraft-macOS
           if-no-files-found: error
-          path: desktop/windows/dist/thothcraft-1.0.36.dmg
+          path: desktop/windows/dist/thothcraft-1.0.37.dmg

@@ -1,13 +1,13 @@
 {
   "name": "thothcraft",
-  "version": "1.0.36",
-  "description": "An Electron application with React and TypeScript",
+  "version": "1.0.37",
+  "description": "Thothcraft desktop for timelines, voice and tasks across your devices",
   "main": "./out/main/index.js",
   "engines": {
     "node": ">=22.19.0 <23"
   },
-  "author": "Based Hardware",
-  "homepage": "https://github.com/BasedHardware/omi",
+  "author": "Thothcraft",
+  "homepage": "https://www.thothcraft.com",
   "scripts": {
     "format": "prettier --write .",
     "lint": "eslint --cache .",

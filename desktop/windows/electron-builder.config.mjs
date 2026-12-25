@@ -30,6 +30,7 @@ export default {
   extraResources: ['room-relay.py', 'scripts/Enable-ThothcraftSSH.ps1'],
   appId: 'com.thothcraft.app',
   productName: 'thothcraft',
+  copyright: 'Copyright © 2026 Thothcraft',
   directories: {
     buildResources: 'build'
   },
@@ -124,8 +125,8 @@ export default {
     // to a path that no longer matches the uploaded asset — every auto-update
     // would 404. Keep this literal and space-free.
     artifactName: 'thothcraft-windows-setup-${version}.${ext}',
-    shortcutName: '${productName}',
-    uninstallDisplayName: '${productName}',
+    shortcutName: 'Thothcraft',
+    uninstallDisplayName: 'Thothcraft',
     createDesktopShortcut: 'always'
   },
   mac: {
@@ -152,7 +153,7 @@ export default {
     // AppImage + deb only — snap omitted: strict confinement blocks
     // xprop/tesseract/proc used by Linux active-window and OCR seams.
     target: ['AppImage', 'deb'],
-    maintainer: 'Based Hardware <team@basedhardware.com>',
+    maintainer: 'Thothcraft <thoththothcraft@gmail.com>',
     category: 'Utility',
     synopsis: 'AI that sees your screen, listens, and remembers'
   },

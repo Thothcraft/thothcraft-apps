@@ -9,7 +9,11 @@ export function AppChrome({ children }: { children: React.ReactNode }): React.JS
 
   return (
     <main className="page-outlet relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden">
-      {showsPageChrome(pathname) && <PageChromeBar />}
+      {showsPageChrome(pathname) &&
+        !(
+          import.meta.env.VITE_THOTHCRAFT_EDGE === '1' &&
+          ['/timeline', '/agent-tasks', '/files'].includes(pathname)
+        ) && <PageChromeBar />}
       <div className="min-h-0 flex-1">{children}</div>
     </main>
   )

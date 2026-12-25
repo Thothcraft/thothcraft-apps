@@ -1,0 +1,200 @@
+.craft-start {
+  height: 100%;
+  overflow: auto;
+  display: flex;
+  background: #171613;
+  color: #f8f5ed;
+  padding: clamp(16px, 4vw, 64px);
+  font:
+    15px/1.5 system-ui,
+    sans-serif;
+}
+.craft-start :is(button, input) {
+  cursor: pointer;
+  accent-color: #ee9d71;
+}
+.craft-start :is(button, input):focus-visible {
+  outline: 2px solid #f7ae84;
+  outline-offset: 5px;
+}
+.craft-start button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+.craft-start h1 {
+  font-size: clamp(26px, 3.2vw, 38px);
+  line-height: 1.16;
+  letter-spacing: -0.045em;
+  font-weight: 600;
+  margin: 12px 0;
+}
+.craft-start p,
+.craft-line,
+.craft-setup label {
+  color: #bcb8af;
+  font-size: 14px;
+}
+.craft-login {
+  margin: auto;
+  text-align: center;
+  max-width: 350px;
+}
+.craft-login img {
+  margin: 0 auto 24px;
+}
+.craft-start .craft-google,
+.craft-next,
+.craft-quiet {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 13px 20px;
+  border-radius: 12px;
+  font-weight: 600;
+  background: #fbf8f2;
+  color: #221c19;
+}
+.craft-start .craft-google {
+  margin: auto;
+  width: 100%;
+}
+.craft-setup {
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(204px, 30%) 1fr;
+  width: min(100%, 900px);
+  border: 1px solid #403d38;
+  border-radius: 25px;
+  overflow: hidden;
+  background: #201f1b;
+}
+.craft-setup aside {
+  padding: 36px 25px;
+  background: #292721;
+}
+.craft-brand,
+.craft-setup li,
+.craft-setup footer,
+.craft-setup label,
+.craft-line {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.craft-brand {
+  font-size: 20px;
+  letter-spacing: -0.04em;
+  font-weight: 600;
+}
+.craft-setup ol {
+  margin-top: 55px;
+  display: grid;
+  gap: 25px;
+}
+.craft-setup li {
+  font-size: 14px;
+  color: #bdb9b0;
+}
+.craft-setup li b {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #605c52;
+  font-size: 12px;
+}
+.craft-setup li[aria-current] {
+  color: #ffb691;
+  font-weight: 600;
+}
+.craft-setup li[aria-current] b,
+.craft-next {
+  color: #2b1a10;
+  background: #ffb691;
+  border: 0;
+}
+.craft-setup section {
+  padding: clamp(26px, 4vw, 54px);
+  display: flex;
+  flex-direction: column;
+  min-height: 500px;
+}
+.craft-setup small {
+  font-size: 11px;
+  letter-spacing: 0.13em;
+  color: #efb18b;
+  font-weight: 650;
+}
+.craft-setup p {
+  margin-bottom: 18px;
+}
+.craft-setup label,
+.craft-line {
+  padding: 17px 0;
+  border-top: 1px solid #403d38;
+  font-size: 13px;
+  cursor: pointer;
+}
+.craft-line {
+  cursor: auto;
+}
+.craft-setup svg,
+.craft-setup input {
+  flex: none;
+}
+.craft-setup span {
+  flex: 1;
+}
+.craft-setup strong {
+  display: block;
+  color: #f7f3ec;
+  font-weight: 580;
+  font-size: 15px;
+  margin-bottom: 3px;
+}
+.craft-setup input {
+  height: 19px;
+  width: 19px;
+}
+.craft-setup footer {
+  margin-top: auto;
+  padding-top: 24px;
+}
+.craft-next {
+  margin-left: auto;
+}
+.craft-quiet,
+.craft-setup kbd {
+  background: #343029;
+  color: #f9eee4;
+  align-self: center;
+  white-space: nowrap;
+}
+.craft-quiet {
+  align-self: flex-start;
+  margin: 8px 0 14px;
+}
+.craft-setup kbd {
+  font: 13px system-ui;
+  padding: 5px 10px;
+  border-radius: 7px;
+}
+.craft-start [role='alert'] {
+  color: #ffb2a6;
+}
+@media (max-width: 730px) {
+  .craft-setup {
+    grid-template-columns: 1fr;
+  }
+  .craft-setup aside {
+    padding: 18px 24px;
+  }
+  .craft-setup ol {
+    display: none;
+  }
+  .craft-setup section {
+    min-height: 0;
+  }
+}

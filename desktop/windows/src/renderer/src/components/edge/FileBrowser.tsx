@@ -14,6 +14,7 @@ import {
 import { readableSize, taskAttachment } from '../../lib/workspace'
 import { pendingFile } from './taskDraft'
 import { Workspace, RequestError } from './Workspace'
+import { LocalIndex } from './LocalIndex'
 import { useResource } from './useResource'
 
 function Preview({
@@ -243,6 +244,7 @@ export function FileBrowser(): React.JSX.Element {
   }
   return (
     <Workspace title="Files">
+      <LocalIndex />
       <div className="tc-files">
         <aside className="tc-panel">
           <div className="tc-bar">

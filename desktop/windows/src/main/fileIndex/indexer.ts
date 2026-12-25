@@ -1,5 +1,6 @@
 import { promises as fs, existsSync } from 'fs'
 import { sep } from 'path'
+import { homedir } from 'os'
 import { shell } from 'electron'
 import { resolveScanRoots, candidateScanRoots, type ScanEnv } from './scanRoots'
 import { planScan, type ScanFs } from './scanPlan'
@@ -48,7 +49,8 @@ const nodeScanFs: ScanFs = {
 
 function scanEnv(): ScanEnv {
   return {
-    USERPROFILE: process.env.USERPROFILE,
+    USERPROFILE: process.platform === 'win32' ? process.env.USERPROFILE : undefined,
+    HOME: process.platform !== 'win32' ? homedir() : undefined,
     ProgramData: process.env.ProgramData,
     APPDATA: process.env.APPDATA
   }
@@ -93,7 +95,7 @@ export async function runFileIndex(): Promise<FileIndexStatus> {
     const finishedAt = Date.now()
     setAppMeta(META_LAST_RUN_AT, String(finishedAt))
     setAppMeta(META_LAST_DURATION_MS, String(finishedAt - t0))
-    return getStatus()
+    return { ...getStatus(), running: false }
   } finally {
     running = false
   }

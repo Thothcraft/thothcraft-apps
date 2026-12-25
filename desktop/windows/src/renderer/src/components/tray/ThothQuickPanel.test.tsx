@@ -69,13 +69,11 @@ describe('Thoth quick panel', () => {
   })
   it('holds to record and inserts the transcript without auto-sending', async () => {
     const action = bridge({ ok: true, message: 'Listening' })
-    action
-      .mockResolvedValueOnce({ ok: true, message: 'Listening' })
-      .mockResolvedValueOnce({
-        ok: true,
-        message: 'Review dictated text',
-        transcript: 'Mark submission 14'
-      })
+    action.mockResolvedValueOnce({ ok: true, message: 'Listening' }).mockResolvedValueOnce({
+      ok: true,
+      message: 'Review dictated text',
+      transcript: 'Mark submission 14'
+    })
     render(<QuickPanel state={state} />)
     const mic = screen.getByRole('button', { name: 'Hold to dictate' })
     fireEvent.keyDown(mic, { key: ' ' })
@@ -87,4 +85,21 @@ describe('Thoth quick panel', () => {
     expect(action).toHaveBeenLastCalledWith({ kind: 'voice-stop', session: 'owner' })
     expect(action).toHaveBeenCalledTimes(2)
   })
+})
+it('stops hotkey dictation on release and cancels on blur', async () => {
+  const action = bridge({ ok: true, message: 'Ready' })
+  render(<QuickPanel state={state} />)
+  const key = { code: 'KeyM', ctrlKey: true, shiftKey: true }
+  fireEvent.keyDown(window, key)
+  fireEvent.keyDown(window, { ...key, repeat: true })
+  fireEvent.keyUp(window, key)
+  await waitFor(() =>
+    expect(action).toHaveBeenLastCalledWith({ kind: 'voice-stop', session: 'owner' })
+  )
+  fireEvent.keyDown(window, { ...key, ctrlKey: false, metaKey: true })
+  fireEvent.blur(window)
+  await waitFor(() =>
+    expect(action).toHaveBeenLastCalledWith({ kind: 'voice-cancel', session: 'owner' })
+  )
+  expect(action).toHaveBeenCalledTimes(4)
 })

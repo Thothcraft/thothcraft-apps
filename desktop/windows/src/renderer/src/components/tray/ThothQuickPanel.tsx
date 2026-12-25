@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   THOTH_TRAY_LABEL,
   thothTrayIcon,
@@ -112,6 +112,35 @@ export function QuickPanel({ state }: { state: ThothTrayState }): React.JSX.Elem
       setBusy(false)
     }
   }
+  const keyboard = useRef(false)
+  useEffect(() => {
+    const down = (e: KeyboardEvent): void => {
+      if (e.code !== 'KeyM' || !(e.ctrlKey || e.metaKey) || !e.shiftKey || e.altKey) return
+      e.preventDefault()
+      if (e.repeat || hold.current || busy || !state.connected || voicePhase !== 'idle') return
+      keyboard.current = true
+      beginVoice()
+    }
+    const up = (e: KeyboardEvent): void => {
+      if (keyboard.current && e.code === 'KeyM') {
+        keyboard.current = false
+        void endVoice()
+      }
+    }
+    const blur = (): void => {
+      if (!keyboard.current) return
+      keyboard.current = false
+      void endVoice(true)
+    }
+    window.addEventListener('keydown', down)
+    window.addEventListener('keyup', up)
+    window.addEventListener('blur', blur)
+    return () => {
+      window.removeEventListener('keydown', down)
+      window.removeEventListener('keyup', up)
+      window.removeEventListener('blur', blur)
+    }
+  })
   const request = state.request
   const task = state.task
   const safeApproval = request?.kind === 'approve' && !!request.ask.trim() && !state.limited

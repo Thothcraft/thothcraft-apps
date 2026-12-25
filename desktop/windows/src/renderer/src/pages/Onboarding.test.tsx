@@ -27,6 +27,8 @@ afterEach(() => {
 describe('Thothcraft setup', () => {
   it('opens the workspace with both capture options off by default', async () => {
     render(<Onboarding />)
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
     fireEvent.click(screen.getByRole('button', { name: 'Open Thothcraft' }))
     await waitFor(() => expect(calls.complete).toHaveBeenCalledOnce())
     expect(calls.save).toHaveBeenCalledWith({ captureEnabled: false, intervalMs: 1000 })
@@ -36,8 +38,30 @@ describe('Thothcraft setup', () => {
   it('keeps setup open if the capture settings cannot be saved', async () => {
     calls.save.mockRejectedValueOnce(new Error('Disk error'))
     render(<Onboarding />)
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
     fireEvent.click(screen.getByRole('button', { name: 'Open Thothcraft' }))
     expect(await screen.findByRole('alert')).toBeTruthy()
     expect(calls.complete).not.toHaveBeenCalled()
   })
+})
+it('indexes only on request, shows the count and keeps capture independent', async () => {
+  const indexFilesScan = vi.fn().mockResolvedValue({ filesIndexed: 42, running: false })
+  vi.stubGlobal('omi', {
+    indexFilesScan,
+    rewindGetSettings: calls.settings,
+    rewindSetSettings: calls.save
+  })
+  render(<Onboarding />)
+  fireEvent.click(screen.getByRole('checkbox', { name: /Microphone/ }))
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+  expect(indexFilesScan).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByRole('button', { name: 'Index this computer' }))
+  expect(await screen.findByText('42 entries indexed')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Open Thothcraft' }))
+  await waitFor(() =>
+    expect(calls.consent).toHaveBeenCalledWith({ listening: true, launchAtLogin: false })
+  )
+  expect(indexFilesScan).toHaveBeenCalledOnce()
 })

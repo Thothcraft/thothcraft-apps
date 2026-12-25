@@ -436,3 +436,100 @@ textarea.tc-input {
 .tc-stats td {
   font-variant-numeric: tabular-nums;
 }
+
+/* Thothcraft desktop surfaces share the capture and setup palette. */
+.tc-work,
+.tc-settings {
+  --tc-fg: #f6f2eb;
+  --tc-sub: #bdb6ab;
+  --tc-bg: #201f1b;
+  --tc-inset: #171613;
+  --tc-line: #423f38;
+  --tc-hover: #322e28;
+  --tc-brand: #ffb691;
+}
+[data-theme='day'] :is(.tc-work, .tc-settings) {
+  --tc-brand: #984420;
+  --tc-inset: #f7f5f0;
+  --tc-bg: #fff;
+  --tc-fg: #26221f;
+  --tc-sub: #69645d;
+  --tc-line: #e3dfd7;
+  --tc-hover: #f2ebe4;
+}
+.tc-work {
+  height: 100%;
+  background: var(--tc-inset);
+}
+.tc-inner {
+  max-width: 1190px;
+  padding-top: 0;
+  gap: 20px;
+}
+.tc-mast {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--tc-line);
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: var(--tc-inset);
+}
+.tc-mast > .tc-btn {
+  justify-self: start;
+}
+.tc-mast .tc-tools {
+  justify-self: end;
+  gap: 5px;
+}
+.tc-mast .tc-btn {
+  padding: 9px;
+  border-color: transparent;
+  background: transparent;
+}
+.tc-mast .tc-btn:hover {
+  background: var(--tc-hover);
+}
+.tc-title {
+  display: flex;
+  gap: 12px;
+  color: var(--tc-sub);
+  align-items: center;
+  font-size: 16px;
+  letter-spacing: -0.025em;
+}
+.tc-title strong {
+  font-size: 21px;
+  color: var(--tc-fg);
+  font-weight: 580;
+}
+.tc-index-row {
+  display: grid;
+  padding: 8px 0;
+  border-top: 1px solid var(--tc-line);
+}
+.tc-work .tc-panel {
+  border-radius: 14px;
+}
+.tc-work [aria-label='Task conversations'] {
+  gap: 0;
+}
+.tc-work [aria-label='Task conversations'] button {
+  border-radius: 0;
+  border-width: 0 0 1px;
+  padding: 18px 10px;
+}
+@container (max-width:600px) {
+  .tc-mast > .tc-btn span {
+    display: none;
+  }
+  .tc-mast .tc-tools {
+    gap: 0;
+  }
+  .tc-mast .tc-btn {
+    padding: 6px;
+  }
+}

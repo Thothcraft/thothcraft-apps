@@ -1,18 +1,12 @@
-import {
-  CalendarDays,
-  Monitor,
-  ListChecks,
-  Settings2,
-
-  RefreshCw
-} from 'lucide-react'
+import { CalendarDays, Monitor, ListChecks, Settings2, RefreshCw } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import mark from '../../assets/thoth-mark.png'
+import { FolderSearch, AudioLines } from 'lucide-react'
 import './workspace.css'
 
 const pages = [
   { path: '/timeline', title: 'Timeline', Icon: CalendarDays },
-  { path: '/agent-tasks', title: 'Tasks', Icon: ListChecks },
-
+  { path: '/agent-tasks', title: 'Tasks', Icon: ListChecks }
 ]
 
 export function Workspace({
@@ -27,8 +21,11 @@ export function Workspace({
   return (
     <div className="tc-work">
       <main className="tc-inner">
-        <header className="tc-bar">
-          <button className="tc-btn" onClick={() => navigate('/devices')} aria-label="Devices"><Monitor size={17}/>Devices</button>
+        <header className="tc-mast">
+          <button className="tc-btn" onClick={() => navigate('/devices')} aria-label="Devices">
+            <Monitor size={17} />
+            <span>Devices</span>
+          </button>
           <h1 className="sr-only">{title}</h1>
           <nav className="tc-segment" aria-label="Thothcraft workspace">
             {pages.map(({ path, title: label, Icon }) => (
@@ -44,8 +41,34 @@ export function Workspace({
               </button>
             ))}
           </nav>
-          <button className="tc-btn" onClick={() => navigate('/settings')} aria-label="Settings"><Settings2 size={17}/></button>
+          <div className="tc-row tc-tools">
+            <button
+              className="tc-btn"
+              aria-label="Ask Thoth"
+              title="Ask Thoth"
+              onClick={() => window.omi.thothTrayOpen()}
+            >
+              <AudioLines size={17} />
+            </button>
+            <button
+              className="tc-btn"
+              aria-label="File index"
+              title="File index"
+              onClick={() => navigate('/files')}
+            >
+              <FolderSearch size={17} />
+            </button>
+            <button className="tc-btn" onClick={() => navigate('/settings')} aria-label="Settings">
+              <Settings2 size={17} />
+            </button>
+          </div>
         </header>
+        <div className="tc-title">
+          <img src={mark} alt="" width="32" height="32" />
+          <span>Thothcraft</span>
+          <span aria-hidden="true">/</span>
+          <strong>{title}</strong>
+        </div>
         {children}
       </main>
     </div>

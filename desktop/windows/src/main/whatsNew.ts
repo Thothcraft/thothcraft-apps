@@ -22,7 +22,7 @@ function changesFromFragment(fragment: unknown): string[] {
 
 const CHANGES: string[] = [
   ...changesFromFragment(phase8Fragment),
-  ...changesFromFragment(chatRefreshFragment),
+  ...changesFromFragment(chatRefreshFragment)
 ]
 
 /** Decide whether to show the what's-new toast this launch, advancing the stored
@@ -42,7 +42,7 @@ export function maybeGetWhatsNew(): WhatsNewPayload | null {
 }
 
 /** GitHub releases page for the "View release notes" action (the update feed is
- *  BasedHardware/omi — see electron-builder.yml publish). */
+ *  Thothcraft/thothcraft-apps — see electron-builder.yml publish). */
 export function releaseNotesUrl(): string {
-  return 'https://github.com/BasedHardware/omi/releases'
+  return 'https://github.com/Thothcraft/thothcraft-apps/releases'
 }

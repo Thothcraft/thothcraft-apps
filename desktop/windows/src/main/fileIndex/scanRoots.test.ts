@@ -30,3 +30,10 @@ describe('resolveScanRoots', () => {
     expect(resolveScanRoots({}, () => true)).toEqual([])
   })
 })
+
+it.each(['/home/person', '/Users/person'])('indexes existing user folders on %s', (HOME) => {
+  const available = ['Documents', 'Desktop', 'Projects'].map((x) => join(HOME, x))
+  const roots = resolveScanRoots({ HOME }, (p) => available.includes(p))
+  expect(roots.map((r) => r.path)).toEqual(available)
+  expect(roots.every((r) => r.kind === 'files')).toBe(true)
+})

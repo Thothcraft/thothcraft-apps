@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
 import type { SignInProvider } from '../../../shared/types'
 import { signInWithProvider } from '../lib/firebase'
-import thothcraftLogo from '../assets/thothcraft-logo.png'
-import { BrandImage } from '../components/ui/BrandImage'
+import thothcraftLogo from '../assets/thoth-mark.png'
+import './setup.css'
 
 export function Login(): React.JSX.Element {
   // 'activeProvider' spans the whole system-browser round-trip (opening the browser →
@@ -36,16 +36,15 @@ export function Login(): React.JSX.Element {
   }
 
   return (
-    <div className="app-canvas relative flex h-full items-center justify-center p-8">
-      <div className="animate-fade-in relative z-10 flex w-full max-w-[420px] flex-col items-center">
-        <BrandImage src={thothcraftLogo} alt="thothcraft" className="h-16 w-auto" />
-        <p className="mt-6 text-base leading-relaxed text-white/70">Sign in to continue</p>
+    <div className="craft-start">
+      <div className="craft-login">
+        <img src={thothcraftLogo} width="72" height="72" alt="" />
+        <h1>Thothcraft</h1>
+        <p className="mt-6 text-base leading-relaxed text-white/70">
+          Sign in with the Google account you use for your Edge Brain.
+        </p>
         <div className="h-8" />
-        <button
-          type="button"
-          onClick={() => void onClick('google')}
-          className="mt-3 flex items-center justify-center gap-3 rounded-xl bg-white px-8 py-3.5 font-medium text-black transition-opacity hover:opacity-90"
-        >
+        <button type="button" onClick={() => void onClick('google')} className="craft-google">
           <svg viewBox="0 0 48 48" className="h-5 w-5">
             <path
               fill="#EA4335"
