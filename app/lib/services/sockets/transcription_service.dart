@@ -726,7 +726,9 @@ class TranscriptSocketServiceFactory {
             final header = await getAuthHeader(canSend: current);
             if (!current()) throw StateError('The recording owner changed');
             return header;
-          }),
+          }, saveToTimeline: () => owner != null &&
+              AuthService.instance.isSessionSnapshotCurrent(owner) &&
+              SharedPreferencesUtil().getBool('thoth.timelineSpeech.${owner.ownerUid}')),
         ),
       );
     }

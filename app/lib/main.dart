@@ -798,7 +798,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         OmiColors.active = OmiColors.forBrightness(brightness);
         return WithForegroundTask(
           child: MaterialApp(
-            debugShowCheckedModeBanner: F.env == Environment.dev,
+            debugShowCheckedModeBanner: F.env == Environment.dev && Env.profile != AppEnvironmentProfile.thoth,
             title: F.title,
             navigatorKey: MyApp.navigatorKey,
             navigatorObservers: [if (!PhysicalQualification.enabled) _performanceTelemetry],

@@ -76,6 +76,9 @@ class VoiceTurnService extends ChangeNotifier {
   Future<void> open({String source = 'mobile'}) async {
     if (_opening || _closing || sessionOpen) return;
     _opening = true;
+    lastTranscript = '';
+    lastReply = '';
+    lastError = null;
     final generation = ++_epoch;
     try {
       if (!(await Permission.microphone.request()).isGranted) {

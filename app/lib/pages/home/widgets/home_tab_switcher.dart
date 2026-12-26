@@ -25,6 +25,25 @@ class HomeTabSwitcher extends StatelessWidget {
     final selected = context.select<HomeProvider, int>((home) => home.selectedIndex);
     final l10n = context.l10n;
     final thoth = Env.profile == AppEnvironmentProfile.thoth;
+    if(thoth){
+      final dark=Theme.of(context).brightness==Brightness.dark;
+      Widget choice(int index,String name,IconData icon,Key key){
+        final active=index==selected;
+        final fg=active?(dark?const Color(0xff211913):Colors.white):OmiColors.textSecondary;
+        return Expanded(child:Semantics(selected:active,child:TextButton.icon(
+          key:key,onPressed:(){primaryFocus?.unfocus();onTabTap(index,active);HapticFeedback.selectionClick();},
+          style:TextButton.styleFrom(foregroundColor:fg,backgroundColor:active?(dark?const Color(0xffffb691):const Color(0xff984420)):Colors.transparent,
+          shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(12)),minimumSize:const Size(0,44)),
+          icon:Icon(icon,size:17),label:Text(name,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontWeight:FontWeight.w600)),
+        )));
+      }
+      return Container(margin:const EdgeInsets.fromLTRB(16,6,16,14),padding:const EdgeInsets.all(4),
+        decoration:BoxDecoration(color:dark?const Color(0xff24231f):const Color(0xfff3f0ea),borderRadius:BorderRadius.circular(16)),
+        child:Row(children:[
+        choice(HomeProvider.homeTab,l10n.timeline,Icons.timeline,OmiKeys.homeTabHome),
+        choice(HomeProvider.tasksTab,l10n.tasks,Icons.task_alt,OmiKeys.homeTabTasks),
+      ]));
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(OmiSpacing.md, 0, OmiSpacing.sm, OmiSpacing.xxs),
       child: Row(

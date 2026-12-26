@@ -8,6 +8,8 @@
 /// - Fused IMU: watch+necklace activity prediction (see Watch screen).
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -32,6 +34,47 @@ class _NecklacePageState extends State<NecklacePage> {
   String? _message;
   bool _reconnecting = false;
   bool _changing = false;
+  CaptureProvider? _capture;
+  Timer? _silence;
+  final Stopwatch _lastPacket = Stopwatch();
+  bool _receiving = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final capture = context.read<CaptureProvider>();
+    if (identical(_capture, capture)) return;
+    _capture?.removeDeviceAudioListener(_packet);
+    _clearAudio();
+    _capture = capture;
+    capture.addDeviceAudioListener(_packet);
+  }
+
+  void _clearAudio() {
+    _silence?.cancel();
+    _lastPacket.stop();
+    _receiving = false;
+  }
+
+  void _packet(List<int> packet) {
+    if (!mounted || packet.length < 4) return;
+    _lastPacket..reset()..start();
+    if (_receiving) return;
+    setState(() => _receiving = true);
+    // Track freshness only. Do not retain audio bytes or redraw for every packet.
+    _silence = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (_lastPacket.elapsed >= const Duration(seconds: 3)) {
+        setState(_clearAudio);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _capture?.removeDeviceAudioListener(_packet);
+    _clearAudio();
+    super.dispose();
+  }
 
   Future<void> _change(Future<void> Function() action) async {
     if (_changing) return;
@@ -191,7 +234,9 @@ class _NecklacePageState extends State<NecklacePage> {
                   : recording
                   ? (paused
                         ? 'Paused — audio muted'
-                        : 'Recording from your device')
+                        : connected && _receiving
+                        ? 'Receiving audio from necklace'
+                        : 'Waiting for microphone audio')
                   : 'Idle — start a session here or double-tap the pendant',
               style: OmiType.caption.copyWith(color: OmiColors.textSecondary),
             ),
@@ -213,6 +258,7 @@ class _NecklacePageState extends State<NecklacePage> {
                                 .read<DeviceProvider>()
                                 .connectedDevice;
                             if (device == null) return;
+                            _clearAudio();
                             await capture.streamDeviceRecording(device: device);
                             if (capture.isPaused &&
                                 capture.liveCaptureSource != 'phone') {
@@ -258,9 +304,25 @@ class _NecklacePageState extends State<NecklacePage> {
 
   Widget _sttCard() {
     final config = SharedPreferencesUtil().customSttConfig;
+    final prefs = SharedPreferencesUtil();
+    final uid = prefs.uid;
+    final key = 'thoth.timelineSpeech.$uid';
     final linked = config.isEnabled && config.identity == 'thoth:brain';
     final custom =
         config.isEnabled && !(config.identity ?? '').startsWith('thoth:');
+    if (linked && uid.isNotEmpty) {
+      return Card(
+        child: SwitchListTile(
+          title: const Text('Save speech to Timeline'),
+          subtitle: const Text('Whisper on your Edge Brain. Save recognized text from mobile recordings.'),
+          value: prefs.getBool(key),
+          onChanged: (value) {
+            if (prefs.uid != uid) return;
+            setState(() { prefs.saveBool(key, value); });
+          },
+        ),
+      );
+    }
     return Card(
       child: ListTile(
         leading: const Icon(Icons.graphic_eq),

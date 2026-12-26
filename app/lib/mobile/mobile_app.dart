@@ -1,3 +1,6 @@
+import 'package:omi/env/env.dart';
+import 'package:omi/env/environment_profile.dart';
+import 'package:omi/thoth/pages/first_run.dart';
 import 'dart:async';
 import 'package:omi/services/account_cutover/account_cutover_runtime.dart';
 import 'package:omi/core/app_shell.dart';
@@ -47,9 +50,10 @@ class _MobileAppState extends State<MobileApp> {
   Widget build(BuildContext context) {
     return Consumer<AuthenticationProvider>(
       builder: (context, authProvider, child) {
+        final edge=Env.profile==AppEnvironmentProfile.thoth;
         if (authProvider.requiresReauthentication) {
           _presentSessionExpiration(authProvider.sessionExpirationGeneration, authProvider.sessionExpirationReason);
-          return const OnboardingWrapper(forceAuthPage: true);
+          return edge ? const CraftSignIn() : const OnboardingWrapper(forceAuthPage: true);
         }
         if (authProvider.isSignedIn()) {
           // Cutover gate sits above onboarding and home so completed-onboarding
@@ -66,6 +70,13 @@ class _MobileAppState extends State<MobileApp> {
             },
             productBuilder: (context) => AccountCutoverBlockingGate(
               productBuilder: (context) {
+                if(edge){
+                  final prefs=SharedPreferencesUtil();
+                  if(!prefs.aiConsentGiven||!prefs.onboardingCompleted||!prefs.permissionsCompleted||OnboardingWrapper.rerunForTesting){
+                    return const CraftSetup();
+                  }
+                  return const HomePageWrapper();
+                }
                 // Returning users who haven't yet given consent under the new
                 // model must see the consent screen before any AI processing
                 // begins, even if the server says they completed onboarding
@@ -86,7 +97,7 @@ class _MobileAppState extends State<MobileApp> {
           );
         } else {
           // Signed out: the sign-in screen is the first screen (no separate welcome page).
-          return const OnboardingWrapper();
+          return edge ? const CraftSignIn() : const OnboardingWrapper();
         }
       },
     );

@@ -30,12 +30,14 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity: FlutterActivity() {
+    private var fileIndex: ThothFileIndex? = null
     private val CHANNEL = "com.friend.ios/notifyOnKill"
     private val NATIVE_BLE_TRANSCRIPT_CHANNEL = "com.friend.ios/native_ble_transcript"
     private var bleHostApiImpl: BleHostApiImpl? = null
 
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        fileIndex = ThothFileIndex(this, flutterEngine.dartExecutor.binaryMessenger)
         ThothDeviceActions.register(this, flutterEngine)
         OmiPostHogSetup.register(this, flutterEngine.dartExecutor.binaryMessenger)
         com.friend.ios.ondevice.OnDeviceBackgroundWorker.attach(this, flutterEngine)
@@ -146,6 +148,7 @@ class MainActivity: FlutterActivity() {
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (fileIndex?.returned(requestCode, resultCode, data) == true) return
         super.onActivityResult(requestCode, resultCode, data)
 
         // Handle CompanionDeviceManager chooser result
@@ -168,6 +171,8 @@ class MainActivity: FlutterActivity() {
     }
 
     override fun onDestroy() {
+        fileIndex?.dispose()
+        fileIndex = null
         // The engine dies with the activity whether or not it is finishing, so these flags
         // must clear outside the isFinishing guard — a system-initiated destroy otherwise
         // leaves native deferring audio to an engine that is gone (issue #10847).

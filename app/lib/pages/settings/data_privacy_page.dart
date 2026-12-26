@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:omi/env/env.dart';
+import 'package:omi/env/environment_profile.dart';
 import 'dart:io';
 import 'package:omi/utils/platform/platform_manager.dart';
 import 'package:omi/utils/platform/platform_service.dart';
@@ -108,7 +110,7 @@ class _DataPrivacyPageState extends State<DataPrivacyPage> {
                     ),
                     recognizer: TapGestureRecognizer()
                       ..onTap = () async {
-                        final url = Uri.parse('https://www.omi.me/pages/privacy');
+                        final url = Uri.parse(Env.profile == AppEnvironmentProfile.thoth ? 'https://www.thothcraft.com/privacy' : 'https://www.omi.me/pages/privacy');
                         if (await canLaunchUrl(url)) {
                           await launchUrl(url, mode: LaunchMode.externalApplication);
                         }

@@ -12,6 +12,9 @@ import 'package:omi/services/on_device/on_device_transcription_controller.dart';
 import 'package:omi/services/services.dart';
 import 'package:omi/services/wals/local_wal_sync.dart';
 import 'dart:async';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:omi/thoth/pages/voice_panel.dart';
+import 'package:omi/thoth/pages/file_index.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -909,7 +912,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
           builder: (context, selectedIndex, _) {
             final onHome = selectedIndex == HomeProvider.homeTab;
             // D6: Android back on Tasks returns to Home before it leaves the app.
-            return PopScope(
+            final shell=PopScope(
               canPop: onHome,
               onPopInvokedWithResult: (didPop, _) {
                 if (didPop || onHome) return;
@@ -1015,6 +1018,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
                 ),
               ),
             );
+            if(Env.profile!=AppEnvironmentProfile.thoth)return shell;
+            return CallbackShortcuts(bindings:{
+              const SingleActivator(LogicalKeyboardKey.keyM,control:true,shift:true,includeRepeats:false):_voicePanel,
+            },child:Focus(autofocus:true,child:shell));
           },
         ),
       ),
@@ -1039,7 +1046,24 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
     openChatSheet(context, ChatPage(isPivotBottom: false, autoStartVoice: voice));
   }
 
+  void _voicePanel(){
+    if(!mounted||ModalRoute.of(context)?.isCurrent!=true)return;
+    if(HomeRecordingBar.showsFor(context.read<CaptureProvider>())){
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Finish recording before starting voice.')));
+      return;
+    }
+    showModalBottomSheet<void>(context:context,isScrollControlled:true,showDragHandle:true,builder:(_)=>const VoicePanel());
+  }
   Widget _buildChatBar(BuildContext context) {
+    if(Env.profile==AppEnvironmentProfile.thoth){
+      final dark=Theme.of(context).brightness==Brightness.dark;
+      return Material(color:dark?const Color(0xff322e28):const Color(0xfff2ebe4),borderRadius:BorderRadius.circular(26),
+      child:Row(children:[
+        Expanded(child:TextButton.icon(onPressed:_openChat,icon:Image.asset('assets/images/thoth-mark.png',width:26,height:26),
+          label:Text('Ask Thoth',style:TextStyle(color:dark?Colors.white:const Color(0xff312219),fontWeight:FontWeight.w600)))),
+        IconButton(tooltip:'Talk to Thoth',onPressed:_voicePanel,icon:const Icon(Icons.graphic_eq)),
+      ]));
+    }
     return HomeAskAnythingButton(onTap: _openChat);
   }
 
@@ -1102,6 +1126,16 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
   }
 
   PreferredSizeWidget _buildAppBar(BuildContext context, bool onHome) {
+    if(Env.profile==AppEnvironmentProfile.thoth){
+      return AppBar(automaticallyImplyLeading:false,backgroundColor:OmiColors.surface0,
+       titleSpacing:16,title:const Align(alignment:Alignment.centerLeft,child:FleetPill()),actions:[
+        if(onHome)IconButton(tooltip:'Calendar',onPressed:()=>_openCalendar(context),icon:const Icon(Icons.calendar_today_outlined,size:20)),
+        IconButton(tooltip:'Search',onPressed:_openSearch,icon:const Icon(Icons.search)),
+        if(Platform.isAndroid)IconButton(tooltip:'File index',onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const FileIndexPage())),icon:const Icon(Icons.folder_open_outlined)),
+        IconButton(tooltip:'Settings',onPressed:_openSettings,icon:const Icon(Icons.tune)),
+        const SizedBox(width:6),
+       ]);
+    }
     return AppBar(
       automaticallyImplyLeading: false,
       backgroundColor: Theme.of(context).colorScheme.surface,

@@ -382,11 +382,11 @@ class AuthenticationProvider extends BaseProvider {
   }
 
   void openTermsOfService() {
-    _launchUrl('https://www.omi.me/pages/terms-of-service');
+    _launchUrl(Env.profile == AppEnvironmentProfile.thoth ? 'https://www.thothcraft.com/terms' : 'https://www.omi.me/pages/terms-of-service');
   }
 
   void openPrivacyPolicy() {
-    _launchUrl('https://www.omi.me/pages/privacy');
+    _launchUrl(Env.profile == AppEnvironmentProfile.thoth ? 'https://www.thothcraft.com/privacy' : 'https://www.omi.me/pages/privacy');
   }
 
   void _launchUrl(String url) async {

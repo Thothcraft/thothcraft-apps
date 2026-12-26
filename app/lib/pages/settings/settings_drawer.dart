@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:omi/thoth/pages/first_run.dart';
 import 'package:omi/env/env.dart';
 import 'package:omi/env/environment_profile.dart';
 import 'package:omi/thoth/pages/owner_workspace.dart';
@@ -125,6 +126,54 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
     return usage.showSubscriptionUI;
   }
 
+  Widget _craftSettings(BuildContext context, String name, String email, String? plan) {
+    final l10n = context.l10n;
+    Widget item(SettingsDestination destination, IconData icon, String title, {String? subtitle}) =>
+        ListTile(leading: Icon(icon, size: 21), title: Text(title),
+          subtitle: subtitle == null ? null : Text(subtitle),
+          trailing: const Icon(Icons.chevron_right, size: 19),
+          onTap: () => _open(destination));
+    Widget group(String title, List<Widget> rows) => Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(padding: const EdgeInsets.only(left: 12, bottom: 8),
+          child: Text(title.toUpperCase(), style: TextStyle(
+            fontWeight: FontWeight.w600, fontSize: 11, letterSpacing: 1.4, color: OmiColors.textSecondary))),
+        Material(color: OmiColors.surface1, borderRadius: BorderRadius.circular(18),
+          clipBehavior: Clip.antiAlias, child: Column(children: rows)),
+      ]));
+    return Column(children: [
+      group('Account', [
+        item(SettingsDestination.profile, Icons.person_outline, name.isEmpty ? l10n.account : name,
+          subtitle: email.isEmpty ? null : email),
+        item(SettingsDestination.planAndUsage, Icons.data_usage, l10n.planAndUsage, subtitle: plan),
+        item(SettingsDestination.integrations, Icons.extension_outlined, l10n.integrations),
+      ]),
+      group('This device', [
+        ListTile(leading: const Icon(Icons.tune), title: const Text('Device setup'),
+          subtitle: const Text('Capture, file index and voice commands'),
+          trailing: const Icon(Icons.chevron_right, size: 19),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CraftSetup(review: true)))),
+        item(SettingsDestination.recordingGroup, Icons.mic_none, l10n.recordingAndTranscription),
+        item(SettingsDestination.deviceGroup, Icons.bluetooth, l10n.device),
+        const PhonePermissions(),
+      ]),
+      group('Dream training', [const DreamPreferences()]),
+      group('Preferences', [
+        item(SettingsDestination.voice, Icons.graphic_eq, l10n.assistantVoiceSettingsTitle),
+        item(SettingsDestination.notificationsGroup, Icons.notifications_none, l10n.notificationsAndDisplay),
+        item(SettingsDestination.memories, Icons.history, l10n.memories),
+        item(SettingsDestination.privacyGroup, Icons.shield_outlined, l10n.dataAndPrivacy),
+      ]),
+      group('Thothcraft', [
+        item(SettingsDestination.helpGroup, Icons.help_outline, l10n.helpAndAbout),
+        if (PlatformService.isIntercomSupported)
+          item(SettingsDestination.feedback, Icons.mail_outline, l10n.feedbackBug),
+        item(SettingsDestination.developer, Icons.code, l10n.developerSettings),
+      ]),
+    ]);
+  }
+
   Widget _buildSettings(BuildContext context) {
     final l10n = context.l10n;
     final usage = context.watch<UsageProvider>();
@@ -133,6 +182,7 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
     final prefs = SharedPreferencesUtil();
     final name = prefs.givenName;
     final email = prefs.email;
+    if (Env.profile == AppEnvironmentProfile.thoth) return _craftSettings(context, name, email, planValue);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -148,11 +198,6 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
           ],
         ),
         const SizedBox(height: OmiSpacing.xl),
-        if (Env.profile == AppEnvironmentProfile.thoth) ...[
-          const DreamPreferences(),
-          const PhonePermissions(),
-          const SizedBox(height: OmiSpacing.xl),
-        ],
         // Plan, referrals and feedback stay one tap from the sheet (David, 2026-09-24).
         OmiSettingsGroup(
           children: [
@@ -319,7 +364,8 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
             Expanded(
               child: Semantics(
                 header: true,
-                child: Text(l10n.settings, textAlign: TextAlign.center, style: OmiType.headline),
+                child: Text(Env.profile == AppEnvironmentProfile.thoth ? 'Thothcraft settings' : l10n.settings,
+                  textAlign: TextAlign.center, style: OmiType.headline),
               ),
             ),
             const OmiCloseButton(),

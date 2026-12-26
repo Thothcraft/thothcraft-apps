@@ -1,11 +1,13 @@
 import 'package:http/http.dart' as http;
+import 'package:uuid/uuid.dart';
 
 /// Sends a WAV only to the configured local voice route, with a fresh owner
 /// credential. Never forward audio or authorization through a redirect.
 class BrainAudioClient extends http.BaseClient {
-  BrainAudioClient(this._target, this._authorize, {http.Client? transport})
+  BrainAudioClient(this._target, this._authorize, {http.Client? transport, this.saveToTimeline})
       : _transport = transport ?? http.Client();
 
+  final bool Function()? saveToTimeline;
   final Uri _target;
   final Future<String> Function() _authorize;
   final http.Client _transport;
@@ -27,6 +29,11 @@ class BrainAudioClient extends http.BaseClient {
     request.followRedirects = false;
     request.headers['Authorization'] = header;
     request.headers['Content-Type'] = 'audio/wav';
+    if (saveToTimeline?.call() == true) {
+      request.headers['X-Thoth-Timeline-Speech'] = const Uuid().v4();
+    } else {
+      request.headers.remove('X-Thoth-Timeline-Speech');
+    }
     return _transport.send(request);
   }
 

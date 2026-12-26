@@ -49,4 +49,24 @@ void main() {
     await expectLater(client.post(target), throwsStateError);
     expect(sent, isFalse);
   });
+  test('saving speech is opt-in and uses a fresh event ID for each clip', () async {
+    var save = false;
+    final ids = <String?>[];
+    final client = BrainAudioClient(target, () async => 'Bearer test', saveToTimeline: () => save,
+      transport: MockClient((request) async {
+        ids.add(request.headers['X-Thoth-Timeline-Speech']);
+        return http.Response('{"text":"sample"}', 200);
+      }));
+    addTearDown(client.close);
+    await client.post(target);
+    save = true;
+    await client.post(target);
+    await client.post(target);
+    save = false;
+    await client.post(target);
+    expect(ids.first, isNull);
+    expect(ids[1]?.length, 36);
+    expect(ids[1], isNot(ids[2]));
+    expect(ids.last, isNull);
+  });
 }
