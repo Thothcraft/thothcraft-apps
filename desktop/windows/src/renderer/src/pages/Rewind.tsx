@@ -1,3 +1,5 @@
+import { useNavigate } from 'react-router-dom'
+import { requestSettingsTab } from '../lib/settingsNav'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Search, Play, Pause, X, ChevronLeft, List, Clock } from 'lucide-react'
 import { useRewind } from '../hooks/useRewind'
@@ -17,6 +19,7 @@ const CTRL =
   'inline-flex items-center gap-1.5 rounded-control border border-line bg-white/[0.06] px-3 py-1.5 text-sm text-white/80 transition-colors hover:border-line-strong hover:bg-white/[0.10] hover:text-white'
 
 export function Rewind(): React.JSX.Element {
+  const navigate = useNavigate()
   // This page stays mounted-hidden behind the Home hub, so pause the silent
   // today-refresh (and the hidden re-render churn it drives) whenever the panel is
   // off-screen; it resamples immediately on show so it is never stale when opened.
@@ -91,7 +94,22 @@ export function Rewind(): React.JSX.Element {
   return (
     <div ref={pageRef} data-testid="rewind-page" className="flex h-full min-h-0 flex-col gap-3 p-4">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="shrink-0 text-lg font-semibold text-white">Rewind</h1>
+        {import.meta.env.VITE_THOTHCRAFT_EDGE === '1' ? (
+          <div className="craft-heading">
+            <h1>Screen history</h1>
+            <button
+              className="craft-link"
+              onClick={() => {
+                requestSettingsTab('rewind')
+                navigate('/settings')
+              }}
+            >
+              Capture and retention
+            </button>
+          </div>
+        ) : (
+          <h1 className="shrink-0 text-lg font-semibold text-white">Rewind</h1>
+        )}
         <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
           <div className="relative min-w-0 max-w-xs flex-1">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" />

@@ -634,7 +634,7 @@ export function Tasks(): React.JSX.Element {
   return (
     <div className="flex h-full flex-col">
       <PageHeader
-        title="Tasks"
+        title={import.meta.env.VITE_THOTHCRAFT_EDGE === '1' ? 'To-do list' : 'Tasks'}
         titleSlot={<TasksGoalsToggle />}
         subtitle={loading ? 'Loading…' : `${openCount} open · ${doneCount} done`}
         actions={

@@ -154,6 +154,7 @@ const omi: OmiBridgeApi = {
   // dedicated flag the app never sets itself, so it can never activate in normal
   // use — and separate from OMI_E2E so the bar/meeting/lifecycle specs (which set
   // only OMI_E2E) still boot to the signed-out screen. See lib/dev/e2eAuth.
+  e2eShowSetup: process.env.OMI_E2E_FAKE_AUTH === '1' && process.env.OMI_E2E_SETUP === '1',
   e2eFakeAuth: process.env.OMI_E2E_FAKE_AUTH === '1',
   // Optional real bearer for the fake-auth E2E seam — lets the shell E2E drive
   // authenticated end-to-end flows against a local brain without Firebase.

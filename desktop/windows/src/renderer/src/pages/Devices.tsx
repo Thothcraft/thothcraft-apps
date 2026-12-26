@@ -1,3 +1,8 @@
+import { useNavigate } from 'react-router-dom'
+import { ChevronRight, Monitor, Radar as RadarIcon, Radio } from 'lucide-react'
+import { Workspace, RequestError } from '../components/edge/Workspace'
+import { getPresence } from '../lib/presence'
+import { useResource } from '../components/edge/useResource'
 import { Radar } from './Radar'
 import { useLocation } from 'react-router-dom'
 import { DeviceDetail } from '../components/edge/DeviceDetail'
@@ -42,10 +47,13 @@ export function Devices(): React.JSX.Element {
     return <DeviceDetail key={search} name={name} id={params.get('id')} />
   }
   if (import.meta.env.VITE_THOTHCRAFT_EDGE === '1' && pathname !== '/devices') return <></>
+  if (import.meta.env.VITE_THOTHCRAFT_EDGE === '1' && !params.has('pair'))
+    return <DeviceDirectory />
   return <DeviceSetup />
 }
 
 function DeviceSetup(): React.JSX.Element {
+  const navigate = useNavigate()
   const [cfg, setCfg] = useState<Room1Config | undefined>(() => loadRoom1())
   // Prefilled 'room1.local' only resolves on networks with mDNS — leaving the
   // field empty makes the manual-IP fallback (the reliable path) obvious.
@@ -166,7 +174,12 @@ function DeviceSetup(): React.JSX.Element {
 
   return (
     <div className="flex h-full flex-col">
-      <PageHeader title="Devices" subtitle="Your Thothcraft fleet — Room1 and wearables" />
+      <PageHeader
+        title="Room1 and wearables"
+        onBack={
+          import.meta.env.VITE_THOTHCRAFT_EDGE === '1' ? () => navigate('/devices') : undefined
+        }
+      />
       <div className="flex-1 overflow-y-auto px-6 pb-8 lg:px-10">
         <div className="mx-auto flex max-w-3xl flex-col gap-4">
           {cfg && <Radar cfg={cfg} />}
@@ -330,5 +343,66 @@ function DeviceSetup(): React.JSX.Element {
         </div>
       </div>
     </div>
+  )
+}
+
+function DeviceDirectory(): React.JSX.Element {
+  const navigate = useNavigate()
+  const fleet = useResource('fleet', getPresence, true, 30000)
+  return (
+    <Workspace title="Devices">
+      <div className="tc-row">
+        <button className="tc-btn" onClick={() => navigate('/devices?pair=1')}>
+          <Radio size={16} />
+          Pair Room1 or a wearable
+        </button>
+        <button className="tc-btn" onClick={() => navigate('/room')}>
+          <RadarIcon size={16} />
+          Room1 layout
+        </button>
+        <button className="tc-btn" aria-label="Refresh devices" onClick={fleet.retry}>
+          <RefreshCw size={16} />
+        </button>
+      </div>
+      <RequestError error={fleet.error} retry={fleet.retry} />
+      {!fleet.data && !fleet.error && <p role="status">Checking devices…</p>}
+      {fleet.data?.length === 0 && (
+        <p className="tc-empty">No devices found. Check your connection to the Edge Brain.</p>
+      )}
+      {['app', 'iot', 'extension'].map((group, i) => {
+        const rows = fleet.data?.filter((d) => d.kind === group)
+        if (!rows?.length) return null
+        const Icon = [Monitor, Bluetooth, Link2][i]
+        return (
+          <section key={group} className="tc-panel craft-fleet">
+            <h2>{['Computers and phones', 'Sensors and hardware', 'Browser extensions'][i]}</h2>
+            {rows.map((d) => {
+              const params = new URLSearchParams({ device: d.name })
+              if (d.id) params.set('id', d.id)
+              return (
+                <button
+                  key={d.id || d.endpoint || d.name}
+                  onClick={() => navigate('/devices?' + params)}
+                >
+                  <Icon size={18} />
+                  <span>
+                    {d.name}
+                    <small>
+                      {[d.platform, d.via && 'via ' + d.via, d.activity]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </small>
+                  </span>
+                  <small style={{ color: d.online ? 'var(--tc-ok)' : undefined }}>
+                    {d.online ? 'Online' : 'Offline'}
+                  </small>
+                  <ChevronRight size={16} />
+                </button>
+              )
+            })}
+          </section>
+        )
+      })}
+    </Workspace>
   )
 }

@@ -221,7 +221,7 @@ function App(): React.JSX.Element {
   const onboarded =
     useOnboardingComplete() ||
     (import.meta.env.DEV && !!window.omi?.isBench) ||
-    !!window.omi?.e2eFakeAuth
+    (!!window.omi?.e2eFakeAuth && !window.omi.e2eShowSetup)
 
   // Tell main whether the summon shortcut may open the overlay. Enabled once
   // onboarding is complete; during onboarding the shortcut-setup step enables it

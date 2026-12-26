@@ -1,0 +1,49 @@
+name: Thothcraft workspace checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [gad/thothcraft-workspace-20261226]
+    paths: ['desktop/windows/**', '.github/workflows/thothcraft-workspace-check.yml']
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: desktop/windows
+    env:
+      VITE_THOTHCRAFT_EDGE: '1'
+      VITE_OMI_API_BASE: http://127.0.0.1:18976
+      VITE_OMI_DESKTOP_API_BASE: http://127.0.0.1:18976
+      VITE_OMI_AUTH_API_BASE: https://api.thothcraft.com
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-dotnet@v6
+        if: runner.os == 'Windows'
+        with:
+          dotnet-version: '8.0.x'
+      - name: Use the public local Brain profile
+        shell: bash
+        run: cp config/thothcraft-edge.conf .env
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm exec vitest run remoteAccess thoth fileIndex src/renderer/src/pages/Onboarding.test.tsx
+      - run: pnpm exec electron-vite build
+      - name: Exercise setup, discovery, file search and voice with local fixtures
+        env:
+          CRAFT_FIXTURE_BUILD: '1'
+        run: node e2e/craft-workspace.cjs

@@ -51,11 +51,13 @@ export const auth = (() => {
 // (~76 reads) sees signed-out. Shadow the getter so the fake user is
 // visible everywhere. Scoped to the flag — never activates in normal use.
 if (typeof window !== 'undefined' && window.omi?.e2eFakeAuth) {
-  const desc = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(auth), 'currentUser')
-  const realGet = (desc?.get as (() => unknown) | undefined)?.bind(auth) ?? (() => null)
+  let realUser = auth.currentUser
   Object.defineProperty(auth, 'currentUser', {
     configurable: true,
-    get: () => realGet() ?? getE2EUser()
+    get: () => realUser ?? getE2EUser(),
+    set: (user: typeof auth.currentUser) => {
+      realUser = user
+    }
   })
 }
 
@@ -64,6 +66,7 @@ if (typeof window !== 'undefined' && window.omi?.e2eFakeAuth) {
 // window that loaded mid-migration). Guarded so it only removes a key the
 // encrypted store already holds. Fire-and-forget; never blocks boot.
 onAuthStateChanged(auth, (user) => {
+  if (typeof window !== 'undefined' && window.omi?.e2eFakeAuth) return
   void scrubLegacyPlaintextAuth()
   if (!user || typeof window === 'undefined') return
   void user

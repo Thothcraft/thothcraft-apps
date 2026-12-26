@@ -18,6 +18,64 @@ export function SettingsTabRail(props: {
   onBack: () => void
 }): React.JSX.Element {
   const { active, onSelect, query, onQuery, onBack } = props
+  if (import.meta.env.VITE_THOTHCRAFT_EDGE === '1') {
+    const groups: [string, SettingsTabId[]][] = [
+      ['Workspace', ['workspace', 'account', 'agents', 'memories']],
+      ['Capture', ['general', 'transcription', 'rewind', 'privacy']],
+      ['Application', ['shortcuts', 'advanced', 'about']]
+    ]
+    return (
+      <nav className="craft-rail" aria-label="Settings">
+        <div className="craft-rail-head">
+          <button aria-label="Back" onClick={onBack}>
+            <ArrowLeft size={17} />
+          </button>
+          <h1>Settings</h1>
+        </div>
+        <label>
+          <Search size={16} />
+          <input
+            type="search"
+            aria-label="Search settings"
+            placeholder="Search settings…"
+            value={query}
+            onChange={(e) => onQuery(e.target.value)}
+          />
+        </label>
+        <select
+          aria-label="Settings category"
+          value={active}
+          onChange={(e) => onSelect(e.target.value as SettingsTabId)}
+        >
+          {VISIBLE_SETTINGS_TABS.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.label}
+            </option>
+          ))}
+        </select>
+        {groups.map(([name, ids]) => (
+          <section key={name}>
+            <h2>{name}</h2>
+            {ids.map((id) => {
+              const tab = VISIBLE_SETTINGS_TABS.find((t) => t.id === id)
+              return (
+                tab && (
+                  <button
+                    key={id}
+                    aria-current={active === id ? 'page' : undefined}
+                    onClick={() => onSelect(id)}
+                  >
+                    <tab.Icon size={16} />
+                    {tab.label}
+                  </button>
+                )
+              )
+            })}
+          </section>
+        ))}
+      </nav>
+    )
+  }
   return (
     <nav className="flex w-52 shrink-0 flex-col overflow-y-auto lg:w-60 gap-1 border-r border-white/10 px-3 py-6">
       <button

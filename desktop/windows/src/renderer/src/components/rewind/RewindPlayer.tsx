@@ -131,7 +131,9 @@ export function RewindPlayer({
         ) : (
           <div className="text-white/50 text-sm">
             {frames.length === 0
-              ? 'No frames yet — enable Rewind capture in Settings.'
+              ? import.meta.env.VITE_THOTHCRAFT_EDGE === '1'
+                ? 'No screenshots for this date. Check capture settings or choose another day.'
+                : 'No frames yet — enable Rewind capture in Settings.'
               : 'No screenshot at this moment.'}
           </div>
         )}

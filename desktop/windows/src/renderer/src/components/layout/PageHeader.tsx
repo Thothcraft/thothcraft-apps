@@ -43,14 +43,14 @@ export function PageHeader(props: {
   }
 
   return (
-    <header className="relative z-10 shrink-0 px-6 pt-3 pb-4 lg:px-10 lg:pt-4 lg:pb-5">
+    <header className="craft-heading relative z-10 shrink-0 px-6 pt-3 pb-4 lg:px-10 lg:pt-4 lg:pb-5">
       <div className="flex items-center justify-between gap-4">
         <div className="flex min-w-0 flex-1 items-center gap-3">
           {onBack && (
             <button
               onClick={onBack}
               className="btn-ghost -ml-1 shrink-0 p-2"
-              title="Back to conversations"
+              title="Back"
               aria-label="Back"
             >
               <ArrowLeft className="h-5 w-5" />

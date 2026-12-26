@@ -10,7 +10,10 @@ export function Assistant(): React.JSX.Element {
   return (
     <AssistantRuntimeProvider runtime={runtime}>
       <div className="flex h-full flex-col overflow-hidden">
-        <PageHeader title="Assistant" subtitle="Chat with your Edge Brain" />
+        <PageHeader
+          title={import.meta.env.VITE_THOTHCRAFT_EDGE === '1' ? 'Chat with Thoth' : 'Assistant'}
+          subtitle="Chat with your Edge Brain"
+        />
         <div className="flex-1 overflow-hidden">
           <AssistantThread />
         </div>

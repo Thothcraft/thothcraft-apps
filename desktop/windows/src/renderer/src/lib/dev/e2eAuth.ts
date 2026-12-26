@@ -18,6 +18,8 @@ const E2E_USER = {
   email: 'e2e@local',
   displayName: 'E2E User',
   photoURL: null,
+  _stopProactiveRefresh: () => undefined,
+  _startProactiveRefresh: () => undefined,
   getIdToken: async () => window.omi?.e2eToken ?? 'e2e-token'
 } as unknown as User
 

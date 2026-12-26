@@ -800,6 +800,7 @@ export type OmiBridgeApi = {
   /** True when OMI_E2E_FAKE_AUTH=1 — the shell E2E injects an offline fake user
    *  so the authed `/*` shell mounts on the real production build. A dedicated
    *  flag (never set by the app), so it can never activate in normal use. */
+  e2eShowSetup?: boolean
   e2eFakeAuth: boolean
   /** Optional real bearer for the fake-auth E2E seam (OMI_E2E_TOKEN). */
   e2eToken: string | null

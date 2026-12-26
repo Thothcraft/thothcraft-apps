@@ -76,7 +76,7 @@ function SettingsInner(): React.JSX.Element {
   )
 
   return (
-    <div className="flex h-full min-h-0">
+    <div className="craft-settings flex h-full min-h-0">
       <SettingsTabRail
         active={active}
         onSelect={(id) => {
