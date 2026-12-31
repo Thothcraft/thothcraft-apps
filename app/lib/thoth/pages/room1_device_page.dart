@@ -59,12 +59,13 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
     _refreshing = true;
     try {
       final s = await context.read<RoomProvider>().client.sensing();
-      if (mounted)
+      if (mounted) {
         setState(() {
           _sensing = s;
           _lastOk = DateTime.now();
           _error = null;
         });
+      }
     } catch (e) {
       if (mounted) setState(() => _error = '$e');
     } finally {
@@ -294,7 +295,7 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
           min: 1,
           max: 20,
           divisions: 38,
-          label: th.toStringAsFixed(1) + ' dB',
+          label: '${th.toStringAsFixed(1)} dB',
           onChangeEnd: (v) => _setZoneThreshold(zone, v),
           onChanged: (v) {
             final zs = _sensing['zones'];

@@ -57,6 +57,8 @@ export default defineConfig(
       'scripts/**/*.{ts,js,mjs,cjs}',
       'tests/**/*.{ts,js,mjs,cjs}',
       'src/**/*.{mjs,cjs}',
+      // Shared untranspiled JavaScript also runs directly in Chrome and the native WebViews.
+      'src/renderer/src/assets/companion/workspace.js',
       '**/*.test.{ts,tsx,mjs}'
     ],
     rules: {

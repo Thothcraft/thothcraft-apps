@@ -11,8 +11,9 @@ class CompanionRoute {
   static String selectBrain(List<dynamic> devices, {String pinned = ''}) {
     final candidates = <String>{};
     for (final entry in devices.whereType<Map>()) {
-      if (entry['approved'] != true) continue;
-      if (!const {'edge-brain', 'edge_brain'}.contains(entry['device_type'])) continue;
+      if (entry['approved'] != true || !const {'edge-brain', 'edge_brain'}.contains(entry['device_type'])) {
+        continue;
+      }
       final id = entry['device_uuid'] ?? entry['device_id'];
       if (id is! String || !RegExp(r'^[A-Za-z0-9_-]{1,128}$').hasMatch(id)) continue;
       if (pinned.isEmpty || pinned == id) candidates.add(id);

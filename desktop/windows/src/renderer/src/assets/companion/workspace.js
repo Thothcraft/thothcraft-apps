@@ -202,7 +202,7 @@
                 )}${list.length > 200 || events.truncated ? "<p>Showing the most recent 200 items. Open the detailed timeline for earlier events.</p>" : ""}</section>`)
       );
     }
-    function steps(items, id = "") {
+    function steps(items) {
       return `<div class="steps">${items.map((s, i) => `<div class="step ${e(s.status || "")}"><h3>${e(s.title)}</h3><small>${e(status(s.status))}${s.needs?.length ? " · After " + s.needs.map((n) => items.findIndex((t) => t.id === n) + 1).join(", ") : ""}</small>${s.verified ? `<p class="good">${e(s.verified)}</p>` : ""}${s.ask && s.status === "waiting" ? `<p>${e(s.ask)}</p><div class="flow">${s.kind === "approve" ? button("approve", "Approve", "primary", i) + button("reject", "Decline", "danger", i) : s.kind === "integration" ? button("nav", "Connect Google", "", "more") : `<input placeholder="Your response" aria-label="Your response">${button("answer", "Reply", "primary", i)}`}</div>` : ""}</div>`).join("")}</div>`;
     }
     function tasks() {
@@ -236,7 +236,7 @@
                 ].join("\n")
               : "";
             return `<section data-task="${e(t.id)}"><div class="between"><h2>${e(t.title)}</h2><small>${t.progress.done}/${t.progress.total}</small></div><progress max="${t.progress.total || 1}" value="${t.progress.done}"></progress>
-   <details ${["pending_approval", "waiting", "running", "failed"].includes(t.status) ? "open" : ""}><summary>${e(status(t.status))}</summary>${steps(t.steps, t.id)}${params ? `<p style="white-space:pre-wrap">${e(params)}</p>` : ""}${t.error ? `<p class="warn">${e(t.error)}</p>` : ""}</details>
+   <details ${["pending_approval", "waiting", "running", "failed"].includes(t.status) ? "open" : ""}><summary>${e(status(t.status))}</summary>${steps(t.steps)}${params ? `<p style="white-space:pre-wrap">${e(params)}</p>` : ""}${t.error ? `<p class="warn">${e(t.error)}</p>` : ""}</details>
    <div class="flow section">${actions.map(([a, l]) => button("control", l, a === "stop" ? "danger" : "primary", a)).join("")}</div></section>`;
           })
           .join("") ||

@@ -136,7 +136,7 @@ class WatchImuLink {
           _subscribedAt = null;
           _resetWindow();
           final failure = StateError(err ?? 'watch link dropped');
-          error = '$failure';
+          error = failure.toString();
           if (!ready.isCompleted) ready.completeError(failure);
           // Re-arm native auto-reconnect — idempotent, and covers the case
           // where the saved-reconnect arm was dropped after a retry storm.
