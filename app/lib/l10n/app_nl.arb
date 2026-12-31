@@ -4742,5 +4742,6 @@
     "quietPayerTitle": "Al 5 dagen geen opnames",
     "quietPayerMessage": "Controleer je Thothcraft.",
     "quietPayerCheck": "Controleren",
-    "room": "Kamer"
+    "room": "Kamer",
+    "thothWorkspace": "Werkruimte"
 }

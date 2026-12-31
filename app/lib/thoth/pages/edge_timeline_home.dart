@@ -20,11 +20,17 @@ class EdgeTimelineHome extends StatefulWidget {
     super.key,
     required this.onUnsupported,
     required this.openConversations,
+    this.openWorkspace,
     this.loadTimeline = _fetchTimeline,
   });
 
   final VoidCallback onUnsupported;
   final VoidCallback openConversations;
+
+  /// Opens the Thoth companion workspace (chat, tasks, devices). When null the
+  /// workspace affordance is hidden — the surface embedding decides whether it
+  /// hosts the workspace itself.
+  final VoidCallback? openWorkspace;
   final Future<http.Response?> Function(DateTime? end) loadTimeline;
 
   @override
@@ -412,6 +418,13 @@ class _EdgeTimelineHomeState extends State<EdgeTimelineHome> with WidgetsBinding
                   : _initial
                       ? l10n.loading
                       : l10n.connected),
+              if (widget.openWorkspace != null)
+                IconButton(
+                  key: const Key('edge_timeline_workspace'),
+                  tooltip: l10n.thothWorkspace,
+                  onPressed: widget.openWorkspace,
+                  icon: const Icon(Icons.grid_view_outlined),
+                ),
               IconButton(
                 key: const Key('edge_timeline_conversations'),
                 tooltip: l10n.conversations,

@@ -15832,4 +15832,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get room => 'Cameră';
+
+  @override
+  String get thothWorkspace => 'Spațiu de lucru';
 }

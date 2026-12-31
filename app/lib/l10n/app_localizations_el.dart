@@ -15862,4 +15862,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get room => 'Δωμάτιο';
+
+  @override
+  String get thothWorkspace => 'Χώρος εργασίας';
 }

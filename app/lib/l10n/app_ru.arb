@@ -4777,5 +4777,6 @@
     "quietPayerTitle": "Нет записей 5 дней",
     "quietPayerMessage": "Проверьте свой Thothcraft.",
     "quietPayerCheck": "Проверить",
-    "room": "Комната"
+    "room": "Комната",
+    "thothWorkspace": "Рабочее пространство"
 }

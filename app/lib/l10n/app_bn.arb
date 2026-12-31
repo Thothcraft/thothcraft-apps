@@ -12299,5 +12299,6 @@
     "quietPayerTitle": "৫ দিন ধরে কোনো রেকর্ডিং নেই",
     "quietPayerMessage": "আপনার Thothcraft দেখে নিন।",
     "quietPayerCheck": "দেখুন",
-    "room": "রুম"
+    "room": "রুম",
+    "thothWorkspace": "ওয়ার্কস্পেস"
 }

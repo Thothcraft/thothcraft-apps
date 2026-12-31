@@ -15803,4 +15803,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get room => 'Kamer';
+
+  @override
+  String get thothWorkspace => 'Werkruimte';
 }

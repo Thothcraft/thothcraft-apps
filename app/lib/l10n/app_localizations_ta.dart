@@ -15870,4 +15870,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get room => 'அறை';
+
+  @override
+  String get thothWorkspace => 'பணியிடம்';
 }

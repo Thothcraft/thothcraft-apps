@@ -4742,5 +4742,6 @@
     "quietPayerTitle": "Nessuna registrazione da 5 giorni",
     "quietPayerMessage": "Controlla il tuo Thothcraft.",
     "quietPayerCheck": "Controlla",
-    "room": "Stanza"
+    "room": "Stanza",
+    "thothWorkspace": "Area di lavoro"
 }

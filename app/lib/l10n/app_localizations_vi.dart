@@ -15759,4 +15759,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get room => 'Phòng';
+
+  @override
+  String get thothWorkspace => 'Không gian làm việc';
 }

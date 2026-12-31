@@ -15773,4 +15773,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get room => 'Oda';
+
+  @override
+  String get thothWorkspace => 'Çalışma alanı';
 }

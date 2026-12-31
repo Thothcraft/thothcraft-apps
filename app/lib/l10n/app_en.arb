@@ -19246,5 +19246,9 @@
     "room": "Room",
     "@room": {
         "description": "Home tab label for the Room1 device status page"
+    },
+    "thothWorkspace": "Workspace",
+    "@thothWorkspace": {
+        "description": "Label for the Thoth companion workspace surface (chat, tasks, devices)."
     }
 }

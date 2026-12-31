@@ -4742,5 +4742,6 @@
     "quietPayerTitle": "Žiadne nahrávky za 5 dní",
     "quietPayerMessage": "Skontrolujte svoj Thothcraft.",
     "quietPayerCheck": "Skontrolovať",
-    "room": "Miestnosť"
+    "room": "Miestnosť",
+    "thothWorkspace": "Pracovný priestor"
 }

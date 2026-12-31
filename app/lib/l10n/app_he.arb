@@ -12299,5 +12299,6 @@
     "quietPayerTitle": "אין הקלטות כבר 5 ימים",
     "quietPayerMessage": "בדקו את ה-Thothcraft שלכם.",
     "quietPayerCheck": "בדיקה",
-    "room": "חדר"
+    "room": "חדר",
+    "thothWorkspace": "סביבת עבודה"
 }

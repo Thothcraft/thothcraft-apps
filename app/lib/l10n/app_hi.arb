@@ -4742,5 +4742,6 @@
     "quietPayerTitle": "5 दिनों से कोई रिकॉर्डिंग नहीं",
     "quietPayerMessage": "अपना Thothcraft जांचें।",
     "quietPayerCheck": "जांचें",
-    "room": "कमरा"
+    "room": "कमरा",
+    "thothWorkspace": "वर्कस्पेस"
 }

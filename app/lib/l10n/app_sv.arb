@@ -4742,5 +4742,6 @@
     "quietPayerTitle": "Inga inspelningar på 5 dagar",
     "quietPayerMessage": "Kolla din Thothcraft.",
     "quietPayerCheck": "Kolla",
-    "room": "Rum"
+    "room": "Rum",
+    "thothWorkspace": "Arbetsyta"
 }

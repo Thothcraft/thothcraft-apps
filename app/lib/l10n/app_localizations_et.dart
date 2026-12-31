@@ -15751,4 +15751,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get room => 'Tuba';
+
+  @override
+  String get thothWorkspace => 'Tööruum';
 }

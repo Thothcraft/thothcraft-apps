@@ -15641,4 +15641,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get room => 'חדר';
+
+  @override
+  String get thothWorkspace => 'סביבת עבודה';
 }

@@ -4777,5 +4777,6 @@
     "quietPayerTitle": "Sem gravações há 5 dias",
     "quietPayerMessage": "Verifique seu Thothcraft.",
     "quietPayerCheck": "Verificar",
-    "room": "Cômodo"
+    "room": "Cômodo",
+    "thothWorkspace": "Área de trabalho"
 }

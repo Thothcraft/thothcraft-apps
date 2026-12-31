@@ -15818,4 +15818,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get room => 'Szoba';
+
+  @override
+  String get thothWorkspace => 'Munkaterület';
 }

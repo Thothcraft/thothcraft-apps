@@ -15773,4 +15773,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get room => 'Ruangan';
+
+  @override
+  String get thothWorkspace => 'Ruang kerja';
 }

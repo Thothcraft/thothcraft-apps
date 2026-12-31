@@ -4742,5 +4742,6 @@
     "quietPayerTitle": "Cap gravació en 5 dies",
     "quietPayerMessage": "Comprova el teu Thothcraft.",
     "quietPayerCheck": "Comprova",
-    "room": "Habitació"
+    "room": "Habitació",
+    "thothWorkspace": "Espai de treball"
 }

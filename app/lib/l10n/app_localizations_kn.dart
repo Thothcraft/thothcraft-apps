@@ -15811,4 +15811,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get room => 'ಕೊಠಡಿ';
+
+  @override
+  String get thothWorkspace => 'ಕಾರ್ಯಕ್ಷೇತ್ರ';
 }

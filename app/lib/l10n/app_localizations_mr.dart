@@ -15770,4 +15770,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get room => 'खोली';
+
+  @override
+  String get thothWorkspace => 'कार्यक्षेत्र';
 }

@@ -15524,4 +15524,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get room => '방';
+
+  @override
+  String get thothWorkspace => '작업 공간';
 }

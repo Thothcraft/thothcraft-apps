@@ -4784,5 +4784,6 @@
     "quietPayerTitle": "Ingen optagelser i 5 dage",
     "quietPayerMessage": "Tjek din Thothcraft.",
     "quietPayerCheck": "Tjek",
-    "room": "Rum"
+    "room": "Rum",
+    "thothWorkspace": "Arbejdsområde"
 }

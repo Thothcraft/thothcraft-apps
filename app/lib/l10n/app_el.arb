@@ -4742,5 +4742,6 @@
     "quietPayerTitle": "Καμία ηχογράφηση εδώ και 5 ημέρες",
     "quietPayerMessage": "Έλεγξε το Thothcraft σου.",
     "quietPayerCheck": "Έλεγχος",
-    "room": "Δωμάτιο"
+    "room": "Δωμάτιο",
+    "thothWorkspace": "Χώρος εργασίας"
 }

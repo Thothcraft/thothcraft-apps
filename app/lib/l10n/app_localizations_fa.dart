@@ -15754,4 +15754,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get room => 'اتاق';
+
+  @override
+  String get thothWorkspace => 'فضای کاری';
 }

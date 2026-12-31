@@ -15814,4 +15814,7 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get room => 'Стая';
+
+  @override
+  String get thothWorkspace => 'Работно пространство';
 }

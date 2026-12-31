@@ -15766,4 +15766,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get room => 'Huone';
+
+  @override
+  String get thothWorkspace => 'Työtila';
 }

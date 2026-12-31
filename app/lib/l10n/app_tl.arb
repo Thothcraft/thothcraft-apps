@@ -12299,5 +12299,6 @@
     "quietPayerTitle": "Walang recording sa loob ng 5 araw",
     "quietPayerMessage": "Tingnan ang iyong Thothcraft.",
     "quietPayerCheck": "Tingnan",
-    "room": "Kuwarto"
+    "room": "Kuwarto",
+    "thothWorkspace": "Workspace"
 }

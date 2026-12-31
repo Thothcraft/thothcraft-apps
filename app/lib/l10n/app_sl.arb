@@ -12299,5 +12299,6 @@
     "quietPayerTitle": "Ni posnetkov že 5 dni",
     "quietPayerMessage": "Preverite svoj Thothcraft.",
     "quietPayerCheck": "Preveri",
-    "room": "Soba"
+    "room": "Soba",
+    "thothWorkspace": "Delovni prostor"
 }

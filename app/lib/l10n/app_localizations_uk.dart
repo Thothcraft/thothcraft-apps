@@ -15793,4 +15793,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get room => 'Кімната';
+
+  @override
+  String get thothWorkspace => 'Робочий простір';
 }

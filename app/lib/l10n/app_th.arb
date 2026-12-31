@@ -4742,5 +4742,6 @@
     "quietPayerTitle": "ไม่มีการบันทึกมา 5 วัน",
     "quietPayerMessage": "ตรวจสอบ Thothcraft ของคุณ",
     "quietPayerCheck": "ตรวจสอบ",
-    "room": "ห้อง"
+    "room": "ห้อง",
+    "thothWorkspace": "พื้นที่ทำงาน"
 }

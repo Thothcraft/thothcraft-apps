@@ -27644,6 +27644,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Room'**
   String get room;
+
+  /// Label for the Thoth companion workspace surface (chat, tasks, devices).
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace'**
+  String get thothWorkspace;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

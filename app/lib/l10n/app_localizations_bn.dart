@@ -15756,4 +15756,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get room => 'রুম';
+
+  @override
+  String get thothWorkspace => 'ওয়ার্কস্পেস';
 }

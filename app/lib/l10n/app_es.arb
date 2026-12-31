@@ -4742,5 +4742,6 @@
     "quietPayerTitle": "Sin grabaciones en 5 días",
     "quietPayerMessage": "Revisa tu Thothcraft.",
     "quietPayerCheck": "Revisar",
-    "room": "Habitación"
+    "room": "Habitación",
+    "thothWorkspace": "Espacio de trabajo"
 }

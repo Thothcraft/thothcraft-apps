@@ -4742,5 +4742,6 @@
     "quietPayerTitle": "5 päeva pole salvestisi",
     "quietPayerMessage": "Kontrolli oma Omit.",
     "quietPayerCheck": "Kontrolli",
-    "room": "Tuba"
+    "room": "Tuba",
+    "thothWorkspace": "Tööruum"
 }

@@ -15826,4 +15826,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get room => 'గది';
+
+  @override
+  String get thothWorkspace => 'వర్క్‌స్పేస్';
 }

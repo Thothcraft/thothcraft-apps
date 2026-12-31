@@ -15793,4 +15793,7 @@ class AppLocalizationsBe extends AppLocalizations {
 
   @override
   String get room => 'Пакой';
+
+  @override
+  String get thothWorkspace => 'Працоўная вобласць';
 }

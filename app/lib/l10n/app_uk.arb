@@ -4742,5 +4742,6 @@
     "quietPayerTitle": "Немає записів 5 днів",
     "quietPayerMessage": "Перевірте свій Thothcraft.",
     "quietPayerCheck": "Перевірити",
-    "room": "Кімната"
+    "room": "Кімната",
+    "thothWorkspace": "Робочий простір"
 }

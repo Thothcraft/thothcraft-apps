@@ -4742,5 +4742,6 @@
     "quietPayerTitle": "لا توجد تسجيلات منذ 5 أيام",
     "quietPayerMessage": "تحقّق من Thothcraft.",
     "quietPayerCheck": "تحقّق",
-    "room": "غرفة"
+    "room": "غرفة",
+    "thothWorkspace": "مساحة العمل"
 }

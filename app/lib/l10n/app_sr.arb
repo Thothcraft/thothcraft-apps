@@ -12299,5 +12299,6 @@
     "quietPayerTitle": "Нема снимака 5 дана",
     "quietPayerMessage": "Проверите свој Thothcraft.",
     "quietPayerCheck": "Провери",
-    "room": "Soba"
+    "room": "Soba",
+    "thothWorkspace": "Радни простор"
 }

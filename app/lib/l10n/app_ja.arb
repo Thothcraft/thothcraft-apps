@@ -4742,5 +4742,6 @@
     "quietPayerTitle": "5日間録音がありません",
     "quietPayerMessage": "Omiを確認してください。",
     "quietPayerCheck": "確認",
-    "room": "部屋"
+    "room": "部屋",
+    "thothWorkspace": "ワークスペース"
 }

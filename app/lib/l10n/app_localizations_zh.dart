@@ -15494,4 +15494,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get room => '房间';
+
+  @override
+  String get thothWorkspace => '工作区';
 }

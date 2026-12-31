@@ -4742,5 +4742,6 @@
     "quietPayerTitle": "Không có bản ghi nào trong 5 ngày",
     "quietPayerMessage": "Hãy kiểm tra Thothcraft của bạn.",
     "quietPayerCheck": "Kiểm tra",
-    "room": "Phòng"
+    "room": "Phòng",
+    "thothWorkspace": "Không gian làm việc"
 }

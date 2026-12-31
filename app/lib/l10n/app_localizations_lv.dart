@@ -15790,4 +15790,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get room => 'Istaba';
+
+  @override
+  String get thothWorkspace => 'Darbavieta';
 }

@@ -15759,4 +15759,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get room => 'Místnost';
+
+  @override
+  String get thothWorkspace => 'Pracovní prostor';
 }

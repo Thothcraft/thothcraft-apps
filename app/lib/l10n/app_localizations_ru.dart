@@ -15810,4 +15810,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get room => 'Комната';
+
+  @override
+  String get thothWorkspace => 'Рабочее пространство';
 }

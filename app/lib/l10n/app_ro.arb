@@ -4742,5 +4742,6 @@
     "quietPayerTitle": "Nicio înregistrare de 5 zile",
     "quietPayerMessage": "Verifică-ți Thothcraft.",
     "quietPayerCheck": "Verifică",
-    "room": "Cameră"
+    "room": "Cameră",
+    "thothWorkspace": "Spațiu de lucru"
 }

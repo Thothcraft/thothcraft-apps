@@ -15787,4 +15787,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get room => 'Cômodo';
+
+  @override
+  String get thothWorkspace => 'Área de trabalho';
 }

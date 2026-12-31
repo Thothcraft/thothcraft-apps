@@ -15667,4 +15667,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get room => 'غرفة';
+
+  @override
+  String get thothWorkspace => 'مساحة العمل';
 }

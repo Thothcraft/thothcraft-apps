@@ -15762,4 +15762,7 @@ class AppLocalizationsNo extends AppLocalizations {
 
   @override
   String get room => 'Rom';
+
+  @override
+  String get thothWorkspace => 'Arbeidsområde';
 }

@@ -15769,4 +15769,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get room => 'کمرہ';
+
+  @override
+  String get thothWorkspace => 'ورک اسپیس';
 }

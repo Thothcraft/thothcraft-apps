@@ -4777,5 +4777,6 @@
     "quietPayerTitle": "Tidak ada rekaman dalam 5 hari",
     "quietPayerMessage": "Periksa Thothcraft Anda.",
     "quietPayerCheck": "Periksa",
-    "room": "Ruangan"
+    "room": "Ruangan",
+    "thothWorkspace": "Ruang kerja"
 }

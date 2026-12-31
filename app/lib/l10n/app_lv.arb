@@ -4742,5 +4742,6 @@
     "quietPayerTitle": "5 dienas nav ierakstu",
     "quietPayerMessage": "Pārbaudiet savu Thothcraft.",
     "quietPayerCheck": "Pārbaudīt",
-    "room": "Istaba"
+    "room": "Istaba",
+    "thothWorkspace": "Darbavieta"
 }

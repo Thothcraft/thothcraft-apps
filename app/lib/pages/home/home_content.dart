@@ -7,8 +7,10 @@ import 'package:omi/thoth/pages/companion_page.dart';
 import 'package:omi/thoth/pages/edge_timeline_home.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 
-/// Home shows the canonical timeline on Edge and preserves the conversations
-/// list, including live capture and Daily Recaps.
+/// Home shows the canonical lane timeline on Edge and preserves the
+/// conversations list, including live capture and Daily Recaps. The Thoth
+/// workspace (chat, tasks, devices) opens from the timeline header — the
+/// shell does not duplicate the workspace's own tasks surface.
 class HomeContentPage extends StatefulWidget {
   const HomeContentPage({super.key, this.requestInitialLoad = true, this.loadRecaps, this.edgeTimeline = false});
 
@@ -35,10 +37,39 @@ class HomeContentPageState extends State<HomeContentPage> {
     if (list != null) (list as dynamic).scrollToTop();
   }
 
+  void _openConversations() => setState(() {
+        _openedConversations = true;
+        _showConversations = true;
+      });
+
+  void _openWorkspace() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => Scaffold(
+          body: SafeArea(
+            child: Column(
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    icon: const Icon(Icons.arrow_back),
+                    label: Text(context.l10n.goBack),
+                  ),
+                ),
+                const Expanded(child: CompanionPage()),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final hasTimeline = widget.edgeTimeline && !_timelineUnsupported;
-    if (!hasTimeline) return _conversations();
+    if (!widget.edgeTimeline) return _conversations();
+    final hasTimeline = !_timelineUnsupported;
     return IndexedStack(
       index: _showConversations ? 1 : 0,
       children: [
@@ -48,15 +79,23 @@ class HomeContentPageState extends State<HomeContentPage> {
             children: [
               const ActiveCallTopBar(),
               Expanded(
-                child: CompanionPage(
-                  details: EdgeTimelineHome(
-                    onUnsupported: () => setState(() => _timelineUnsupported = true),
-                    openConversations: () => setState(() {
-                      _openedConversations = true;
-                      _showConversations = true;
-                    }),
-                  ),
-                ),
+                child: hasTimeline
+                    // The lane timeline is the Home surface; the workspace opens
+                    // from its header.
+                    ? EdgeTimelineHome(
+                        onUnsupported: () => setState(() => _timelineUnsupported = true),
+                        openWorkspace: _openWorkspace,
+                        openConversations: _openConversations,
+                      )
+                    // Older brains without the lanes endpoint keep the workspace
+                    // as Home, with the timeline behind the workspace's own
+                    // advanced view.
+                    : CompanionPage(
+                        details: EdgeTimelineHome(
+                          onUnsupported: () {},
+                          openConversations: _openConversations,
+                        ),
+                      ),
               ),
             ],
           ),

@@ -4742,5 +4742,6 @@
     "quietPayerTitle": "Ei tallenteita 5 päivään",
     "quietPayerMessage": "Tarkista Omisi.",
     "quietPayerCheck": "Tarkista",
-    "room": "Huone"
+    "room": "Huone",
+    "thothWorkspace": "Työtila"
 }

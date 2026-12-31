@@ -15754,4 +15754,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get room => 'Miestnosť';
+
+  @override
+  String get thothWorkspace => 'Pracovný priestor';
 }

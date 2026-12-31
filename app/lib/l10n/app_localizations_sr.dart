@@ -15765,4 +15765,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get room => 'Soba';
+
+  @override
+  String get thothWorkspace => 'Радни простор';
 }
