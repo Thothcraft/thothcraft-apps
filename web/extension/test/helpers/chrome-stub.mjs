@@ -141,6 +141,7 @@ export function installChromeStub() {
       );
       return tab;
     },
+    deliverMessage: (message, sender, respond) => listeners.get("onMessage")?.(message, sender, respond),
     sendToBackground: (message) =>
       new Promise((resolve) =>
         listeners.get("onMessage")?.(message, {}, resolve),

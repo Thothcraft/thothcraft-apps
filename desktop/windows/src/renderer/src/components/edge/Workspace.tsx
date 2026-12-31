@@ -1,11 +1,4 @@
-import {
-  CalendarDays,
-  FolderOpen,
-  ListChecks,
-  Settings2,
-  StickyNote,
-  RefreshCw
-} from 'lucide-react'
+import { CalendarDays, FolderOpen, ListChecks, Settings2, RefreshCw } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ThothPresence } from './ThothPresence'
 import './workspace.css'
@@ -14,7 +7,6 @@ const pages = [
   { path: '/timeline', title: 'Timeline', Icon: CalendarDays },
   { path: '/agent-tasks', title: 'Tasks', Icon: ListChecks },
   { path: '/files', title: 'Files', Icon: FolderOpen },
-  { path: '/notes', title: 'Notes', Icon: StickyNote },
   { path: '/settings', title: 'Settings', Icon: Settings2 }
 ]
 

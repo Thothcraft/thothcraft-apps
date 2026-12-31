@@ -4,9 +4,9 @@
     BlinkMacSystemFont,
     'Segoe UI',
     sans-serif;
-  color: #e4ebf1;
-  background: #1d232a;
-  color-scheme: dark;
+  color: #18191c;
+  background: #f5f5f7;
+  color-scheme: light;
 }
 * {
   box-sizing: border-box;
@@ -20,9 +20,9 @@ textarea {
 }
 button {
   cursor: pointer;
-  background: #28333d;
-  color: #d7e0e7;
-  border: 1px solid #404b55;
+  background: #ffffff;
+  color: #0566cf;
+  border: 1px solid #dce1e6;
   border-radius: 7px;
   padding: 7px 9px;
 }
@@ -32,11 +32,11 @@ button:disabled {
 }
 button:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid #a5dfc4;
+  outline: 2px solid #82b4f2;
   outline-offset: 2px;
 }
 button:not(:disabled):hover {
-  background: #38464f;
+  background: #e8f2ff;
 }
 h1,
 h2,
@@ -71,7 +71,7 @@ p {
 .th-task p,
 .th-row span,
 .th-empty {
-  color: #a4b2bf;
+  color: #5a606d;
   font-size: 11px;
   line-height: 1.5;
 }
@@ -79,28 +79,7 @@ p {
   width: 36px;
   height: 36px;
   flex: none;
-  color: #d9e2ec;
-}
-.th-mark {
-  stroke: #a4e0c8;
-}
-.th-filled {
-  fill: #a4e0c8;
-  stroke: none;
-}
-.attention .th-mark,
-.limited .th-mark {
-  stroke: #ffce89;
-}
-.attention .th-filled {
-  fill: #ffce89;
-}
-.working .th-mark {
-  stroke: #a8c5fa;
-}
-.offline .th-mark,
-.paused .th-mark {
-  stroke: #9ba7b4;
+  border-radius: 50%;
 }
 .th-connection {
   width: 6px;
@@ -111,7 +90,7 @@ p {
   margin-right: 3px;
 }
 .th-connection.connected {
-  background: #a4e0c8;
+  background: #167251;
 }
 .th-grow {
   flex: 1;
@@ -121,7 +100,7 @@ p {
   background: transparent;
   border: 0;
   padding: 3px;
-  color: #b3c6d4;
+  color: #175895;
   white-space: nowrap;
   font-size: 11px;
 }
@@ -135,19 +114,19 @@ p {
 }
 .th-request {
   padding: 12px;
-  border: 1px solid #88683c;
-  background: #332b20;
+  border: 1px solid #f4ddbe;
+  background: #fffbf4;
   border-radius: 10px;
   flex: none;
 }
 .th-request h2 {
-  color: #ffce89;
+  color: #994609;
   font-size: 12px;
   margin-bottom: 6px;
 }
 .th-title {
   font-size: 12px;
-  color: #dbcdbb;
+  color: #282827;
 }
 .th-detail {
   margin-top: 8px;
@@ -159,18 +138,18 @@ p {
   margin-top: 11px;
 }
 .th-primary {
-  background: #a7dfc6;
-  border-color: #a7dfc6;
-  color: #142a24;
+  background: #0566cf;
+  border-color: #0566cf;
+  color: #ffffff;
   font-weight: 600;
 }
 .th-primary:not(:disabled):hover {
-  background: #b9eed8;
+  background: #004d99;
 }
 .th-task,
 .th-context {
-  background: #232c34;
-  border: 1px solid #35414d;
+  background: #ffffff;
+  border: 1px solid #e1e3e9;
   border-radius: 9px;
   padding: 10px;
   flex: none;
@@ -199,22 +178,22 @@ p {
   margin: 8px 0;
 }
 .th-task progress::-webkit-progress-bar {
-  background: #39454f;
+  background: #eaedf2;
   border-radius: 3px;
 }
 .th-task progress::-webkit-progress-value {
-  background: #a8c5fa;
+  background: #0566cf;
   border-radius: 3px;
 }
 .th-context p {
   font-size: 12px;
-  color: #cad5df;
+  color: #454953;
 }
 .th-composer {
-  border: 1px solid #3a4753;
+  border: 1px solid #e1e4e9;
   border-radius: 10px;
   padding: 9px;
-  background: #171c21;
+  background: #ffffff;
   display: grid;
   gap: 8px;
   flex: none;
@@ -223,18 +202,18 @@ p {
   resize: none;
   background: transparent;
   border: 0;
-  color: #e4ebf1;
+  color: #18191c;
   width: 100%;
   line-height: 1.4;
   padding: 3px;
   min-height: 36px;
 }
 .th-composer button[aria-pressed='true'] {
-  background: #3c4c53;
-  border-color: #596e73;
+  background: #e5efff;
+  border-color: #adccef;
 }
 .th-footer {
-  border-top: 1px solid #3b444d;
+  border-top: 1px solid #e1e4e9;
   padding-top: 7px;
   justify-content: space-between;
   flex: none;
@@ -244,23 +223,30 @@ p {
   background: transparent;
   padding: 4px 1px;
   font-size: 11px;
-  color: #c0cbd4;
+  color: #535865;
 }
 .th-footer button[aria-pressed='true'] {
-  color: #a4e0c8;
+  color: #167251;
 }
 .th-error,
 .th-note {
   font-size: 11px;
-  color: #ffb5ad;
+  color: #a92820;
   line-height: 1.4;
 }
 .th-note {
-  color: #a4e0c8;
+  color: #167251;
 }
 
 .th-recording {
-  color: #ffc0b6;
+  color: #a92820;
   border-color: #e18b80;
-  background: #4c2928;
+  background: #fff0ec;
+}
+
+.th-composer,
+.th-task,
+.th-context {
+  box-shadow: 0 2px 5px #242b3909;
+  border-radius: 14px;
 }

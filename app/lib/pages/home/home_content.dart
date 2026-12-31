@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:omi/pages/conversations/conversations_page.dart';
 import 'package:omi/pages/home/widgets/home_daily_recaps.dart';
 import 'package:omi/pages/phone_calls/active_call_banner.dart';
+import 'package:omi/thoth/pages/companion_page.dart';
 import 'package:omi/thoth/pages/edge_timeline_home.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 
@@ -47,12 +48,14 @@ class HomeContentPageState extends State<HomeContentPage> {
             children: [
               const ActiveCallTopBar(),
               Expanded(
-                child: EdgeTimelineHome(
-                  onUnsupported: () => setState(() => _timelineUnsupported = true),
-                  openConversations: () => setState(() {
-                    _openedConversations = true;
-                    _showConversations = true;
-                  }),
+                child: CompanionPage(
+                  details: EdgeTimelineHome(
+                    onUnsupported: () => setState(() => _timelineUnsupported = true),
+                    openConversations: () => setState(() {
+                      _openedConversations = true;
+                      _showConversations = true;
+                    }),
+                  ),
                 ),
               ),
             ],

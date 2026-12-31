@@ -32,6 +32,11 @@ export function startMockBrain() {
       res.end(type === "application/json" ? JSON.stringify(data) : data);
     };
 
+    if (url.pathname === "/v1/thoth/companion" && req.method === "POST") {
+      if (!authed) return send(401, { detail: "Missing owner token" });
+      return send(200, { action: body.action });
+    }
+
     if (url.pathname === "/v1/health")
       return send(200, { status: "ok", profile: "edge" });
 

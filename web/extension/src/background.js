@@ -79,6 +79,12 @@ const router = createRouter({
 // Client facade: every method resolves the live route at call time, so all
 // existing call sites work unchanged over daemon/relay/direct transports.
 const METHOD_PASSTHROUGH = [
+  "companion",
+  "thothState",
+  "thoth",
+  "thothEvents",
+  "thothInterrupt",
+  "shareForResearch",
   "session",
   "health",
   "ingestObservations",
@@ -403,6 +409,10 @@ async function pageExtract(tabId) {
  * Extraction merged with the tab record: title/URL still surface when
  * content can't be read (non-web scheme or total extract failure).
  */
+function isRestrictedUrl(url) {
+  return !/^https?:\/\//i.test(url || "") || UNREADABLE_RE.test(url);
+}
+
 async function pageContext(tab) {
   if (!tab) return null;
   const restricted = UNREADABLE_RE.test(tab.url || "");
@@ -869,12 +879,22 @@ const api = {
       await setState("thothNotifyCursor", null);
       return {};
     }
-    const value = await authed((token) => client().json("v1/thoth/state", { token }));
+    const value = await authed((token) => client().thothState(token));
     await setState("thothNotifyCursor", value.seq);
     return {};
   },
+  // The thoth* sender gate below accepts only the packaged side panel.
+  thothReadPage: async () => {
+    const tab = await activeTab();
+    if (!tab || tab.incognito || isRestrictedUrl(tab.url)) throw Error("Page unavailable");
+    const page = await pageContext(tab);
+    if (!page || page.restricted || page.url !== tab.url) throw Error("Page changed or restricted");
+    return page;
+  },
+  thothWorkspace: async ({ body }) => authed((token) =>
+    client().companion(token, body)),
   thothSnapshot: async () => authed(async (token) => {
-    const value = await client().json("v1/thoth/state", { token });
+    const value = await client().thothState(token);
     return { seq: value.seq, turns: value.turns, presence: value.presence,
       source: settings?.browserDeviceId ? "browser:" + settings.browserDeviceId.slice(0,80) : "browser" };
   }),
@@ -890,9 +910,7 @@ const api = {
     return authed((token) => client().thoth(token, text, turnId, context,
       settings?.browserDeviceId ? "browser:" + settings.browserDeviceId.slice(0,80) : "browser"));
   },
-  thothStop: async ({ turnId }) => authed((token) => client().json("v1/thoth/interrupt", {
-    token, method: "POST", body: { turn_id: turnId },
-  })),
+  thothStop: async ({ turnId }) => authed((token) => client().thothInterrupt(token, turnId)),
   thothShare: async ({ tabId, id, url }) => {
     const tab = await activeTab();
     if (!tab || tab.incognito || tab.id !== tabId || tab.url !== url || isRestrictedUrl(tab.url))
@@ -1175,7 +1193,6 @@ const MENUS = [
   ["thoth-ask", "Ask about selected text", ["selection"], "thoth"],
   ["thoth-explain", "Explain selected text", ["selection"], "thoth"],
   ["thoth-memory", "Save to memory", ["selection", "page"], "thoth"],
-  ["thoth-note", "Create a note", ["selection", "page"], "thoth"],
   ["thoth-delegate", "Delegate as task", ["selection"], "thoth"],
   ["thoth-summarize", "Summarize webpage", ["page"], "thoth"],
   ["thoth-kb", "Send file to Edge Brain", ["page", "link"], "thoth"],
@@ -1230,14 +1247,6 @@ chrome.contextMenus.onClicked.addListener(async (info) => {
       api
         .saveMemory({ scope: info.selectionText ? "selection" : "page" })
         .catch(console.warn);
-      break;
-    case "thoth-note":
-      chrome.runtime
-        .sendMessage({
-          type: "panel:note",
-          selection: info.selectionText || "",
-        })
-        .catch(() => {});
       break;
     case "thoth-delegate":
       chrome.runtime

@@ -102,29 +102,29 @@ els.signIn.addEventListener("click", async () => {
 
 els.settings.addEventListener("click", () => chrome.runtime.openOptionsPage());
 
-async function openPanel() {
+async function openPanel(focus) {
   const [tab] = await chrome.tabs.query({
     active: true,
     lastFocusedWindow: true,
   });
-  if (tab?.windowId) await chrome.sidePanel.open({ windowId: tab.windowId });
+  if (tab?.windowId) {
+    // The request may arrive before the side panel has finished loading.
+    await Promise.all([
+      chrome.sidePanel.open({ windowId: tab.windowId }),
+      chrome.storage.session.set({ ["thothFocus." + tab.windowId]: { focus, at: Date.now() } }),
+    ]);
+  }
   window.close();
 }
 
-els.openSidebar.addEventListener("click", openPanel);
-els.ask.addEventListener("click", async () => {
-  await openPanel();
-  chrome.runtime.sendMessage({ type: "panel:ask", intent: "focus" });
-});
+els.openSidebar.addEventListener("click", () => openPanel("timeline"));
+els.ask.addEventListener("click", () => openPanel("chat"));
+els.task.addEventListener("click", () => openPanel("task"));
 els.save.addEventListener("click", async () => {
   els.save.textContent = "Saving…";
   const { ok, error } = await call("saveMemory", { scope: "page" });
   els.save.textContent = ok ? "Saved ✓" : error || "Failed";
   setTimeout(() => (els.save.textContent = "Save Page"), 1500);
-});
-els.task.addEventListener("click", async () => {
-  await openPanel();
-  chrome.runtime.sendMessage({ type: "panel:delegate" });
 });
 els.dashboard.addEventListener("click", () => chrome.runtime.openOptionsPage());
 

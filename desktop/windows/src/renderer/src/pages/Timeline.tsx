@@ -1,4 +1,4 @@
-import { DayTimeline } from '../components/edge/DayTimeline'
+import { Companion } from '../components/edge/Companion'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import ReactECharts from 'echarts-for-react'
 import type { EChartsOption, SeriesOption } from 'echarts'
@@ -68,7 +68,11 @@ const RANGE_OPTIONS = [
 ]
 
 export function Timeline(): React.JSX.Element {
-  return import.meta.env.VITE_THOTHCRAFT_EDGE === '1' ? <DayTimeline /> : <LegacyTimeline />
+  return import.meta.env.VITE_THOTHCRAFT_EDGE === '1' ? (
+    <Companion initial="timeline" />
+  ) : (
+    <LegacyTimeline />
+  )
 }
 
 function LegacyTimeline(): React.JSX.Element {

@@ -71,6 +71,15 @@ class WatchImuLink {
   String? get peripheralUuid => _uuid;
   DateTime? get lastSampleAt => _lastSampleAt;
 
+  Future<void> applyStyle(int face, String hex, int apps) async {
+    final uuid = _uuid;
+    if (uuid == null || !connected) throw StateError('Watch not connected');
+    final rgb = int.parse(hex.substring(1), radix: 16);
+    final color = ((rgb >> 8) & 0xf800) | ((rgb >> 5) & 0x7e0) | ((rgb >> 3) & 31);
+    await _api.writeCharacteristic(uuid, motionService, '00030004-78fc-48fe-8e23-433b3a1942d0',
+        Uint8List.fromList([1, face, color & 255, color >> 8, apps]));
+  }
+
   /// Explicitly selected finding via PineTime's existing Alert Notification Service.
   Future<void> showThoth(String text) async {
     final uuid = _uuid;

@@ -325,9 +325,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemVa
     // Load bundle .env before AuthState/Firebase so local harness env is visible to getenv().
     BundleEnvironment.loadIfNeeded()
     DesktopAutomationBridge.shared.startIfNeeded()
-    if EdgeDesktopProfile.endpoint != nil { return }
+    if EdgeStatus.installForEdgeProfile() { return }
 
-    DesktopAutomationBridge.shared.startIfNeeded()
     DesktopAutomationWindowPresentation.installIfNeeded()
     // Watching from launch, so the first push-to-talk turn already knows
     // whether there is a network to route to instead of guessing.

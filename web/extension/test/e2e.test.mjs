@@ -38,8 +38,17 @@ test("install wires menus, alarms and idle sensing", () => {
   );
   assert.equal(
     chrome._calls.filter((c) => c[0] === "contextMenus.create").length,
-    9,
+    8,
   );
+});
+
+test("only the packaged side panel can use the owner workspace", async () => {
+  const message = { type: "thothWorkspace", body: { action: "sync" } };
+  const denied = chrome.deliverMessage(message, {url: "https://example.org"}, () => assert.fail());
+  assert.equal(denied, false);
+  const reply = await new Promise((resolve) => chrome.deliverMessage(
+    message, {url: chrome.runtime.getURL("src/sidepanel/panel.html")}, resolve));
+  assert.deepEqual(reply, {ok: true, data: {action: "sync"}});
 });
 
 test("status reports a connected Edge Brain", async () => {

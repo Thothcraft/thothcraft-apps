@@ -1,15 +1,4 @@
-/// Integrations — thothcraft edition.
-///
-/// The omi-era catalog (Brain-proxied OAuth, app marketplace, MCP
-/// servers, task managers) is gone: Brain has no Google OAuth client and
-/// served 405s for all of it. What remains works end-to-end:
-///
-/// - Google Calendar / Gmail: the grant lives on the phone — the app
-///   asks for incremental scopes on the signed-in Google account, fetches
-///   directly from Google's APIs, and posts to Brain ``/v1/activity``.
-/// - Google Drive: hosted on Room1 (rclone mount) — links to the node's
-///   integration card.
-/// - Apple Health: device-local (HealthKit), unchanged.
+/// Google consent is handled by Edge Brain on the Thoth profile.
 library;
 
 import 'package:flutter/material.dart';
@@ -18,11 +7,11 @@ import 'package:omi/backend/preferences.dart';
 import 'package:omi/pages/settings/apple_health_detail_page.dart';
 import 'package:omi/services/integrations/apple_health_service.dart';
 import 'package:omi/thoth/integrations/google.dart';
-import 'package:omi/thoth/pages/room1_device_page.dart';
-import 'package:omi/thoth/room_provider.dart';
+import 'package:omi/env/env.dart';
+import 'package:omi/env/environment_profile.dart';
+import 'package:omi/thoth/pages/companion_page.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/other/temp.dart';
-import 'package:provider/provider.dart';
 
 enum IntegrationApp { appleHealth, googleCalendar, gmail }
 
@@ -115,8 +104,7 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
       case IntegrationApp.gmail:
         return GoogleIntegration.instance.gmailConnected;
       case IntegrationApp.appleHealth:
-        return AppleHealthService().isAvailable &&
-            SharedPreferencesUtil().getBool('apple_health_connected');
+        return AppleHealthService().isAvailable && SharedPreferencesUtil().getBool('apple_health_connected');
     }
   }
 
@@ -161,8 +149,13 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
       leading: app.logoPath != null
           ? ClipRRect(
               borderRadius: OmiRadius.smAll,
-              child: Image.asset(app.logoPath!, width: 36, height: 36, fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => Icon(app.icon, color: app.iconColor)),
+              child: Image.asset(
+                app.logoPath!,
+                width: 36,
+                height: 36,
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => Icon(app.icon, color: app.iconColor),
+              ),
             )
           : Icon(app.icon, color: app.iconColor),
       title: Text(app.displayName, style: OmiType.body),
@@ -170,23 +163,26 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
         app == IntegrationApp.appleHealth
             ? (connected ? 'syncing from HealthKit' : 'device-local')
             : app == IntegrationApp.gmail
-                ? 'recent subjects into the timeline'
-                : 'next 7 days into the timeline',
+            ? 'recent subjects into the timeline'
+            : 'next 7 days into the timeline',
         style: OmiType.caption.copyWith(color: OmiColors.textSecondary),
       ),
       trailing: _busy
           ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-          : Text(connected ? 'Connected' : 'Connect',
+          : Text(
+              connected ? 'Connected' : 'Connect',
               style: OmiType.footnote.copyWith(
-                  color: connected ? OmiColors.success : OmiColors.textPrimary,
-                  fontWeight: FontWeight.w600)),
+                color: connected ? OmiColors.success : OmiColors.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
       onTap: () => connected ? _disconnect(app) : _connect(app),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final room = context.watch<RoomProvider>();
+    final edge = Env.profile == AppEnvironmentProfile.thoth;
     return Scaffold(
       appBar: AppBar(leading: const OmiBackButton(), title: const Text('Integrations')),
       body: SafeArea(
@@ -197,25 +193,21 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
             for (final app in IntegrationApp.values)
               // appleHealth is iOS/macOS-only — hide the dead tile on
               // Android instead of erroring on tap.
-              if (app != IntegrationApp.appleHealth ||
-                  AppleHealthService().isAvailable)
-                _tile(app),
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: OmiSpacing.xs),
-              child: Divider(color: OmiColors.border, thickness: 1),
-            ),
-            ListTile(
-              leading: const Icon(Icons.cloud_outlined),
-              title: Text('Google Drive', style: OmiType.body),
-              subtitle: Text(
-                room.isConfigured
-                    ? 'mounted on Room1 — task workspace can live inside it'
-                    : 'set up Room1 to mount Drive on the room node',
-                style: OmiType.caption.copyWith(color: OmiColors.textSecondary),
+              if (app == IntegrationApp.appleHealth ? AppleHealthService().isAvailable : !edge) _tile(app),
+            if (edge)
+              ListTile(
+                leading: const Icon(Icons.cloud_outlined),
+                title: Text('Google', style: OmiType.body),
+                subtitle: Text('Drive and Calendar through Edge Brain', style: OmiType.caption),
+                trailing: Icon(Icons.chevron_right, color: OmiColors.textTertiary, size: 20),
+                onTap: () => routeToPage(
+                  context,
+                  Scaffold(
+                    appBar: AppBar(title: const Text('Edge Brain')),
+                    body: const SafeArea(child: CompanionPage(initial: 'more')),
+                  ),
+                ),
               ),
-              trailing: Icon(Icons.chevron_right, color: OmiColors.textTertiary, size: 20),
-              onTap: () => routeToPage(context, const Room1DevicePage()),
-            ),
             if (_error != null) ...[
               const SizedBox(height: OmiSpacing.md),
               Text(_error!, style: OmiType.caption.copyWith(color: OmiColors.danger)),

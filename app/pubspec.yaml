@@ -220,6 +220,7 @@ flutter:
   generate: true
   uses-material-design: true
   assets:
+    - assets/companion/
     - assets/models/silero_vad.onnx
     - assets/images/stars.png
     - assets/images/herologo.png

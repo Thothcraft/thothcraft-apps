@@ -4,6 +4,7 @@
  * (daemon → direct → relay) — the panel only renders.
  */
 
+import "../companion/workspace.js";
 import { extractAutomation, describePlan } from "../lib/automation.js";
 import { categorizeDomain, categoryLabel, hostOf } from "../lib/categorize.js";
 import {
@@ -169,7 +170,7 @@ els.brainPicker.addEventListener("click", async () => {
   const index = Number.parseInt(pick || "", 10) - 1;
   if (data[index]) {
     await call("selectBrain", { deviceId: data[index].id, name: data[index].name });
-    refreshStatus();
+    location.reload();
   }
 });
 
@@ -898,6 +899,7 @@ els.messages.addEventListener("dblclick", async (e) => {
 // --------------------------------------------------------------------------
 
 chrome.runtime.onMessage.addListener((message) => {
+  if (message?.type?.startsWith("panel:")) showTools();
   if (message?.type === "panel:ask") {
     const intent = message.intent;
     if (intent === "summarize") {
@@ -915,9 +917,6 @@ chrome.runtime.onMessage.addListener((message) => {
     if (message.selection)
       els.delegatePrompt.value = `Using this selection: "${message.selection.slice(0, 300)}" — `;
     els.delegatePrompt.focus();
-  } else if (message?.type === "panel:note") {
-    els.memSearch.value = message.selection || "";
-    document.querySelector('[data-tab="memory"]').click();
   } else if (message?.type === "panel:watch") {
     send(
       `Watch this page for changes and brief me when it updates: ${message.url || "this page"}`,
@@ -938,3 +937,55 @@ loadHistory();
 setInterval(refreshStatus, 15_000);
 setInterval(refreshPage, 3_000);
 setInterval(refreshTimeline, 60_000);
+
+let unmount;
+function showTools() {
+  unmount?.();
+  unmount = null;
+  document.body.classList.remove("workspace");
+}
+function showWorkspace() {
+  document.body.classList.add("workspace");
+  const id = localStorage.getItem("companion.id") || crypto.randomUUID();
+  localStorage.setItem("companion.id", id);
+  unmount = globalThis.mountThoth($("workspace"), {
+    id, name: "Chrome", kind: "chrome", css: "../companion/workspace.css",
+    avatar: "../companion/thoth.webp", city: "../companion/city.webp",
+    advanced: showTools,
+    page: async () => {
+      const reply = await call("thothReadPage");
+      const page = reply.data;
+      const text = page?.selection?.trim() || page?.text?.trim();
+      if (!reply.ok || page?.restricted || !text) {
+        throw new Error("Open a readable page or select some text first.");
+      }
+      return { title: (page.title || "Shared page").slice(0, 300), text: text.slice(0, 12000) };
+    },
+    request: async (body) => {
+      const reply = await call("thothWorkspace", { body });
+      if (!reply.ok) throw new Error(reply.error);
+      return reply.data;
+    },
+    google: (url) => {
+      if (new URL(url).origin !== "https://accounts.google.com") throw new Error("Invalid sign-in link");
+      return chrome.tabs.create({ url });
+    },
+  });
+}
+$("back-to-workspace").addEventListener("click", showWorkspace);
+showWorkspace();
+
+chrome.windows.getCurrent().then(async ({id}) => {
+  const key = "thothFocus." + id;
+  function consume(command) {
+    if (!command) return;
+    void chrome.storage.session.remove(key);
+    if (Date.now() - command.at > 10000) return;
+    if (!unmount) showWorkspace();
+    $("workspace").dispatchEvent(new CustomEvent("thoth-focus", {detail:command.focus}));
+  }
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === "session") consume(changes[key]?.newValue);
+  });
+  consume((await chrome.storage.session.get(key))[key]);
+});

@@ -262,10 +262,6 @@ export function FileBrowser(): React.JSX.Element {
               {item.label || item.name}
             </button>
           ))}
-          <button className="tc-line" onClick={() => navigate('/notes')}>
-            <FileText size={15} />
-            Notes editor
-          </button>
         </aside>
         <div className="tc-stack">
           <RequestError error={endpoints.error} retry={refresh} />
