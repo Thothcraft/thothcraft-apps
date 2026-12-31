@@ -167,9 +167,13 @@ struct EdgeTimelineClient {
     }) == true else { throw Failure.unavailable }
   }
 
+  func companion(token: String, body: Data) async throws -> Data {
+    try await request("v1/thoth/companion", token: token, raw: body, timeout: 42)
+  }
+
   private func request(
     _ path: String, token: String? = nil, query: [URLQueryItem] = [],
-    body: (any Encodable)? = nil, timeout: TimeInterval = 10
+    body: (any Encodable)? = nil, raw: Data? = nil, timeout: TimeInterval = 10
   ) async throws -> Data {
     guard var parts = URLComponents(url: endpoint.appendingPathComponent(path), resolvingAgainstBaseURL: false)
     else { throw Failure.malformedResponse }
@@ -177,7 +181,11 @@ struct EdgeTimelineClient {
     guard let url = parts.url else { throw Failure.malformedResponse }
     var request = URLRequest(url: url, timeoutInterval: timeout)
     if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
-    if let body {
+    if let raw {
+      request.httpMethod = "POST"
+      request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+      request.httpBody = raw
+    } else if let body {
       let encoder = JSONEncoder()
       encoder.keyEncodingStrategy = .convertToSnakeCase
       request.httpMethod = "POST"

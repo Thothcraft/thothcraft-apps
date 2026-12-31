@@ -38,7 +38,9 @@ struct EdgeTimelineHome: View {
 
   let client: EdgeTimelineClient?
   @State private var accessKey = ""
-  @State private var token = ""
+  @ObservedObject private var session = EdgeStatus.shared
+  @State private var detailed = false
+  private var token: String { session.token }
   @State private var connecting = false
   @State private var failure: String?
   @State private var snapshot: EdgeTimelineClient.Timeline?
@@ -103,40 +105,45 @@ struct EdgeTimelineHome: View {
               connect()
             }
           }
+      } else if let client, !detailed {
+        EdgeCompanion(client: client, token: token) { detailed = true }.id(token)
       } else {
-        HSplitView {
-          timelinePane
-            .frame(minWidth: 440, maxWidth: .infinity)
-          if tasksOpen {
-            tasksPane
-              .frame(minWidth: 320, idealWidth: 400)
-              .transition(.move(edge: .trailing))
-          }
-          if chatOpen {
-            chatPane
-              .frame(minWidth: 295, idealWidth: 370)
-              .transition(.move(edge: .trailing))
+        VStack(alignment: .leading) {
+          Button("‹ Workspace") { detailed = false }
+          HSplitView {
+            timelinePane
+              .frame(minWidth: 440, maxWidth: .infinity)
+            if tasksOpen {
+              tasksPane
+                .frame(minWidth: 320, idealWidth: 400)
+                .transition(.move(edge: .trailing))
+            }
+            if chatOpen {
+              chatPane
+                .frame(minWidth: 295, idealWidth: 370)
+                .transition(.move(edge: .trailing))
+            }
           }
         }
       }
     }
-    .padding(.top, OmiSpacing.xl)
+    .padding(.top, detailed || token.isEmpty ? OmiSpacing.xl : 0)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(Ink.surface)
-    .task(id: query) {
+    .task(id: detailed ? query : nil) {
       let current = query
-      guard !current.token.isEmpty else { return }
+      guard detailed, !current.token.isEmpty else { return }
       repeat {
         await refreshTimeline(current)
         guard current.end == nil else { return }
         try? await Task.sleep(for: .seconds(5))
       } while !Task.isCancelled
     }
-    .task(id: chatOpen && !token.isEmpty) {
+    .task(id: detailed && chatOpen && !token.isEmpty) {
       if chatOpen, !token.isEmpty { await reloadMessages(token) }
     }
-    .task(id: tasksOpen && !token.isEmpty) {
-      guard tasksOpen, !token.isEmpty else { return }
+    .task(id: detailed && tasksOpen && !token.isEmpty) {
+      guard detailed, tasksOpen, !token.isEmpty else { return }
       let ownerToken = token
       repeat {
         await reloadTasks(ownerToken)
@@ -540,7 +547,7 @@ struct EdgeTimelineHome: View {
     Task {
       defer { connecting = false }
       do {
-        token = try await client.signIn(secret: accessKey)
+        session.token = try await client.signIn(secret: accessKey)
         accessKey = ""
         log("EdgeTimelineHome: signed in")
       } catch {
@@ -551,7 +558,8 @@ struct EdgeTimelineHome: View {
   }
 
   private func disconnect() {
-    token = ""
+    session.token = ""
+    detailed = false
     snapshot = nil
     selected = nil
     rangeStart = nil

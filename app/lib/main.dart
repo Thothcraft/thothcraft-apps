@@ -8,10 +8,13 @@
 import 'package:omi/services/on_device/on_device_background.dart';
 import 'package:omi/services/onboarding_sync_runtime.dart';
 import 'package:omi/env/physical_qualification.dart';
+
 import 'dart:async';
+
 import 'package:omi/services/telemetry/client_telemetry.dart';
 import 'package:omi/services/telemetry/client_telemetry_flags.dart';
 import 'package:omi/services/telemetry/client_telemetry_transport.dart';
+
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
@@ -52,7 +55,6 @@ import 'package:omi/env/environment_profile.dart';
 import 'package:omi/env/prod_env.dart';
 import 'package:omi/firebase_options_local.dart' as local;
 import 'package:omi/firebase_options_prod.dart' as prod;
-import 'package:omi/firebase_options_thoth.dart' as thoth;
 import 'package:omi/flavors.dart';
 import 'package:omi/startup_auth.dart';
 import 'package:omi/startup_failure_app.dart';
@@ -132,9 +134,11 @@ import 'package:omi/utils/platform/platform_manager.dart';
 import 'package:omi/utils/notification_channel_strings.dart';
 
 /// Firebase parameters for the current flavor, resolved identically in every engine.
-FirebaseOptions _firebaseOptionsForFlavor() {
+FirebaseOptions? _firebaseOptionsForFlavor() {
   if (Env.profile == AppEnvironmentProfile.thoth) {
-    return thoth.DefaultFirebaseOptions.currentPlatform;
+    // Resolve the registered Android or iOS app from its native Firebase
+    // configuration. Validate its project before handing it to any caller.
+    return null;
   }
   return Env.profile == AppEnvironmentProfile.localDev
       ? local.DefaultFirebaseOptions.currentPlatform
@@ -149,8 +153,12 @@ Future<FirebaseApp> _ensureFirebaseApp() {
   final options = _firebaseOptionsForFlavor();
   return ensureFirebaseApp<FirebaseApp>(
     existingApp: () => Firebase.apps.isEmpty ? null : Firebase.app(),
-    configuredProjectId: options.projectId,
-    initializeApp: () => Firebase.initializeApp(options: options),
+    configuredProjectId: options?.projectId ?? Env.profile.firebaseProjectId,
+    initializeApp: () async {
+      final app = await Firebase.initializeApp(options: options);
+      Env.validateFirebaseProject(projectId: app.options.projectId);
+      return app;
+    },
     projectIdOf: (app) => app.options.projectId,
     validateProject: (projectId) => Env.validateFirebaseProject(projectId: projectId),
   );
@@ -158,10 +166,12 @@ Future<FirebaseApp> _ensureFirebaseApp() {
 
 /// WorkManager's retained entry point uses exactly the UI Firebase profile.
 @pragma('vm:entry-point')
-Future<void> onDeviceOverflowBackground() => runOnDeviceBackground(initialize: () async {
-      await _ensureFirebaseApp();
-      initOpus(await opus_flutter.load());
-    });
+Future<void> onDeviceOverflowBackground() => runOnDeviceBackground(
+      initialize: () async {
+        await _ensureFirebaseApp();
+        initOpus(await opus_flutter.load());
+      },
+    );
 
 /// Background message handler for FCM data messages
 @pragma('vm:entry-point')
@@ -629,9 +639,11 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   void _deinit() {
     unawaited(OnboardingSyncRuntime.dispose());
     Logger.debug("App > _deinit");
-    unawaited(ServiceManager.instance().deinit().catchError((Object error) {
-      Logger.error('App service shutdown failed: ${error.runtimeType}');
-    }));
+    unawaited(
+      ServiceManager.instance().deinit().catchError((Object error) {
+        Logger.error('App service shutdown failed: ${error.runtimeType}');
+      }),
+    );
     ApiClient.dispose();
   }
 
@@ -697,12 +709,14 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         ChangeNotifierProvider(create: (context) => createProductionConversationProvider()),
         // Recordings and conversations (v3): the per-account switch and the conversation in progress.
         ChangeNotifierProvider(create: (context) => ConversationsV3Provider()),
-        ChangeNotifierProvider(create: (context) {
-          final v3 = context.read<ConversationsV3Provider>();
-          return HomeFeedProvider()
-            ..suppressed = (() => v3.suppressesLegacy)
-            ..observeConversations(context.read<ConversationProvider>());
-        }),
+        ChangeNotifierProvider(
+          create: (context) {
+            final v3 = context.read<ConversationsV3Provider>();
+            return HomeFeedProvider()
+              ..suppressed = (() => v3.suppressesLegacy)
+              ..observeConversations(context.read<ConversationProvider>());
+          },
+        ),
         ListenableProvider(create: (context) => AppProvider()),
         ChangeNotifierProvider(create: (context) => PeopleProvider()),
         ChangeNotifierProvider(create: (context) => SpeakerTagPromptsProvider()),

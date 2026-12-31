@@ -132,6 +132,7 @@ let package = Package(
         // Geist / Geist Mono — and
         // Resources/Fonts/*.otf — Open Runde, the glass display face — and
         // Resources/Sounds/*.m4a, the generated onboarding cinematic audio,
+        // Resources/Companion/ for the packaged Edge workspace,
         // Resources/three-doors.html, the onboarding ask-demo page, and
         // Resources/ProductKnowledge/, the shipped desktop product guide).
         // NOTE: SwiftPM caches the resource manifest, so new files added to

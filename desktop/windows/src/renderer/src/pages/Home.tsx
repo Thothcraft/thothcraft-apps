@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react'
+import { Companion } from '../components/edge/Companion'
 import { HomeHub } from '../components/home/hub/HomeHub'
 
 const EdgeHome = lazy(() => import('./EdgeHome'))
@@ -10,6 +11,7 @@ const EdgeHome = lazy(() => import('./EdgeHome'))
 // retention) deliberately do NOT live here — they run from the app shell (App.tsx),
 // so neither design owns them and neither can silently switch them off.
 export function Home(): React.JSX.Element {
+  if (import.meta.env.VITE_THOTHCRAFT_EDGE === '1') return <Companion initial="timeline" home />
   if (import.meta.env.VITE_THOTH_EDGE_TIMELINE === '1') {
     return (
       <Suspense

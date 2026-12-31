@@ -47,6 +47,12 @@ case "$flavor" in
     ;;
 esac
 
+# Both flavors support the Thoth profile. The native Firebase registration
+# must belong to the same project validated by Env during app startup.
+if [[ "$profile" == "thoth" ]]; then
+  expected_profile='thoth'
+fi
+
 if [[ -n "$profile" && "$profile" != "$expected_profile" ]]; then
   echo "ERROR: mobile flavor '$flavor' requires OMI_APP_PROFILE=$expected_profile, got '$profile'." >&2
   exit 1

@@ -11,6 +11,32 @@
 
 import 'package:flutter/widgets.dart';
 
+class $AssetsCompanionGen {
+  const $AssetsCompanionGen();
+
+  /// File path: assets/companion/city.webp
+  AssetGenImage get city => const AssetGenImage('assets/companion/city.webp');
+
+  /// File path: assets/companion/native.html
+  String get nativeHtml => 'assets/companion/native.html';
+
+  /// File path: assets/companion/native.js
+  String get nativeJs => 'assets/companion/native.js';
+
+  /// File path: assets/companion/thoth.webp
+  AssetGenImage get thoth => const AssetGenImage('assets/companion/thoth.webp');
+
+  /// File path: assets/companion/workspace.css
+  String get workspaceCss => 'assets/companion/workspace.css';
+
+  /// File path: assets/companion/workspace.js
+  String get workspaceJs => 'assets/companion/workspace.js';
+
+  /// List of all assets
+  List<dynamic> get values =>
+      [city, nativeHtml, nativeJs, thoth, workspaceCss, workspaceJs];
+}
+
 class $AssetsCompetitorLogosGen {
   const $AssetsCompetitorLogosGen();
 
@@ -521,7 +547,18 @@ class $AssetsTestGen {
   List<String> get values => [ttsProgressiveProbe];
 }
 
+class $AssetsVendorGen {
+  const $AssetsVendorGen();
+
+  /// File path: assets/vendor/echarts.min.js
+  String get echartsMin => 'assets/vendor/echarts.min.js';
+
+  /// List of all assets
+  List<String> get values => [echartsMin];
+}
+
 abstract final class Assets {
+  static const $AssetsCompanionGen companion = $AssetsCompanionGen();
   static const $AssetsCompetitorLogosGen competitorLogos =
       $AssetsCompetitorLogosGen();
   static const $AssetsFirmwareGen firmware = $AssetsFirmwareGen();
@@ -530,6 +567,7 @@ abstract final class Assets {
       $AssetsIntegrationAppLogosGen();
   static const $AssetsModelsGen models = $AssetsModelsGen();
   static const $AssetsTestGen test = $AssetsTestGen();
+  static const $AssetsVendorGen vendor = $AssetsVendorGen();
   static const String shorebird = 'shorebird.yaml';
 
   /// List of all assets

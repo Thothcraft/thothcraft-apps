@@ -312,6 +312,12 @@ export function createRouter({
               }
             }
             if (err?.kind !== "network") throw err;
+            // A lost reply can follow a successful launch, switch or unpair.
+            // Re-probe the route next time without replaying an owner command.
+            if (prop === "companion" && !["sync", "timeline", "city"].includes(args[1]?.action)) {
+              resolved = null;
+              throw err;
+            }
             // A daemon that pings but drops requests would win the re-probe
             // again — cool it down so the retry lands on a different route.
             if (resolved?.route === "daemon") daemonDownUntil = Date.now() + 60_000;

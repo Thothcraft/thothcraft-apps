@@ -16,6 +16,7 @@ valid_output="$(
   "$VALIDATOR" --flavor dev --profile local_dev
 )"
 [[ "$valid_output" == *'flavor=dev profile=local_dev'* ]]
+(cd "$fixture_dir" && "$VALIDATOR" --flavor dev --profile thoth)
 
 if (
   cd "$fixture_dir"
@@ -48,6 +49,7 @@ prod_output="$(
   "$VALIDATOR" --flavor prod --profile mobile_beta
 )"
 [[ "$prod_output" == *'flavor=prod profile=mobile_beta'* ]]
+(cd "$fixture_dir" && "$VALIDATOR" --flavor prod --profile thoth)
 
 rm "$fixture_dir/.env"
 if (

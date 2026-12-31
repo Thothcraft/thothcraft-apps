@@ -4,7 +4,7 @@ import CodeMirror from '@uiw/react-codemirror'
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown'
 import { languages } from '@codemirror/language-data'
 import { FileText, FilePlus, FolderPlus, Trash2 } from 'lucide-react'
-import { useLocation } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import { PageHeader } from '../components/layout/PageHeader'
 import {
   FileEndpoint,
@@ -50,6 +50,14 @@ async function toTree(ep: FileEndpoint, dir: string): Promise<NoteNode[]> {
 }
 
 export function Notes(): React.JSX.Element {
+  return import.meta.env.VITE_THOTHCRAFT_EDGE === '1' ? (
+    <Navigate to="/timeline" replace />
+  ) : (
+    <HostedNotes />
+  )
+}
+
+function HostedNotes(): React.JSX.Element {
   const { pathname } = useLocation()
   const active = pathname === '/notes'
   const [endpoint, setEndpoint] = useState<FileEndpoint | null>(null)

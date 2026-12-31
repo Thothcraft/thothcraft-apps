@@ -1,0 +1,30 @@
+version: 2
+name: thoth-workspace
+tier: 2
+description: Check the signed-in Thoth Edge window and its task navigation with a disposable owner account
+app: non-prod
+covers:
+  - desktop/macos/Desktop/Sources/MainWindow/EdgeCompanion.swift
+  - desktop/macos/Desktop/Sources/MainWindow/EdgeTimelineHome.swift
+  - desktop/macos/Desktop/Sources/Services/EdgeTimelineClient.swift
+preconditions:
+  - automation_bridge_ready
+# Run with the ui lane after signing into a named Edge build.
+steps:
+  - id: S1
+    name: Verify that the bundled workspace loaded the signed-in timeline
+    ax.expect:
+      text_visible:
+        - Timeline
+        - Tasks
+        - Training
+  - id: S2
+    name: Check the account controls remain available next to the timeline
+    ax.expect:
+      text_visible:
+        - Devices
+        - More
+  - id: S3
+    name: Capture the workspace and chat at desktop width
+    visual.export:
+      name: thoth-workspace

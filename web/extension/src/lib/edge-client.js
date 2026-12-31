@@ -160,6 +160,20 @@ export class EdgeBrainClient {
 
   // -- chat ---------------------------------------------------------------
 
+  companion(token, body) {
+    return this.json("v1/thoth/companion", { token, method: "POST", body, timeout: 42000 });
+  }
+
+  thothState(token) {
+    return this.json("v1/thoth/state", { token });
+  }
+
+  thothInterrupt(token, turnId) {
+    return this.json("v1/thoth/interrupt", {
+      token, method: "POST", body: { turn_id: turnId },
+    });
+  }
+
   thoth(token, text, turnId, context, source = "browser") {
     return this.json("v1/thoth/turns", {
       token, method: "POST",

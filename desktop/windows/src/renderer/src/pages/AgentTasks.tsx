@@ -1,4 +1,4 @@
-import { TaskDesk } from '../components/edge/TaskDesk'
+import { Companion } from '../components/edge/Companion'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Loader2, Plus, RefreshCw, X } from 'lucide-react'
 import { PageHeader } from '../components/layout/PageHeader'
@@ -122,7 +122,11 @@ function TaskDetail({
 }
 
 export function AgentTasks(): React.JSX.Element {
-  return import.meta.env.VITE_THOTHCRAFT_EDGE === '1' ? <TaskDesk /> : <LegacyAgentTasks />
+  return import.meta.env.VITE_THOTHCRAFT_EDGE === '1' ? (
+    <Companion initial="tasks" />
+  ) : (
+    <LegacyAgentTasks />
+  )
 }
 
 function LegacyAgentTasks(): React.JSX.Element {

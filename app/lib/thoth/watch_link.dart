@@ -71,6 +71,15 @@ class WatchImuLink {
   String? get peripheralUuid => _uuid;
   DateTime? get lastSampleAt => _lastSampleAt;
 
+  Future<void> applyStyle(int face, String hex, int apps) async {
+    final uuid = _uuid;
+    if (uuid == null || !connected) throw StateError('Watch not connected');
+    final rgb = int.parse(hex.substring(1), radix: 16);
+    final color = ((rgb >> 8) & 0xf800) | ((rgb >> 5) & 0x7e0) | ((rgb >> 3) & 31);
+    await _api.writeCharacteristic(uuid, motionService, '00030004-78fc-48fe-8e23-433b3a1942d0',
+        Uint8List.fromList([1, face, color & 255, color >> 8, apps]));
+  }
+
   /// Explicitly selected finding via PineTime's existing Alert Notification Service.
   Future<void> showThoth(String text) async {
     final uuid = _uuid;
@@ -81,8 +90,8 @@ class WatchImuLink {
       if (bytes.length + encoded.length > 120) break;
       bytes.addAll(encoded);
     }
-    await _api.writeCharacteristic(uuid, '00001811-0000-1000-8000-00805f9b34fb',
-      '00002a46-0000-1000-8000-00805f9b34fb', Uint8List.fromList(bytes));
+    await _api.writeCharacteristic(uuid, '00001811-0000-1000-8000-00805f9b34fb', '00002a46-0000-1000-8000-00805f9b34fb',
+        Uint8List.fromList(bytes));
   }
 
   /// Connect + subscribe motion notifications on [uuid].
@@ -127,7 +136,7 @@ class WatchImuLink {
           _subscribedAt = null;
           _resetWindow();
           final failure = StateError(err ?? 'watch link dropped');
-          error = '$failure';
+          error = failure.toString();
           if (!ready.isCompleted) ready.completeError(failure);
           // Re-arm native auto-reconnect — idempotent, and covers the case
           // where the saved-reconnect arm was dropped after a retry storm.
@@ -139,7 +148,8 @@ class WatchImuLink {
       await Future.wait<void>([
         ready.future,
         _api.manageDevice(uuid, false),
-      ], eagerError: true).timeout(const Duration(seconds: 20));
+      ], eagerError: true)
+          .timeout(const Duration(seconds: 20));
       // Persist + arm native auto-connect: next advert links instantly.
       unawaited(SavedBlePeers.save(SavedBlePeers.watchIdKey, uuid));
     } catch (e) {
@@ -203,8 +213,7 @@ class WatchImuLink {
       if (_uuid != uuid) return;
       _stamped = stamped;
     } catch (_) {}
-    if (continuing &&
-        (_lastKickAt == null || now.difference(_lastKickAt!) > _minKickInterval)) {
+    if (continuing && (_lastKickAt == null || now.difference(_lastKickAt!) > _minKickInterval)) {
       _lastKickAt = now;
       try {
         await _api.unmanageDevice(uuid);
@@ -333,11 +342,13 @@ class WatchImuLink {
     final base = (Env.apiBaseUrl ?? '').replaceFirst(RegExp(r'/$'), '');
     if (base.isEmpty) throw StateError('Brain API unavailable');
     final jwt = await getAuthHeader();
-    final resp = await _http.post(
-      Uri.parse('$base/v1/context/evidence'),
-      headers: {'Content-Type': 'application/json', if (jwt.isNotEmpty) 'Authorization': jwt},
-      body: jsonEncode(obs),
-    ).timeout(const Duration(seconds: 15));
+    final resp = await _http
+        .post(
+          Uri.parse('$base/v1/context/evidence'),
+          headers: {'Content-Type': 'application/json', if (jwt.isNotEmpty) 'Authorization': jwt},
+          body: jsonEncode(obs),
+        )
+        .timeout(const Duration(seconds: 15));
     if (resp.statusCode < 200 || resp.statusCode >= 300) {
       throw StateError('watch imu evidence ${resp.statusCode}');
     }

@@ -8,38 +8,7 @@ import {
 } from '../../../../shared/thothTray'
 import '../../styles/thothTray.css'
 
-function Glyph({ state }: { state: ThothTrayState }): React.JSX.Element {
-  const icon = thothTrayIcon(state)
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      className={'th-glyph ' + icon}
-      fill="none"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path
-        d="M10 3 5 5.5 3 12 5.5 16.5M14 21l5-2.5 2-6.5-2.5-4.5"
-        stroke="currentColor"
-        strokeWidth="2.25"
-      />
-      <g className="th-mark" strokeWidth="2.3">
-        {icon === 'ready' && <path d="M12 7.7 16.3 12 12 16.3 7.7 12Z" className="th-filled" />}
-        {icon === 'working' && <path d="M12 8 A4 4 0 1 1 8 12" />}
-        {icon === 'attention' && (
-          <>
-            <path d="M12 7.8v5" />
-            <circle cx="12" cy="16.2" r="1.25" className="th-filled" />
-          </>
-        )}
-        {icon === 'paused' && <path d="M10 8.8v6.4m4-6.4v6.4" />}
-        {icon === 'offline' && <path d="M8.5 15.5l7-7" />}
-        {icon === 'limited' && <path d="M8.7 12h6.6" />}
-      </g>
-    </svg>
-  )
-}
+import thoth from '../../assets/companion/thoth.webp?url'
 
 export function QuickPanel({ state }: { state: ThothTrayState }): React.JSX.Element {
   const [text, setText] = useState('')
@@ -121,7 +90,7 @@ export function QuickPanel({ state }: { state: ThothTrayState }): React.JSX.Elem
   return (
     <main className="th-panel">
       <header className="th-head">
-        <Glyph state={state} />
+        <img className="th-glyph" src={thoth} alt="" />
         <div className="th-grow">
           <h1>Thoth</h1>
           <p>

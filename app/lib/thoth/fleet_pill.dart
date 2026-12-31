@@ -15,14 +15,12 @@ import 'package:omi/thoth/fleet.dart';
 import 'package:omi/thoth/pages/activity_timeline_page.dart';
 import 'package:omi/thoth/pages/digital_context_page.dart';
 import 'package:omi/thoth/pages/files_page.dart';
-import 'package:omi/thoth/pages/notes_page.dart';
 import 'package:omi/thoth/buds_link.dart';
 import 'package:omi/thoth/pages/earbuds_page.dart';
 import 'package:omi/thoth/pages/necklace_page.dart';
 import 'package:omi/thoth/pages/room1_device_page.dart';
 import 'package:omi/thoth/pages/room_layout_page.dart';
 import 'package:omi/thoth/pages/room_page.dart';
-import 'package:omi/thoth/pages/tasks_page.dart';
 import 'package:omi/thoth/pages/watch_page.dart';
 import 'package:omi/thoth/pages/wearables_page.dart';
 import 'package:omi/thoth/room_provider.dart';
@@ -152,6 +150,15 @@ class _FleetGlyph extends StatelessWidget {
   }
 }
 
+void openCompanionDevice(BuildContext context, String target) {
+  final roles = FleetRole.values.where((role) => role.name == target);
+  if (roles.isEmpty) {
+    unawaited(showFleetSheet(context));
+    return;
+  }
+  _FleetSheet._setUp(context, FleetMember(roles.first, FleetLink.notSetUp));
+}
+
 Future<void> showFleetSheet(BuildContext context) {
   return showOmiSheet<void>(
     context: context,
@@ -254,10 +261,8 @@ class _FleetSheet extends StatelessWidget {
             ('fleet_room_layout', Icons.grid_view, 'Room layout & indoor detection', const RoomLayoutPage()),
             ('fleet_context', Icons.hub, 'Digital context', const DigitalContextPage()),
             ('fleet_files', Icons.folder_open, 'Files — every device', const FilesPage()),
-            ('fleet_notes', Icons.edit_note, 'Notes — shared .md', const NotesPage()),
             ('fleet_timeline', Icons.timeline, 'Activity timeline', const ActivityTimelinePage()),
             ('fleet_wearables', Icons.sensors, 'Wearable sensors', const WearablesPage()),
-            ('fleet_tasks', Icons.task_alt, 'Tasks (codex on Room1)', const TasksPage()),
           ])
             ListTile(
               key: Key(key),
