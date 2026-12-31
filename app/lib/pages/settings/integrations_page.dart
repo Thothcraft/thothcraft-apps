@@ -11,6 +11,7 @@ import 'package:omi/env/env.dart';
 import 'package:omi/env/environment_profile.dart';
 import 'package:omi/thoth/pages/companion_page.dart';
 import 'package:omi/ui/ui.dart';
+import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/utils/other/temp.dart';
 
 enum IntegrationApp { appleHealth, googleCalendar, gmail }
@@ -163,8 +164,8 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
         app == IntegrationApp.appleHealth
             ? (connected ? 'syncing from HealthKit' : 'device-local')
             : app == IntegrationApp.gmail
-            ? 'recent subjects into the timeline'
-            : 'next 7 days into the timeline',
+                ? 'recent subjects into the timeline'
+                : 'next 7 days into the timeline',
         style: OmiType.caption.copyWith(color: OmiColors.textSecondary),
       ),
       trailing: _busy
@@ -184,7 +185,7 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
   Widget build(BuildContext context) {
     final edge = Env.profile == AppEnvironmentProfile.thoth;
     return Scaffold(
-      appBar: AppBar(leading: const OmiBackButton(), title: const Text('Integrations')),
+      appBar: AppBar(leading: const OmiBackButton(), title: Text(context.l10n.integrations)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.lg),
@@ -197,13 +198,13 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
             if (edge)
               ListTile(
                 leading: const Icon(Icons.cloud_outlined),
-                title: Text('Google', style: OmiType.body),
-                subtitle: Text('Drive and Calendar through Edge Brain', style: OmiType.caption),
+                title: Text(context.l10n.syncGoogleAccount, style: OmiType.body),
+                subtitle: Text('Edge Brain', style: OmiType.caption),
                 trailing: Icon(Icons.chevron_right, color: OmiColors.textTertiary, size: 20),
                 onTap: () => routeToPage(
                   context,
                   Scaffold(
-                    appBar: AppBar(title: const Text('Edge Brain')),
+                    appBar: AppBar(title: Text(context.l10n.integrations)),
                     body: const SafeArea(child: CompanionPage(initial: 'more')),
                   ),
                 ),

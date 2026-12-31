@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bundle the same offline workspace into Flutter and SwiftPM. Use --check in CI."""
+"""Bundle the same offline workspace for Flutter, SwiftPM and Electron. Use --check in CI."""
 import argparse
 from pathlib import Path
 import shutil
@@ -11,8 +11,11 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--check", action="store_true")
 args = parser.parse_args()
 stale = []
-for folder in ("app/assets/companion", "desktop/macos/Desktop/Sources/Resources/Companion"):
+electron = "desktop/windows/src/renderer/src/assets/companion"
+for folder in ("app/assets/companion", "desktop/macos/Desktop/Sources/Resources/Companion", electron):
     for name in ("workspace.js", "native.html", "native.js", "workspace.css", "city.webp", "thoth.webp"):
+        if folder == electron and name.startswith("native."):
+            continue
         dst = root / folder / name
         if not dst.exists() or dst.read_bytes() != (source / name).read_bytes():
             if args.check:

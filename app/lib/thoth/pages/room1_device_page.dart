@@ -59,11 +59,12 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
     _refreshing = true;
     try {
       final s = await context.read<RoomProvider>().client.sensing();
-      if (mounted) setState(() {
-        _sensing = s;
-        _lastOk = DateTime.now();
-        _error = null;
-      });
+      if (mounted)
+        setState(() {
+          _sensing = s;
+          _lastOk = DateTime.now();
+          _error = null;
+        });
     } catch (e) {
       if (mounted) setState(() => _error = '$e');
     } finally {
@@ -90,8 +91,7 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
                 context: context,
                 builder: (ctx) => AlertDialog(
                   title: const Text('Change Wi-Fi?'),
-                  content: const Text(
-                      'Room1 will drop its current Wi-Fi network and you can provision a new one.'),
+                  content: const Text('Room1 will drop its current Wi-Fi network and you can provision a new one.'),
                   actions: [
                     TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
                     TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Change')),
@@ -175,26 +175,23 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Expanded(child: Text('Where the room reads activity', style: OmiType.title3)),
-            Icon(Icons.circle,
-                size: 8, color: live ? OmiColors.success : OmiColors.danger),
+            Icon(Icons.circle, size: 8, color: live ? OmiColors.success : OmiColors.danger),
             const SizedBox(width: OmiSpacing.xs),
-            Text(freshness,
-                style: OmiType.caption.copyWith(
-                    color: live ? OmiColors.textSecondary : OmiColors.danger)),
+            Text(freshness, style: OmiType.caption.copyWith(color: live ? OmiColors.textSecondary : OmiColors.danger)),
           ]),
           const SizedBox(height: OmiSpacing.sm),
           Opacity(
             opacity: stale ? 0.35 : 1.0,
             child: GridView.count(
-            crossAxisCount: 3,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
-            childAspectRatio: 1.5,
-            children: [
-              for (final z in _zoneOrder) _zoneCell(z, live ? _map(zones[z]) : const {}),
-            ],
+              crossAxisCount: 3,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+              childAspectRatio: 1.5,
+              children: [
+                for (final z in _zoneOrder) _zoneCell(z, live ? _map(zones[z]) : const {}),
+              ],
             ),
           ),
           const SizedBox(height: OmiSpacing.xs),
@@ -212,7 +209,13 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
     final frac = snr == null || th == null || th <= 0 ? null : (snr / (th * 2)).clamp(0.0, 1.0).toDouble();
     final label = zone
         .split('_')
-        .map((p) => p == 'L' ? 'left' : p == 'M' ? 'mid' : p == 'R' ? 'right' : p.toLowerCase())
+        .map((p) => p == 'L'
+            ? 'left'
+            : p == 'M'
+                ? 'mid'
+                : p == 'R'
+                    ? 'right'
+                    : p.toLowerCase())
         .join(' ');
     return AnimatedContainer(
       duration: const Duration(milliseconds: 250),
@@ -230,15 +233,16 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
         if (margin != null)
           Text('${margin >= 0 ? '+' : ''}${margin.toStringAsFixed(1)} dB vs threshold', style: OmiType.footnote),
         const SizedBox(height: 4),
-        if (frac != null) ClipRRect(
-          borderRadius: BorderRadius.circular(3),
-          child: LinearProgressIndicator(
-            value: frac,
-            minHeight: 4,
-            backgroundColor: OmiColors.surface3,
-            color: occupied ? OmiColors.success : OmiColors.accent,
+        if (frac != null)
+          ClipRRect(
+            borderRadius: BorderRadius.circular(3),
+            child: LinearProgressIndicator(
+              value: frac,
+              minHeight: 4,
+              backgroundColor: OmiColors.surface3,
+              color: occupied ? OmiColors.success : OmiColors.accent,
+            ),
           ),
-        ),
       ]),
     );
   }
@@ -257,8 +261,9 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
           Row(children: [
             const Icon(Icons.place_outlined, size: 16),
             const SizedBox(width: OmiSpacing.xs),
-            Expanded(child: Text('near / far boundary: ${(_sensing['r_th_m'] as num?)?.toStringAsFixed(2) ?? '—'} m',
-                style: OmiType.caption)),
+            Expanded(
+                child: Text('near / far boundary: ${(_sensing['r_th_m'] as num?)?.toStringAsFixed(2) ?? '—'} m',
+                    style: OmiType.caption)),
             TextButton(
               onPressed: () => _setRangeThreshold(),
               child: const Text('Adjust'),
@@ -273,7 +278,13 @@ class _Room1DevicePageState extends State<Room1DevicePage> {
     final th = (z['threshold_db'] as num?)?.toDouble() ?? 6.0;
     final label = zone
         .split('_')
-        .map((p) => p == 'L' ? 'left' : p == 'M' ? 'mid' : p == 'R' ? 'right' : p.toLowerCase())
+        .map((p) => p == 'L'
+            ? 'left'
+            : p == 'M'
+                ? 'mid'
+                : p == 'R'
+                    ? 'right'
+                    : p.toLowerCase())
         .join(' ');
     return Row(children: [
       SizedBox(width: 92, child: Text(label, style: OmiType.caption)),

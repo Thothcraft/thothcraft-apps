@@ -1482,6 +1482,24 @@ fi
 substep "Set OMI_PYTHON_API_URL=$PYTHON_API_URL"
 fi # end non-local .env.app merge
 
+# Finder relaunches do not inherit the shell environment. Only persist the
+# public endpoint of the named Edge build, never its session or access key.
+if [ "${OMI_THOTHCRAFT_EDGE:-0}" = "1" ] && [ -n "${THOTH_EDGE_URL:-}" ]; then
+    python3 - "$APP_BUNDLE/Contents/Resources/.env" <<'PYEDGE'
+import os, sys
+from pathlib import Path
+from urllib.parse import urlsplit
+url = os.environ["THOTH_EDGE_URL"]
+parts = urlsplit(url)
+if (parts.scheme not in ("http", "https") or not parts.hostname or parts.username is not None
+        or parts.query or parts.fragment or any(c.isspace() for c in url)):
+    raise SystemExit("Invalid THOTH_EDGE_URL")
+config = Path(sys.argv[1])
+lines = [line for line in config.read_text().splitlines() if not line.startswith("THOTH_EDGE_URL=")]
+config.write_text("\n".join(lines + ["THOTH_EDGE_URL=" + url, ""]))
+PYEDGE
+fi
+
 copy_app_icon() {
     local icon_source="$SCRIPT_DIR/omi_icon.icns"
     if [ ! -s "$icon_source" ]; then

@@ -8,7 +8,7 @@ import {
 } from '../../../../shared/thothTray'
 import '../../styles/thothTray.css'
 
-import thoth from '../../../../../../../web/extension/src/companion/thoth.webp?url'
+import thoth from '../../assets/companion/thoth.webp?url'
 
 export function QuickPanel({ state }: { state: ThothTrayState }): React.JSX.Element {
   const [text, setText] = useState('')

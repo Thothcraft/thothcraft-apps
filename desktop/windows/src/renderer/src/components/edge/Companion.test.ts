@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest'
 import { waitFor, fireEvent } from '@testing-library/react'
-import '../../../../../../../web/extension/src/companion/workspace.js'
+import '../../assets/companion/workspace.js'
 
 const id = 'computer1'
 const client = { id, name: 'PC', kind: 'pc', online: true, alerts: true, connected: [] }

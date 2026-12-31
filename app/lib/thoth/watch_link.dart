@@ -90,8 +90,8 @@ class WatchImuLink {
       if (bytes.length + encoded.length > 120) break;
       bytes.addAll(encoded);
     }
-    await _api.writeCharacteristic(uuid, '00001811-0000-1000-8000-00805f9b34fb',
-      '00002a46-0000-1000-8000-00805f9b34fb', Uint8List.fromList(bytes));
+    await _api.writeCharacteristic(uuid, '00001811-0000-1000-8000-00805f9b34fb', '00002a46-0000-1000-8000-00805f9b34fb',
+        Uint8List.fromList(bytes));
   }
 
   /// Connect + subscribe motion notifications on [uuid].
@@ -148,7 +148,8 @@ class WatchImuLink {
       await Future.wait<void>([
         ready.future,
         _api.manageDevice(uuid, false),
-      ], eagerError: true).timeout(const Duration(seconds: 20));
+      ], eagerError: true)
+          .timeout(const Duration(seconds: 20));
       // Persist + arm native auto-connect: next advert links instantly.
       unawaited(SavedBlePeers.save(SavedBlePeers.watchIdKey, uuid));
     } catch (e) {
@@ -212,8 +213,7 @@ class WatchImuLink {
       if (_uuid != uuid) return;
       _stamped = stamped;
     } catch (_) {}
-    if (continuing &&
-        (_lastKickAt == null || now.difference(_lastKickAt!) > _minKickInterval)) {
+    if (continuing && (_lastKickAt == null || now.difference(_lastKickAt!) > _minKickInterval)) {
       _lastKickAt = now;
       try {
         await _api.unmanageDevice(uuid);
@@ -342,11 +342,13 @@ class WatchImuLink {
     final base = (Env.apiBaseUrl ?? '').replaceFirst(RegExp(r'/$'), '');
     if (base.isEmpty) throw StateError('Brain API unavailable');
     final jwt = await getAuthHeader();
-    final resp = await _http.post(
-      Uri.parse('$base/v1/context/evidence'),
-      headers: {'Content-Type': 'application/json', if (jwt.isNotEmpty) 'Authorization': jwt},
-      body: jsonEncode(obs),
-    ).timeout(const Duration(seconds: 15));
+    final resp = await _http
+        .post(
+          Uri.parse('$base/v1/context/evidence'),
+          headers: {'Content-Type': 'application/json', if (jwt.isNotEmpty) 'Authorization': jwt},
+          body: jsonEncode(obs),
+        )
+        .timeout(const Duration(seconds: 15));
     if (resp.statusCode < 200 || resp.statusCode >= 300) {
       throw StateError('watch imu evidence ${resp.statusCode}');
     }

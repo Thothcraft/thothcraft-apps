@@ -17,6 +17,8 @@ import 'package:omi/thoth/buds_link.dart';
 import 'package:omi/thoth/fleet_pill.dart';
 import 'package:omi/thoth/thoth_gateway.dart';
 import 'package:omi/thoth/watch_link.dart';
+import 'package:omi/ui/components/omi_spinner.dart';
+import 'package:omi/utils/l10n_extensions.dart';
 
 /// The WebView only renders packaged resources. API credentials stay in Dart.
 class CompanionPage extends StatefulWidget {
@@ -160,7 +162,7 @@ class _CompanionPageState extends State<CompanionPage> {
         children: [
           Align(
             alignment: Alignment.centerLeft,
-            child: TextButton(onPressed: () => setState(() => _details = false), child: const Text('‹ Workspace')),
+            child: TextButton(onPressed: () => setState(() => _details = false), child: Text(context.l10n.goBack)),
           ),
           Expanded(child: widget.details!),
         ],
@@ -173,12 +175,12 @@ class _CompanionPageState extends State<CompanionPage> {
           children: [
             Text(_failure!),
             if (widget.details != null)
-              TextButton(onPressed: () => setState(() => _details = true), child: const Text('Open timeline')),
+              TextButton(onPressed: () => setState(() => _details = true), child: Text(context.l10n.back)),
           ],
         ),
       );
     }
-    if (!_ready) return const Center(child: CircularProgressIndicator.adaptive());
+    if (!_ready) return const Center(child: OmiSpinner());
     return WebViewWidget(controller: _web);
   }
 }

@@ -78,7 +78,7 @@ struct EdgeCompanion: NSViewRepresentable {
     config.userContentController.add(context.coordinator, name: "ThothBridge")
     let view = WKWebView(frame: .zero, configuration: config)
     view.navigationDelegate = context.coordinator
-    if let page = Bundle.module.url(forResource: "native", withExtension: "html") {
+    if let page = Bundle.resourceBundle.url(forResource: "native", withExtension: "html") {
       view.loadFileURL(page, allowingReadAccessTo: page.deletingLastPathComponent())
     } else {
       view.loadHTMLString("<p>Workspace assets missing. Rebuild the app resources.</p>", baseURL: nil)
@@ -110,7 +110,7 @@ struct EdgeCompanion: NSViewRepresentable {
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
       decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void
     ) {
-      let allowed = action.request.url == Bundle.module.url(forResource: "native", withExtension: "html")
+      let allowed = action.request.url == Bundle.resourceBundle.url(forResource: "native", withExtension: "html")
       decisionHandler(allowed || action.request.url?.absoluteString == "about:blank" ? .allow : .cancel)
     }
 

@@ -318,8 +318,8 @@ label.field {
   background: #eaf3ff;
 }
 .tile.violet {
-  background: #f2efff;
-  color: #7045c8;
+  background: #edf2f6;
+  color: #476175;
 }
 .tile.green {
   background: #e6f6ee;
@@ -367,7 +367,7 @@ label.field {
   left: -8px;
 }
 .event:nth-child(3n + 2) .pin:before {
-  background: #8a64d1;
+  background: #607b91;
 }
 .event:nth-child(3n + 3) .pin:before {
   background: #1e9c7b;
